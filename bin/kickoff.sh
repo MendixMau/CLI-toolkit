@@ -2,7 +2,7 @@
 # kickoff.sh — write a project's kickoff declarations in the exact form the gates parse.
 #
 # usage: bin/kickoff.sh <project-root> --mode <poc|requirements-driven|migration|change>
-#                       [--build-type <full|poc>] [--interview <steering|assist|auto>]
+#                       [--build-type <full|poc>] (small-app is accepted for poc and written as poc) [--interview <steering|assist|auto>]
 #                       [--answers <file>] [--by <person who answered>] [--dry-run]
 #
 # WHY (#821 point 3; two simulated builds, 2026-11-20). Kickoff was hand-assembled from prose: both
@@ -32,8 +32,9 @@
 # runbook.md → Entry Modes, "Mode changes are decisions"), recorded by a person, not a re-run.
 # (init-project.sh's `Build type: full` default line is not a declaration: it is replaced.)
 #
-# --answers <file>: one answer per line, `Q<N>: <text>` or `<N>: <text>` (N = 2-8, 10-15; Q1, Q9 and
-# Q16 come from the flags); blank lines and #-comments ignored.
+# --answers <file>: one answer per line, `Q<N>: <text>` or `<N>: <text>` (N = 2-8, 10, 12-15; Q1, Q9 and
+# Q16 come from the flags; Q11 is retired, taken only for an older intake that still asks it); blank lines and
+# #-comments ignored.
 #
 # Exit: 0 written (or nothing to change) · 2 usage: an unknown flag or value, with the accepted list,
 #       or no init-project.sh scaffold · 3 refused: it would change a declared mode.
@@ -66,9 +67,11 @@ while [ $# -gt 0 ]; do
 done
 [ -n "$PROJECT" ] || usage
 [ -n "$MODE" ] || die2 "--mode is required — accepted: $MODES"
+# "small-app" is the name people see (2026-12-25); the register keeps `poc`, the one value every reader parses.
+[ "$MODE" = small-app ] && MODE=poc; [ "$BUILD" = small-app ] && BUILD=poc
 case "$MODE" in poc|requirements-driven|migration|change) ;; *) die2 "unknown --mode '$MODE' — accepted: $MODES" ;; esac
 case "$BUILD" in "") if [ "$MODE" = poc ]; then BUILD=poc; BUILD_SET=1; fi ;; full|poc) ;; *) die2 "unknown --build-type '$BUILD' — accepted: $BUILDS" ;; esac
-[ "$MODE" = poc ] && [ "$BUILD" = full ] && die2 "--mode poc is a POC build; --build-type full contradicts it (a full build declares requirements-driven, migration or change)"
+[ "$MODE" = poc ] && [ "$BUILD" = full ] && die2 "--mode poc is small-app mode; --build-type full contradicts it (a full build declares requirements-driven, migration or change)"
 case "$IVIEW" in
   "") ;; steering|attended) IVIEW=steering ;; assist) ;; auto|unattended) IVIEW=auto ;;
   *) die2 "unknown --interview '$IVIEW' — accepted: $INTERVIEWS" ;;
@@ -83,7 +86,8 @@ case "$BY" in *"|"*|*"("*|*")"*) die2 "--by must not contain '|', '(' or ')' (it
 
 case "$MODE" in
   poc) ENTRY="poc" ;; requirements-driven) ENTRY="requirements-driven" ;; migration) ENTRY="migration" ;;
-  change) ENTRY="Change an existing app" ;;   # verbatim, as intake Q1 asks it to be recorded
+  change) ENTRY="Change an existing app"      # still written for an older project; intake Q1 no longer offers it
+    echo "kickoff: --mode change is not ported to this fork: use requirements-driven, scoped to the change (skills/mendixcli-existing-app.md)" >&2 ;;
 esac
 TODAY="$(date -u +%Y-%m-%d)"
 
@@ -97,8 +101,9 @@ if [ -n "$ANSWERS" ]; then
       n="${BASH_REMATCH[1]}"; v="${BASH_REMATCH[2]}"; n=$((10#$n))
       case "$n" in
         1|9|16) die2 "--answers line '$line': Q$n is set by $( [ "$n" = 1 ] && echo --mode || { [ "$n" = 9 ] && echo --interview || echo --build-type; } )" ;;
-        2|3|4|5|6|7|8|10|11|12|13|14|15) eval "ANS_$n=\$v" ;;
-        *) die2 "--answers line '$line': no intake question $n (questions 2-8 and 10-15)" ;;
+        11) grep -q '^## 11\. ' "$INTAKE" || die2 "--answers line '$line': question 11 (exec approval) is retired; delete the line"; ANS_11="$v" ;;
+        2|3|4|5|6|7|8|10|12|13|14|15) eval "ANS_$n=\$v" ;;
+        *) die2 "--answers line '$line': no intake question $n (questions 2-8, 10 and 12-15)" ;;
       esac
     else
       die2 "--answers line not understood: '$line' — write 'Q<N>: <answer>'"
@@ -296,6 +301,7 @@ default_for() {
 }
 UNASKED=""
 for n in 2 3 4 5 6 7 8 10 11 12 13 14 15; do
+  [ "$n" != 11 ] || grep -q '^## 11\. ' "$TMP/intake" || continue   # retired; an older intake may still ask it
   eval "a=\${ANS_$n:-}"
   if [ -n "$a" ]; then mark "$n" "$ANS: $a" 1; continue; fi
   if [ "$BUILD" = poc ]; then mark "$n" "$POC_MARK" 0; continue; fi
@@ -325,6 +331,7 @@ fi
 if [ -n "$UNASKED" ]; then
   echo "Still to ask in chat (Interview mode: ${IVIEW:-not stated, so steering}):$UNASKED — record each answer in intake.md, or put them in a file and re-run with --answers <file>."
 fi
+[ "$IVIEW" = auto ] || echo "Tell the user: the agent stops at a few decision points and waits for your answer; nothing is broken when it waits (look for \"⏸ Waiting for you\")."
 GC_OUT="$(bash "$TOOLKIT_DIR/bin/gate-check.sh" --no-html "$PROJECT" P 2>&1)"; GC_RC=$?
 echo "Stage P: $(printf '%s\n' "$GC_OUT" | grep -m1 '^Stage P ' | sed 's/^Stage P ([^)]*): //' | cut -c1-200) (bin/gate-check.sh $PROJECT P exit $GC_RC)"
 exit 0

@@ -6,7 +6,7 @@ URL, an integration username and password, a batch size, a feature toggle — de
 channel supplies it** before it is written anywhere, and make a value that is missing in a
 deployed environment fail loudly instead of surfacing as a bug in an unrelated subsystem.
 
-Instruments: `bin/mendix-constants.sh body` writes the Default configuration values into the runtime (below).
+Instruments: `bin/mendix-constants.sh body` writes the Default configuration values into the runtime (11.16 and 11.17 apps; below).
 No Mendix CLI equivalent for the old `constants-audit.sh` verdict table: list the module's constants by hand
 (load server skill `mendix-project`), and keep the verdicts of Step 5 in `docs/constants-register.md`.
 
@@ -52,6 +52,15 @@ What varies by environment, in practice (this is the list to sweep for, not a ta
 | Identity | mail-from address, environment name shown in the header, support URL | not secret |
 | Behaviour | batch size, page size, timeouts, retry counts, feature toggles | not secret |
 
+**From Mendix 11.18 (beta): the Authentication document.** It defines once how the app authenticates to
+an external service (Basic or OAuth 2.0); microflows use it through the Get Authentication Data activity,
+and Java actions and connectors can use it too. On 11.18+, prefer it to credentials assembled in each
+integration, and keep its secret values in the channels below, never in a committed file. The activity's
+result holds the password or access token: do not log, show or store it. Not tried on the Mendix CLI:
+check that it has a form for the document before you plan a row on it. Sources:
+[release notes](https://docs.mendix.com/releasenotes/studio-pro/11.18/),
+[Get Authentication Data](https://docs.mendix.com/refguide/get-authentication-data/).
+
 ---
 
 ## Step 2 — The five channels, and which one wins
@@ -59,7 +68,7 @@ What varies by environment, in practice (this is the list to sweep for, not a ta
 | # | Channel | Where it lives | Reaches a deployed cloud environment? |
 |---|---|---|---|
 | 1 | **Model default** | the constant itself, in the `.mpr`, in git and Team Server | **yes — and it is the only channel a free node has** |
-| 2 | Default configuration value | the `.mpr`'s Default configuration: `(set-configuration-value! c 'Mod.Const "1")` (idioms table), then `bin/mendix-constants.sh body` through `apply` writes it into the `MicroflowConstants` custom setting (mendixcli-gotchas.md B-2) | no, local runs only |
+| 2 | Default configuration value | the `.mpr`'s Default configuration: `(set-configuration-value! c 'Mod.Const "1")` (idioms table), read at the next start on 11.18 with CLI 0.9; on 11.16 and 11.17 `bin/mendix-constants.sh body` through `apply` must first write it into the `MicroflowConstants` custom setting (mendixcli-gotchas.md B-2) | no, local runs only |
 | 3 | Local secret channel | `app/.mendix-cache/cli/constants.json` (keys `"<Module>.<Constant>"`), or `MX_<Module>_<Constant>` in the environment of the MCP server (for `start-app!`) or of `mendix app run`: VERIFIED on Mendix CLI 0.0.7-beta, Linux x64, 2026-12-11 (blank app, Boolean constant read by a microflow). Read at a start from stopped, not by a reload (the data-keeping start (`mendixcli-gotchas.md`) on a running app keeps the old value). The env var beats constants.json and a Default-configuration value; constants.json against a configuration value was not tested. The model keeps an empty default; the runtime logs `Constants from outside the model: <names>` (names only). Keep `.mendix-cache/` out of git | no, local runs only |
 | 4 | Runtime environment variable | `CONSTANTS_<MODULE>_<NAME>` | yes, wherever you control the container |
 | 5 | Developer Portal constant | Environments → *env* → Constants | yes — **licensed nodes only** |
@@ -145,7 +154,7 @@ esac
 ```
 
 Three rules hold wherever the token is used, and they are why a project keeps **one** wrapper
-script (that project's `bin/platform/mx-platform.sh`) rather than an ad-hoc helper per session:
+script (that project's `mx-platform.sh`) rather than an ad-hoc helper per session:
 
 1. **Never in argv** — `ps` shows it to every process on the machine.
 2. **Never in the remote URL** — git writes that verbatim into `.git/config` and every reflog entry.

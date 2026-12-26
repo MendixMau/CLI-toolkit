@@ -14,14 +14,14 @@ and the guard for each. Job 2 is why this skill exists; if you shorten it, do no
 | The run → fix → re-run loop shape | `qa-loop-goal-pattern.md` (shared toolkit) |
 | What is worth a unit test, and how one can be green while broken | `testing-shape-detail.md` TS-15 |
 | Unit-test syntax and the runner | Native testflows (Mendix 11.18+), run by `bin/warm-app.sh test <Module>` on the warm app, or `bin/mendix-gate.sh test <Module>` with no app up: form and exit codes in `mendixcli-gotchas.md`. |
-| Non-pipeline app, à-la-carte assurance | `existing-app-assurance.md` (shared toolkit) |
+| Non-pipeline app, à-la-carte assurance | No route in this fork: `query-the-model.md`, then `module-review.md` |
 | Why a green UI report can still be lying | **§4a below** — merged in, no longer a separate file |
 | The deep five-rung version of "prove it", with per-rung non-vacuity controls | `journey-proof.md` (shared toolkit) |
-| Unhappy paths: one light final pass on the release package, never per module — requirement-cited cases, house-rules fallback for UNSPECIFIED, GAP counts with a denominator | `unhappy-path-testing.md` (shared toolkit) |
+| Unhappy paths: the fault classes as rows of the test plan, once for the whole app — requirement-cited cases, house-rules fallback for UNSPECIFIED, GAP counts with a denominator | `unhappy-path-testing.md` (shared toolkit) |
 | Requirement traceability the suite asserts against | `coverage-ledger.md` (shared toolkit) |
 | Why `$?` and tool output are not evidence | `tool-output-is-not-ground-truth.md` (shared toolkit) |
 | Does the whole journey hang together, not just each piece — a different axis, not a fifth rung | `process-coherence-pass.md` (shared toolkit) |
-| The full build→gate→prove→look→confirm→next loop this shape plugs into (monkey testing moved to the final unhappy pass) | `module-review.md` (shared toolkit) |
+| The full build→gate→prove→look→confirm→next loop this shape plugs into | `module-review.md` (shared toolkit) |
 | "Will this page hold N users": on request only, outside the module shape | `load-test.md` (shared toolkit) |
 
 `e2e-ui-test-honesty.md` has no shared copy: §4a here is canonical (history: `testing-shape-detail.md` TS-1).
@@ -164,7 +164,7 @@ built yet and claims nothing until it lands.
 | Moment | Budget | What runs |
 |---|---|---|
 | **Every apply** | ~1 minute (gate build, `iterative-build-loop.md` → Gate cost) | `read` dry run, `apply`, `(save!)`, `(diagnostics 'M 'error)` + `bin/mendix-gate.sh check`. Static STOP-row scan (planned: #349) and human-locked baselines (planned: #348) stay planned. Lint ratchet, snapshot, auto-restore: no Mendix CLI equivalent, skip. |
-| **Module done** | minutes | The module's journeys, unit tests if on (row above), the 390 + 1280 LOOK, the polish loop (`module-review.md`). New page or action has a test (planned: #354); that module's server-side security tests (planned: #352). |
+| **Module done** | minutes | The module's journeys, unit tests if on (row above), the one 390 + 1280 LOOK (`module-review.md`). New page or action has a test (planned: #354); that module's server-side security tests (planned: #352). |
 | **Build complete / deploy** | as needed | Every test and journey, once (rows above). Page × role smoke on the production DB engine (planned: #353); full security report (planned: #352); language/RTL layout, multi-language apps only (planned: #354). |
 
 > **Why scoped (#274):** unscoped regression re-proved each UI-only change 5-10x, and **143
@@ -258,7 +258,7 @@ A `TS-n` tag names the section of `testing-shape-detail.md` that holds that row'
 | **Unit/Trace** | Three rows, for testflows and for a project with OTel (first test dropped, expectation forms dropped, a caught error leaves the span `OK`) | `testing-shape-detail.md` TS-15 |
 | **Unit** | A microflow passes in isolation but no button calls it, or the caller passes different args | Assert the **caller path** exists, not just the microflow |
 | **Trace** | `[].every()` is `true` — assertions pass on **zero spans** | Assert the span set is **non-empty first**, then assert over it. Also check the action wasn't a no-op: navigating to the page you are already on fires nothing. |
-| **all** | A local start can have **scheduled events off**, so a job-driven feature never runs under test and its journey passes vacuously or fails for the wrong reason (2026-09-26, Mendix 11.13.0) | Look for the "Scheduling ..." line in `(app-log)`; if absent the timer part is INVALID. §5, "Scheduled events may be off" |
+| **all** | A local start can have **scheduled events off**, so a job-driven feature never runs under test and its journey passes vacuously or fails for the wrong reason (2026-09-26, Mendix 11.13.0) | Look for the "Scheduling ..." line in `(app-log)`; if absent the timer part is INVALID; `NOT scheduling` counts as absent. §5, "Scheduled events may be off" |
 | **all** | `$?` after a pipeline measures the pipe, not the script — biased toward false *success* | Never read `$?` through a pipe. See `tool-output-is-not-ground-truth.md`. |
 
 **Verdict discipline — the canonical statement, referenced from `journey-proof.md` rather than
@@ -275,6 +275,14 @@ a zero-span trace assertion, an unguarded navigation or a bare-existence DB asse
 **An assertion is also too weak if it lacks a fixture, an observable, and an exact expected value.**
 Not "correct", not "as specified". The register says how a part lies; this says when the assertion
 was never strong enough to catch it either way.
+
+**Two rules for every test you write or review:**
+1. **One expected outcome per assertion**, written before the run. *Failure: the step passed on "saved" and on "refused", so it
+   stayed green while the refusal was missing.*
+2. **A state a user must reach on screen is reached on screen by at least one journey**, the one that owns that step. Later
+   journeys may inherit it (`Needs`, `parallel-journeys.md`), never from a microflow, client API or seed; those are for data
+   the user's own steps do not create. *Failure: a test microflow set the record to "submitted", every step after it
+   passed, and no user could submit (a P1).*
 
 ---
 
@@ -372,16 +380,14 @@ scratch-copy test run): skip them. If unsure of a form, load server skill `mendi
 
 **Do not trust a remembered port.** Measured 2026-08-06: the app binds the port the run reports, not the one
 an old log line mentions. A suite that hardcodes `APP_PORT ||= '8081'` hits a dead port and it looks exactly like
-"the app is broken". **Do not hardcode and do not remember: measure.** `bin/test-stack-up.sh` (if the project has
-it) resolves the port, proves the thing answering is *this project's* Mendix, and publishes the answer to
-`.claude/loop/stack.env` for every consumer to read; otherwise read the URL from the `(start-app!)` result
+"the app is broken". **Do not hardcode and do not remember: measure.** Read the URL from the `(start-app!)` result
 with `(assq 'url (cdr r))`.
 
 **Scheduled events may be off in a local run.** On the old engine's local run the runtime log read
 "Synchronizing scheduled events: None", so job-driven behaviour was never exercised and a journey over it could
-only pass vacuously or fail for the wrong reason (2026-09-26, Mendix 11.13.0). No Mendix CLI equivalent known for
-switching scheduled events on: read `(app-log)` for the "Scheduling ..." line, and if it is absent say so on the
-row (INVALID for the timer part), never a pass. Keep journeys that count rows exactly on a start where no timer
+only pass vacuously or fail for the wrong reason (2026-09-26, Mendix 11.13.0). A new event is off unless it
+was made with `'enabled` (`mendixcli-idioms.md`, scheduled event). Read `(app-log)` for `Scheduling <Module.Event>`;
+`NOT scheduling <Module.Event>` or no line means it did not run: switch it on, else say so on the row (INVALID for the timer part), never a pass. Keep journeys that count rows exactly on a start where no timer
 moves the data.
 
 **A gate build while the app serves can break the running client.** A deploy-target build rewrites

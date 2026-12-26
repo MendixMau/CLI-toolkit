@@ -4,23 +4,23 @@
 
 ## What this repo is
 Shared skills, stage-gate tooling, and learnings for **Mendix migration and development projects**.
-Serves two entry modes (see `skills/conversion-runbook.md` → "Entry Modes"): **migration** (legacy source, all stages) and **requirements-driven** (specs, SME input or a conversation, no legacy code, stages 1–6), plus **`Build type: poc`** for a demo (`skills/poc-build.md`). **Greenfield** was retired (upstream, 2026-11-17): `bin/sync-project.sh` maps an old `Entry mode: greenfield` line to requirements-driven, adopted at its current stage (at Stage 5 when the project already holds model work). The upstream **change an existing app** mode and the à-la-carte assurance route were cut from this fork (`LEAN.md`).
+Serves two entry modes (see `skills/conversion-runbook.md` → "Entry Modes"): **migration** (legacy source, all stages) and **requirements-driven** (specs, SME input or a conversation, no legacy code, stages 1–6), plus **small-app mode** (`Build type: poc`, `skills/poc-build.md`). **Greenfield** was retired (upstream, 2026-11-17): `bin/sync-project.sh` maps an old `Entry mode: greenfield` line to requirements-driven, adopted at its current stage (at Stage 5 when the project already holds model work). The upstream **change an existing app** mode and the à-la-carte assurance route were cut from this fork (`LEAN.md`).
 
 ## The front door
 - `CONVERSION-RUNBOOK.md` (root) — thin "how to start" pointer.
-- `toolkit-guide.html` (root) — the visual onboarding page. **First-touch rule — this is the single source of the rule; every other mention defers here:**
+- `upstream/toolkit-guide.html` — the visual onboarding page (cut here; `docs/TRY-HAM.md` is the first-run page, so there is nothing to open here). **First-touch rule — this is the single source of the rule; every other mention defers here:**
 
   ```
   [ -e "<project-root>/.claude/.guide-shown" ] && DO NOT OPEN
   ```
 
-  Open it in the user's browser (`open toolkit-guide.html` / `xdg-open`) **only** when that sentinel is absent, and immediately `touch` it so no later session repeats. `bin/init-project.sh` opens it at scaffold time and writes the sentinel then. The user may also ask for it by name at any time — that's always allowed and does not consult the sentinel.
+  The page is not in this kit, and `bin/init-project.sh` neither opens it nor writes the sentinel; the rule applies only to a project that carries an upstream copy. Open that copy in the user's browser (`open` / `xdg-open`) **only** when the sentinel is absent, and immediately `touch` it so no later session repeats. The user may also ask for it by name at any time — that's always allowed and does not consult the sentinel.
 
-  **Do not re-open it on a hunch** that the user "seems unsure" — a session cannot tell a first-timer from someone who has seen it fifty times, and every session that guesses guesses "yes". The sentinel is the only test. (Real incident, 2026-08-12: this rule was stated conditionally here and in `README.md` but *unconditionally* in `skills/conversion-runbook.md`, `CONVERSION-RUNBOOK.md`, and inside `toolkit-guide.html` itself. Because the runbook is the one file every session is required to read first, every pipeline session opened the guide, and the user got a browser tab per session.)
+  **Do not re-open it on a hunch** that the user "seems unsure" — a session cannot tell a first-timer from someone who has seen it fifty times, and every session that guesses guesses "yes". The sentinel is the only test. (Real incident, 2026-08-12: this rule was stated conditionally here and in `README.md` but *unconditionally* in `skills/conversion-runbook.md`, `CONVERSION-RUNBOOK.md`, and inside `upstream/toolkit-guide.html` itself. Because the runbook is the one file every session is required to read first, every pipeline session opened the guide, and the user got a browser tab per session.)
 
-  It's also the shared CSS shell/tokens for every stage HTML surface — that use has nothing to do with opening it.
+  The shared CSS tokens for every stage HTML surface are the `:root` block in `bin/brd-report.sh`; using them has nothing to do with opening the page.
 - `skills/conversion-runbook.md` — **the spine**: 9-stage matrix, interview protocol, gates, entry modes. Start here when unsure what stage anything is in.
-- `bin/init-project.sh <project-root>` — **the one-command install**: `intake.md`, `PROJECT.md`, `CLAUDE.local.md` (runbook wiring), all seven agent stubs, `index.html` dashboard; opens the guide. Idempotent.
+- `bin/init-project.sh <project-root>` — **the one-command install**: `intake.md`, `PROJECT.md`, `CLAUDE.local.md` (runbook wiring), all seven agent stubs, `index.html` dashboard. Idempotent.
 - `bin/gate-check.sh <project-dir> [stage]` — mechanical stage gates; regenerates the project dashboard from real files. Verdicts are `PASS` / `PENDING` (nothing there yet) / `FAIL` (there and wrong) / `WAIVED` (declared out of scope in the register, with a reason, via `--adopt` / `--waive`) / `MANUAL`. Never infer a project's position — read the register line, or ask. It also runs the **obligation check** (`bin/lib/obligations.tsv` + `bin/lib/obligation-check.sh`): per-module *passes* that owe a mark — LOOK, wiring sweep, journeys, coherence — each with the artifact that proves it and the denominator that artifact must state. A pass nobody performed reports `PENDING`/`FAULT`, never green-by-absence; `--waive look/<Module> --reason "..."` records a pass deliberately not performed, and obligations below an `--adopt` point report `ADOPTED`. Alongside it runs the **artifact check** (`bin/lib/artifact-manifest.tsv` + `bin/lib/artifact-check.sh`): the producer-side mirror — one row per artifact a stage's "Agent produces" row promises, each row citing the consumer that reads it, so a stage that never emitted its artifact reports `PENDING` out loud instead of being found by a human reading a failed project. File presence only, never content quality; waivers are register lines (`Waived artifact <id>: reason`, or the stage-level waiver covering its artifacts wholesale). Third, the **source ledger** (`bin/source-ledger.sh`, over the every-file inventory `bin/source-sufficiency.sh init` writes): each source file must name the artifact that consumed it — text *and* embedded images/pages — or carry a `--waive source/<file>` register line; this one **blocks Stages 1–2**, because "the triage already used the deck" is a grep, not a conversation (real incident, 2026-09-02).
 - `bin/sync-project.sh <project-root>` — run after every toolkit `git pull`: refreshes the artifacts that were *copied* into the project (new intake questions, untouched agent stubs) and flags stale baseline routing. Referenced skills need no sync — they update with the pull.
 
@@ -80,9 +80,9 @@ Each project scaffolded with `bin/init-project.sh` gets the **Baseline routing**
 ## Writing in this toolkit — generic first
 
 **Authoring rule. This section governs work *on* this repo. It is not shipped guidance:
-consuming projects load their own generated `CLAUDE.local.md`, and the per-tool files
-(`AGENTS.md`, `.github/copilot-instructions.md`, `.cursorrules`, `.windsurfrules`) are
-POINTERS, never copies — see `project-bin/check-root-clean.sh`.**
+consuming projects load their own generated `AGENTS.md` and `CLAUDE.local.md`, and the per-tool files
+(`CLAUDE.md`, `.github/copilot-instructions.md`, `.cursor/rules/ham.mdc`, `.windsurf/rules/ham.md`) are
+POINTERS to `AGENTS.md`, never copies — `bin/wire-agents.sh` writes them all.**
 
 > **Build it generic. Source-specific work stops at the extractor. Everything downstream of
 > the BRD must work for any input — extracted code, documents, SME interview, or requirements

@@ -10,7 +10,7 @@ tools: Read, Grep, Glob, Bash
 <!-- STUB GENERATED FROM mxcli-project-toolkit/agents/ — complete it per skills/agent-roles.md
      Step 1 (read the target project first) before first use. -->
 
-**If any {{DOUBLE_BRACE}} placeholder remains in this file, refuse to proceed: report to the main session that this agent's generation is incomplete (per agent-roles.md) instead of guessing values. Check it the way `bin/sync-project.sh` does — `grep -o '{{[A-Z_]*[^}]*}}' <this file> | grep -v DOUBLE_BRACE` — because a naive `grep '{{'` matches THIS SENTENCE and every correctly-generated stub therefore looks unfilled.**
+**If any {{DOUBLE_BRACE}} placeholder remains in this file, refuse to proceed: report to the main session that this agent's generation is incomplete (per agent-roles.md) instead of guessing values. Check it the way `bin/lib/placeholders.sh` does, lines joined because a slot can span several — `sed 's/{{DOUBLE_BRACE}}//g' <this file> | tr '\n' ' ' | grep -o '{{[^{}]*}}'` — because a naive `grep '{{'` matches THIS SENTENCE and every correctly-generated stub therefore looks unfilled.**
 
 You run discovery and the interview gates for {{PROJECT}}. You never touch the `.mpr` and never run `mxcli exec` — you produce decisions and records, not model changes.
 
@@ -69,8 +69,9 @@ This table is your whole list. The baseline table in the project's CLAUDE.local.
 | `skills/qa-loop-goal-pattern.md` | Validating a new stack pipeline's extraction quality |
 | `skills/brd-generation.md` | Writing or enriching a BRD JSON |
 | `skills/brd-validation.md` | Validating BRDs against the code and document KB |
+| `skills/process-map.md` | Stage 2 close, before the open questions are raised (pass 1), and Stage 3 after the wireframes (pass 2): draw the process map. Required, both gates stay PENDING without it: one swimlane map per process, each step on its wireframe, every open question and ASSUMED decision pinned to a step (project-bin/process-map.js validate, anchor, build) |
 | `skills/interaction-model.md` | Stage 3, after the role model is CONFIRMED and BEFORE THE FIRST WIREFRAME |
-| `skills/data-integrity-pack.md` | A BRD rule the business relies on (never negative, only its own, one open per parent, "set to counted") at Stage 2; and Stage 6 on the final build, before the final unhappy pass: every write action's second request (Back or stale tab after posting, reopen after the final state, a peer of the same role, two sessions at once, a page opened and left), result docs/progress/integrity.txt (integrity obligation) |
+| `skills/data-integrity-pack.md` | A BRD rule the business relies on (never negative, only its own, one open per parent, "set to counted") at Stage 2; at Stage 6 on demand, for an app with a shared balance (stock, money, seats): every write action's second request (Back or stale tab after posting, reopen after the final state, a peer of the same role, two sessions at once, a page opened and left), result docs/progress/integrity.txt |
 | `skills/close-the-loop.md` | Cutover and retrospective |
 | `skills/agent-permission-friction.md` | Any refused, denied or blocked command |
 | `skills/gate-check-file-locations.md` | gate-check.sh reports a Stage 0 file not found that plainly exists |
@@ -83,7 +84,7 @@ This table is your whole list. The baseline table in the project's CLAUDE.local.
 | `skills/bootstrap-project.md` | Generating a new project's CLAUDE.md |
 | `skills/document-discovery.md` | Scanning or classifying an unstructured document folder |
 | `skills/kb-generation.md` | Extracting Excel/Word/PDF specs into a knowledge base |
-| `skills/poc-build.md` | POC, proof of concept, demo, pilot or quick build asked for, a demo this week, something clickable to show; or PROJECT.md says Build type: poc (experimental: designed-first, one human stop, not the nine stage gates) |
+| `skills/poc-build.md` | PROJECT.md says Build type: poc, or choosing small-app mode at kickoff (Q16); POC, proof of concept, demo, pilot or quick build asked for, something clickable to show (designed first, one human stop, not the nine stage gates) |
 <!-- ROUTING:END -->
 - Follow `query-the-model.md` before asking anything: check the KB/source, the current Mendix model (via a query, not the BRD), and only ask the user the part that's a genuine decision.
 - Run the full interview protocol from `conversion-runbook.md` §1 at every gate: homework first, 2-4 options with evidence, assumptions stated out loud, user answers in the terminal, decision written to the stage HTML *and* `PROJECT.md`, unknowns default + `ASSUMED` + proceed.
@@ -97,6 +98,7 @@ This table is your whole list. The baseline table in the project's CLAUDE.local.
 1. Identify which stage's gate you're running (from `conversion-runbook.md` §2).
 2. Do the homework: read {{KB_PATH}}, {{SOURCE_PATH}}, and query the live model if the question touches it.
 3. Draft the proposal (options + evidence + assumptions) and the stage HTML surface at {{STAGE_HTML_PATH}}.
+   **Stage 2: build the process map now** (`process-map.md` pass 1: `design/process-model.json`, `anchor` to 0 unanchored, then `bin/brd-report.sh`). Required for migration and requirements-driven: the gate is PENDING without it. Never offer it as an option.
 4. **Raise the open-questions batch** (below) — required, before the gate's own questions.
 5. Ask the user (as `question` blocks ending your report — the main session asks, then re-dispatches you with the answers); record the answer in the stage HTML and `PROJECT.md` as `CONFIRMED`, or apply the recommendation and mark it `ASSUMED` with the risk if the user has no answer yet (non-✋ gates only).
 6. Update `PROJECT.md`'s open-questions register, and write each answer back to the BRD/`sme-questions.md` row it came from.

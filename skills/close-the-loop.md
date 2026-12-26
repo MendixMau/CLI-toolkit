@@ -49,7 +49,7 @@ topics at once.
 | Feedback or a change the user asked for — typed, relayed from a stakeholder, or said over a screenshot | `PROJECT.md` → `## Change log`, before any edit (`change-intake.md`) | `gate-check.sh` counts the rows not yet applied or proven |
 | A decision a session learned — a pattern chosen and why, a disposition, an open question outside a gate, a slice requirement | `mxcli brain capture … -a @Module.Element`, then `promote` | Without the *why*, a future session could reasonably decide the opposite. Anchors into the model; `brain check` fails when they stop resolving, which `PROJECT.md` rows never do |
 | A lesson that transfers to another Mendix project | the shared toolkit's `skills/` | Still true with a different client, different module, different .mpr |
-| A confirmed, reproducible tool defect | `bug-logs/mxcli-bugs.md` | You could hand the repro to the tool's author |
+| A confirmed, reproducible tool defect | `docs/progress/FINDINGS.md` | You could hand the repro to the tool's author |
 | A P1/P2 finding from `module-review.md`, `process-coherence-pass.md`, `monkey-test.md`, or `wiring-sweep.md` | `docs/improvement-register.md` (`improvement-register.md`) | You need to know later whether this defect class recurred — a single pass's own report cannot answer that |
 | Re-shot screenshots for some pages of a module whose LOOK report already exists | that report, as an appended addendum: its own `VALID AT:` and `PROOF-OF-LOOK:` lines for the re-shot pages only (`module-review.md` stage 5) | Editing the original section's stamp makes its untouched pages' shots "older than VALID AT", and the obligation check FAULTs the whole report: restore the original stamp if you bumped it |
 | How the user wants me to work; project context not derivable from code | memory dir + one line in `MEMORY.md` | It's about the collaboration, not the codebase |
@@ -112,14 +112,36 @@ installed it.)
    only `check` does. Exit 1 means a promoted entry points at something the model no longer
    has: fix the anchor or `brain drop` the entry before anything is committed.
 6. **Overwrite `docs/progress/RESUME.md`** — see below. Done when `bin/gate-check.sh` prints
-   `Obligation resume PASS`; `PENDING` means the starter text is still there. Then **commit**, then
-   `bin/look-ledger.sh summary --write` if pages were built or looked at since the last
-   close (it writes the tracked `docs/progress/look-summary.tsv` the Stage 5 gate reads).
+   `Obligation resume PASS`; `PENDING` means the starter text is still there. Then **commit**.
 7. **`/clear`** — cheaper than `/compact` and leaves reviewable text. Safe only because
    steps 1–6 happened.
 
 Step 6 before step 7 is not optional: nothing blocks `/clear` any more (the compaction guard
 was cut with the hooks), so the commit in step 6 is the only thing that keeps the owed writes.
+
+---
+
+## The trace table (`docs/trace.md`), at hand-over
+
+One file per app, both build modes. Write it once, after the last judge round, from the spec, the tests and
+`git log`: whoever takes the app over sees where each requirement lives. It is not a build plan; do not keep it up
+during the build.
+
+| Requirement | Screens and microflows | Test step ids | Commit | Status |
+|---|---|---|---|---|
+| UC-04 Plan an inspection | `Inspection_Edit`, `ACT_Inspection_Plan` | T-10 | `1a2b3c4` | done |
+| UC-25 Export to CSV | `Inspection_Overview` | none | `5d6e7f8` | known limit: no date filter |
+| UC-31 Sign in through the company login | none | none | none | cut: stand-in chosen, `PROJECT.md` |
+
+- **Rows**: every requirement of the BRDs, or of the requirements list in small-app mode, cut ones too; in small-app mode
+  start from the build order of `docs/light-plan.md`. End with `N of N requirements`.
+- **Names** come from the model (`(names (documents 'Page 'M))`), not from memory. **Commit**: the last one that changed
+  the requirement's row scripts or screens (`git log --oneline -- scripts/<row>.scm`).
+- **Status** is `done`, `known limit: <what>` or `cut: <why, who decided>`. `done` needs a test step that passed in the
+  last run; no test is a `known limit`. This prevents a list copied from the plan that says done for a screen nobody built.
+
+**Read by**: whoever continues the app (`conversion-runbook.md` → Entry Modes, rules 1 and 4;
+`mendixcli-existing-app.md`) and the cutover (`checkpoints/checkpoint-cutover.md`).
 
 ---
 

@@ -1,0 +1,22 @@
+Checking your app for issues...
+Checking the version of the mpr file.
+The mpr file version is '11.17.0'.
+Loading the mpr file.
+The mpr file version is '11.17.0'.
+Checking app for errors, warnings...
+[warning] [CW0094] "Variable 'Unused' is never used." at Parameter 'Unused'
+[warning] [CW0094] "Variable 'OrderList' is never used." at Retrieve object(s) activity 'Retrieve list of SalesOrder from database'
+The app contains: 0 errors, 2 warnings, 0 information diagnostics.
+Found 5 recommendations to follow Best Practices.
+Best Practice MXP005 at Change object activity 'Change 'Order' (Number)' [Orders.ACT_SalesOrder_Touch][Orders] 
+Best Practice MXP004 at Change object activity 'Change 'Order' (Number)' [Orders.ACT_SalesOrder_Touch][Orders] 
+Best Practice MXS001 at Access of attribute 'Number' [DomainModel of Orders][Orders] 
+Best Practice MXS001 at Access rule of entity 'Orders.SalesOrder' [DomainModel of Orders][Orders] 
+Best Practice MXS001 at Access rule of entity 'Orders.SalesOrder' [DomainModel of Orders][Orders] 
+
+[Code]      [Count]  [Description]                             [% Auto Fixable]
+MXP004      1        A change activity in a loop of 'Orders.A  0%              
+MXP005      1        The activity in 'Orders.ACT_SalesOrder_T  0%              
+MXS001      3        The access rule gives user role 'User' a  0%              
+
+Total 5 recommendations, of which 0% are auto-fixable

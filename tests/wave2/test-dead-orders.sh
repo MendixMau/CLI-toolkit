@@ -18,8 +18,8 @@ for f in $(grep -oE '(bin|project-bin)/[A-Za-z0-9_.-]+\.(sh|js|py)|skills/[A-Za-
 done
 [ -z "$missing" ] && ok "every script and skill poc-build.md cites exists" || bad "poc-build.md cites missing:$missing"
 # The hand-over step runs the security check before it writes documents.
-grep -q '^9\. \*\*Hand-over\*\*.*Security check first.*(role-matrix .*(access-view .*build release' "$poc" \
-  && ok "hand-over starts with the security check" || bad "hand-over step does not start with the security check"
+grep -q '^9\. \*\*Hand-over\*\*.*[Tt]hen the security check, before the documents.*(role-matrix .*(access-view .*build release.*Then the documents' "$poc" \
+  && ok "hand-over runs the security check before the documents" || bad "hand-over step does not run the security check before the documents"
 
 brief="$(grep 'brief that drives the app' "$ROOT/skills/dispatching.md")"
 case "$brief" in
@@ -30,6 +30,16 @@ case "$brief" in
 esac
 head -8 "$ROOT/skills/review-checklists.md" | grep -q 'change-review' \
   && bad "review-checklists.md points to change-review.md, which does not exist" || ok "review-checklists.md has no change-review pointer"
+
+# The scan itself (#35): green on this repo; a cut path or a cut bare name is red, its upstream/ form is not.
+bash "$ROOT/bin/check-dead-links.sh" >/dev/null 2>&1 && ok "check-dead-links.sh: no missing file" || bad "check-dead-links.sh is red"
+T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
+sed -n '/upstream\/process\//p' "$ROOT/skills/conversion-runbook.md" > "$T/up.md"; sed 's|upstream/||g' "$T/up.md" > "$T/cut.md"
+echo 'read `existing-app-change.md`' > "$T/bare.md"
+[ -s "$T/up.md" ] && bash "$ROOT/bin/check-dead-links.sh" "$T/up.md" >/dev/null 2>&1 && ok "upstream/<path> passes" || bad "upstream/<path> passes"
+for f in cut bare; do
+  bash "$ROOT/bin/check-dead-links.sh" "$T/$f.md" >/dev/null 2>&1; [ $? = 1 ] && ok "$f citation is red" || bad "$f citation is red"
+done
 
 echo "pass=$PASS fail=$FAIL"
 [ "$FAIL" -eq 0 ]

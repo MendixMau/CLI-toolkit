@@ -44,7 +44,7 @@ A single **build plan document** per project (or per phase, for large projects),
 8. Navigation wire point for every page (Step 8), and the prototype route it is built against when a prototype exists
 9. **A CONFIRMED-decision reconciliation** — every decision marked `CONFIRMED` in `PROJECT.md` from Stages 0–3 mapped to a specific build-plan script, or an explicit `descoped` note with the reason. A confirmed decision with no build disposition is how scoped work silently vanishes (e.g. a CONFIRMED extra navigation profile, wireframe and all, that never got built). The Stage-6 `ba-agent` conformance cross-check re-verifies this against the actual build — but it belongs in the plan first.
 
-10. **A rendered `progress-report.html`** (`architecture/`) — self-contained progress report derived from the markdown: phases, rows, `done-` versus written scripts, built versus proven, stages P to 6, a Project pages folder tree linking every HTML page found on disk (scanned folders: `PAGE_DIRS` in `progress-report.py`), and, when a session log exists, time, tokens and tips. A row whose State disagrees with its scripts is flagged. The markdown stays the source of truth; never edit the page. Write it with `project-bin/build-plan-status.sh --html`; it refreshes after every row run (`bin/row.sh`) and full `gate-check.sh` run. PROJECT.md `Progress report: off | ask | auto` (default `ask`): at a stage gate or module close, `ask` offers once to open it (`--open`), `auto` opens it, `off` writes nothing. Its Tips column shows only actionable patterns, collapsed, calm severity; costs inherent to the toolkit or Mendix CLI (builds, required gates, waiting) are never shown. An older `build-plan.html` is left alone.
+10. **A rendered `progress-report.html`** (`architecture/`) — self-contained progress report derived from the markdown: phases, rows, `done-` versus written scripts, built versus proven, stages P to 6, a Project pages folder tree linking every HTML page found on disk (scanned folders: `PAGE_DIRS` in `progress-report.py`), and, when a session log exists, time, tokens and tips. A row whose State disagrees with its scripts is flagged. The markdown stays the source of truth; never edit the page. Write it with `python3 bin/progress-report.py <project>`; run it again after a row or a gate: nothing refreshes it by itself here. PROJECT.md `Progress report: off | ask | auto` (default `ask`): at a stage gate or module close, `ask` offers once to open it, `auto` opens it, `off` writes nothing. Its Tips column shows only actionable patterns, collapsed, calm severity; costs inherent to the toolkit or Mendix CLI (builds, required gates, waiting) are never shown. An older `build-plan.html` is left alone.
 
 Per-module detail that lives nowhere else (field validation, golden-path data effects, open questions, folder plan, build steps) goes into a **module brief** — one per module, written when that module's build starts — see `module-brief.md`. The build plan is the project-wide order and scope; the brief is the module-level input the `build-agent` reads. This becomes the checklist `iterative-build-loop.md` executes against.
 
@@ -345,9 +345,8 @@ Every row is one of five kinds, sharing one numbering and one dependency graph. 
 LOOK pass (`module-review.md` stage 4, as in the module-close row below). Whether the look
 happened is never read from this plan: it is recorded by the files a look leaves behind, and
 `gate-check.sh` counts those — the `look` obligation (a `ui-review-*.html` naming the module, with
-a denominator, `VALID AT` and a `PROOF-OF-LOOK` screenshot per page), the `fidelity` obligation (a
-`docs/PAGE-FIDELITY.tsv` row per page) and the look-ledger (each page a script built is owed until
-a screenshot newer than the build is seen). A `LOOK` row with its own State cell would be a second
+a denominator, `VALID AT` and a `PROOF-OF-LOOK` screenshot per page), and the `fidelity` obligation (a
+`docs/PAGE-FIDELITY.tsv` row per page). A `LOOK` row with its own State cell would be a second
 record of the same fact that a person can set by hand, so the plan could say "looked at" while the
 gate says nobody did. Write the row; read the answer from `gate-check.sh <project> 5`. (Decided
 for #68 / #188 item 6.)
@@ -359,20 +358,19 @@ harness. This is the *moment*; the shape is Step 1's column and the detail is TE
 > **RULE: every phase ends in at least one verification row. A phase of only `BUILD` rows is
 > malformed — reject it and add the row.**
 
-> **RULE: a mid-phase PROVE row does not close a module. The plan also carries three closing rows,
+> **RULE: a mid-phase PROVE row does not close a module. The plan also carries two kinds of closing row,
 > and a plan without them is not finished:**
 >
 > | Row | Kind | Step | Pass = |
 > |---|---|---|---|
 > | after each module's last phase | `HARNESS` | `bin/mendix-gate.sh build <Module>` (Mendix CLI fork; was verify-module.sh), then LOOK + CONFIRM per `module-review.md` | the module's summary has no FAULT, and the review states `N of N pages reviewed` |
-> | after every 2–3 closed modules | `HARNESS` | `process-coherence-pass.md` on that cluster | the cluster's cross-module journey chains |
 > | the plan's **last** row | `RUN` | `gate-check.sh <project> 5` | every Stage 5 obligation is discharged or waived with a reason: 0 PENDING |
 >
-> Denominator: N modules → N close rows, ⌈N/3⌉ or more coherence rows, and exactly one final gate row.
+> Denominator: N modules → N close rows and exactly one final gate row. A `process-coherence-pass.md` row is on demand.
 >
 > `gate-check.sh <project> 4` counts them. N is the modules under `architecture/modules/<Module>/`
 > plus any `## Module brief — <Module>` section; a close row is a step row naming
-> `bin/mendix-gate.sh build <Module>`; coherence rows are owed from two modules up; the last step row
+> `bin/mendix-gate.sh build <Module>`; the last step row
 > must be `gate-check.sh … 5`. A plan approved before this rule FAILs Stage 4 until the rows are
 > added — re-run the gate after any change to this skill, because an approved plan is not
 > reopened by anything else.
@@ -571,7 +569,7 @@ claims:
   /pages/0/buildComposition/rightPanel
 ```
 
-Three rules, all of them from `coverage-ledger.md` §"Expansion rules" — that skill is the authority
+Five rules, the first four from `coverage-ledger.md` §"Expansion rules" — that skill is the authority
 on the format and on how the pointers are checked; this step only makes writing them part of
 authoring a row:
 
@@ -579,6 +577,12 @@ authoring a row:
 - A wildcard **must carry a count**: `/a/b/* (N)`. An uncounted wildcard silently absorbs every
   requirement added to the BRD after the plan was written, which is the same failure again.
 - Claiming a container is not a claim. Leaves and counted wildcards only.
+- Each acceptance criterion gets its own line (`/useCases/0/acceptanceCriteria/2`, `/useCases/0/postconditions/0`), also under
+  a wildcard, and a test that names it; a wildcard alone FAILs Stage 5 once the module is built.
+- A criterion that says never, only, once, final or per user names its guard on that line: what stops the breach on the
+  server, built in this same row. `F002/useCases/3/acceptanceCriteria/1 (guard: Orders.ACT_Order_Submit refuses a second submit)`.
+  The word is only wording ("a field of only spaces")? `(guard: none, wording)`. Wrong: the page hides the button, and no guard is
+  named. The `acceptance` obligation lists the lines without one; a note, never a verdict.
 
 ### Accepted forms
 
@@ -635,9 +639,10 @@ against a built app, which is expensive, and the value is in the rows still to b
 If you edit an existing plan to **add** a row, that new row carries `claims`. The rows around it
 stay as they are; a plan may legitimately be half-claimed for the rest of its life.
 
-### Nothing blocks on this
+### Nothing blocks on this, except the acceptance criteria
 
-This step adds no gate, no exit code, and no script that refuses. It changes no existing check —
+Acceptance criteria not claimed one by one FAIL Stage 5 (`coverage-ledger.md`; `Acceptance claims:` and `Postcondition claims:` in PROJECT.md say who
+owes it, an `advisory` needs its reason; `sync-project.sh` writes `advisory` for a plan with no `claims:`). Beyond that, this step adds no gate, no exit code, and no script that refuses. It changes no existing check —
 `coverage-ledger.md`'s Stage 4 verdicts are exactly as they were. It is authoring guidance, and at
 most an advisory note in chat ("rows 7–9 are new and carry no claims — want me to add them?"). A
 surprising new blocker in a shared toolkit gets switched off, and then the guidance is gone too.
@@ -767,7 +772,7 @@ that row shows PENDING means reporting DONE on Stage 4.
 - **Writing a row now and its `claims` later.** "Later" is a gate, a ledger pass, or a review — by then the BRD has to be re-read to reconstruct what the author already knew. Measured: a 12-BRD plan with zero claims (Step 5b). This applies to rows being written now; an older plan without claims is accepted, not a defect.
 - **Deciding role mapping after security scripts are already applied.** Forces a rewrite of every grant.
 - **A plan whose only verification rows are mid-phase PROVE checks.** Every row goes green, and
-  no module is ever closed: `verify-module.sh`, the LOOK, the coherence pass and the Stage 5 gate
+  no module is ever closed: `verify-module.sh`, the LOOK and the Stage 5 gate
   run only when a row names them. Measured: 137 rows DONE and e2e at 62 pass, 0 fail, with the Stage 5 gate
   at 0 of 7 modules (Step 5, closing rows).
 - **Treating every CE error as equally investigatable.** Without a scope boundary, "is this stubbed on purpose" and "is this a design gap" look identical.

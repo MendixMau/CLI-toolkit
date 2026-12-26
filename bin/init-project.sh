@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# bin/init-project.sh <project-root> [--blank <AppName>] [--ignore-sources|--track-sources] [--no-toolchain]
+# bin/init-project.sh <project-root> [--blank <AppName>] [--ignore-sources|--track-sources] [--no-toolchain] [--repoint]
 #
 # Wires a project to THIS toolkit (the Mendix CLI fork, branch `ham`). Replaces the mxcli init: no `mxcli init`,
-# no wire-agents.sh, no .mxcli/. Writes:
+# no .mxcli/. Writes:
 #   intake.md, triage.md, PROJECT.md, docs/progress/RESUME.md   Stage P-0 scaffolds (same templates as upstream)
 #   CLAUDE.local.md            Wiring block + routing: runbook for P-4, Mendix CLI build loop for 5-7, baseline table
 #   .claude/agents/*.md        ba, architect (Stages P-4), build, gate, test (Sonnet), review (Opus), check (Haiku); placeholders filled
@@ -15,6 +15,10 @@
 #                              sync-project.sh installs from): mendix-serve.sh, mendix-gate.sh, row.sh, mcp-call.py, the
 #                              judge and demo-coverage instruments, the container mode (mendix-linux, mendix-container.sh) …
 #   tests/lib.js, scripts/, .gitignore lines
+#   AGENTS.md + one pointer and one MCP config per coding tool (bin/wire-agents.sh), and each tool's allow-list for the
+#                              project's bin/ scripts (bin/install-harness-permissions.sh, profile from PROJECT.md)
+# --repoint: this project was set up from another clone of the kit; rewrite that path to this one (bin/lib/repoint.sh).
+#   Without it, init only says that the project points elsewhere.
 # MxBuild (#34): on Linux, when the project has an app and the CLI has no MxBuild for its engine, `mendix toolchain
 #   download <version>` (~820 MB, 1.6 GB on disk, once per machine), said before it starts. Skipped with --no-toolchain,
 #   when MENDIX_TOOLCHAIN or MENDIX_STUDIO_PRO_ROOT is set, in container mode, and on macOS and Windows (Studio Pro builds
@@ -51,13 +55,14 @@ TOOLKIT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 . "$SCRIPT_DIR/lib/change-log.sh"
 
 usage() { sed -n '2,3p' "$0" | sed 's/^# //'; }
-PROJECT_DIR=""; BLANK=""; SOURCES_MODE="ignore"; TOOLCHAIN=1
+PROJECT_DIR=""; BLANK=""; SOURCES_MODE="ignore"; TOOLCHAIN=1; REPOINT=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --blank) BLANK="${2:?--blank needs an app name}"; shift ;;
     --ignore-sources) SOURCES_MODE="ignore" ;;
     --track-sources) SOURCES_MODE="track" ;;
     --no-toolchain) TOOLCHAIN=0 ;;
+    --repoint) REPOINT=1 ;;
     -h|--help) usage; exit 0 ;;
     -*) echo "Unknown option: $1" >&2; usage >&2; exit 1 ;;
     *) [ -z "$PROJECT_DIR" ] || { echo "Unexpected extra argument: $1" >&2; exit 1; }; PROJECT_DIR="$1" ;;
@@ -207,14 +212,18 @@ Unit tests default: no
 Gate mode: check
 Pipeline mode: balanced
 Must-haves: bound
+Acceptance claims: bound
+Postcondition claims: bound
 
+<!-- Acceptance claims / Postcondition claims: bound = every BRD acceptance criterion / postcondition owes its own exact
+     claim and a test that names it (skills/coverage-ledger.md, obligation row acceptance). sync-project.sh writes the same lines. -->
 <!-- Must-haves: bound = every module with pages owes docs/progress/must-haves/<Module>.md at module close
      (skills/must-haves.md, obligation row must-haves). Same line sync-project.sh writes on a first sync. -->
 
 <!-- Pipeline mode (intake Q15; no line = balanced): high-speed = per row the gate only;
      balanced = plus one LOOK at 1280 of a changed page and one run of the journeys that reach it;
-     high-quality = journeys + LOOK at 390 and 1280 on every page row. All three run the full journeys and the
-     polish loop at module close (skills/iterative-build-loop.md, Pipeline mode). -->
+     high-quality = journeys + LOOK at 390 and 1280 on every page row. All three run the full journeys and one
+     LOOK at module close (skills/iterative-build-loop.md, Pipeline mode). -->
 
 <!-- Gate mode: check = bin/mendix-gate.sh check (mendix app check, 0 errors) after every row and
      bin/mendix-gate.sh build (MxBuild, output outside the project) at module close, before a test start and at
@@ -277,7 +286,7 @@ $(mxtk_ritual_new "$TOOLKIT_ROOT")
    \`$TOOLKIT_ROOT/skills/mendixcli-app-rules.md\` (build rules + Stage 6 proofs),
    \`$TOOLKIT_ROOT/skills/mendixcli-idioms.md\` (forms agents guess wrong), and route every other skill with
    \`$TOOLKIT_ROOT/ROUTING-MENDIXCLI.md\`. A skill that still names mxcli/MDL/exec.sh/Studio Pro: keep its method,
-   use the translation there.
+   use the translation there. A path written \`upstream/<path>\` is not in this kit: read it on GitHub if you need it, never run it here.
 3. **Server skills**: \`(skill 'mendix)\` first through \`mcp__mendix__read\`, then the domain skill the row needs
    (\`mendix-domain-model\`, \`mendix-microflows\`, \`mendix-pages\`, \`mendix-security\`, ...). Never copy them into files.
 4. **Roles**: the lead (Opus, this session) keeps the critical path, merges, saves (\`(save!)\` alone or last),
@@ -285,7 +294,7 @@ $(mxtk_ritual_new "$TOOLKIT_ROOT")
    (\`.claude/agents/build-agent\`, \`test-agent\`, \`gate-agent\`) take side work; \`review-agent\` (Opus) does the LOOK.
 5. **After a page row**: run \`ui-loop.md\` at one viewport (1280px; 390px too on a module's first page row), run the
    journeys that reach the page once, write what you saw to \`design/ui-reviews/\`. Both 1280px and 390px on every
-   page, the full journey set and the polish loop run once at module review. That is \`Pipeline mode: balanced\`
+   page, and the full journey set, run once at module review. That is \`Pipeline mode: balanced\`
    (PROJECT.md; \`high-speed\` skips the per-page look and journeys, \`high-quality\` adds 390px and all reached
    journeys per page row).
 6. **Never**: force-push (\`git push --force\` / \`-f\`) or push to the default branch unless the project's own brief says
@@ -297,6 +306,13 @@ $(mxtk_ritual_new "$TOOLKIT_ROOT")
 EOF
   routing_claude_local_block "$TOOLKIT_ROOT"
 } | write_new "$PROJECT_DIR/CLAUDE.local.md" CLAUDE.local.md
+
+# Another clone's path in this project: before the agents and settings steps, so those add nothing twice.
+. "$SCRIPT_DIR/lib/repoint.sh"
+if _rp_old="$(mxtk_repoint_check "$PROJECT_DIR" "$TOOLKIT_ROOT")"; then
+  if [ "$REPOINT" = 1 ]; then require_py; mxtk_repoint_apply "$PROJECT_DIR" "$_rp_old" "$TOOLKIT_ROOT" | sed 's/^/init: /'
+  else say "NOTE: this project points at another toolkit clone ($_rp_old), not at $TOOLKIT_ROOT: its skills and hooks come from there. Re-run with --repoint to switch it to this one."; fi
+elif [ "$REPOINT" = 1 ]; then say "--repoint: nothing to do, CLAUDE.local.md names no other toolkit clone"; fi
 
 # ---------- 4. agents ----------
 fill() {
@@ -331,6 +347,7 @@ def load(p):
 p = os.path.join(root, ".claude", "settings.json"); s = load(p) if os.path.exists(p) else {}
 if s is None: print("init: skip .claude/settings.json (not valid JSON, left as is)")
 else:
+    was = json.dumps(s)
     s.setdefault("env", {}).setdefault("CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS", "0")
     deny = s.setdefault("permissions", {}).setdefault("deny", [])
     # A plain-push deny blocked every cloud session from delivering its outcome branch (#28): deny force-push only,
@@ -341,7 +358,8 @@ else:
               *[f"Edit(/{tk}/{d}/**)" for d in ("skills", "agents", "bin", "project-bin", "ham")],  # //abs = absolute path in Claude Code permission rules; Edit() covers every file-editing tool; Write() rules are warned about and never matched (Claude Code 2.1.327)
               "Edit(~/Mendix/mxcli-project-toolkit/**)"]:
         if d not in deny: deny.append(d)
-    json.dump(s, open(p, "w"), indent=2); print("init: .claude/settings.json (env + denies merged)")
+    deny[:] = dict.fromkeys(deny)   # --repoint can turn an old clone's rule into one that is already there
+    if json.dumps(s) != was: json.dump(s, open(p, "w"), indent=2); print("init: .claude/settings.json (env + denies merged)")
 # The entry init wrote before #30: nothing sets its variables before a cloud session starts, so it never connected there.
 OLD = {"type": "http", "url": "${MENDIX_MCP_URL}", "headers": {"Authorization": "Bearer ${MENDIX_MCP_TOKEN}"}}
 p = os.path.join(root, ".mcp.json"); m = load(p) if os.path.exists(p) else {}
@@ -391,7 +409,23 @@ done
 # .env (any local secret a person keeps there) never reaches git (upstream #893; same line sync-project.sh adds).
 # The demo password itself is DEMO_PW in the session environment only (mendixcli-build-loop.md, "Demo passwords").
 mxtk_gitignore_ensure "$gi" ".env" "# Local secrets — never committed" ".env" || true
+# Per-machine allow-list: it holds this machine's toolkit path.
+for l in .claude/settings.local.json .claude/.mxtk-permissions-added-local.json "*.bak-permissions-install" "*.bak-autoapprove-install" .mxtk/; do
+  mxtk_gitignore_ensure "$gi" "$l" "$l" || true
+done
 _h="$(mxtk_hooks_ensure "$PROJECT_DIR" || true)"; [ -z "$_h" ] || printf '%s\n' "$_h" | sed 's/^/init: /'
+
+# ---------- 6b. every coding tool, not only Claude Code ----------
+# After .mcp.json (the MCP configs are translated from it) and bin/ (the allow-lists name the scripts in it).
+# Allow-lists first: they are the consent wire-agents.sh looks for before it writes the Codex and Gemini CLI hooks.
+if _po="$("$SCRIPT_DIR/install-harness-permissions.sh" "$PROJECT_DIR" 2>&1)"; then
+  say "allow-lists for bin/ scripts: Claude Code, Codex, VS Code, Gemini CLI, OpenCode, Kilo Code ($(printf '%s\n' "$_po" | sed -n 's/^permission profile: /Claude Code profile /p'); undo: bin/install-harness-permissions.sh <project> --uninstall)"
+else
+  echo "init: WARNING: the allow-lists did not fully install. Re-run: $SCRIPT_DIR/install-harness-permissions.sh $PROJECT_DIR" >&2
+  printf '%s\n' "$_po" | tail -5 >&2
+fi
+"$SCRIPT_DIR/wire-agents.sh" "$PROJECT_DIR" | sed 's/^/init: /' \
+  || echo "init: WARNING: the wiring for other coding tools did not finish. Re-run: $SCRIPT_DIR/wire-agents.sh $PROJECT_DIR" >&2
 
 # ---------- 7. MxBuild for the app's engine (Linux) ----------
 # Last, so a slow or refused download leaves a complete project. The gate's first build failed without it (#34).
@@ -414,4 +448,5 @@ toolchain_ensure() {
   else echo "init: WARNING: the MxBuild download failed (exit $rc; 13 = proxy or network, 17 = no build for this platform). The project is complete, but bin/mendix-gate.sh build fails until this works: $MENDIX toolchain download $v" >&2; fi
 }
 toolchain_ensure
-say "done. Next: ${NEXT_PW}start Claude Code in $PROJECT_DIR and approve the project's mendix MCP server (it starts by itself on the first tool call; a session that is already running does not see it: use bin/mendix-serve.sh start, then bin/mcp-call.py read/apply)"
+say "good to know: the agent stops at a few decision points and waits for your answer; nothing is broken when it waits (look for \"⏸ Waiting for you\")"
+say "done. Next: ${NEXT_PW}open $PROJECT_DIR in your coding tool (AGENTS.md is the entry point for all of them) and approve the project's mendix MCP server if it asks (it starts by itself on the first tool call; a session that is already running does not see it: use bin/mendix-serve.sh start, then bin/mcp-call.py read/apply)"

@@ -13,6 +13,10 @@
 # interview-mode question in gate-check.sh, sync-project.sh and four places across tests/wave2/.
 # Renumber it and sync stops finding it, concludes it is missing, and appends a SECOND copy.
 # Add new questions at 1-8, or after 9; never renumber 9.
+# Q11 (exec approval) is retired: its script is cut. The number stays free, because kickoff.sh, sync-project.sh
+# and poc-build.md read Q12-Q16 by number; never reuse 11 (an older intake still holds the old question there).
+# Q16 KEEPS ITS HEADING ("... or POC?") although people now read "small-app mode" in its body: sync-project.sh compares
+# headings, so a new one reads as a missing question, and --repair-intake would append a second copy (Stage P FAIL).
 #
 # NO ANSWER MARKERS in the bodies. "_Not yet asked._" normalises (check_stage_P strips leading
 # [ \t>*_-]) to something matching no marker branch, so a fresh scaffold FAILS Stage P naming
@@ -41,6 +45,7 @@ question is asked in chat and the turn ends to wait for the answer; unknowns the
 back ("you decide") are recorded as ASSUMED in PROJECT.md rather than blocking Stage P.
 
 Question 16 (which kind of build) is asked FIRST, before Q1, at project birth; a project already past kickoff is not asked it.
+There is no question 11.
 
 **These are the questions only the human can answer.** Anything derivable — where the source
 sits, what documents exist, which Mendix version the .mpr targets, whether prior analysis is
@@ -48,19 +53,18 @@ present — is the agent's homework, brought back as "I found X, confirm?" rathe
 here. Do that homework FIRST: it is what turns each question below into a recommendation
 with evidence instead of a blank prompt.
 
-## 1. Entry mode: migration, requirements-driven, or change an existing app?
+## 1. Entry mode: migration or requirements-driven?
 
 _Not yet asked._ The agent proposes with evidence and the user confirms — never a silent
 inference (conversion-runbook.md "Entry Modes"; classification rules apply in order, first
-match wins: a live Mendix `.mpr` you are adding to or altering, not rebuilding → change an
-existing app (record it verbatim as `Change an existing app`; existing-app-change.md); else
-any legacy source → migration; else specs/BRDs/wireframes, or just an idea for a real app →
-requirements-driven, the conversation as the source; an idea for a demo is Q16's POC build.
-There is no greenfield mode: retired 2026-11-17, because every mode now designs and plans).
-Auditing or regression-testing an app nobody is changing is not a mode at all —
-that routes to existing-app-assurance.md and skips the pipeline. Getting this wrong skips
-whole stages: real misrouting, 2026-07-14; and until 2026-09-22 this question listed only
-three modes, so a session changing a live app had no option to pick.
+match wins: a live Mendix `.mpr` you are adding to or altering, not rebuilding →
+requirements-driven, scoped to the change: this fork has no separate mode for it, so tell the
+user, and read mendixcli-existing-app.md before opening the `.mpr`; else any legacy source →
+migration; else specs/BRDs/wireframes, or just an idea for a real app → requirements-driven,
+the conversation as the source; a small app or a demo is Q16's small-app mode. There is no greenfield
+mode: retired 2026-11-17, because every mode now designs and plans). Auditing an app nobody is
+changing is not a mode at all and skips the pipeline. Getting this wrong skips whole stages:
+real misrouting, 2026-07-14.
 
 ## 2. What is this project, and what is driving it?
 
@@ -129,10 +133,6 @@ scratch here" and nothing is waived, which is the right answer for most projects
 this from what happens to be on disk: a missing artifact and an artifact produced elsewhere look
 identical, and guessing wrong either nags forever or waives a stage that genuinely still matters.
 
-## 11. Exec approval: `auto` (default) or `ask`?
-
-_Not yet asked._ How to verify: ask the user; default is `auto`. The user switches it, never the agent on its own judgement. (The Mendix CLI form has no exec.sh wrapper; this answer only sets how often the agent asks before a model write.)
-
 ## 12. Claude Code permissions: `project` (default), `wrappers`, or `full`?
 
 _Not yet asked._ How to verify: ask the user; default is `project`. `wrappers` = only the
@@ -163,9 +163,9 @@ now. "No Marketplace modules expected" is a fine answer; it is revisited at the 
 ## 15. Pipeline mode: `high-speed`, `balanced` (default) or `high-quality`?
 
 _Not yet asked._ How to verify: ask the user; default is `balanced`. The trade-off, in plain words:
-- **high-speed**: fastest; pages are only polished at module close, so mid-module pages are roughest.
+- **high-speed**: fastest; pages are only looked at when the module closes, so mid-module pages are roughest.
 - **balanced**: each changed page gets one quick look and one run of the journeys that reach it;
-  less time per build row than checking every page after every change; pages are polished at
+  less time per build row than checking every page after every change; pages are reviewed at
   module close.
 - **high-quality**: checks every page after every change; slowest, maximum polish while building.
 Record it as `Pipeline mode:` in PROJECT.md (no line = balanced). The table is
@@ -174,9 +174,14 @@ Record it as `Pipeline mode:` in PROJECT.md (no line = balanced). The table is
 ## 16. Which kind of build — full (default) or POC?
 
 _Not yet asked._ Ask this FIRST, before Q1, at project birth only; the question is "Which kind of build?"
-- **Full build (Recommended)**: the staged pipeline with its gates; for anything that will be maintained or go live.
-- **POC build**: a demo-quality app fast: design first, one approval stop, a short must-have list; skips the stage
-  gates and the heavier checks, and hands over what a full build needs next. Proven on small apps only (`skills/poc-build.md`).
+Recommend one, by the first line that fits, and say why; the user chooses:
+- **Full build (normal mode)**: the staged pipeline with its gates. Recommend it for migration of existing code, when
+  stage sign-offs or an audit trail are required, or for several apps sharing a platform module.
+- **Small-app mode** (`poc`; called "POC build" before): design first, one approval stop, a short must-have list; skips
+  the stage gates and the heavier checks, but an independent judge still checks the app before hand-over; hands over what a full build needs next (`skills/poc-build.md`).
+  Recommend it for a new app from a spec or a conversation.
+
+What each produces and skips: `skills/conversion-runbook.md`, "Which build mode".
 
 Record it as `Build type: full | poc` in PROJECT.md, `CONFIRMED` (`ASSUMED` = full, only when the user said "you
 decide"; `Interview mode: auto` never picks `poc`). On `poc`: open `skills/poc-build.md` and follow it; the other

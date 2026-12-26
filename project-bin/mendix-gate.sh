@@ -11,7 +11,14 @@
 #          Exit 0 with a zip is not enough: a non-zero exit (0.9 says 9 for "MxBuild failed", its help says 64) or
 #          MxBuild's <out>.errors.json listing an error is FAIL. "Component Host failed to start" (MxBuild 11.18.0's
 #          web-extension host, seen on a first build) is retried once.
+#          Not a release and no --run: bin/warm-build.py first, a kept MxBuild that skips the ~30 s each new MxBuild
+#          idles. It can only PASS; whatever else it meets, this gate builds cold and that decides. MXTK_WARM_BUILD=0: off.
 #   all    check, then build.
+#   lint <Module>...  the CLI's warnings, notes and best-practice findings (MXP, MXS), which `check` counts but never shows.
+#          At module close. Advisory: prints the count per code, writes every finding to docs/progress/lint-<Module>.txt,
+#          exit 0 with findings, no GATE-LOG row (a newer row would make the Stage 6 proofs stale). Never with --gnu: 0.9.0-beta
+#          then drops the best-practice findings without a word. A module name the project does not hold is exit 2, because the
+#          CLI answers "no errors" for it, exit 0. Exit 1: an error-level finding. A CLI without --best-practice: SKIP.
 #   test [<Module>|<Module.TEST_x>]... [--configuration <name>]  the unit rung: `mendix app test <mpr> ... --json`
 #          (native testflows, Mendix 11.18+; builds and starts the app, ~55 s a call, so name a module, not each test).
 #          PASS only on exit 0 AND passed >= 1 with 0 failed/errors. No testflows ("No testflows found", exit 0) is
@@ -34,7 +41,8 @@
 #          compliant RUNTIME_ADMINUSER_PASSWORD), one PASS/FAIL line each: started and / answers 200 with every constant
 #          resolved; /debugger/ 404; no demo/seed constant true and no seed line in the log; the generated MxAdmin
 #          password signs in (200, positive control) and the model's dev one gets 401. Then it is stopped. No Java or no
-#          Python: "package start NOT RUN: <why>" and the gate result stands on the build alone. MXTK_PKG_WAIT (240) s.
+#          Python: "package start NOT RUN: <why>" and the gate result stands on the build alone; a package that does not
+#          unzip cleanly is a FAIL. MXTK_PKG_WAIT (240) s.
 #          MXTK_PKG_ENV=<file>: the production CONSTANTS_<MODULE>_<NAME>=value lines, as a deployment would set them.
 #
 # RELEASE STRIP. A build with --keep or --run (so `build release`) makes the package production-clean
@@ -183,15 +191,40 @@ if os.path.isdir(src):
         if new != files[rel]:
             with open(os.path.join(src, rel), 'w', encoding='utf-8', newline='') as fh: fh.write(new)
 elif zipfile.is_zipfile(src):
+    # Every entry the strip does not rewrite is copied as its compressed bytes. Inflating and deflating the whole
+    # package again (400 MB, nearly all of it the Mendix runtime) cost about 18 s of CPU on every kept build.
     tmp = src + '.tmp'; results = {}
-    with zipfile.ZipFile(src) as zin, zipfile.ZipFile(tmp, 'w', zipfile.ZIP_DEFLATED) as zout:
-        for info in zin.infolist():
-            data = zin.read(info.filename)
-            if target(info.filename):
-                text = data.decode('utf-8'); new, notes = strip(info.filename, text)
-                results[info.filename] = (new, notes); data = new.encode('utf-8')
-            elif info.filename.replace('\\', '/').startswith('etc/'): etc[info.filename] = data.decode('utf-8', 'replace')
-            zout.writestr(info, data)
+    with zipfile.ZipFile(src) as zin, open(src, 'rb') as raw, zipfile.ZipFile(tmp, 'w', zipfile.ZIP_DEFLATED) as zout:
+        infos = sorted(zin.infolist(), key=lambda i: i.header_offset)
+        ends = [i.header_offset for i in infos[1:]] + [zin.start_dir]  # up to the next entry: takes a data descriptor along
+        for info, end in zip(infos, ends):
+            start = info.header_offset; hit = target(info.filename)
+            if hit or info.filename.replace('\\', '/').startswith('etc/'):
+                data = zin.read(info.filename)
+                if hit:
+                    text = data.decode('utf-8'); new, notes = strip(info.filename, text)
+                    results[info.filename] = (new, notes); data = new.encode('utf-8')
+                else: etc[info.filename] = data.decode('utf-8', 'replace')
+                zout.writestr(info, data); continue
+            if not info.filename.isascii() and not info.flag_bits & 0x800:  # its name is re-encoded: the header must follow
+                zout.writestr(info, zin.read(info.filename)); continue
+            raw.seek(start); left = end - start; info.header_offset = zout.start_dir; zout.fp.seek(zout.start_dir)
+            while left:
+                buf = raw.read(min(left, 1 << 20))
+                if not buf: raise zipfile.BadZipFile('package ends inside ' + info.filename)
+                zout.fp.write(buf); left -= len(buf)
+            zout.start_dir = zout.fp.tell(); zout.filelist.append(info); zout.NameToInfo[info.filename] = info
+    # MxBuild flags every name as UTF-8 (bit 11), zipfile only the non-ASCII ones in the directory it writes: the copied
+    # headers follow the directory, else unzip exits 1. Then every entry is read once: a damaged one must fail here.
+    try:
+        with open(tmp, 'r+b') as fh, zipfile.ZipFile(fh) as z:
+            for i in z.infolist():
+                fh.seek(i.header_offset + 7); b = fh.read(1)[0]; w = b & ~8 | i.flag_bits >> 8 & 8
+                if w != b: fh.seek(i.header_offset + 7); fh.write(bytes([w]))
+            broken = z.testzip()
+    except Exception as e: broken = '%s: %s' % (type(e).__name__, e)
+    if broken:
+        os.remove(tmp); print('release strip FAIL: the package is damaged (%s); it is left as it was built' % broken); sys.exit(1)
     shutil.move(tmp, src)
 else:
     print('release strip FAIL: %s is neither a package zip nor an unzipped package dir' % src); sys.exit(1)
@@ -270,6 +303,31 @@ do_check() {
   echo "GATE check COULD NOT RUN (exit $rc):"; echo "$out" | tail -20; note check FAULT "$t"; return 2
 }
 
+do_lint() {  # the module names are in $tests
+  [ -n "$tests" ] || { echo "usage: $0 lint <Module>...  (your own modules, not the Marketplace ones)" >&2; return 2; }
+  for m in $tests; do  # the whole name: strings in the model end in NUL, so `Order` is not found in `Orders`
+    { cat "$mpr"; find "$(dirname "$mpr")/mprcontents" -type f -exec cat {} + 2>/dev/null; } | LC_ALL=C tr '\0' '\n' | LC_ALL=C grep -qxaF -- "$m" \
+      || { echo "GATE lint COULD NOT RUN: no module named $m in $(basename "$mpr") (the CLI would report it as clean)"; return 2; }
+  done
+  help=$("$MENDIX" ${MX_CHECK:-check} --help 2>&1); sec=""
+  case "$help" in *--best-practice*) ;; *) echo "lint: SKIP (this Mendix CLI has no --best-practice)"; return 0 ;; esac
+  case "$help" in *--enable-security-recommendations*) sec=--enable-security-recommendations ;; esac  # MXS001/MXS002 are off without it
+  names=$(echo $tests | tr ' ' ','); rep="$root/docs/progress/lint-$(echo $tests | tr ' ' '+').txt"
+  t0=$(date +%s); "$MENDIX" ${MX_CHECK:-check} "$mpr" -b -w --info $sec --fail-on error --module-names "$names" > "$rep" 2>&1; rc=$?; t=$(( $(date +%s) - t0 ))
+  [ $rc -le 1 ] || { echo "GATE lint COULD NOT RUN (exit $rc):"; tail -20 "$rep"; return 2; }
+  # an entity or variable can carry the name too: the CLI's own answer decides (mx lines, below, do not give it)
+  if grep -q 'the project has no module of that name' "$rep"; then echo "GATE lint COULD NOT RUN:"; grep 'the project has no module of that name' "$rep"; return 2; fi
+  # 0.9 and the 0.0.7 report end in "(only --module-names ...)"; 0.0.7 with MENDIX_OUTPUT=legacy writes mx's two lines
+  sum=$(grep -E -- "--module-names" "$rep" | tail -1 | sed 's/  (only.*//')
+  [ -n "$sum" ] || sum=$(grep -E '^(The app contains:|Found [0-9]+ recommendations)' "$rep" | tr -d '\r' | tr '\n' ' ')
+  [ -n "$sum" ] || { cat "$rep"; echo "GATE lint $names: SKIP the counts, no summary line this script reads (needs CLI 0.9+); the report is above and in ${rep#"$root"/}"; return $rc; }
+  echo "GATE lint $names: $sum (${t}s)"
+  LC_ALL=C sed -nE -e 's/^([^ -~]+ )?(error|warning|deprecation|info) +([A-Z]+[0-9]+).*/\2 \3/p' \
+    -e 's/^\[(error|warning|deprecation|info)[a-z]*\] \[([A-Z]+[0-9]+)\].*/\1 \2/p' -e 's/^Best Practice ([A-Z]+[0-9]+) at .*/info \1/p' "$rep" | sort | uniq -c | sort -rn
+  echo "every finding: ${rep#"$root"/}"
+  return $rc
+}
+
 # Windows (Git Bash): the package is started with its own bin/start.bat, so the pid is cmd.exe's and the runtime is a
 # native java.exe under it, which `kill` does not reach. taskkill /T takes the whole tree by its Windows pid.
 is_win() { case "$(uname -s 2>/dev/null)" in MINGW*|MSYS*|CYGWIN*) return 0 ;; esac; return 1; }
@@ -326,7 +384,7 @@ run_package() {
   esac
   command -v curl >/dev/null 2>&1 || { echo "package start NOT RUN: no curl"; return 3; }
   trap 'pkg_abort' EXIT; trap 'pkg_abort; trap - EXIT; exit 130' INT; trap 'pkg_abort; trap - EXIT; exit 143' TERM
-  mkdir -p "$d" && pkg_unzip "$1/app.zip" "$d" || { echo "package start NOT RUN: unzip failed"; trap - EXIT INT TERM; return 3; }
+  mkdir -p "$d" && pkg_unzip "$1/app.zip" "$d" || { echo "GATE package start FAIL: the built package does not unzip cleanly"; trap - EXIT INT TERM; return 1; }
   ports=$("$py" -c 'import socket
 ss=[socket.socket() for _ in range(2)]
 [s.bind(("127.0.0.1",0)) for s in ss]
@@ -408,7 +466,16 @@ do_build() {
   merge_marker build || return 1
   out_dir=$(mktemp -d "${TMPDIR:-/tmp}/mendix-gate.XXXXXX") || return 2
   case "$out_dir/" in "$root"/*|"$(dirname "$root")/") echo "mendix-gate: refusing an output dir in or next to the project" >&2; return 2 ;; esac
-  t0=$(date +%s); "$MENDIX" ${MX_BUILD:-create-portable-package} "$mpr" -o "$out_dir/app.zip" > "$out_dir/build.log" 2>&1; rc=$?
+  t0=$(date +%s); rc=3; how=
+  if [ "${MXTK_WARM_BUILD:-1}" != 0 ] && [ -f "$root/bin/warm-build.py" ] && [ "$(basename "$MENDIX")" != mendix-linux ]; then
+    case "$(uname -s)" in Linux|Darwin) if _py=$(find_py); then
+      if [ $run = 1 ]; then "$_py" "$root/bin/warm-build.py" stop "$mpr"  # a release package is built cold, with the memory free
+      else MENDIX="$MENDIX" "$_py" "$root/bin/warm-build.py" "$mpr" "$out_dir/app.zip" > "$out_dir/build.log" 2>&1; rc=$?
+        if [ $rc -eq 0 ]; then how=", kept MxBuild"; else sed -n 's/^warm-build: /mendix-gate: building cold: /p' "$out_dir/build.log" | cut -c1-400; fi
+      fi; fi ;;
+    esac
+  fi
+  [ $rc -eq 0 ] || { "$MENDIX" ${MX_BUILD:-create-portable-package} "$mpr" -o "$out_dir/app.zip" > "$out_dir/build.log" 2>&1; rc=$?; }
   if [ $rc -ne 0 ] && grep -q 'Component Host failed to start' "$out_dir/build.log"; then
     echo "mendix-gate: MxBuild's Component Host did not start (exit $rc); retrying once (first-build flake, MxBuild 11.18.0)"
     mv "$out_dir/build.log" "$out_dir/build-1.log"; rm -f "${out_dir:?}/app.zip" "${out_dir:?}"/*.errors.json
@@ -420,7 +487,7 @@ do_build() {
   ej=$(ls "$out_dir"/*.errors.json 2>/dev/null | head -1); nerr=0
   [ -n "$ej" ] && nerr=$(grep -cE '"severity"[[:space:]]*:[[:space:]]*"Error"' "$ej")
   if [ $rc -eq 0 ] && [ -s "$out_dir/app.zip" ] && [ "$nerr" -eq 0 ]; then
-    echo "GATE build PASS (${t}s)"; note build PASS "$t"
+    echo "GATE build PASS (${t}s$how)"; note build PASS "$t"
     prc=0
     if [ $keep = 1 ] || [ $run = 1 ]; then
       if [ $run = 1 ]; then release_strip "$out_dir/app.zip" "$out_dir/.dev-admin-pw"; else release_strip "$out_dir/app.zip"; fi
@@ -571,5 +638,6 @@ case "$what" in
   upgrade) do_upgrade ;;
   all) do_check || exit $?; do_build ;;
   layout) do_layout ;;
-  *) echo "usage: $0 check|build|all|layout [<row>] [--keep] [--run] [--domain-models] [--body] | test [<Module>|<Module.TEST_x>]... [--row <id>|--module <Module>] [--why <reason>] [--configuration <name>] | upgrade <version>" >&2; exit 2 ;;
+  lint) do_lint ;;
+  *) echo "usage: $0 check|build|all|layout [<row>] [--keep] [--run] [--domain-models] [--body] | test [<Module>|<Module.TEST_x>]... [--row <id>|--module <Module>] [--why <reason>] [--configuration <name>] | lint <Module>... | upgrade <version>" >&2; exit 2 ;;
 esac

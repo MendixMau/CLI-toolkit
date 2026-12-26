@@ -93,7 +93,7 @@ all scripts upfront. See `brd-to-build-plan.md` ("The build plan contains no scr
 > - Demo script — the narrated walk-through a human will give: beats, pages, fixtures on
 >   screen, what the audience must see happen *(recommended whenever the open question below
 >   names a demo — the build then front-loads what the demo needs)*
-> - Test plan (if not taken at the Stage-4 open) — per module: journeys to prove, fixtures,
+> - Test plan, `docs/progress/TEST-PLAN.md` (if not taken at the Stage-4 open) — per module: journeys to prove, fixtures,
 >   DB assertions, edge cases
 > - Acceptance criteria per module (if not taken at the Stage-4 open) — what "done" means
 >   beyond CE-error-free

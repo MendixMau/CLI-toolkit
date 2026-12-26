@@ -2269,7 +2269,7 @@ if [ -n "$PROJECT_DIR" ]; then
       note "skipped on the Mendix CLI route: init-project.sh writes .claude/settings.json (sync-project.sh refreshes it)"
     elif ! command -v claude >/dev/null 2>&1 && [ ! -d "$HOME/.claude" ] && [ -z "${MXTK_CLAUDE:-}" ]; then
       note "skipped — Claude Code is not installed on this machine. These checks cover Claude Code only;"
-      note "other agents start from AGENTS.md, which mxcli init writes. (MXTK_CLAUDE=1 runs them anyway.)"
+      note "other tools start from AGENTS.md, which bin/wire-agents.sh writes. (MXTK_CLAUDE=1 runs them anyway.)"
     else
     PERM_PROFILE="$("$TOOLKIT_ROOT/bin/permission-profile.sh" "$PROJECT_DIR" 2>/dev/null)"
     PERM_FROM="$("$TOOLKIT_ROOT/bin/permission-profile.sh" "$PROJECT_DIR" --explain 2>/dev/null | sed -n 's/^from: //p')"
@@ -2277,7 +2277,7 @@ if [ -n "$PROJECT_DIR" ]; then
     PSET="$PROJECT_DIR/.claude/settings.json"
     PLOCAL="$PROJECT_DIR/.claude/settings.local.json"
     PERM_GAP=""
-    grep -qF '"Bash(./bin/exec.sh *)"' "$PSET" 2>/dev/null || PERM_GAP="the safe-wrapper entries"  # #780 spelling
+    grep -qF '"Bash(./bin/mendix-gate.sh *)"' "$PSET" 2>/dev/null || PERM_GAP="the safe-wrapper entries"  # #780 spelling
     case "$PERM_PROFILE" in
       project|full) grep -qF '"Edit(/**)"' "$PSET" 2>/dev/null || PERM_GAP="${PERM_GAP:-the project-folder entries}" ;;
     esac
@@ -2288,30 +2288,14 @@ if [ -n "$PROJECT_DIR" ]; then
     else
       ok "settings files match the profile"
     fi
-    # The two hooks. Without the PostToolUse(Read) look-ledger hook seen.tsv is never written, so the
-    # ledger says "0 seen" for pages whose screenshots were opened (field: a lab project, 22 of 31).
-    HOOK_GAP=""
-    grep -qF 'bin/session-check.sh' "$PSET" 2>/dev/null || HOOK_GAP="session-check (SessionStart)"
-    grep -qF 'bin/look-ledger.sh seen' "$PSET" 2>/dev/null || HOOK_GAP="${HOOK_GAP:+$HOOK_GAP and }look-ledger seen (PostToolUse Read)"
-    # #446: the pre-2026-10-21 relative form records nothing from any cwd but the project root.
-    # Any look hook not in the root-resolving form. Each "command" string is split onto its own
-    # line first, so a single-line settings.json holding both forms is still caught (#502).
-    grep -F 'look-ledger.sh seen' "$PSET" 2>/dev/null | awk '{gsub(/"command"/, "\n\"command\""); print}' | grep -F 'look-ledger.sh seen' | grep -vqF 'CLAUDE_PROJECT_DIR' && HOOK_GAP="${HOOK_GAP:+$HOOK_GAP and }look-ledger seen run from the project root (a look hook that does not cd to \$CLAUDE_PROJECT_DIR first records nothing from any other cwd)"
-    # The installer rewrites only its own old form (`bash bin/look-ledger.sh seen || true`); a
-    # hand-written variant it leaves alone, so naming --hooks-only for it would be a dead end.
-    LOOK_CUSTOM=0
-    case "$HOOK_GAP" in *"project root"*)
-      grep -F 'look-ledger.sh seen' "$PSET" 2>/dev/null | awk '{gsub(/"command"/, "\n\"command\""); print}' \
-        | grep -F 'look-ledger.sh seen' | grep -vF 'CLAUDE_PROJECT_DIR' | grep -vqF '"bash bin/look-ledger.sh seen || true"' && LOOK_CUSTOM=1 ;;
-    esac
-    if [ -n "$HOOK_GAP" ] && [ -f "$PROJECT_DIR/.mxtk/no-hook-repair" ]; then
-      ok "hook gap ($HOOK_GAP) accepted: .mxtk/no-hook-repair is set"
-    elif [ -n "$HOOK_GAP" ]; then
-      warn "the project's .claude/settings.json has no hook for $HOOK_GAP, so the look ledger will read 0 seen however many screenshots were opened"
-      note "fix: $TOOLKIT_ROOT/bin/install-claude-permissions.sh $PROJECT_DIR --hooks-only   (or bin/sync-project.sh $PROJECT_DIR)"
-      [ "$LOOK_CUSTOM" = 1 ] && note "the look hook is a hand-written variant the installer will not rewrite: edit it by hand in .claude/settings.json to cd to \$CLAUDE_PROJECT_DIR first (the installed form is in bin/install-claude-permissions.sh, LOOK_HOOK)"
+    # The session hook. The look hook is no longer installed (bin/install-claude-permissions.sh header).
+    if grep -qF 'bin/session-check.sh' "$PSET" 2>/dev/null; then
+      ok "the session-check hook is in .claude/settings.json"
+    elif [ -f "$PROJECT_DIR/.mxtk/no-hook-repair" ]; then
+      ok "hook gap (session-check) accepted: .mxtk/no-hook-repair is set"
     else
-      ok "session-check and look-ledger hooks are in .claude/settings.json"
+      warn "the project's .claude/settings.json has no hook for session-check (SessionStart)"
+      note "fix: $TOOLKIT_ROOT/bin/install-claude-permissions.sh $PROJECT_DIR --hooks-only   (or bin/sync-project.sh $PROJECT_DIR)"
     fi
     for _pf in "$PSET" "$PLOCAL"; do
       if grep -qE '"defaultMode"[[:space:]]*:[[:space:]]*"(auto|bypassPermissions)"' "$_pf" 2>/dev/null; then

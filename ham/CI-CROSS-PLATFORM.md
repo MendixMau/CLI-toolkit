@@ -36,7 +36,7 @@ default. `DENO_NO_UPDATE_CHECK=1` is set as the kit's scripts set it: MxBuild 11
 ### The fixture subset
 
 `checks.yml` already runs the whole wave2 suite on Linux on every PR. Three OSes of it would cost about 15 minutes a
-leg for fixtures whose logic does not depend on the OS. `tests/xplat/fixture-subset.sh` runs the nine that drive
+leg for fixtures whose logic does not depend on the OS. `tests/xplat/fixture-subset.sh` runs the ten that drive
 OS-sensitive code: `test-fresh-clone-files` (init + sync on a fresh clone), `test-gate-merge-marker` (the Stage 5-7
 gate script), `test-package-start` (`build release` after the build: unzip, start, stop, clean up, with a stand-in
 package, so macOS runs that part too), `test-stage6-proof` (gate-check.sh's main path: register parsing, stat/date fallbacks, dashboard write),
@@ -56,6 +56,7 @@ words come from `mendix_cmds` (`project-bin/mendix-bin.sh`), as in the gate:
 | 2 | init | `MXTK_NO_GUIDE=1 bin/init-project.sh <scratch> --blank Smoke`: `mendix app create --target-version 11.18`, the blank-app fix (security, run settings), the project's `bin/` installed |
 | 3 | row | `scripts/smoke-01.scm` (a module, an entity with one attribute, an Atlas page) through `<scratch>/bin/row.sh apply`: `script check`, dry run, `script run` with `(save!)` last, the check gate. The page uses 0.9's `(create-page! 'Module '(page Module.Name (layout L) ...))` form; 0.0.7's 5-argument form is MML2003 on 0.9 |
 | 4 | check | `mendix app check <mpr> --gnu --fail-on error` says `0 errors`, then `bin/mendix-gate.sh check` says PASS |
+| 4b | secret | `bin/run-settings.scm` on a copy of the app with a credential-named and a private constant: it runs, names both under `secrets-left-empty`, and neither its output nor the setting it writes holds the secret |
 | 5 | release | `bin/mendix-gate.sh build release`: `GATE build PASS` and `GATE package start PASS` (the runtime started, `/` answered 200, every constant resolved, stopped) and the gate left no runtime or file behind. macOS without MxBuild: **NOT RUN**, with the reason, in the step, the result line and the job summary; never PASS |
 | 6 | stop | no package runtime left from this run; on CI the toolchain's Gradle daemon is stopped (MxBuild leaves one) |
 

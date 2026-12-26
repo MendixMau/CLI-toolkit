@@ -48,6 +48,12 @@ out="$(node "$R" "$WORK/cap.json" --out "$WORK/cap.html" 2>&1)"; rc=$?
 [ "$rc" = 1 ] && ok "J3 a seeded P1 makes it exit 1" || bad "J3 exit $rc"
 case "$out" in *"NOT DEMO-READY"*"$asp poor (capped from"*) ok "J3 $asp capped to poor" ;; *) bad "J3 no cap on $asp: $(printf '%s' "$out" | head -1)" ;; esac
 
+# J3b: the captured migration report said DEMO-READY over a security P2 (a read across users, shipped 2026-12-24).
+out="$(node "$R" "$FX/pvn-migration.judge.json" --out "$WORK/mig.html" 2>&1)"; rc=$?
+case "$rc:$out" in 1:*"NOT DEMO-READY"*"security fair (capped from good)"*) ok "J3b a security P2 is NOT DEMO-READY" ;; *) bad "J3b rc=$rc $(printf '%s' "$out" | head -1)" ;; esac
+out="$(node "$R" "$FX/pvn-complex.judge.json" --out "$WORK/cx.html" 2>&1)"; rc=$?
+case "$rc:$out" in 0:*"VERDICT: DEMO-READY"*) ok "J3b control: a security P3 stays DEMO-READY" ;; *) bad "J3b control rc=$rc $(printf '%s' "$out" | head -1)" ;; esac
+
 # J4: an aspect the judge left out is unmeasured and blocks the verdict.
 node -e 'const fs=require("fs");const j=JSON.parse(fs.readFileSync(process.argv[1],"utf8"));j.aspects=j.aspects.filter(a=>a.id!=="video");fs.writeFileSync(process.argv[2],JSON.stringify(j));' "$FX/sampleappa.judge.json" "$WORK/nov.json"
 out="$(node "$R" "$WORK/nov.json" --out "$WORK/nov.html" 2>&1)"; rc=$?
@@ -121,6 +127,12 @@ printf 'pre-judge: works 9 of 9, ui 20 of 20, testing 3 of 3, 0 P1, commit %s\n'
 vg add -A; vg commit -qm docs; is "V4 control: a passing line on the release commit, docs committed since, may record" "may record"
 echo changed > "$VP/app/App.mpr"; is "V4 app changed and not committed: refused" "the pre-judge line in docs/progress/STAGE6-CLOSE.md does not pass: the app was rebuilt since"
 vg commit -qam fix; is "V4 app rebuilt since the pre-judge: refused" "the pre-judge line in docs/progress/STAGE6-CLOSE.md does not pass: the app was rebuilt since"
+PJ="$(sed -n 's/^pre-judge:.*commit //p' "$VP/docs/progress/STAGE6-CLOSE.md")"; FIX="$(vg rev-parse --short HEAD)"
+printf 're-run: full %s, fix %s (local: a label), ran T-12, commit %s\n' "$PJ" "$FIX" "$FIX" >> "$VP/docs/progress/STAGE6-CLOSE.md"; is "V4 that fix on a re-run line: may record" "may record"
+cp "$VP/docs/progress/STAGE6-CLOSE.md" "$WORK/close.ok"   # the same line, but its full run is the fix itself: that fix is not after it
+sed "s/re-run: full $PJ,/re-run: full $FIX,/" "$WORK/close.ok" > "$VP/docs/progress/STAGE6-CLOSE.md"; is "V4 the full run's own commit listed as a fix: refused" "the pre-judge line in docs/progress/STAGE6-CLOSE.md does not pass: the app was rebuilt since"
+cp "$WORK/close.ok" "$VP/docs/progress/STAGE6-CLOSE.md"
+echo again > "$VP/app/App.mpr"; is "V4 a change after the re-run line: refused" "the pre-judge line in docs/progress/STAGE6-CLOSE.md does not pass: the app was rebuilt since"; vg commit -qam fix2
 rm "$VP/docs/progress/STAGE6-CLOSE.md"; cp "$FX/sampleappa.judge.json" "$VP/docs/judge/judge.json"
 vg add -A; vg commit -qm merged
 is "V4 an older judge's report (captured judge.json) merged into the build: refused" "no pre-judge line"

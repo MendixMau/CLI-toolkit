@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+# Usage: bash tests/wave2/test-journeys-signout.sh [toolkit-root]
+#
+# project-bin/journeys-lib.js (tests/lib.js): every exit path gives the licence seats back before the browser closes, with
+# one shared sign-out (skills/parallel-journeys.md). SIGINT and SIGTERM with idle sessions are J16-J17 of
+# test-parallel-journeys.sh; here are the paths that kept a seat, each first seen on a real 11.18 app
+# (fixtures/parallel-journeys/CAPTURE.md "Seats left by an exit path").
+# No app, no browser: the same playwright-stub.js. A sign-in takes its seat after STUB_LOGIN_MS, a sign-out frees it after
+# STUB_LOGOUT_MS, whatever the client does meanwhile. The proof in each case: the browser closed with 0 seats open, and
+# as many sign-outs as sign-ins sent.
+set -uo pipefail
+TK="${1:-$(cd "$(dirname "$0")/../.." && pwd)}"
+[ -f "$TK/project-bin/journeys-lib.js" ] || TK="$(cd "$(dirname "$0")/../.." && pwd)"
+FX="$(cd "$(dirname "$0")" && pwd)/fixtures/parallel-journeys"
+command -v node >/dev/null 2>&1 || { echo "SKIP: no node"; echo "SCORE: 0/0 nothing to test"; exit 0; }
+WORK="$(mktemp -d "${TMPDIR:-/tmp}/jsignout.XXXXXX")"; trap '[ -n "${KEEP:-}" ] || rm -rf "$WORK"' EXIT
+PASS=0; FAIL=0
+ok()  { PASS=$((PASS+1)); printf '  ok   %s\n' "$1"; }
+bad() { FAIL=$((FAIL+1)); printf '  FAIL %s\n' "$1"; [ -n "${2:-}" ] && printf '         got: %s\n' "$2" | head -12; }
+export PLAYWRIGHT_PATH="$FX/playwright-stub.js" DEMO_PW=fixture-only LOGIN_RETRY_MS=1 SEAT_WAIT_MS=300
+# run <name> <script> [VAR=value ...]: the script beside a fresh tests/lib.js; sets out, rc and the stub's log.
+run() {
+  local n="$1" js="$2"; shift 2
+  P="$WORK/$n"; mkdir -p "$P/tests"; cp "$TK/project-bin/journeys-lib.js" "$P/tests/lib.js"
+  printf '{ "admin": "demo_admin", "staff": "demo_staff" }\n' > "$P/tests/users.json"
+  printf '%s\n' "const L = require('./tests/lib.js'); const kill = (s, ms) => setTimeout(() => process.kill(process.pid, s), ms), wait = ms => new Promise(r => setTimeout(r, ms));" "$js" > "$P/run.js"
+  LOGF="$WORK/$n.log"; out="$(cd "$P" && env STUB_LOG="$LOGF" "$@" node run.js 2>&1)"; rc=$?
+}
+# clean <signed out>: that many sign-ins were sent, each signed out, and the browser closed on 0 seats.
+clean() {
+  [ "$(grep -c '"ev":"login-sent"' "$LOGF")" = "$1" ] && [ "$(grep -cE '"ev":"logout","user":"' "$LOGF")" = "$1" ] && grep -q '"ev":"browser-close","open":0' "$LOGF"
+}
+seen() { printf 'exit %s | %s | %s' "$rc" "$(printf '%s' "$out" | tail -3)" "$(cat "$LOGF")"; }
+
+# Node on Windows ends the process on process.kill(pid, 'SIGINT') without running the handler: no signal to test there.
+case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) SIG=0; echo "  SKIP S1-S5: Git Bash cannot send a POSIX signal to a native node.exe" ;; *) SIG=1 ;; esac
+if [ $SIG = 1 ]; then
+  echo "== S1-S5: a signal while a session is on its way in or out =="
+  run signin "(async () => { await L.start(); kill('SIGINT', 100); await L.login('admin').catch(() => {}); setInterval(() => {}, 1000); })();" STUB_LOGIN_MS=400
+  [ $rc = 130 ] && clean 1 && ok "S1 SIGINT after the login POST, before its answer: waits for it, then signs out (exit 130)" || bad "S1" "$(seen)"
+  run oldmode "(async () => { await L.start(); kill('SIGTERM', 100); await L.login('admin').catch(() => {}); setInterval(() => {}, 1000); })();" STUB_LOGIN_MS=400 JOURNEY_TABS=0
+  [ $rc = 143 ] && clean 1 && ok "S2 the same in the old mode (JOURNEY_TABS=0), SIGTERM (exit 143)" || bad "S2" "$(seen)"
+  run leaving "(async () => { await L.start(); const s = await L.login('rt-user'); kill('SIGTERM', 100); await L.logout(s); setInterval(() => {}, 1000); })();" STUB_LOGOUT_MS=400
+  [ $rc = 143 ] && clean 1 && ok "S3 SIGTERM while a journey's own sign-out runs: the browser waits for it, one sign-out sent" || bad "S3" "$(seen)"
+  run hup "(async () => { await L.start(); await L.login('admin'); kill('SIGHUP', 10); setInterval(() => {}, 1000); })();"
+  [ $rc = 129 ] && clean 1 && ok "S4 SIGHUP (the terminal closed) signs out (exit 129)" || bad "S4" "$(seen)"
+  run slow "(async () => { await L.start(); for (const u of ['admin', 'staff', 'rt-1', 'rt-2']) await L.login(u); kill('SIGINT', 10); kill('SIGTERM', 60); setInterval(() => {}, 1000); })();" STUB_LOGOUT_MS_demo_admin=60000 STUB_LOGOUT_MS_demo_staff=60000 CLOSE_TIMEOUT_MS=300
+  [ $rc = 130 ] && [ "$(grep -cE '"ev":"logout","user":"(rt-1|rt-2)"' "$LOGF")" = 2 ] && grep -q 'LOGOUT NOT CONFIRMED (session may be stranded): demo_admin' "$P"/tests/results-steps.jsonl \
+    && ok "S5 two sign-outs that hang are named and do not cost the other two theirs; a second signal changes nothing" || bad "S5" "$(seen)"
+fi
+
+echo "== S6-S9: a thrown error, process.exit() and a normal end =="
+run catchexit "(async () => { await L.start(); await L.login('admin'); throw new Error('boom'); })().catch(e => { console.error(e.message); process.exit(1); });"
+[ $rc = 1 ] && clean 1 && ok "S6 a throw whose catch calls process.exit(1) without stop(): signed out, exit 1" || bad "S6" "$(seen)"
+run uncaught "(async () => { await L.start(); await L.login('admin'); await L.login('rt-user'); setTimeout(() => { throw new Error('boom'); }, 10); })();"
+[ $rc = 1 ] && clean 2 && printf '%s' "$out" | grep -q 'Error: boom' && ok "S7 an uncaught error is printed, both sessions signed out, exit 1" || bad "S7" "$(seen)"
+run shared "(async () => { await L.start(); const s = await L.login('rt-user'); await L.login('admin'); const a = L.stop(), b = L.stop(); console.log('same', a === b); await Promise.all([a, b, L.logout(s)]); process.exit(0); })();" STUB_LOGOUT_MS=50
+[ $rc = 0 ] && clean 2 && printf '%s' "$out" | grep -q '^same true' && ok "S8 two stop() calls and a logout() share one sign-out per session; exit 0 at once after it" || bad "S8" "$(seen)"
+run plain "(async () => { await L.start(); try { const s = await L.login('admin'); await L.logout(s); } finally { await L.stop(); } })();"
+[ $rc = 0 ] && clean 1 && ! printf '%s' "$out" | grep -q 'before exit' && ok "S9 a normal end (stop() in a finally): signed out once, exit 0, no exit note" || bad "S9" "$(seen)"
+
+echo "== S10: sync names a tests/lib.js that can leave a seat =="
+S="$WORK/sync"; mkdir -p "$S/bin" "$S/tests"; cp "$TK/project-bin/mendix-serve.sh" "$S/bin/"; printf '# PROJECT.md\n' > "$S/PROJECT.md"
+printf '// a tests/lib.js with JOURNEY_TABS, from before the shared sign-out\n// INTEGRITY_CAPTURE\n' > "$S/tests/lib.js"
+w1=$(bash "$TK/bin/sync-project.sh" "$S" --dry-run 2>&1 | grep -c 'tests/lib.js can leave a licence seat held')
+cp "$TK/project-bin/journeys-lib.js" "$S/tests/lib.js"; w2=$(bash "$TK/bin/sync-project.sh" "$S" --dry-run 2>&1 | grep -c 'can leave a licence seat held')
+[ "$w1" = 1 ] && [ "$w2" = 0 ] && ok "S10 sync warns on a copy without it, not on a current one" || bad "S10 warned $w1 / $w2"
+
+echo "SCORE: $PASS/$((PASS+FAIL))"
+[ $FAIL = 0 ]

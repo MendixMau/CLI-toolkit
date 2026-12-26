@@ -1,0 +1,54 @@
+app check App.mpr  Mendix 11.18.0, MPR v2
+  MXS001 and MXS002, the security recommendations, are off, as in Studio Pro started without --enable-security-recommendations; --feature security-recommendations=on or mendix features set security-recommendations on turns them on.
+
+Storage issues (1):
+warning CW7665  Orders.ACT_SalesOrder_Complete: An element was stored without keys Studio Pro always writes, which breaks Studio Pro's merge. The Microflows$MicroflowCallAction stores no ResultVariableName; Studio Pro's merge refuses it while another revision stores them.
+                note: fix: Run (store-defaults! element) to write the missing default keys before saving so Studio Pro merges cleanly.
+
+Diagnostics (20):
+warning CW0094  Orders.ASU_DemoData_Create > Call microflow activity 'SUB_DemoLine_Create': Variable 'L5_1' is never used.
+                note: fix: For a microflow call, drop the result variable with (change-step! 'Module.Flow n '(call Module.Target ...)); for an unused parameter, remove it with (remove-element! parameter); for any other side-effect-free step, remove it with (remove-step! 'Module.Flow n).
+warning CW0094  Orders.ASU_DemoData_Create > Call microflow activity 'SUB_DemoLine_Create': Variable 'L6_1' is never used.
+                note: fix: For a microflow call, drop the result variable with (change-step! 'Module.Flow n '(call Module.Target ...)); for an unused parameter, remove it with (remove-element! parameter); for any other side-effect-free step, remove it with (remove-step! 'Module.Flow n).
+warning CW0094  Orders.ASU_DemoData_Create > Call microflow activity 'SUB_DemoLine_Create': Variable 'L2_3' is never used.
+                note: fix: For a microflow call, drop the result variable with (change-step! 'Module.Flow n '(call Module.Target ...)); for an unused parameter, remove it with (remove-element! parameter); for any other side-effect-free step, remove it with (remove-step! 'Module.Flow n).
+warning CW0094  Orders.ASU_DemoData_Create > Call microflow activity 'SUB_DemoLine_Create': Variable 'L3_1' is never used.
+                note: fix: For a microflow call, drop the result variable with (change-step! 'Module.Flow n '(call Module.Target ...)); for an unused parameter, remove it with (remove-element! parameter); for any other side-effect-free step, remove it with (remove-step! 'Module.Flow n).
+warning CW0094  Orders.ASU_DemoData_Create > Call microflow activity 'SUB_DemoUnitLine_Create': Variable 'L2_4' is never used.
+                note: fix: For a microflow call, drop the result variable with (change-step! 'Module.Flow n '(call Module.Target ...)); for an unused parameter, remove it with (remove-element! parameter); for any other side-effect-free step, remove it with (remove-step! 'Module.Flow n).
+warning CW0094  Orders.ASU_DemoData_Create > Call microflow activity 'SUB_DemoLine_Create': Variable 'L3_2' is never used.
+                note: fix: For a microflow call, drop the result variable with (change-step! 'Module.Flow n '(call Module.Target ...)); for an unused parameter, remove it with (remove-element! parameter); for any other side-effect-free step, remove it with (remove-step! 'Module.Flow n).
+warning CW0094  Orders.ASU_DemoData_Create > Call microflow activity 'SUB_DemoUnitLine_Create': Variable 'L4_2' is never used.
+                note: fix: For a microflow call, drop the result variable with (change-step! 'Module.Flow n '(call Module.Target ...)); for an unused parameter, remove it with (remove-element! parameter); for any other side-effect-free step, remove it with (remove-step! 'Module.Flow n).
+warning CW0094  Orders.ASU_DemoData_Create > Call microflow activity 'SUB_DemoUnitLine_Create': Variable 'L4_1' is never used.
+                note: fix: For a microflow call, drop the result variable with (change-step! 'Module.Flow n '(call Module.Target ...)); for an unused parameter, remove it with (remove-element! parameter); for any other side-effect-free step, remove it with (remove-step! 'Module.Flow n).
+warning CW8437  DomainModel of Orders > Entity 'Orders.OrderNumbering': The entity 'Orders.OrderNumbering' has no access rule, and the project checks security for everything, so no role can read it. Add an access rule for the roles that use it.
+                note: fix: Add an access rule with (grant! 'Orders.OrderNumbering '(Module.Role) 'read-only), and widen access per role as its pages need.
+warning CW8448  Orders.SUB_OrderNumber_Next > Retrieve object(s) activity 'Retrieve SalesOrder from database': The activity in 'Orders.SUB_OrderNumber_Next' retrieves from the database inside a loop, one query for each item. Retrieve once before the loop and look the objects up in the list, or retrieve over an association.
+                note: fix: (database-retrieves-in-loops 'MICROFLOW) lists the steps. Retrieve once before the loop with (insert-step! 'MICROFLOW before loop '(retrieve List Entity (where "..."))) and replace the step in the loop by '(find Var List ...).
+info    CI8526  Catalog.UnitOfMeasure: Enumeration 'Catalog.UnitOfMeasure' has no ENUM_ prefix. Add the prefix, for example ENUM_ShippingStatus.
+                note: fix: (rename! 'Catalog.UnitOfMeasure 'ENUM_name).
+info    CI8526  Orders.LineState: Enumeration 'Orders.LineState' has no ENUM_ prefix. Add the prefix, for example ENUM_ShippingStatus.
+                note: fix: (rename! 'Orders.LineState 'ENUM_name).
+info    CI8526  Orders.LineType: Enumeration 'Orders.LineType' has no ENUM_ prefix. Add the prefix, for example ENUM_ShippingStatus.
+                note: fix: (rename! 'Orders.LineType 'ENUM_name).
+info    CI8526  Orders.OrderState: Enumeration 'Orders.OrderState' has no ENUM_ prefix. Add the prefix, for example ENUM_ShippingStatus.
+                note: fix: (rename! 'Orders.OrderState 'ENUM_name).
+info    CI8526  Orders.DeliveryType: Enumeration 'Orders.DeliveryType' has no ENUM_ prefix. Add the prefix, for example ENUM_ShippingStatus.
+                note: fix: (rename! 'Orders.DeliveryType 'ENUM_name).
+info    CI8528  Orders.Delivery_Expected: Page 'Orders.Delivery_Expected' has no suffix that says what it is for. End its name with _Overview, _New, _Edit, _NewEdit, _View, _Select, _MultiSelect, _Tooltip or _Workflow.
+                note: fix: The suffix follows from the page: no parameter and a list widget gives _Overview, an object parameter with an editable data view gives _NewEdit or _Edit, a select page _Select.
+info    CI8528  Orders.Delivery_Unannounced: Page 'Orders.Delivery_Unannounced' has no suffix that says what it is for. End its name with _Overview, _New, _Edit, _NewEdit, _View, _Select, _MultiSelect, _Tooltip or _Workflow.
+                note: fix: The suffix follows from the page: no parameter and a list widget gives _Overview, an object parameter with an editable data view gives _NewEdit or _Edit, a select page _Select.
+info    CI8529  Orders.ACT_Delivery_Expected: Microflow 'Orders.ACT_Delivery_Expected' has 32 elements, more than the 25 that the reference guide advises. Move a logical part of it into a sub-microflow.
+info    CI8529  Orders.ASU_DemoData_Create: Microflow 'Orders.ASU_DemoData_Create' has 36 elements, more than the 25 that the reference guide advises. Move a logical part of it into a sub-microflow.
+info    CI8530  Orders.TST_TransportUnit_Line: Microflow 'Orders.TST_TransportUnit_Line' has 11 elements and 0 decisions but no annotation. Add one at the start that describes its purpose, parameters and return value.
+                note: fix: Add it with (add-annotation! 'Orders.TST_TransportUnit_Line "Purpose. Parameters. Returns.").
+
+Best Practice (3):
+info MXP006  Catalog.ACT_Item_New                   The microflow 'Catalog.ACT_Item_New' contains actions that can run directly in a browser or on a device. Convert the Microflow Call activity to a Nanoflow Call; this may shorten the time to load and display the page.
+info MXP006  Orders.ACT_OrderInput_New               The microflow 'Orders.ACT_OrderInput_New' contains actions that can run directly in a browser or on a device. Convert the Microflow Call activity to a Nanoflow Call; this may shorten the time to load and display the page.
+info MXP006  Orders.ACT_DeliveryInput_NewUnannounced  The microflow 'Orders.ACT_DeliveryInput_NewUnannounced' contains actions that can run directly in a browser or on a device. Convert the Microflow Call activity to a Nanoflow Call; this may shorten the time to load and display the page.
+
+11 warnings, 0 errors, 10 info diagnostics, 3 recommendations  (only --module-names Orders,Catalog)
+  8 CW0094, 5 CI8526, 2 CI8528, 2 CI8529, 1 CI8530, 3 more codes

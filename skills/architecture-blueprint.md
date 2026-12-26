@@ -310,7 +310,7 @@ The build-vs-buy-vs-workaround decision, one row per source capability. **This i
 
 - **Native, scriptable** — a normal row, nothing special.
 - **Native, hand-add** (event sub-process, interrupting boundary timer, text annotation) — a build-plan checklist row, not a gap. §11 owns the list.
-- **NOT SUPPORTED by Mendix** (event-based gateway, complex gateway, embedded/transaction/ad-hoc subprocess, terminate end event, multiple events, group artifact) — a **redesign**, and the row must name the redesign chosen. If the redesign changes what the business process *does* — and for an event-based gateway it does, because the usual substitute lets both branches run — it is a `PROJECT.md` decision to confirm with a human, never an architecture call (`interview-protocol.md`).
+- **NOT SUPPORTED by Mendix** (event-based gateway, complex gateway, embedded/transaction subprocess, ad-hoc subprocess before Mendix 11.18 (beta from there: `workflow-structure-rules.md` §4), terminate end event, multiple events, group artifact) — a **redesign**, and the row must name the redesign chosen. If the redesign changes what the business process *does* — and for an event-based gateway it does, because the usual substitute lets both branches run — it is a `PROJECT.md` decision to confirm with a human, never an architecture call (`interview-protocol.md`).
 
 Cost the **inclusive gateway (OR)** explicitly rather than letting it pass as one row: Mendix models it as a parallel split with a decision on every path, which is the two most defect-prone constructs at once (BUG-76 and BUG-121). And count the **pools** before anything else — one pool is one workflow, so a three-pool source is three workflows plus the messages between them. §13 has the rule; `workflow-structure-rules.md` §12 row 11 is the denominator that proves it was run.
 
@@ -337,7 +337,7 @@ how the same question ends up with two answers:
 | OI-1 | Unresolved BRD `openQuestions` | Decision needed | who decides, by when |
 | OI-2 | Cross-module associations | Scripted via mxcli (BUG-02 fixed v0.13.0) | which module's script creates each, scheduled in which build step |
 | OI-3 | Marketplace "Buy" decisions | Dependency | confirmed / deferred |
-| OI-4 | mxcli known bugs on this app's shape | Handoff | see `bug-logs/mxcli-bugs.md` |
+| OI-4 | Mendix CLI known traps on this app's shape | Handoff | see `skills/mendixcli-gotchas.md` |
 | OI-5 | Behavior changes vs. source | Faithful-rebuild risk | documented + signed off |
 
 **Number these rows `OI-n`, never a bare `1`, `2`, `3`.** `bin/gate-check.sh` reads the first
@@ -386,7 +386,7 @@ An integration between two Mendix apps (one publishes, the other consumes) also 
 
 The Stage-3 `✋` gate is reviewed by a person, and raw Mermaid in markdown is a poor review surface. Generate `architecture/blueprint.html` from the markdown so the architecture track arrives at the checkpoint the same way the design track does (`design-system.html`, `wireframes/*.html`) — one system, one look.
 
-- **Style:** copy the `:root` token block + base styles from the shared CSS shell (`toolkit-guide.html`; once `design/ds.css` exists, its tokens supersede — same rule as every stage surface).
+- **Style:** copy the `:root` token block + base styles from the shared CSS shell (the `:root` block in `bin/brd-report.sh`; once `design/ds.css` exists, its tokens supersede — same rule as every stage surface).
 - **Banner at the top:** `Generated from blueprint.md — do not edit; regenerate after changing the markdown.` Include the generation date.
 - **Content:** the layer + wiring diagrams, **the workflow diagram (Step 3b), agent-wiring diagram (Step 3c), and/or cross-persona journey diagrams + journey list (Step 3d) when each was produced** — omit a section entirely when its step didn't call for it, never render an empty placeholder (Step 3d's single-persona note, if that's what the markdown records, renders as that one line) — a module summary table (linking `modules/<Name>/definition.md`), the fit-gap table, and Step 5's dependency/open-issue rows from `PROJECT.md`. It renders what the markdown says; it introduces nothing new.
 - **Mermaid:** embed each diagram's source in `<pre class="mermaid">` with mermaid.js; if the review must work fully offline, pre-render to inline SVG (`npx @mermaid-js/mermaid-cli`) instead. Either way the markdown's Mermaid stays canonical.

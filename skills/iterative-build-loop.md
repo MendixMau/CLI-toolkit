@@ -29,12 +29,11 @@ A page with a stub banner and no data below it is a missing feature, not a stub.
 
 ### Marking a row DONE
 
-The `done-` signal is a TIMELOG row plus a `Step <n>` commit, written once the row has passed the **full** gate above. It is not a file rename.
+`bin/row-close.sh <row> <paths>` marks the plan row `built`, logs it and commits it, in one step and only after its gate is PASS. `built` is not done: done is the **full** gate above. It is not a file rename.
 
-- Commit the row's `scripts/<row>.scm`, the `Step <n>` message and the TIMELOG row together, so "done" and "committed" are atomic.
 - A script that only passed the dry run, or was only applied, without the happy-path and coverage check, is not done. `done` means the *feature* works, not that the write ran.
-- If a later row invalidates a done row, reopen it: new TIMELOG row, fix by a new script, same gate again.
-- The phase status in the progress tracker and the TIMELOG rows must agree; when every row of a phase is logged, that phase flips to done.
+- If a later row invalidates a done row, reopen it: State back to `partial`, fix by a new script, same gate, close it again.
+- When every row of a phase is closed, that phase flips to done.
 
 The reopen-the-editor step of the original loop (an external write never reaching a running editor) has no Mendix CLI equivalent: the apply works on the model the server holds and `(save!)` writes it, so there is nothing to reopen. Never end a turn with "restart the editor" as a note for the user.
 
@@ -52,7 +51,7 @@ BRDs (`analysis/knowledge-base/brd/*.brd.json` or the project's equivalent) are 
 **Do not trigger** for decisions a BRD never made a claim about (internal naming, layout choice, an enumeration's internal values).
 
 - Wireframes: `conversion-runbook.md` §3b "Wireframes" (same trigger, visible changes only).
-- User feedback mid-build ("also add X", a remark on a screenshot) starts one step earlier, in `change-intake.md`: a `## Change log` row before any edit, the BRD or wireframe is edited before the script, and the row script carries the CR id in its header comment and in the `Step <n>` commit message. This rule is that loop's BRD-sync step. The original `exec.sh --cr CR-NN` flag has no Mendix CLI equivalent: the header comment and commit message are the trace.
+- User feedback mid-build ("also add X", a remark on a screenshot) starts one step earlier, in `change-intake.md`: a `## Change log` row before any edit, the BRD or wireframe is edited before the script, and the row script carries the CR id in its header comment and in the commit message (`row-close.sh -m CR-NN`). This rule is that loop's BRD-sync step. The original `exec.sh --cr CR-NN` flag has no Mendix CLI equivalent: the header comment and commit message are the trace.
 - Mechanism: the lead names which BRD or wireframe files the decision touches when it logs the decision to `PROJECT.md`; if none, it says so ("no BRD touched, internal only"). A helper that reaches a decision reports it to the lead and never writes `PROJECT.md` itself.
 - Marker: tag the decision's Notes cell `[sync: <files> UNSYNCED]` while pending; `ba-agent` flips it to `[sync: <files> synced <YYYY-MM-DD>]`. `bin/gate-check.sh` blocks every stage gate while an `UNSYNCED` marker exists. `[sync: none]` records a conscious "nothing to sync".
 - Do not batch by a fixed count. The cost is the drift window, not the frequency; the sync is usually one purpose string or one status flip.
@@ -82,9 +81,9 @@ BRDs (`analysis/knowledge-base/brd/*.brd.json` or the project's equivalent) are 
 ## Safety nets (all replaced by the transaction model)
 
 - Snapshot and restore of the project files, and recovery from model-file corruption: No Mendix CLI equivalent. An `apply` is one transaction (all or nothing) and git is the history. Commit at the checkpoint the plan names; a failed row is fixed by a new script, never by restoring a copy. Do not make ad-hoc `.mpr` backup copies.
-- Pre-write guards (uncommitted-model, editor-lock, concurrent-writer): No Mendix CLI equivalent. One MCP server per project serves one client; `mendixcli-gotchas.md` ("Server and sessions") says what to do when two sessions meet.
+- Pre-write guards (uncommitted-model, editor-lock, concurrent-writer): No Mendix CLI equivalent. One MCP server per project; on 0.9 several clients work, each on its own branch (`mendixcli-gotchas.md`, "Server and sessions").
 - A gate that cannot run (missing JDK, MxBuild failure to start): stop and report, run `bin/doctor.sh`. Never mark a row done on an unverified gate.
-- Committing after a row: name the paths, never `git add -A`. Read `git status --short` first, then add the project files the row wrote (`scripts/<row>.scm`, the project directory the save wrote, `javasource/`, `javascriptsource/`, `theme/` when they exist). A commit that carries the script but not everything the save wrote is an inconsistent checkout.
+- Committing after a row: `bin/row-close.sh`, with the paths named, never `git add -A` (Claude Code refuses it: `bin/stage-guard.sh`). Read `git status --short` first, then name the project files the row wrote (`scripts/<row>.scm`, the project directory the save wrote, `javasource/`, `javascriptsource/`, `theme/` when they exist). A commit that carries the script but not everything the save wrote is an inconsistent checkout.
 
 ---
 
@@ -105,7 +104,7 @@ Repeat for each module. This is a list, not a code block. Gates are named, not n
 9.  **Gate: BUILD (mandatory, never skip):** merge the branch (`(merge-branch! 'h-<row> 'check)`, then `(merge-branch! 'h-<row>)`), `(save!)` alone or as the last form, then `bin/mendix-gate.sh check <row>` = `(build ok)` with 0 errors. Run `bin/mendix-gate.sh build <row>` (MxBuild) at the points `mendixcli-build-loop.md` "When MxBuild runs" names. The gate checks the saved model: **save, then check**, never the in-memory state. Read the verdict in `docs/progress/GATE-LOG.tsv`, not just an exit code.
     - A stale access-rule diagnostic after a merge (the analogue of the old security-hash error): fix it with `update-access-rules!` per `mendixcli-gotchas.md`, then gate again. It is not a conditional pass.
 10. **Access completeness check (mandatory before the happy path):** for every page and microflow built in this phase, verify that the module roles composed by each user role that needs it have access. Read `(security-view)`, `(role-matrix 'Module)` and `(access-view 'Module)`; grant with `(allow! 'M.Page 'M.Role)` (pages and microflows alike) (`mendixcli-idioms.md`). An element with no grants is a gap to fix before proceeding. The demo user is only the login vehicle; the check is on module roles. The build will not catch a missing grant; only the running app reveals it otherwise.
-11. Update the project progress tracker (TIMELOG row, build-plan status) right after Gate: BUILD passes, before the testing steps. A build that passed its gate is progress worth recording even if testing has not run; do not let tracker updates wait on a separate testing pass. The `done-` signal (above) waits for step 15.
+11. Close the row (`bin/row-close.sh`) right after Gate: BUILD passes, before the testing steps. A build that passed its gate is progress worth recording even if testing has not run; do not let it wait on a separate testing pass. Module done waits for step 15.
 12. Walk the happy path as a non-admin demo user:
     - The data-keeping start (`mendixcli-gotchas.md`) through apply (lead only), then `curl` one `dist/pages/<Module.Page>.js` for 200. The browser shows the old bundle until the app is rebuilt; a screenshot taken before this check shows stale state.
     - Log in as the demo user, not the administrator.
@@ -120,9 +119,8 @@ Repeat for each module. This is a list, not a code block. Gates are named, not n
     1. BUILD    already done (steps 1-9)
     2. GATE     already done (Gate: BUILD, 0 errors)
     3. PROVE    the mechanical rungs: journeys (UI, and the data rung read back as a second role),
-                positive control. No monkey pass per module: it runs once in the final unhappy pass.
-                wiring-sweep.md (every clickable element clicked and checked for an effect) runs
-                alongside, by hand. Deep form when an instrument is green and you cannot say what
+                positive control. On demand: wiring-sweep.md (every clickable element clicked and
+                checked for an effect). Deep form when an instrument is green and you cannot say what
                 would have made it red: journey-proof.md
     4. LOOK     THE INTELLIGENCE CHECK: every page this module added, not just the ones the
                 happy-path walk visited. Is it logical? Does it look right? Does it match our
@@ -142,12 +140,12 @@ Repeat for each module. This is a list, not a code block. Gates are named, not n
 
     Findings go to the punch-list; fixes are a separate approved pass.
 14. **Gate: COVERAGE, business-rule coverage checklist (mandatory, never skip):** `gate-agent` walks the confirmed checklist from the Pre-Module Checklist, every mandatory, read-only, conditional and validation item, against the built module, item by item. A module with 0 errors and a working happy path but an unchecked validation rule is **not done**. Document any gap as an explicit sub-task; do not mark the module done with open items.
-15. Mark the module done only if Gate: UI produced no open P1: write the `done-` signal (TIMELOG row plus `Step <n>` commit) and flip the module's rows in `build-plan.md` to `built`. `architecture/progress-report.html` refreshes after a full `gate-check.sh` run (mechanical, decides nothing). Per PROJECT.md `Progress report:` (`brd-to-build-plan.md` Step 10), `ask` offers it once here.
-16. **Every 2 to 3 modules, run `process-coherence-pass.md`** on the cluster just closed: a cross-module seam check (does the persona journey chain across these modules, not just within each). It is not per module and does not gate a single module, but do not defer it to Stage 6: a wiring defect planted in module 2 survives every later per-module review, since each only looks at its own module. Do not rely on memory for the "every N": count proven modules since the last pass yourself and record the pass in the TIMELOG. The pass leads with the model views (`(module-edges '(M ...))`, `(unused-documents 'M)`, `(review-view 'M)`), not hand-rolled reference queries. (The original cadence script and lint rule QUAL004 have no Mendix CLI equivalent.)
+15. Mark the module done only if Gate: UI produced no open P1: close its `HARNESS` verify row (`bin/row-close.sh <row> --note "<N of N pages, journeys>"`). `architecture/progress-report.html` refreshes after a full `gate-check.sh` run (mechanical, decides nothing). Per PROJECT.md `Progress report:` (`brd-to-build-plan.md` Step 10), `ask` offers it once here.
+16. **On demand: `process-coherence-pass.md`**, when the modules pass and the process across them does not chain, or a person asks whether it does. It leads with the model views (`(module-edges '(M ...))`, `(unused-documents 'M)`, `(review-view 'M)`), not hand-rolled reference queries.
 
 Everything from Gate: SYNTAX/MODEL onward is the phase gate; the writing steps without it mean a page may be built and still wrong. **The access check (step 10) and Gate: UI are the two checks the build is blind to**: a missing grant and a blank-rendering field both pass the build silently. Gate: COVERAGE runs in the same pass as Gate: BUILD, owned by `gate-agent`, not as a separate optional step.
 
-**Verification is scoped: once per gate, not once per script.** Gate: SYNTAX/MODEL and the per-row `check` are the only per-row checks; what else runs per row is the project's **Pipeline mode** (below). Journeys, the 390 + 1280 LOOK and the polish loop run **once at module close** (`module-review.md` stage 4), and `bin/gate-check.sh` runs once per gate round, not after every apply. What re-runs after a change, by whom, and when the full suite runs (per PROJECT.md `## Test strategy`, never batch close) is `testing-shape.md` §3; the module-close command and its denominator: `mendixcli-build-loop.md`, "Test cadence". Repeating a pass the artifacts already prove is the over-testing the toolkit measured: UI-only changes re-proven 5 to 10 times.
+**Verification is scoped: once per gate, not once per script.** Gate: SYNTAX/MODEL and the per-row `check` are the only per-row checks; what else runs per row is the project's **Pipeline mode** (below). Journeys and the 390 + 1280 LOOK run **once at module close** (`module-review.md` stage 4), and `bin/gate-check.sh` runs once per gate round, not after every apply. What re-runs after a change, by whom, and when the full suite runs (per PROJECT.md `## Test strategy`, never batch close) is `testing-shape.md` §3; the module-close command and its denominator, the smoke set after a fix, and the guard a never/only/once rule owes: `mendixcli-build-loop.md`, "Test cadence". Repeating a pass the artifacts already prove is the over-testing the toolkit measured: UI-only changes re-proven 5 to 10 times.
 
 **Pipeline mode:** PROJECT.md `Pipeline mode:`, asked at intake (Q15); no line = `balanced`. This table is the single source for the mxcli route; on the Mendix CLI route the table is in `mendixcli-build-loop.md` ("Pipeline mode"), and the fidelity percentages here and in `module-review.md` do not apply there: `page-fidelity.js` was cut, the LOOK is written; `testing-shape.md`, `ui-loop.md` and `module-review.md` point here.
 
@@ -155,10 +153,10 @@ Everything from Gate: SYNTAX/MODEL onward is the phase gate; the writing steps w
 |---|---|---|---|
 | Per row, visual | none (the check gate only) | one LOOK at 1280 of the changed page + one run of the journeys that reach it (about 1 min) | journeys of reached pages + LOOK at 390 and 1280 |
 | A module's first page row | as above | + a LOOK at 390 | as above (390 included) |
-| Module close | journeys + polish loop, 75% fidelity AND a written LOOK, max 3 rounds | same, 85%, max 3 rounds | same, 90%, max 5 rounds |
+| Module close | journeys + one written LOOK, its P1s fixed | same | same |
 | Module-close build | `bin/mendix-gate.sh build <Module>` once per module | same | same, and before every push to a shared remote |
 
-`UI polish: <N>% / <R> rounds` in PROJECT.md overrides the polish numbers of any mode. A `## Test strategy` row `Every change` that names a journeys scope still runs that column per row. Why balanced is the default (toolkit measurement): rows averaged 19 min (up to 41) under per-row journeys and dual-viewport LOOKs, and per-row LOOKs had 0 unique catches over 42 findings; of about 10 browser-only defects, about 7 are also caught by one journey plus a LOOK at module close. Only journeys found the functional defects (a save error, a blocking modal), hence one journey run per page row in balanced; the 390 LOOK on a module's first page row catches a phone-layout defect at that row instead of at close; and in every arm one polish round went to undoing a regression, hence 3 rounds. (The per-row unit-test column of the shared toolkit does not exist here: no Mendix CLI unit runner.)
+`UI polish: <N>% / <R> rounds` in PROJECT.md asks for polish rounds in any mode; without it there are none. A `## Test strategy` row `Every change` that names a journeys scope still runs that column per row. Why balanced is the default (toolkit measurement): rows averaged 19 min (up to 41) under per-row journeys and dual-viewport LOOKs, and per-row LOOKs had 0 unique catches over 42 findings; of about 10 browser-only defects, about 7 are also caught by one journey plus a LOOK at module close. Only journeys found the functional defects (a save error, a blocking modal), hence one journey run per page row in balanced; the 390 LOOK on a module's first page row catches a phone-layout defect at that row instead of at close; and in every arm one polish round went to undoing a regression, hence none by default. (The per-row unit-test column of the shared toolkit does not exist here: no Mendix CLI unit runner.)
 
 ### Trivial-change fast path (do not run the full loop on a mechanical row)
 
@@ -212,7 +210,7 @@ A referenced page or microflow that does not exist makes the dry run fail. Patte
 
 ### Stub architecture
 
-External integrations that are not built yet get a boolean constant gate, `CONST_STUB_<Integration> = true`. The stub branch holds hardcoded or DTO-bound values that make the UI look complete. A stub banner with nothing below it is invisible in demos: always render at least one data field beneath it. Mark each stub with the row that replaces it (`[STUB: row 44 replaces this section]`). After a constant change, `bin/mendix-constants.sh body` through apply, then `(save!)` alone.
+External integrations that are not built yet get a boolean constant gate, `CONST_STUB_<Integration> = true`. The stub branch holds hardcoded or DTO-bound values that make the UI look complete. A stub banner with nothing below it is invisible in demos: always render at least one data field beneath it. Mark each stub with the row that replaces it (`[STUB: row 44 replaces this section]`). After a constant change, `(save!)` alone; on 11.16 and 11.17 only, `bin/mendix-constants.sh body` through apply first.
 
 ### Superseding a page (repoint every caller, then retire the old one)
 

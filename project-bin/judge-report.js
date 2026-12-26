@@ -7,7 +7,7 @@
 //
 // The verdict is computed here, never taken from the judge: DEMO-READY = all six aspects (ui, architecture, works,
 // testing, video, security) graded at least good AND 0 P1 findings. A grade above its ceiling is capped and the
-// report says so: poor = any P1 in the aspect; fair = more than 3 P2, or a check NOT RUN (with or without a reason); good = at most
+// report says so: poor = any P1 in the aspect; fair = more than 3 P2, any P2 under security, or a check NOT RUN (with or without a reason); good = at most
 // 3 P2 and every check run; excellent = 0 P2. A missing aspect reads "unmeasured" and blocks the verdict, and so
 // does a missing packageSha256 (not judged on its own runtime). A FAIL check with no P1/P2 finding caps at fair.
 // Check results must be PASS, FAIL, NOT RUN[: reason] or N/A[: reason] (else exit 2).
@@ -80,7 +80,9 @@ function ceiling(aspect, findings) {
   // a FAIL with no P1/P2 finding behind it in the aspect is an ungraded failure: at most fair
   const bareFail = checks.some(c => isFail(c.result)) && !mine.some(f => f.severity === 'P1' || f.severity === 'P2');
   if (p1) return { grade: 'poor', why: `${p1} P1` };
-  if (p2 > 3 || unrun || bareFail) return { grade: 'fair', why: [p2 > 3 ? `${p2} P2` : '', unrun ? `${unrun} check(s) NOT RUN` : '', bareFail ? 'a FAIL check with no P1/P2 finding' : ''].filter(Boolean).join(', ') };
+  // a security P2 blocks, as in gate-check.sh stage6_judge_check: a build was released over a P2 read across users (2026-12-24)
+  const manyP2 = p2 > 3 || (aspect.id === 'security' && p2 > 0);
+  if (manyP2 || unrun || bareFail) return { grade: 'fair', why: [manyP2 ? `${p2} P2` : '', unrun ? `${unrun} check(s) NOT RUN` : '', bareFail ? 'a FAIL check with no P1/P2 finding' : ''].filter(Boolean).join(', ') };
   if (p2) return { grade: 'good', why: `${p2} P2` };
   return { grade: 'excellent', why: '' };
 }

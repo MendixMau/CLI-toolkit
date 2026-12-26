@@ -99,9 +99,12 @@ reviewers who did not write the app check it:
 | Legacy source code | Migration | P, 0 to 7 |
 | Specs, a slide deck, wireframes or an API contract | Requirements-driven | P, 0 to 6, then release |
 | Just an idea for a real app | Requirements-driven, with the conversation as the source | P, 0 to 6, then release |
-| An idea for a demo | `Build type: poc` | a shorter route ([`skills/poc-build.md`](skills/poc-build.md)) |
+| A new app without stage sign-offs, or a demo | Small-app mode (`Build type: poc`) | a shorter route ([`skills/poc-build.md`](skills/poc-build.md)) |
 
-The agent proposes the mode at kickoff, and you confirm it.
+The agent proposes the mode at kickoff, and you confirm it. Small-app mode is recommended for a new app from a spec or a
+conversation; normal mode for a migration, for stage sign-offs or an audit trail, or for several apps on one platform
+module. No answer means normal mode. What each produces and skips: "Which build mode" in
+[`skills/conversion-runbook.md`](skills/conversion-runbook.md).
 
 ## What you get
 
@@ -168,7 +171,16 @@ git clone https://github.com/MendixMau/ham-toolkit.git ~/Mendix/ham-toolkit
 cd ~/work/my-app && claude
 ```
 
-Then, in Claude Code, say where you start:
+The last line starts Claude Code. Any other coding tool works the same way: `AGENTS.md` in the project is the entry
+point for Codex, Copilot, Cursor, Gemini CLI, OpenCode, Kilo Code, Cline, Roo/Zoo Code, Windsurf and Aider, and init writes
+the Mendix MCP server into each tool's own config (not Windsurf, Aider or Cline: those use `bin/mcp-call.py`). What was
+run on a tool other than Claude Code, and what was not: [`docs/harness-field-run-2026-12.md`](docs/harness-field-run-2026-12.md).
+
+> **Warning: Cline has no list of refused commands.** Its command line approves every command by itself: in the field
+> run it ran all 6 commands that OpenCode and Kilo Code refused (force push, skipping the commit hooks, `pkill`). Start it
+> with `--auto-approve false` and read each command before you allow it.
+
+Then, in your coding tool, say where you start:
 
 > *Start the toolkit pipeline. The requirements are in `sources/`.*
 
@@ -196,7 +208,8 @@ log credits it.
   - a `CHANGELOG-HAM.md` line in the same commit.
 - **A CLI behaviour.** Re-run it on the pinned CLI and add it to [`skills/mendixcli-gotchas.md`](skills/mendixcli-gotchas.md)
   with the version it was verified on. If the CLI team should know, add it to `ham/VENDOR-ISSUES.md` with its
-  reproduce steps.
+  reproduce steps. Mendix's public tracker is <https://github.com/mendix/mendix-cli/issues>: search it first; a person
+  decides what to file there.
 - **No client data.** Name no client, partner or person, no codename, internal host or real path. The leak guard
   (`bin/check-no-client-data.sh`) runs on every commit and in CI.
 
@@ -290,8 +303,8 @@ recorded `ASSUMED`, and the run ends at a release candidate that a person confir
 | **2** Requirements | BRDs: use cases, entities, rules, open questions | the BRD validator, 0 errors |
 | **3** Architecture and design ✋ | Blueprint, fit-gap, design system, wireframes, prototype | design surfaces present |
 | **4** Build plan ✋ | Ordered rows, a brief per module, coverage ledgers | coverage ledger clean |
-| **5** Build | Per row: a Scheme script, `read` (dry run), `apply`, `mendix app check`. MxBuild after access-rule and XPath rows and at module close. Per module: journeys, wiring sweep, an independent LOOK against the wireframes | the obligations, each "N of M" |
-| **6** Test | Release package built and started, full journey suite, one final unhappy pass, final LOOK, then the **build judge** | `RELEASE CANDIDATE` line, then the judge's verdict |
+| **5** Build | Per row: a Scheme script, `read` (dry run), `apply`, `mendix app check`. MxBuild after access-rule and XPath rows and at module close. Per module: journeys, one independent LOOK against the wireframes | the obligations, each "N of M" |
+| **6** Test | Release package built and started, full journey suite once, final LOOK, then the **build judge** | `RELEASE CANDIDATE` line, then the judge's verdict |
 | **7** Cutover ✋ | Migration only: cutover plan and rehearsal | a person signs |
 
 ✋ is a hard gate: the agent asks, waits and records the answer, or under `auto` records an assumption for a
@@ -347,9 +360,9 @@ What the builds taught:
 | Build and run | `mendix app build`, `mendix app run`: no Studio Pro, no Docker | mxbuild + Docker runtime |
 | Model writes | Scheme through MCP `read`/`apply`, native workflows | MDL scripts, `exec.sh` snapshot and rollback |
 | Marketplace | **by hand** (no search or download) | `mxcli marketplace` |
-| Lint, unit tests | no lint; native testflows (`bin/mendix-gate.sh test`, 11.18+) | `mxcli lint`, `mxcli test` |
+| Lint, unit tests | `bin/mendix-gate.sh lint <Module>` (the CLI's warnings and best practices, at module close); native testflows (`bin/mendix-gate.sh test`, 11.18+) | `mxcli lint`, `mxcli test` |
 | Page-audit, trace and DB-assertion rungs | **none**: LOOK, UI read-back | yes |
-| Runtime DB | HSQLDB (`app run`); PostgreSQL via the package | Docker + PostgreSQL |
+| Runtime DB | HSQLDB by default; PostgreSQL through a run configuration or the package | Docker + PostgreSQL |
 
 Most of these numbers come from different apps and toolkit versions. The full page marks each one, cites its
 source and separates CLI speed from process speed: [docs/HAM-VS-MXCLI.md](docs/HAM-VS-MXCLI.md).
@@ -358,10 +371,10 @@ source and separates CLI speed from process speed: [docs/HAM-VS-MXCLI.md](docs/H
 
 - **A beta CLI.** The kit pins 0.9.0-beta; the field builds ran on 0.0.7-beta, and 0.9 has a field run on a copy of
   one app, not a field build (`ham/CLI-0.9-DIFF.md`). New apps use 11.18; the field builds ran on 11.17 and 11.12. 18
-  observations for the CLI team (16 still present on 0.0.7-beta, not yet re-run on 0.0.11) are in
-  [`ham/VENDOR-ISSUES.md`](ham/VENDOR-ISSUES.md). The ones that shape the build:
-  - `mendix app check` misses some MxBuild-only errors;
-  - a merge with a conflict passes `app check` (seen again on 0.0.11);
+  observations for the CLI team, re-run on 0.9.0-beta (4 fixed, 4 changed, 10 still present), are in
+  [`ham/VENDOR-ISSUES.md`](ham/VENDOR-ISSUES.md); Mendix's public tracker is <https://github.com/mendix/mendix-cli/issues>. The ones that shape the build:
+  - `mendix app check` misses some MxBuild-only errors (`System.owner` in an XPath, CE1050, Java);
+  - a merge with a conflict passes `app check` (still so on 0.9);
   - `module-import` with missing dependencies exits 0;
   - traces cap at the newest 50.
 - **An unattended run ends at a release candidate.** A person confirms the assumed decisions before a formal release.
@@ -369,14 +382,16 @@ source and separates CLI speed from process speed: [docs/HAM-VS-MXCLI.md](docs/H
   wireframe-match rule exist for this.
 - **Secrets reached git or a package in at least 4 builds** ([`ham/RELEASE-2026-12-15.md`](ham/RELEASE-2026-12-15.md)). Prevention is a gotcha, a pre-commit scrub and a release build that
   strips dev settings and dev passwords from the package; git itself has no hard gate yet.
-- **Marketplace modules are downloaded by hand.** There is no lint, no OTel trace rung, and no
+- **Marketplace modules are downloaded by hand**, or by script from the Marketplace API with your own access token; the CLI has no download. There is no custom lint rule set, no OTel trace rung, and no
   port of the design audit.
-- **`app run` is HSQLDB only.** The field builds ran on HSQLDB.
+- **PostgreSQL has a probe, not a field build.** On 0.9 `app run` and `(start-app!)` use PostgreSQL through a run
+  configuration ([`skills/mendixcli-gotchas.md`](skills/mendixcli-gotchas.md)); the field builds ran on HSQLDB. Data snapshots and `'fresh-data` do nothing on
+  PostgreSQL, though they report success.
 - **A startup flow that creates accounts from a placeholder constant fails the release package start** unless an
   `MXTK_PKG_ENV` file supplies the production constants: the package starts as production now.
 - **One app per project.** Several apps in one system work (build D), but the toolkit has no multi-app support on
   this route.
-- **The JDK follows the app version.** 11.16 and later (incl. 11.17, 11.18) need JDK 25 (CE6208 in Studio Pro without it); 11.12 apps need
+- **The JDK follows the app's own Java setting.** New 11.18 apps are set to 25 (CE6208 without it); 11.12 apps need
   JDK 21.
 - **Text from the upstream toolkit.** Many method skills still name mxcli commands. `ROUTING-MENDIXCLI.md` translates
   them; an untranslated command is not used.
@@ -477,7 +492,7 @@ routing blocks of `CLAUDE.local.md`. Company conventions stay in your own reposi
 | Arguing with a dispatching.md rule or one of its numbers: what each harness default cost, the helper prefix, the parallel-pages run, the LOOK helper start count, the lead's time spent polling helpers | `skills/dispatching-detail.md` |
 | Stage 0 sign-off when the inventory is at or under 1 module / 8 screens / 25 use cases, or the user says the app is small — declare the tier, then apply its per-stage caps and the three artifact waivers | `skills/small-project-tier.md` |
 | Deciding who answers a question — before putting any batch to the user. gap/conflict/choice/user-only is what keeps a gate batch at four questions instead of 127 | `bin/question-kinds.sh` |
-| Cutover and retrospective — promoting proven patterns back into the toolkit | `skills/close-the-loop.md` |
+| Cutover and retrospective — promoting proven patterns back into the toolkit; hand-over in either build mode: write the trace table docs/trace.md | `skills/close-the-loop.md` |
 | Any review pass that runs more than once — module-review, coherence, monkey, wiring-sweep: findings accumulate across runs, a per-run report cannot show a trend | `skills/improvement-register.md` |
 | Any question before asking the user or writing anything — query the model, then read the source, then ask the human, in that order | `skills/query-the-model.md` |
 | Before citing ANY behavioural claim about the harness, the Mendix runtime or a test tool as evidence, or counting tokens from transcripts — a claim not in the register may not be cited | `skills/measured-claims.md` |
@@ -525,7 +540,8 @@ routing blocks of `CLAUDE.local.md`. Company conventions stay in your own reposi
 | After every wireframe edit: assembles design/wireframes/*.html into design/prototype.html, one hash-routed page a stakeholder can click through instead of twenty separate files. Generated, never edited (design-artifacts.md Step 3). Before the Stage 3 sign-off question, review-agent LOOKs at its output at 390/360/320/1280 px (design-artifacts.md Step 3d, obligation prototype-look) | `project-bin/assemble-prototype.js` |
 | Before wireframes pass to the build loop, and with --brd before a BRD is signed off: dead #/route links, orphan screens, controls with no data-bind and no data-cut, BRD routes no screen has, screens no use case walks (design-artifacts.md Step 3c, brd-validation.md check 8) | `project-bin/check-prototype-links.js` |
 | Designing the brand and ONE ANNOTATED WIREFRAME PER SCREEN before building pages — the design system alone is half the deliverable | `skills/design-artifacts.md` |
-| At Stage 2 close (draft, before the questions are raised) and again after the wireframes (Stage 3 re-render), when a reviewer cannot tell where the open questions and ASSUMED decisions fit: one swimlane map per process, each step on its wireframe, every question pinned to a step (project-bin/process-map.js validate, anchor, build) | `skills/process-map.md` |
+| Stage 2 close, before the open questions are raised (pass 1), and Stage 3 after the wireframes (pass 2): draw the process map. Required, both gates stay PENDING without it: one swimlane map per process, each step on its wireframe, every open question and ASSUMED decision pinned to a step (project-bin/process-map.js validate, anchor, build) | `skills/process-map.md` |
+| Stage 3, after the screen inventory and BEFORE DRAWING A WIREFRAME — and whenever use cases are thin ("shows all records"), or which page type, primary action, empty/error state or screen list is undecided: gap questions, object-action-role trace, one brief per screen | `skills/screen-brief.md` |
 | Stage 3, after the role model is CONFIRMED and BEFORE THE FIRST WIREFRAME — and any time a page shows ONE object, a menu item or home page is added, or a data source retrieves the current/first record: role homes, inboxes, and per page how it is reached and which object it takes as parameter | `skills/interaction-model.md` |
 | A CSS/SCSS or style change that appears to have done nothing (a colour or class that won't show), a focus ring or outline that paints on every page landing or load, or an app still grey after a design port every instrument called green — the three ways a correct rule paints nothing (matches nothing / matches chrome / loses the cascade), the two reads that tell them apart, and the class that arrived in the stylesheet and is bound to no widget | `skills/learned-css-that-never-applied.md` |
 
@@ -541,7 +557,7 @@ routing blocks of `CLAUDE.local.md`. Company conventions stay in your own reposi
 | Installing or updating the Mendix CLI, or a script says "mendix CLI: NOT FOUND" | `ham/INSTALL-CLI.md` |
 | Opening an .mpr you did not just create, merging two copies of an app, moving a module between apps, or a project on another Mendix version — STOP rows for merge exit 2 / modeler-merge-marker, the one-way upgrade save and module import order | `skills/mendixcli-existing-app.md` |
 | At project birth (before the first build script) and any time a model needs a platform home: creating the Team Server app, adopting an existing GitHub-born model into it without rewriting history, or deploying; also when the Platform SDK returns 403, git rejects the PAT, a deploy cannot be triggered from a PAT, or the app turns out to be a Free App | `skills/platform-link.md` |
-| POC, proof of concept, demo, pilot or quick build asked for, a demo this week, something clickable to show; or PROJECT.md says Build type: poc (experimental: designed-first, one human stop, not the nine stage gates) | `skills/poc-build.md` |
+| PROJECT.md says Build type: poc, or choosing small-app mode at kickoff (Q16); POC, proof of concept, demo, pilot or quick build asked for, something clickable to show (designed first, one human stop, not the nine stage gates) | `skills/poc-build.md` |
 
 **Build · MDL — the language and tool reference**
 
@@ -580,14 +596,14 @@ routing blocks of `CLAUDE.local.md`. Company conventions stay in your own reposi
 | Standing up or extending the Playwright e2e harness | `skills/e2e-harness-base.md` |
 | Seed data, test data, demo data or fixtures are needed, or pages come up empty — BEFORE a journey run. Explore the data structure, choose rows by use case, scan for reset/delete actions, derive and measure, interview only the residue, never seed from inside the harness | `skills/fixture-seeding.md` |
 | Wording an unhappy case from a case class (required, length, duplicate, cancel, wrong state, backend down, concurrency, empty result, security posture), or a case that must prove something did NOT happen inside a time window | `skills/unhappy-path-reference.md` |
-| A BRD rule the business relies on (never negative, only its own, one open per parent, "set to counted") at Stage 2; and Stage 6 on the final build, before the final unhappy pass: every write action's second request (Back or stale tab after posting, reopen after the final state, a peer of the same role, two sessions at once, a page opened and left), result docs/progress/integrity.txt (integrity obligation) | `skills/data-integrity-pack.md` |
+| A BRD rule the business relies on (never negative, only its own, one open per parent, "set to counted") at Stage 2; at Stage 6 on demand, for an app with a shared balance (stock, money, seats): every write action's second request (Back or stale tab after posting, reopen after the final state, a peer of the same role, two sessions at once, a page opened and left), result docs/progress/integrity.txt | `skills/data-integrity-pack.md` |
 | A journey suite takes minutes, or you are about to run journeys in parallel or over several processes, or a sign-in says only "Sign in failed." (HTTP 560, trial cap 6 sessions), or a killed run left the app refusing sign-ins: lanes by declared touches, one session per user, session budget 5, seed snapshot, dev session timeout | `skills/parallel-journeys.md` |
-| Running the fuzz/crash net — once, as a case of the final unhappy pass (about 50 actions per role), never per module — and reading the result, which is NOT evidence the app works | `skills/monkey-test.md` |
+| On demand, before a public demo or a cutover: running the fuzz/crash net (about 50 actions per role) — and reading the result, which is NOT evidence the app works | `skills/monkey-test.md` |
 | Writing or reading docs/report.json — the append-only contract every instrument writes to and every renderer reads; open BEFORE building a new instrument or a second renderer | `skills/report-schema.md` |
-| Checking whether the whole journey hangs together rather than each piece — finds correctly-built components nothing reaches, which per-element conformance and UI tests both miss | `skills/process-coherence-pass.md` |
+| On demand: checking whether the whole journey hangs together rather than each piece — finds correctly-built components nothing reaches, which per-element conformance and UI tests both miss | `skills/process-coherence-pass.md` |
 | Turning an already-rigorous run into a narrated proof a stakeholder can trust without running anything | `skills/e2e-evidence-report.md` |
-| A build reached RELEASE CANDIDATE, Stage 6 or 7 closed, or someone asks to judge the build or whether it is demo-ready: start a FRESH judge-agent (never the builder) for the DEMO-READY verdict; the build is not done until it says so | `skills/build-judge.md` |
-| Every module before it is called done; buttons, links or actions that do nothing when clicked — does every clickable thing actually do something; run AFTER the happy-path journey is green, never before | `skills/wiring-sweep.md` |
+| A build reached RELEASE CANDIDATE, Stage 6 or 7 closed, small-app mode is about to hand over, or someone asks to judge the build or whether it is demo-ready: start a FRESH judge-agent (never the builder); in normal mode the build is not done until its verdict is DEMO-READY | `skills/build-judge.md` |
+| On demand: buttons, links or actions that do nothing when clicked, or a module with pages no journey opens — does every clickable thing actually do something; run AFTER the happy-path journey is green, never before | `skills/wiring-sweep.md` |
 | Closing any module with pages, any build type — empty states, friendly refusals, active nav on first landing, list caps, 1280 and 390, every region the design shows; the floor owed even when planning was skipped | `skills/must-haves.md` |
 | End of any build+test cycle that wrote docs/report.json — did the testing itself hold up, not just get filed; one level up from finding-disposition | `skills/test-result-audit.md` |
 | Any report from a test/review run is about to be published — no report ends without a disposition for every finding | `skills/finding-disposition.md` |
@@ -646,7 +662,7 @@ Then filter by Role(s). A helper dispatched with a role stub (ba, architect, mdl
 | Is the module done? Reviewing any module before calling it done — the ONE pass, the once-over: build, gate, prove, LOOK (is it logical, does it look right, does it match our design, over every page not just the tested ones), confirm with the denominator stated | `skills/module-review.md` | 5,6 | review, test (build: on demand) |
 | Before calling any module tested, or before re-running tests after a change — what testing a module means, which re-runs a change owes (UI-only vs logic lane), and the false-green register of confirmed ways a test reports green over a broken feature | `skills/testing-shape.md` | 5,6 | test, gate, review |
 | Stage 5 when writing TEST-PLAN rows (one journey per requirement, each with a named positive control), and Stage 6 for every module: prove the journey end to end as each actor; use whenever an instrument is green and you cannot say what would have made it red. Its result is a line in docs/progress/STAGE6-CLOSE.md (gate-check 6 needs it) | `skills/journey-proof.md` | 5,6 | lead, test, review |
-| LAST Stage 6 step, once, whole app on the release package before the judge: about 10 cases, one per failure class (wrong input, double submit, wrong role via the client API, stale tab, back after submit, forbidden URL, 390 px, delete scope, package Default.conf) plus a monkey run of about 50 actions per role, about 30 minutes; never per module. Every case cites a requirement or a house rule; its result is the final-unhappy line in docs/progress/STAGE6-CLOSE.md (gate-check 6 needs it) | `skills/unhappy-path-testing.md` | 6 | lead, test, review |
+| Stage 5 start, writing TEST-PLAN.md: one row per fault class (wrong input, double submit, wrong role or owner via /xas/, stale tab, two sessions on a rule marked concurrent, browser Back, empty database, bad input to a skip rule, forbidden URL, delete scope), once for the whole app, never per module; a separate pass on the release package is on demand. Every case cites a requirement or a house rule | `skills/unhappy-path-testing.md` | 6 | lead, test, review |
 | Stage 5, every time you create an entity or call a module security-ready: entity and grants land in the same apply, and ready means (role-matrix M) plus (access-view M) prove it, not a later security script | `skills/security-is-not-a-later-script.md` | 5 | lead, build, gate, review |
 | The first command of every session, and any time someone asks "where are we" or "what next" — one screen: stage, done/overdue, the ONE next action, from the instruments, never from memory | `bin/status.sh` | P,0,1,2,3,4,5,6,7 | every role |
 | Stage 5 start and every build row: the Mendix CLI loop (row script, read/apply, merge, save, gates, app start); claiming READY or done: close a module and Stage 6 with docs/progress/STAGE6-CLOSE.md, never a bare READY line (gate-check Stage 6 FAILs on it) | `skills/mendixcli-build-loop.md` | 5,6,7 | lead, build, gate, test, review |

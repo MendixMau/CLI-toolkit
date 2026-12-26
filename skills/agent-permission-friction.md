@@ -28,6 +28,11 @@ They render the same way and they are not the same thing.
 | Tell | the refusal points at permissions/settings, and the same command refused the same way every time | the refusal carries a **category label** — a bracketed name for the *kind* of thing it thinks you were doing |
 | Fix | change the command or the rule | change the **shape** of the command so it stops resembling the thing. You cannot allowlist it away |
 
+**A message that starts with `stage-guard:` is neither.** The project's own hook (`bin/stage-guard.sh`) stopped
+`git add -A`, `git commit -a` or a commit without paths. Do what the message says, once: `git commit -m "..." -- <paths>`.
+Never unstage, stash or commit the other files it names; the hook does not stop `git reset` or `git stash`, this rule does. A person can switch it off with a line in `PROJECT.md`, `Stage guard: off,
+<reason>`; an agent does not write that line on its own.
+
 **Get this wrong in the safe direction:** if you cannot tell, assume classifier and reshape the
 command. Reshaping is free; rule-editing when the rule was never the problem is the fifteen
 turns.
@@ -61,8 +66,8 @@ turns.
    **A model patch refused as destruction** is the toolkit's own case of this check. On
    2026-09-27 on a field project, Claude Code's auto-mode classifier refused
    `python3 patch.py Marketplace.mpr` as "Irreversible Local Destruction". The `.mpr` was
-   git-tracked and snapshotted. Reshape it to `./bin/exec.sh --patch patch.py`: the same
-   write, now with snapshot, mxbuild gate, restore and a BUILD-LOG row. It also matches an
+   git-tracked and snapshotted. Reshape it to a row script (`bin/row.sh`, MCP `apply`): the same
+   write, now one transaction with a gate and a log row; git is the way back. It also matches an
    allow rule the project already has, so the classifier no longer reviews it. The chain
    protects the model file and nothing else, so read what the script does outside the model
    before you run it. A project cannot widen the classifier any other way: Claude Code reads the classifier's trusted context (`autoMode`) only from the user's own

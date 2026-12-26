@@ -31,7 +31,7 @@ mxtk_format_hint() {
   case "$1" in
     intake) cat <<'EOF'
   Accepted shape — intake.md (Stage P): every '## N.' section carries ONE marker line, at the start of a line:
-      ## 1. Entry mode: migration, requirements-driven, or change an existing app?
+      ## 1. Entry mode: migration or requirements-driven?
       Answered (CONFIRMED): requirements-driven
       ## 7. Is an SME available — who, and at what cadence?
       Unverified — how to verify: ask the sponsor at the Stage 0 checkpoint
@@ -51,8 +51,7 @@ EOF
       | 4 | HARNESS | bin/verify-module.sh Rooms, then LOOK + CONFIRM (module-review.md) | 3 |
       | 5 | RUN | bin/gate-check.sh <project> 5 | 4 |
     Row ids are numbers (1, 01, 3a, 1.1), never R03. Kind is BRIEF, BUILD, PROVE, RUN or HARNESS. Owed: one
-    `verify-module.sh <Module>` row per module; one HARNESS/RUN row naming process-coherence-pass per 3 modules
-    once there are 2 or more (2-4 modules: 1, 5-7: 2, ...); the LAST numbered row is `gate-check.sh <project> 5`;
+    `verify-module.sh <Module>` row per module; the LAST numbered row is `gate-check.sh <project> 5`;
     every Depends-on number is a row of the plan. The first BRIEF row's module needs its brief:
     architecture/modules/<M>/module-brief.md, architecture/modules/<M>-brief.md, or '## Module brief — <M>' in the plan.
     Then a Decisions row in PROJECT.md: | 4 | Build plan approved | CONFIRMED | ... |

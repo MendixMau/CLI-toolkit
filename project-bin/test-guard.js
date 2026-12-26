@@ -66,8 +66,9 @@ function fingerprint(root, apps, extra) {
 }
 const alive = pid => { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } };
 // Returns the pid that holds the lock, or 0 when it is ours now (or cannot be made: a lock never stops a first test).
-function takeLock(pid) {
-  const f = lockFile();
+// file: another lock than the guard's own (bin/journeys-run.js keeps one per project and app address, guard on or off).
+function takeLock(pid, file) {
+  const f = file || lockFile();
   for (let i = 0; i < 2; i++) {
     try { fs.writeFileSync(f, String(pid), { flag: 'wx' }); return 0; } catch (e) { if (e.code !== 'EEXIST') return 0; }
     const holder = Number(read(f));
@@ -77,7 +78,7 @@ function takeLock(pid) {
   }
   return 0;
 }
-const freeLock = pid => { try { if (Number(read(lockFile())) === pid) fs.unlinkSync(lockFile()); } catch (e) { /* gone */ } };
+const freeLock = (pid, file) => { const f = file || lockFile(); try { if (Number(read(f)) === pid) fs.unlinkSync(f); } catch (e) { /* gone */ } };
 
 // o: { root, runner: 'journey'|'testflow', names: [], full: bool (a whole module close), row, module, why, apps, files, pid }
 // -> { ok, lines: [messages], run: state for end(), null = not guarded }
@@ -156,4 +157,4 @@ function main(argv) {
   return 2;
 }
 if (require.main === module) process.exitCode = main(process.argv.slice(2));
-module.exports = { begin, end, fingerprint, settings, used };
+module.exports = { begin, end, fingerprint, settings, used, takeLock, freeLock };

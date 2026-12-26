@@ -1,7 +1,7 @@
 # Skill: build-judge — judge the finished app the way a demanding product owner would
 
 **Applies to:** any project on the Mendix CLI route, after the release build (Stage 6 `RELEASE CANDIDATE`, or
-Stage 7 package start PASS). **Run by:** `agents/judge-agent.md`, a fresh agent that did not build the app.
+Stage 7 package start PASS), and small-app mode before its hand-over (`poc-build.md` step 9). **Run by:** `agents/judge-agent.md`, a fresh agent that did not build the app.
 **Purpose:** one verdict a product owner can trust: **DEMO-READY** or **NOT DEMO-READY**, per aspect, with evidence
 this judge produced itself.
 
@@ -43,7 +43,7 @@ green. Every one of those was graded by the agent that built it.
 
 | Severity | Meaning | Examples |
 |---|---|---|
-| **P1** | Blocks the demo: a person in the room sees it fail, or a control the business needs is missing | process cannot finish; a role cannot complete its task on a page (bare, broken or missing); a role's main task page bare or stock where its wireframe designs a layout; stock sign-in; key page empty on demo data (`works`); a role writes a field it must not; four-eyes or another BRD control not enforced; anonymous access to data or a published API; secret in the repo; demo users or demo mode live in the release package; TEST-PLAN id failing or never run |
+| **P1** | Blocks the demo: a person in the room sees it fail, or a control the business needs is missing | process cannot finish; a role cannot complete its task on a page (bare, broken or missing); a role's main task page bare or stock where its wireframe designs a layout; stock sign-in; key page empty on demo data (`works`); a role writes a field it must not; a role reads data the BRD or its own screens deny it, also when only a record id or file address gets there; four-eyes or another BRD control not enforced; anonymous access to data or a published API; secret in the repo; demo users or demo mode live in the release package; TEST-PLAN id failing or never run |
 | **P2** | A visible defect the audience notices | craft-checklist miss; a wireframe divergence not CONFIRMED in the register that makes a task harder; any other page bare or stock where its wireframe designs a layout; missing index on a filtered attribute; commit in a loop; parity gap with no waiver |
 | **P3** | Polish | wording, 4 px misalignment, an icon; a wireframe divergence a person CONFIRMED, with a reason, in the register |
 
@@ -62,8 +62,8 @@ decision and cite it. An undecided conflict is graded by this rubric and named a
 | Grade | Ceiling rule |
 |---|---|
 | poor | any P1 in the aspect |
-| fair | 0 P1, but more than 3 P2, or a required check `NOT RUN` |
-| good | 0 P1, at most 3 P2, every required check run |
+| fair | 0 P1, but more than 3 P2, any P2 under `security`, or a required check `NOT RUN` |
+| good | 0 P1, at most 3 P2 (none under `security`), every required check run |
 | excellent | 0 P1, 0 P2, every check run |
 
 **Verdict (owner's bar): DEMO-READY = all six aspects at least good AND 0 P1.** Anything else is
@@ -80,23 +80,62 @@ rubric the project was given, with the BRDs and the spec. A line on which they d
 `PROJECT.md`, asked like any other. End with the line `Rubric vs spec: 6 of 6 aspects compared, <k> conflicts` in `PROJECT.md`.
 Failure: the spec named the identity provider's own sign-in page, UI check 3 calls a stock page P1, and nobody saw it.
 
-**After the final unhappy pass**, agents that did not build the app (test-agent, review-agent) do this, in this order:
+**After the full test run and the final LOOK**, agents that did not build the app (test-agent, review-agent) do this, in this order:
 1. Start the release package with the command the README documents, on an **empty** database.
-2. Before any test: `node bin/demo-coverage.js --started <run-dir of judge-app.sh, or the ISO time of the start>`. 0 lists
-   empty without a reason in `tests/demo-coverage-skip.tsv`. Tests fill lists, so a count after them proves nothing.
+2. Before any test: as each role, open the home page and every list its menu shows. An empty one without a reason is a P1
+   (many roles or lists: `node bin/demo-coverage.js --started <run-dir>` counts them). Tests fill lists, so a count after them proves nothing.
 3. **works** (aspect 3): main-process steps done as the real role, of steps.
 4. **ui** (aspect 1, checks 1 to 3): pages without a P1, of pages built.
-5. **testing** (aspect 4, checks 1 to 3): `node bin/journeys-run.js --module all`, then the role probes and the race:
-   checks passed, of checks.
+5. **testing** (aspect 4, checks 1 to 3): the tests of the code that changed since they last ran, by id
+   (`node bin/journeys-run.js T-12 T-31`), then the role probes and the race: checks passed, of checks.
 
 Write one line in `docs/progress/STAGE6-CLOSE.md` (one per app in a multi-app project):
 `pre-judge: works 9 of 9, ui 20 of 20, testing 3 of 3, 0 P1, commit 1a2b3c4`
-Any shortfall: fix, rebuild, start again at 1. Enforced: `gate-check.sh <project> 6` holds Stage 6 without the line, fails
-it when the app changed after that commit, and counts every TEST-PLAN suite itself; `bin/judge-video.js` refuses to record.
+Any shortfall: fix, rebuild, repeat what failed and what the fix touches ("The release chain runs once", below).
+Enforced: `gate-check.sh <project> 6` holds Stage 6 without the line, fails
+it when the app changed after that commit in a fix no `re-run:` line names, and counts every TEST-PLAN suite itself; `bin/judge-video.js` refuses to record.
 The judge treats the line as a claim (rule 1) and repeats the work.
+
+### The release chain runs once
+
+The chain: release build, start on empty data, every planned test (`node bin/journeys-run.js --module all`), one independent
+final LOOK (`module-review.md`), pre-judge.
+1. **Each item runs in full once**, on the commit meant to ship; finish the known fixes first.
+   **The planned tests run in parallel**: keep `--lanes auto`, the runner's default (at most 5 lanes: the trial licence has 6 sessions,
+   one stays spare). One lane is allowed only with its reason in `STAGE6-CLOSE.md`: `one lane: <reason>`; the runner prints the line.
+2. **After a fix, run again only what failed and what covers the changed code** (`testing-shape.md` §3 "The subject set"), with the
+   smoke set (`node bin/journeys-run.js --smoke T-12 T-31`): the tests that touch the changed microflow or page, and the LOOK of the changed pages. Never the whole chain for a local fix.
+3. **A fix in shared code** (domain model, access rules, a shared snippet or layout, the theme): run again the parts that
+   depend on it, and write which ones and why on the line.
+4. **At most one more pre-judge round and one more LOOK round** after the first full pass. Another needs a P1 from the round before.
+5. **Every line keeps its N of N and names the commit it ran on.** One line per fix round in `STAGE6-CLOSE.md`, ids one by one:
+
+`re-run: full 1a2b3c4, fix 5d6e7f8 (local: words of two empty lists), ran T-134, T-138, LOOK Portal_Home, commit 5d6e7f8`
+`re-run: full 1a2b3c4, fix 9a0b1c2 (shared: Order read rule -> T-12, T-31, they read orders as each role), ran T-12, T-31, LOOK none: no page changed, commit 9a0b1c2`
+
+`commit` is the build the re-run used. Nothing runs again because time passed: say what the fix means for the final
+LOOK on the line, `LOOK <page>` (looked at again) or `LOOK none: <why>`, and its report stays valid; its old stamp stays.
+Gate 6 then accepts the full run for all other ids. It fails an app commit that no line names, a fix that does not come after the full run, a named test with no green run after
+its fix, and a shared fix without its reason. It cannot see that a fix called local was shared: the judge can.
+*Failure: a build ran its whole chain 5 times, about 5 of its 11 hours, once after a change of two sentences on empty lists. The
+repeats found no serious or medium fault that the first pass and the judge had not named.*
 
 **"All green" needs its counts.** A status claim quotes N/N per test-plan suite (the `Kind` column) from the run on the
 release commit. Wrong: `Tests: all green`. Right: `Tests: all green: journey 29/29, restart 1/1, lock 2/2 (1a2b3c4)`.
+
+## Small-app mode (`Build type: poc`)
+
+The same six aspects, scale and output, one round. No pre-judge gate. These have no or a reduced artifact in this mode:
+- Architecture check 1: compare with `docs/light-plan.md` (entities, access, modules); without that file `N/A: no blueprint`. Still count orphan modules.
+- Testing check 1: the ids are the steps of the one journey script; N of M steps run.
+- Testing check 4 (parity): `N/A: small-app mode`.
+- Testing check 5: re-run the 6 fault cases of `poc-build.md` step 8, and case 9 (the package).
+
+Never N/A: testing check 2, the reads by id included, and every check under `security`.
+
+**The bar here is 0 open P1 and 0 open P2 under `security`**, not DEMO-READY (normal mode's bar): the app can be handed over while the
+verdict line still reads NOT DEMO-READY. Every other P2 and every P3 goes into the hand-over backlog as "known, not fixed". How a
+finding closes: `poc-build.md` step 9.
 
 ## Before you start: your own runtime
 
@@ -184,28 +223,29 @@ the BRD names = P1. Evidence: one shot per step, `works-<nn>-<role>-<step>.png`.
 2. **Role probes**: for each role-gated action, as a role that must NOT do it, try it through the UI and through
    the client API in the browser console (`mx.data.action` on the microflow, `mx.data.commit` of a changed status
    on an object the page holds), each next to its positive control. A refused write that the UI merely hides = P1.
+   Reads too: ask for the right user's record ids and file addresses as the other user (`unhappy-path-reference.md`,
+   "Reads by id"); data beyond that user's own screens = P1.
 3. **Race**: two sessions on one record (approve twice, submit twice). Double effect = P1.
 4. **Parity with the mxcli route**: fill the table below, `ran in this build` with the evidence path. Refresh the
    upstream list first when `refs/upstream/master` exists (`git show refs/upstream/master:skills/conversion-runbook.md
    | awk '/^### Stage 6/,/^### Stage 7/'`, `git ls-tree --name-only refs/upstream/master project-tests/e2e/`); an
    upstream instrument not in the table gets a row. Missing equivalent with no `Waived` line = P2.
-5. **Final unhappy pass**: the `final-unhappy:` line of `STAGE6-CLOSE.md` (`unhappy-path-testing.md` § "The final
-   pass", the only unhappy test: about 10 cases, never per module) is a claim. Re-run its stale-tab, back-button,
-   direct-URL and 390 px cases, and cases 8 and 9 (a delete removes only its own row; the package's `Default.conf`
-   has demo users, seed and dev passwords off) on your runtime;
-   denominator `N of M` from the line. No line: `NOT RUN: no final-unhappy line in STAGE6-CLOSE.md`.
+5. **Fault classes** (`unhappy-path-testing.md` § "The fault classes"): re-run on your runtime the stale-tab, two-session (rules marked
+   `concurrent`), back-button, empty-database, bad-input, direct-URL and 390 px cases, and cases 8 and 9 (a delete removes only its own
+   row; the package's `Default.conf` has demo users, seed and dev passwords off). Denominator: classes run of classes that apply. The
+   build's own rows for them are claims.
 
 | Upstream Stage 6 instrument | Mendix CLI equivalent | Ran in this build = |
 |---|---|---|
 | journey-runner.js rungs 1, 4, 5 + named-controls.js | `tests/lib.js` `step()` journeys per TEST-PLAN id, named positive control | newest run per id all PASS; control went red |
 | DB assertions (OQL, rung 2) | read back in the UI as a second role | a step that reads the row as another role |
 | OTel trace (rung 3) | none on this route | `NOT AVAILABLE` (state it) |
-| `unhappy-path-testing.md` cases | one final whole-app pass on the package, lib.js (no per-module matrix) | `final-unhappy:` line, N of M, re-run (check 5) |
+| `unhappy-path-testing.md` cases | fault-class rows of TEST-PLAN.md, lib.js | their ids in results, re-run (check 5) |
 | exactly-once.js | app-rules race script (two sessions) | race test id in results |
 | link-proxy.js (backend down/slow) | backend stopped on purpose | backend-down test id in results |
-| monkey.js | monkey rules ported to a lib.js script, one case of the final pass (about 50 actions per role) | the script and its run output |
+| monkey.js | monkey rules ported to a lib.js script, on demand | `N/A: on demand`, or the script and its run output |
 | page-audit.js | none: the LOOK | `NOT AVAILABLE`; LOOK covers |
-| full-app-walkthrough.js | `process-coherence-pass.md` + this judge's aspect 3 | coherence mark |
+| full-app-walkthrough.js | `process-coherence-pass.md` (on demand) + this judge's aspect 3 | aspect 3 |
 | module-review app-wide (ui-review, 0 P1) | same, review-agent | final-look mark, 0 open P1 |
 | wiring sweep (graph-sweep.sh) | `wiring-sweep.md` by hand | sweep mark, N of M |
 | verify-module.sh / review-module.sh | `mendix-gate.sh build` + `(review-view 'M)`, `(role-matrix 'M)` | GATE-LOG rows per module |
@@ -257,8 +297,15 @@ All under `docs/judge/` in the judged copy:
 - Your reply to the lead: the verdict line verbatim, the six grades, every P1 with its evidence path, and the
   `NOT RUN` list. Never "mostly ready" or "demo-ready apart from".
 
-## The build is not done until the judge says DEMO-READY
+## Normal mode: the build is not done until the judge says DEMO-READY
 
-On NOT DEMO-READY the lead routes each P1 and P2 back into the build loop as findings (the judge never fixes
-anything), rebuilds the release, and starts a **new** fresh judge: a judge that saw its own earlier report grades
-the fix it hoped for.
+Small-app mode has its own bar ("Small-app mode" above). In normal mode, on NOT DEMO-READY, the lead routes each
+P1 and P2 back into the build loop as findings (the judge never fixes anything), rebuilds the release, and starts a **new**
+fresh judge: a judge that saw its own earlier report grades the fix it hoped for.
+
+**A serious finding blocks, whatever the verdict line says**, in auto mode too. Serious = a P1, or a P1 or P2 under `security`.
+Commit `docs/judge/judge.json` to the build: `gate-check.sh <project> 6` FAILs while its newest report has one open. It closes with
+a newer report without it; with `judge J-01 (<judged commit, 7 characters>): fixed, T-137` in `STAGE6-CLOSE.md`, that test green on
+the final build; or with a person's CONFIRMED row in `PROJECT.md` naming both.
+Small-app mode has no Stage 6 gate, so there the lead holds this bar (`poc-build.md` step 9). *Failure (2026-12-24): a judge filed "a
+Limited member can read settings and files through the client API" as P2 and said DEMO-READY; the build shipped it.*

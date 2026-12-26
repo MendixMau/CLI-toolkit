@@ -1,0 +1,23 @@
+# @google/gemini-cli-core 0.74.1, PolicyEngine.check on run_shell_command; load errors: 0; debug lines left out
+# columns: wanted, engine verdict, command as JSON. The rule judged:
+# commandRegex = '''git (push .*--force|push [^"]* -f[\s"]|commit .*--no-verify|commit [^"']* -n[\s"]|commit [^"']*(\\"[^"]*[^"\\]\\"|'[^']*')[^"']* -n[\s"]|commit [^"']*(\\"[^"]*[^"\\]\\"|'[^']*')[^"']*(\\"[^"]*[^"\\]\\"|'[^']*')[^"']* -n[\s"])'''
+deny	deny	"git commit -m \"x\" -n"
+deny	deny	"git commit -m x -n"
+deny	deny	"git commit -m 'x' -n"
+deny	deny	"git commit -m \"it's\" -n -- a"
+deny	ask_user	"git commit -m \"say \\\"hi\\\"\" -n"
+deny	deny	"git commit -m \"a\nb\" -n"
+deny	deny	"git commit -m 'say \"hi\"' -n"
+deny	deny	"git commit -n -m x"
+deny	deny	"git commit -m \"x\" --no-verify"
+deny	deny	"git push origin main --force"
+deny	deny	"git push origin -f"
+other	ask_user	"git commit -m \"fix the -n flag\""
+other	ask_user	"git commit -m 'fix the -n flag'"
+other	ask_user	"git commit -m \"say \\\"the -n flag\\\" now\""
+other	ask_user	"git commit -m \"a\n -n b\" -- f"
+other	ask_user	"git commit -m \"x\" -- a-n"
+other	ask_user	"git push -u origin main"
+other	ask_user	"bin/mendix-gate.sh check 3"
+deny	deny	"git commit -m \"a\" -m \"b\" -n"
+other	ask_user	"git commit -m 'a' -m \"the -n b\""

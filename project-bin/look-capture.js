@@ -173,7 +173,7 @@ async function signIn(browser, role) {
       return ctxs[role];
     };
     while (qi < units.length) {
-      const u = units[qi++]; const p = await pageFor(u.role);
+      const u = units[qi++]; const p = await pageFor(u.role); let esc = false;   // Escape is tried once per page and role
       for (const w of WIDTHS) {
         const vh = w < 768 ? 844 : 900; await p.setViewportSize({ width: w, height: vh });
         const rec = { page: u.q, module: u.pg.module, role: u.role, w, popup: u.pg.popup, worker: id }; const ts = Date.now(); DC.begin(p);
@@ -191,6 +191,7 @@ async function signIn(browser, role) {
           const f = path.join(OUT, 'shots', u.role, u.pg.module, `${u.pg.name}-${w}.png`); fs.mkdirSync(path.dirname(f), { recursive: true });
           await p.screenshot({ path: f, fullPage: !u.pg.popup && !grown });
           if (grown) await p.setViewportSize({ width: w, height: vh });
+          if (w >= 768 && !esc && !u.pg.popup) { esc = true; const m = await DC.escapeNav(p, w); if (m) rec.check.flags.escapeNav = [m]; }
           rec.file = path.relative(OUT, f).split(path.sep).join('/');
           rec.t = { nav: tA - ts, grow: tG - tA, check: tC - tG, shot: Date.now() - tC }; rec.ok = 1;
         } catch (e) { const m = String(e.message).split('\n')[0].slice(0, 160); if (m.startsWith('REFUSED')) rec.refused = m; else { rec.fail = m; fails++; } }

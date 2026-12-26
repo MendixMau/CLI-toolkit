@@ -79,7 +79,7 @@ case "$G" in *"structural divergence"*) bad "W5o Stage 5 still blocked" "$G" ;; 
 case "$(rows "$O" look)" in *"ACCEPTED DIVERGENCE AWAITING A PERSON: Core.Home"*) ok "W5b but it is listed as awaiting a person" ;; *) bad "W5b" "$(rows "$O" look)" ;; esac
 OPEN="$(bash -c '. "$1"; mxtk_obligations_report "$2" >/dev/null 2>&1; printf "%s" "$MXTK_OB_OPEN"' _ "$OBCHECK" "$P")"
 case "$OPEN" in *"accepted divergence awaiting a person: Core.Home"*) ok "W5c ... and kept open for the RELEASE CANDIDATE line (MXTK_OB_OPEN)" ;; *) bad "W5c" "$OPEN" ;; esac
-P="$(mkp w6)"; report "$P" "<p>WIREFRAME-MATCH: Core.Home = diverges: no KPI tiles</p>"
+P="$(mkp w6)"; report "$P" "<p>WIREFRAME-MATCH: Core.Home = diverges: no KPI tiles</p>" 1
 printf 'Accepted divergence Core/Home: product owner chose the list form, 2026-12-10 — CONFIRMED\n' >> "$P/PROJECT.md"; O="$(ob "$P")"
 case "$(row "$O" look)" in *PASS*) ok "W6 CONFIRMED acceptance discharges it" ;; *) bad "W6" "$(row "$O" look)" ;; esac
 # W7: fixed in a later pass — an addendum at a NEWER model commit says match; written ABOVE the old
@@ -92,7 +92,7 @@ echo model2 > "$P/App.mpr"; git -C "$P" commit -qam model2; h2="$(git -C "$P" re
 O="$(ob "$P")"
 case "$(row "$O" look)" in *PASS*) ok "W7 a later pass that says match clears the divergence (newest VALID AT wins)" ;; *) bad "W7" "$(row "$O" look)" ;; esac
 # W9: same stamp, a prepended addendum says match over the older diverges line (review of 88b8de28).
-P="$(mkp w9)"; report "$P" "<p>WIREFRAME-MATCH: Core.Home = diverges: no KPI tiles</p>"
+P="$(mkp w9)"; report "$P" "<p>WIREFRAME-MATCH: Core.Home = diverges: no KPI tiles</p>" 1
 sed -i.bak 's|<p>Core.Home · yardstick|<p>wireframe-match: Core.Home = match (tiles built)</p><p>Core.Home · yardstick|' "$P/design/ui-reviews/ui-review-Core.html"; rm -f "$P"/design/ui-reviews/*.bak
 O="$(ob "$P")"
 case "$(row "$O" look)" in *PASS*) ok "W9 same VALID AT: match (lower-case marker, prepended) wins over diverges" ;; *) bad "W9" "$(rows "$O" look)" ;; esac
@@ -147,27 +147,21 @@ case "$(row "$O" prototype-look)" in *PENDING*"assemble-prototype.js"*) ok "P1 w
 rm -f "$P"/design/wireframes/*.html; O="$(ob "$P")"
 case "$(row "$O" prototype-look)" in *N/A*) ok "P2 no wireframes: N/A" ;; *) bad "P2" "$(row "$O" prototype-look)" ;; esac
 
-echo "== T: a theme-only commit re-owes the LOOK, not the other stamped passes =="
+echo "== T: a later theme commit re-owes only a LOOK that left findings open =="
 P="$(mkp t1)"; report "$P" "<p>WIREFRAME-MATCH: Core.Home = match</p>"
 h="$(git -C "$P" rev-parse --short HEAD)"; mkdir -p "$P/docs"
 printf 'Skeleton proven: 5 of 5 rows. VALID AT: %s\n' "$h" > "$P/docs/skeleton-proof.md"
 git -C "$P" add -A && git -C "$P" commit -qm report; O="$(ob "$P")"
 case "$(row "$O" look)" in *PASS*) ok "T0 current before the theme change" ;; *) bad "T0" "$(row "$O" look)" ;; esac
 echo '.x{}' > "$P/theme/web/main.scss"; git -C "$P" add -A && git -C "$P" commit -qm theme; O="$(ob "$P")"
-case "$(rows "$O" look)" in *"STALE: Core(valid-at $h, 1 model/theme commit(s) since)"*) ok "T1 theme-only commit: look STALE" ;; *) bad "T1" "$(rows "$O" look)" ;; esac
+case "$(row "$O" look)" in *PASS*) ok "T1 a clean look does not expire on a later theme commit (the final LOOK's)" ;; *) bad "T1" "$(rows "$O" look)" ;; esac
 case "$(row "$O" skeleton)" in *PASS*) ok "T2 the same commit leaves the skeleton proof current" ;; *) bad "T2" "$(row "$O" skeleton)" ;; esac
-# The review's own fix: a theme change committed WITH the report is what the report shot.
-P="$(mkp t3)"; report "$P" "<p>WIREFRAME-MATCH: Core.Home = match</p>"; echo '.y{}' > "$P/theme/web/main.scss"
-git -C "$P" add -A && git -C "$P" commit -qm "LOOK + its css fix"; O="$(ob "$P")"
-case "$(row "$O" look)" in *PASS*) ok "T3 a theme fix committed with the report does not stale it" ;; *) bad "T3" "$(rows "$O" look)" ;; esac
-
-# T4: a commit touching only the sign-in page re-owes theme.login, not the module LOOKs.
-P="$(mkp t4)"; cp "$FX/login-sampleappb.html" "$P/theme/web/login.html"; git -C "$P" add -A; git -C "$P" commit -qm login
-shot "$P/design/ui-reviews/shots/login-1280.png"; shot "$P/design/ui-reviews/shots/login-390.png"
-report "$P" "<p>WIREFRAME-MATCH: Core.Home = match</p><p>PROOF-OF-LOOK: theme.login@1280 = shots/login-1280.png</p><p>PROOF-OF-LOOK: theme.login@390 = shots/login-390.png</p>"
-git -C "$P" add -A; git -C "$P" commit -qm report; h="$(git -C "$P" rev-parse --short HEAD~1)"
-echo '<!-- reworded -->' >> "$P/theme/web/login.html"; git -C "$P" commit -qam "login only"; O="$(ob "$P")"
-case "$(rows "$O" look)" in *"NOT DONE: theme.login"*"STALE: theme.login("*) case "$(rows "$O" look)" in *"STALE: Core"*|*" Core("*) bad "T4 module look staled by a login-only commit" "$(rows "$O" look)" ;; *) ok "T4 login-only commit: theme.login STALE, Core current" ;; esac ;; *) bad "T4" "$(rows "$O" look)" ;; esac
+# A report that left a structural divergence open: FAIL while it is current, owed again (not FAIL) once the page was rebuilt.
+P="$(mkp t3)"; report "$P" "<p>WIREFRAME-MATCH: Core.Home = diverges: no KPI tiles</p>" 1; echo '.y{}' > "$P/theme/web/main.scss"
+h="$(git -C "$P" rev-parse --short HEAD)"; git -C "$P" add -A && git -C "$P" commit -qm "LOOK + its css fix"; O="$(ob "$P")"
+case "$(row "$O" look)" in *FAIL*"no KPI tiles"*) ok "T3 a theme fix committed with the report does not stale it: FAIL" ;; *) bad "T3" "$(rows "$O" look)" ;; esac
+echo '.z{}' > "$P/theme/web/main.scss"; git -C "$P" commit -qam theme; O="$(ob "$P")"
+case "$(rows "$O" look)" in *PENDING*"STALE: Core(valid-at $h, 1 model/theme commit(s) since, newest "*")"*) ok "T4 built past an open finding: owed again, commit named" ;; *) bad "T4" "$(rows "$O" look)" ;; esac
 
 echo "== B: the module brief =="
 P="$(mkp b1)"; mkdir -p "$P/architecture/modules/Packing" "$P/scripts"

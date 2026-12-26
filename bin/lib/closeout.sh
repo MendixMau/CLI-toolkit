@@ -65,7 +65,7 @@ _co_purpose() {
     3) echo "Decide the shape and the look: module boundaries, blueprint with fit-gap (buy / build / stub per item), security model, then the design system plus ONE annotated wireframe per screen (\`modularize-domain.md\`, \`architecture-blueprint.md\`, \`design-artifacts.md\`)." ;;
     4) echo "Turn BRDs + architecture into a numbered, dependency-ordered script plan with grants co-located, a coverage ledger (every requirement claimed by a row or catalogued with a reason) and the first module brief (\`brd-to-build-plan.md\`, \`coverage-ledger.md\`, \`module-brief.md\`)." ;;
     5) echo "Build the model one module at a time from the plan, as mxcli MDL scripts, each module closed by one review pass (\`iterative-build-loop.md\`, \`module-review.md\`)." ;;
-    6) echo "Prove the app end to end: golden path + edge cases + DB assertions, the app-wide module review, and the process-coherence pass (\`testing-shape.md\`, \`e2e-harness-base.md\`)." ;;
+    6) echo "Prove the app end to end: golden path + edge cases + DB assertions, and one final look at the whole app (\`testing-shape.md\`, \`e2e-harness-base.md\`)." ;;
     7) echo "Legacy-data migration and the cutover decision — recorded even when the decision is to throw the legacy data away (\`checkpoint-cutover.md\`)." ;;
     *) echo "" ;;
   esac
@@ -186,6 +186,7 @@ _co_plain_artifact() {
     improvement-register|improvement-register-html) echo "the findings register" ;;
     report-json|verification-html) echo "the test report" ;;
     workflow-design) echo "the process diagrams (states, and who moves them)" ;;
+    process-map) echo "the process map (who does what step by step, with each open question on its step)" ;;
     swimlanes) echo "swimlane diagrams (who does what, per process)" ;;
     sequence-diagrams) echo "sequence diagrams for integrations and agent calls" ;;
     erd) echo "the entity diagram across modules" ;;
@@ -203,8 +204,8 @@ _co_plain_gate_needs() {
     P) echo "every kickoff question answered, or marked as something we could not verify and how we would" ;;
     0) echo "a signed triage sheet — you agreed what we take from the source and how" ;;
     1) echo "the extraction report written, every source file accounted for, and the extraction's quality score at or above its threshold where one was scored (the scope conversation is yours to have; no script checks it)" ;;
-    2) echo "every requirement document validated clean, and every question the pipeline raised put to you in chat" ;;
-    3) echo "the architecture and the design produced, and you said yes to the module split, the buy/build/stub calls, the roles, and the look" ;;
+    2) echo "every requirement document validated clean, the process map drawn, and every question the pipeline raised put to you in chat" ;;
+    3) echo "the architecture, the design and the process map produced, and you said yes to the module split, the buy/build/stub calls, the roles, and the look" ;;
     4) echo "a build plan you approved, with every requirement claimed by a build step and every earlier decision mapped to one" ;;
     5) echo "every build script through its gates, and every module reviewed with the numbers stated (pages reviewed of pages that exist)" ;;
     6) echo "the end-to-end tests passing, the app-wide review with zero open showstoppers, and the numbers stated" ;;
@@ -220,7 +221,8 @@ _co_plain_gate_needs() {
 # ignored the modes column, so a requirements-driven Stage 0 PASS still said "still missing for
 # this stage: app-report" — a row only existing-app-change owes, which artifact-check.sh itself
 # reported as N/A on the same run.
-_co_owed() { [ -z "$2" ] && return 0; case ",$1," in *",$2,"*) return 0 ;; esac; return 1; }
+# A `poc` row is small-app mode's own: that mode has no stage close-out, so no close-out lists it.
+_co_owed() { [ "$1" = poc ] && return 1; [ -z "$2" ] && return 0; case ",$1," in *",$2,"*) return 0 ;; esac; return 1; }
 
 # mxtk_plain_verdict <stage> <verdict text> <project-dir> [register]
 # The "In plain words" paragraph under a gate line: status first, then every reason the
@@ -316,7 +318,7 @@ _mxtk_closeout_report_body() {
       case "$id" in ''|'#'*|artifact) continue ;; esac
       [ "$stage" = "$st" ] || continue
       if ! _co_owed "$modes" "$mode"; then
-        [ "$absence" = "optin" ] || printf -- '- ⏭ `%s` — N/A: not owed (mode %s)\n' "$id" "$mode"
+        [ "$absence" = "optin" ] || [ "$modes" = poc ] || printf -- '- ⏭ `%s` — N/A: not owed (mode %s)\n' "$id" "$mode"
         continue
       fi
       optin=""

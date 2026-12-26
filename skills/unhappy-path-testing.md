@@ -1,14 +1,14 @@
-# Skill: unhappy-path-testing — one light pass at the end, every case cites a requirement or a house rule
+# Skill: unhappy-path-testing — the fault classes as journeys, every case cites a requirement or a house rule
 
-**Applies to:** the last Stage 6 step of any project built with Mendix CLI 11.16: one whole-app pass on the release
-package, before the judge. Not per module, never per row.
+**Applies to:** writing `docs/progress/TEST-PLAN.md` (Stage 5 start) for any project built with Mendix CLI 11.16: one row per
+fault class that applies, once for the whole app. Not per module, never per row. A separate pass is on demand.
 **Purpose:** e2e beyond the happy journeys — wrong input, double submit, wrong role, a stale tab, a forbidden URL,
 phone width, a package left in dev mode — with every case tied to a cite so its result can be *judged*, not just
 recorded. Also for the moment an agent must decide whether odd behaviour is a defect.
 **Source:** a warehouse-management demo project, 2026-09-24/25 — 45 cases, 5 modules, 5 overnight runs,
 then one fix loop. Promoted 2026-10-08. Cut to one light final pass 2026-12-15 (owner's decision: unhappy testing
-must not be heavy).
-**Companion skills:** `journey-proof.md` (runs first), `monkey-test.md` (one case of the final pass),
+must not be heavy); folded into the journeys 2026-12-25, as small-app mode does.
+**Companion skills:** `journey-proof.md` (runs first), `monkey-test.md` (on demand),
 `e2e-harness-base.md`, `testing-shape.md`.
 
 ---
@@ -20,43 +20,55 @@ paths find defects only when each case asks a *specific* question that a require
 Without a requirement, a result cannot be judged. The case then records behaviour and the
 defect hides in plain sight.
 
-## The final pass: THE unhappy test (whole app, release package, last step of Stage 6 but the pre-judge gate)
+## The fault classes
 
-Once, after the module proofs and the release build and before the judge (`build-judge.md`), run one pass over
-**all modules together on the release package**, started fresh (empty database, no env file beyond the documented
-one), as each real role. There is no per-module unhappy matrix and no per-module monkey run: this pass is the
-whole of unhappy testing. One case per failure class across the whole app, not per module and not per form; time
-box about 30 minutes.
+Each class that applies is one row of the test plan (Kind `fault`), on the main path that shows it best, run by the journeys
+runner in the module that owns that path: at module close, on the release candidate, and after a fix that touches it. One
+case per class across the whole app, not per module and not per form, except case 14, which names its own denominator.
+Not journeys: case 1 (inputs: `testing-shape.md` §3a), 7 (the LOOK at 390), 9 (the release gate strips the package) and 10
+(on demand). Small-app mode (`poc-build.md` step 8) runs cases 3, 4, 5, 12, 13 and 14 from this same list.
+**A separate whole-app pass** over the release package, monkey run included, is on demand: before a public demo, or when a person asks.
 Failure it prevents (7 builds, Dec 2026, every module run green): a fresh clone that could not start on committed
 placeholder passwords; an Inbox unusable at phone width; a delete that removed the whole request, not the line;
 double approvals under concurrency; demo seed and an admin password still on in the package. The judge or the video
 found them, not the tests.
 
-Cases, each a matrix row (`F-<n>`) that cites a requirement or house rule, each on the main path that shows it best:
+Cases, each a row that cites a requirement or house rule, each on the main path that shows it best:
 
 1. Blank, spaces-only, wrong-format and one-past-the-column input on a form of a role's main path.
 2. Double submit on a create, submit or approve; count rows.
-3. Wrong role through the client API (`mx.data.action`, `mx.data.commit`), next to its positive control as the right role.
-4. Stale second tab: one record in two tabs, act in both.
-5. Back button after submit, then submit again.
+3. Wrong role and wrong owner, sent straight to `/xas/`, next to the positive control as the right user: actions and
+   commits (`mx.data.action`, `mx.data.commit`), and **reads**: collect the record ids the right user's screens receive,
+   ask for them as the other user (`retrieve_by_ids`, `/file?guid=<id>`; recipe: `unhappy-path-reference.md`).
+   *Failure: the screens were closed to a Limited member, who still read settings, templates and files by id.*
+4. Stale second tab: one record in two tabs, change it in tab 2, then save or act in tab 1. Refused with a message, never
+   overwritten. *Failure: the old tab's action silently replaced the newer state.*
+5. Browser Back, once for the whole app, on the main flow: after the submit, then submit again. A lost or second record is
+   a P1; an error pop-up alone is a P3. *Failure: Back opened the default error pop-up.*
 6. Direct URL to a page the role may not open.
 7. 390 px wide: each role's home and main-path page; primary action reachable, no sideways scroll.
 8. Delete on a child row removes that row only.
 9. The package's `Default.conf` has demo users, seed and dev passwords off.
-10. `monkey-test.md`, seeded, about 50 random actions per role (one case per role).
+10. On demand: `monkey-test.md`, seeded, about 50 random actions per role (one case per role).
 11. Two or more approval steps: one user who holds both roles (create one) decides step 1, then tries step 2 from the
     inbox and through the client API; both refused. Positive control: a second person decides step 2. With one user
     per role this passes blind (29 journeys and 14 unhappy cases missed one person approving twice).
+12. Two users at the same moment on one record, for each rule marked `concurrent` (`N of N rules`; small-app mode, which
+    marks none: each action that moves a state or creates a record). Count the rows and the state steps: one winner, one message. *Failure: one record moved two states, and one request became two records.*
+13. Start on an empty database without demo data; as each role open every page its menu reaches. Every page opens with an
+    empty state and no error. *Failure: list pages opened with an empty error pop-up.*
+14. For every rule that says "ignore", "skip" or "continue" on bad input (import row, event, message, file), send one bad
+    item between two good ones (`N of N rules`): both good ones are processed, the bad one is logged. *Failure: one
+    malformed event blocked every result behind it.*
 
-A P1 found here is fixed, the package rebuilt, and the whole pass run again before the judge. The result is one line
-in `docs/progress/STAGE6-CLOSE.md`; gate-check 6 is PENDING without it and FAILs it without a denominator:
-`final-unhappy: 11 of 12 cases, 1 defects, package app.zip`
-A multi-app project (`apps/<App>/`) writes one such line per app, each naming its own package; the gate checks every line.
-An older `unhappy-path-testing: ...` line in the same file is accepted and ignored.
+Why cases 3 to 5 and 12 to 14: `unhappy-path-reference.md`, "Where cases 3 to 5 and 12 to 14 come from".
+
+A class that does not apply gets no row and one line under the plan: `fault class 11: not applicable, one approval step`.
+Older `final-unhappy:` and `unhappy-path-testing:` lines in `STAGE6-CLOSE.md` are accepted and ignored.
 
 ## The matrix comes first, the code second
 
-Write the final pass's rows in `docs/handoffs/unhappy-path-matrix.md` before any spec. One row per case:
+For a separate pass, write its rows in `docs/handoffs/unhappy-path-matrix.md` before any spec. One row per case:
 
 | ID | Requirement cite | Scenario | Expected per requirement | Assertion (UI **and** data read back) | Status |
 
@@ -115,7 +127,7 @@ Decisions ("fix, or accept as designed?"); do not fix them unasked.
 
 ## Running and reporting
 
-- One spec for the final pass (`tests/e2e/unhappy/final.js`), one runner that writes
+- A separate pass is one spec (`tests/final-unhappy.js`), one runner that writes
   `results.json` with an ID, status, the cite, the observed behaviour, and a screenshot path per
   case.
 - The report headline is counts **with the denominator**: `27/45 PASS, 5 GAP, 6 GAP-HOUSE,

@@ -31,13 +31,13 @@ skill (`mendix-review`, `mendix-project`) before the first use and trust it over
 | Stage 5 start: TEST-PLAN rows from the BRD (journeys, controls) | skills/journey-proof.md |
 | Every entity row, every "module security-ready" | skills/security-is-not-a-later-script.md |
 | Stage 6 close (gate-check 6 needs one line each in docs/progress/STAGE6-CLOSE.md) | skills/journey-proof.md, skills/security-is-not-a-later-script.md |
-| Last Stage 6 step, before the judge: one light unhappy pass on the release package (`final-unhappy:` line) | skills/unhappy-path-testing.md |
+| Writing TEST-PLAN.md: one row per fault class (stale tab, Back, wrong owner by id, empty database, ...) | skills/unhappy-path-testing.md |
 | Before the first row, before a helper, a call fails oddly | skills/mendixcli-gotchas.md |
 | Before writing any Scheme form (11.16 builds: Lisp) | skills/mendixcli-idioms.md, then server skill `mendix` and the domain skill |
 | Per row | project `bin/row.sh`, `bin/mendix-gate.sh`; script in `scripts/<row>.scm` |
 | Server | project `bin/mendix-serve.sh start|stop|status|env` |
 | App (shell route) | `mendix app run <mpr>` (or `(start-app! 'background)`) |
-| Constant changed, module imported | project `bin/mendix-constants.sh body` through apply, then `(save!)` |
+| Constant changed, module imported | `(save!)`, then start; an 11.16 or 11.17 app first needs project `bin/mendix-constants.sh body` through apply (mendixcli-gotchas.md B-2) |
 | Helpers | agents/build-agent.md, test-agent.md, gate-agent.md (Sonnet), review-agent.md (Opus) |
 | Built-in DB keeps or loses data | ham/DB-PERSISTENCE.md |
 | An `.mpr` you did not just create: merge two copies, move a module between apps, another Mendix version | skills/mendixcli-existing-app.md (STOP: merge exit 2 or a `modeler-merge-marker` file; the upgrade save is one-way) |
@@ -88,13 +88,13 @@ skill (`mendix-review`, `mendix-project`) before the first use and trust it over
 | Writing or reviewing a page | skills/design-spacing.md | N: Atlas spacing classes are the same in Mendix CLI |
 | Designing or reviewing a workflow's shape | skills/workflow-structure-rules.md | T: the shape rules hold for any writer. The MDL "proven / hand-add in SP" table does not apply. `mxcli check` = `(diagnostics 'M 'error)` + `bin/mendix-gate.sh check` |
 | Collapsible sidebar nav | skills/learned-sidebar-collapse-icons.md | T: an icon per menu item, written with the forms `(navigation-view)` prints; CSS part as written |
-| A constant, a key, a PAT | skills/learned-constants-and-secrets.md | T: values live in the Default configuration; `bin/mendix-constants.sh body` (through apply) writes them into the MicroflowConstants custom setting (mendixcli-gotchas.md B-2), re-run after every constant change. A secret for a local run: `app/.mendix-cache/cli/constants.json` or `MX_<Module>_<Constant>` in the server's (or `mendix app run`'s) environment, read at a start from stopped; the env var wins (VERIFIED 0.0.7-beta, 2026-12-11). Values reach the model only through the project secrets route (PROJECT.md), never an MCP call. The PAT section (`mxcli auth login`, `~/.mxcli/auth.json`, `MENDIX_PAT`): no Mendix CLI command takes a PAT, because none searches or downloads the Marketplace; skip it, download .mpk files by hand (Marketplace row below). The `exec.sh` refusal on a missing constant: none here, `mendix app check` and the start log (exit 104) catch it |
+| A constant, a key, a PAT | skills/learned-constants-and-secrets.md | T: values live in the Default configuration; a start reads them on 11.18 with CLI 0.9; on 11.16 and 11.17 `bin/mendix-constants.sh body` (through apply) first writes them into the MicroflowConstants custom setting (mendixcli-gotchas.md B-2), re-run after every constant change. A secret for a local run: `app/.mendix-cache/cli/constants.json` or `MX_<Module>_<Constant>` in the server's (or `mendix app run`'s) environment, read at a start from stopped; the env var wins (VERIFIED 0.0.7-beta, 2026-12-11). Values reach the model only through the project secrets route (PROJECT.md), never an MCP call. The PAT section (`mxcli auth login`, `~/.mxcli/auth.json`, `MENDIX_PAT`): no Mendix CLI command takes a PAT, because none searches or downloads the Marketplace; download .mpk files by hand, or from the Marketplace API with a PAT (mendixcli-gotchas.md, Marketplace import). The `exec.sh` refusal on a missing constant: none here, `mendix app check` and the start log (exit 104) catch it |
 
 ### After each merge
 
 | Trigger | File | Class: note / Mendix CLI translation |
 |---|---|---|
-| Gate per row, before the next row | skills/iterative-build-loop.md | T: next row only after this one passes: dry run clean, `apply`, merge, `(save!)`, `bin/mendix-gate.sh check` = `(build ok)`, row's coverage items checked. The `done-` rename = TIMELOG row + `Step <n>` commit. Skip exec.sh, SP reopen. Loop: skills/mendixcli-build-loop.md |
+| Gate per row, before the next row | skills/iterative-build-loop.md | T: next row only after this one passes: dry run clean, `apply`, merge, `(save!)`, `bin/mendix-gate.sh check` = `(build ok)`, row's coverage items checked. The `done-` rename = `bin/row-close.sh <row> <paths>`. Skip exec.sh, SP reopen. Loop: skills/mendixcli-build-loop.md |
 | After every page row | skills/ui-loop.md | T: `(save!)`, 0.x: `(start-app!)`; 11.16.x: `(start-app! 'keep-data)`, one lib.js `shot()`, four questions. Ignore exec.sh, `--watch`, app-restart.sh |
 
 ### PROVE and RUN rows (testing)
@@ -108,9 +108,9 @@ skill (`mendix-review`, `mendix-project`) before the first use and trust it over
 | Proving a module's journey | skills/journey-proof.md | T: claims, named positive controls and verdict rules hold. Runner = lib.js `step()`, not journey-runner.js (spawns `mxcli oql`). Data rung = read the row back in the UI as a second role. No OTel |
 | Writing a journey contract | skills/journey-examples.md | T: use its fields (persona, claim, requirement pointer, control) per scenario; executed by lib.js |
 | An e2e step reports a UI defect | skills/e2e-locators-that-lie.md | N: the shared copy is the newer one; PT copy also N |
-| Beyond the happy path: the final pass only, never per module | skills/unhappy-path-testing.md | T: DESCRIBE = `(page-view)` / `(entity-view)` for required fields and lengths |
-| Every module before done; a click does nothing | skills/wiring-sweep.md | T: `mxcli playwright snapshot/click` = `playwright-cli` or lib.js. Element list from `(page-view 'M.P)`, page set from `(documents 'Page 'M)` |
-| Fuzz net: one case of the final unhappy pass, about 50 actions per role | skills/monkey-test.md | T: rules hold. monkey.js has no mxcli call but needs the toolkit harness's helpers.js/config.js: port the rules to a lib.js script |
+| Beyond the happy path: fault classes as journeys, once for the whole app | skills/unhappy-path-testing.md | T: DESCRIBE = `(page-view)` / `(entity-view)` for required fields and lengths |
+| On demand: a click does nothing, or pages no journey opens | skills/wiring-sweep.md | T: `mxcli playwright snapshot/click` = `playwright-cli` or lib.js. Element list from `(page-view 'M.P)`, page set from `(documents 'Page 'M)` |
+| On demand: fuzz net before a public demo, about 50 actions per role | skills/monkey-test.md | T: rules hold. monkey.js has no mxcli call but needs the toolkit harness's helpers.js/config.js: port the rules to a lib.js script |
 | A grid or list shows empty | skills/empty-widget-triage.md | T: UI / data / security split holds. SHOW SECURITY MATRIX = `(role-matrix 'M)`; DESCRIBE ENTITY = `(entity-view 'M.E)`; rebuild = the data-keeping start (`mendixcli-gotchas.md`); no OQL count |
 | Load test, on request only | skills/load-test.md | N |
 
@@ -119,10 +119,10 @@ skill (`mendix-review`, `mendix-project`) before the first use and trust it over
 | Trigger | File | Class: note / Mendix CLI translation |
 |---|---|---|
 | Claiming READY for a module or the app (the baseline `ready` row) | skills/mendixcli-build-loop.md | bin/ready.sh was cut (lean-2). Write no READY line (gate-check Stage 6 FAILs a hand-written one); report done as the module-close results: `bin/mendix-gate.sh build`, `bin/gate-check.sh <p> 5` / `6`, journeys, LOOK. The `.mpr-snapshots/.build-ready-pass` stamp gate-check writes is read only by exec.sh |
-| Is the module done | skills/module-review.md | T: first the five close steps of `mendixcli-build-loop.md` § Module close (access, coverage walk, LOOK at 390 + 1280, ledger to `built`, counts); 1–2 = helper `apply` + `bin/mendix-gate.sh check`; 3 PROVE = lib.js journeys + wiring sweep; 4 LOOK over every page of `(documents 'Page 'M)`; 4b says what is measured and what is UNMEASURED, 4c–4e unaided; 5 confirm with the denominator |
+| Is the module done | skills/module-review.md | T: first the five close steps of `mendixcli-build-loop.md` § Module close (access, coverage walk, LOOK at 390 + 1280, ledger to `built`, counts); 1–2 = helper `apply` + `bin/mendix-gate.sh check`; 3 PROVE = lib.js journeys; 4 LOOK over every page of `(documents 'Page 'M)`; 4b says what is measured and what is UNMEASURED, 4c–4e unaided; 5 confirm with the denominator |
 | Module LOOK, or pages after a fix | skills/fast-look.md | N |
 | Model side of the review | server skill `mendix-review` (load with `(skill 'mendix-review)`) | Mendix CLI: `(review-view 'M)`, `(unused-documents 'M)`, `(naming-view 'M)` |
-| Every 2–3 modules | skills/process-coherence-pass.md | T: QUAL004 / catalog graph = `(unused-documents 'M)`, `(module-edges '(M ...))`, `(usages)`, `(pages-showing 'M.E)`. Count modules by hand (no coherence-cadence input) |
+| On demand: the modules pass, the process does not chain | skills/process-coherence-pass.md | T: QUAL004 / catalog graph = `(unused-documents 'M)`, `(module-edges '(M ...))`, `(usages)`, `(pages-showing 'M.E)`. |
 | Loop bodies in a module | skills/microflow-loop-antipatterns.md | T: `(loop-pitfalls 'M.MF)` + `(microflow-view 'M.MF)` in place of app-facts MDL |
 | A review pass runs more than once | skills/improvement-register.md | N: skip the "Ingesting mxcli lint" section |
 | A report is about to be published | skills/finding-disposition.md | N |
@@ -134,7 +134,7 @@ skill (`mendix-review`, `mendix-project`) before the first use and trust it over
 | Every requirement claimed by a built row | skills/coverage-ledger.md | T: ledgers are in architecture/modules/. coverage-check.sh has no mxcli call. Acceptance cells written as SHOW/DESCRIBE: re-run them by hand as Mendix CLI views |
 | End of a build+test cycle | skills/test-result-audit.md | T: audit lib.js results, screenshots and REPORT.md in place of docs/report.json; DESCRIBE USER ROLE = `(security-view)` |
 | Narrated proof for a stakeholder | skills/e2e-evidence-report.md | T: DB evidence = before/after in the UI; logs = `(app-log)` |
-| Release build done (RELEASE CANDIDATE, package start PASS); "is it demo-ready" | skills/build-judge.md, agents/judge-agent.md | N: a fresh judge-agent; `bin/judge-video.js`, `bin/judge-report.js`. Done = its verdict DEMO-READY |
+| Release build done (RELEASE CANDIDATE, package start PASS); "is it demo-ready" | skills/build-judge.md, agents/judge-agent.md | N: a fresh judge-agent; `bin/judge-video.js`, `bin/judge-report.js`. Done = its verdict DEMO-READY (normal mode) |
 | Retrospective | skills/close-the-loop.md | T: Mendix CLI trap → mendixcli-gotchas.md; Mendix CLI defect → REPORT.md; decision → PROJECT.md. Skip close-task.sh, `mxcli brain`, BUILD-LOG |
 
 ## 1b. Upstream files that still name mxcli, MDL or exec.sh

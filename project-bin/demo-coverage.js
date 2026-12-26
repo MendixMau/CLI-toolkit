@@ -36,8 +36,8 @@ function countLists() {
       return [...body.querySelectorAll('[role=row]')].filter(r => r.closest('.widget-datagrid') === c
         && !r.querySelector('[role=columnheader]') && r.querySelector('[role=gridcell]')).length;
     }],
-    ['listview', '.mx-listview', c => [...c.querySelectorAll('.mx-listview-item')].filter(i => i.closest('.mx-listview') === c
-      && !/empty/.test(i.className)).length],
+    // rows are <li class="mx-name-index-N"> straight under the list's own <ul>; an empty list renders one li.mx-listview-empty
+    ['listview', '.mx-listview', c => c.querySelectorAll(':scope > ul > li:not(.mx-listview-empty)').length],
     ['gallery', '.widget-gallery', c => [...c.querySelectorAll('.widget-gallery-item')].filter(i => i.closest('.widget-gallery') === c).length],
     ['templategrid', '.mx-templategrid', c => [...c.querySelectorAll('.mx-templategrid-item')].filter(i => i.closest('.mx-templategrid') === c).length],
     ['datagrid-classic', '.mx-datagrid', c => [...c.querySelectorAll('tbody tr')].filter(r => r.closest('.mx-datagrid') === c
@@ -69,21 +69,35 @@ function menuCaptions() {
   return out;
 }
 
-// tests/lib.js menu() when the installed lib has it (an older project copy does not): the same rule, the visible copy
-// that is on top at its centre, sidebar opened first at phone width.
+// tests/lib.js menu() when the installed lib has it (an older project copy does not): the visible copy that is on top at
+// its centre; when none is, the item's closed group is opened first, one level a round. The sidebar's toggle is never
+// clicked here: coverage runs at desktop width, where that would collapse an open sidebar.
 async function clickMenu(L, page, caption) {
   if (typeof L.menu === 'function') return L.menu(page, caption);
-  const ok = await page.evaluate(cap => {
+  const round = cap => {
     const sel = '.region-sidebar a, .region-topbar a, .mx-navigationtree a, .mx-menubar a, .mx-navbar a, [role="menuitem"]';
-    for (const a of document.querySelectorAll(sel)) {
-      if ((a.innerText || '').replace(/\s+/g, ' ').trim() !== cap) continue;
-      const r = a.getBoundingClientRect(); if (!r.width || !r.height) continue;
+    // a visible link reads as its CSS shows it (upper case), a hidden one as it is written: compare without case
+    const text = a => (a.innerText || a.textContent || '').replace(/\s+/g, ' ').trim().toLowerCase();
+    const click = a => {
+      const r = a.getBoundingClientRect(); if (!r.width || !r.height) return false;
       const at = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
-      if (at && (a.contains(at) || at.contains(a))) { a.click(); return true; }
-    }
-    return false;
-  }, caption);
-  if (!ok) throw new Error(`menu: no visible, uncovered menu item "${caption}"`);
+      if (!at || !(a.contains(at) || at.contains(a))) return false;
+      a.click(); return true;
+    };
+    const copies = [...document.querySelectorAll(sel)].filter(a => text(a) === cap.toLowerCase());
+    if (copies.some(click)) return 'item';
+    return copies.some(a => {
+      let group = null;
+      for (let li = a.parentElement.closest('li'); li; li = li.parentElement.closest('li')) {
+        const head = [...li.children].find(c => c !== a && c.matches('a, [role="menuitem"], [role="treeitem"]'));
+        if (head && (head.getAttribute('aria-expanded') === 'false' || li.matches('.mx-navigationtree-collapsed, .dropdown:not(.open)'))) group = head;
+      }
+      return !!group && click(group);
+    }) ? 'group' : '';
+  };
+  let did = await page.evaluate(round, caption);
+  for (let n = 0; did === 'group' && n < 4; n++) { await page.waitForTimeout(500); did = await page.evaluate(round, caption); }
+  if (did !== 'item') throw new Error(`menu: no visible, uncovered menu item "${caption}"`);
   await L.settle(page, 1000);
 }
 
@@ -247,4 +261,4 @@ async function main() {
 }
 
 if (require.main === module) main().then(c => process.exit(c), e => { console.error('demo-coverage: ' + e.message); process.exit(2); });
-module.exports = { countLists, menuCaptions, render, readSkips, freshness };
+module.exports = { countLists, menuCaptions, clickMenu, render, readSkips, freshness };

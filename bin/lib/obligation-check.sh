@@ -23,10 +23,12 @@
 #            positive control row FINDING). Counted in the roll-up; never changes an exit code.
 #   WAIVED   the register says this one is out of scope, with a reason
 #   ADOPTED  the project joined the pipeline above this obligation's stage
-#   NOT YET DUE  final-look, demo-coverage, integrity and resume only: gate-check's derived Current stage has not reached its from-stage
+#   NOT YET DUE  final-look and resume (demo-coverage and integrity when the register requires them) only: gate-check's derived Current stage has not reached its from-stage
+#   ON DEMAND  column 11 of the table says `on-demand`: not required, never counted, never PENDING or FAULT. A current mark
+#            that records a failure still reads FAIL on a project-scope row only; `Required obligation <id>: <reason>` in PROJECT.md makes the row owed
 #   N/A      this project is not running the pipeline at all (a-la-carte; existing-app-assurance.md)
-#   ADVISORY must-haves only: the register says `Must-haves: advisory` (written once by
-#            sync-project.sh for a project already past Stage 5); shown, never counted
+#   ADVISORY must-haves and acceptance only: the register says `Must-haves: advisory` / `Acceptance claims: advisory`
+#            (written once by sync-project.sh, e.g. for a project already past Stage 5); shown, never counted
 
 set -uo pipefail
 
@@ -38,8 +40,13 @@ OBLIGATIONS_TSV="${OBLIGATIONS_TSV:-$_OB_LIB_DIR/obligations.tsv}"
 # functions (its direct-invocation block is guarded), and gate-check.sh sources it anyway.
 # shellcheck source=artifact-check.sh
 [ -r "$_OB_LIB_DIR/artifact-check.sh" ] && . "$_OB_LIB_DIR/artifact-check.sh"
+. "$_OB_LIB_DIR/test-plan.sh"
 # shellcheck source=visual-round.sh
 [ -r "$_OB_LIB_DIR/visual-round.sh" ] && . "$_OB_LIB_DIR/visual-round.sh"
+
+# Not when it is already loaded: acceptance-check.sh run directly sources this file, and sourcing it back would recurse.
+# shellcheck source=acceptance-check.sh
+type mxtk_acceptance_row >/dev/null 2>&1 || [ ! -r "$_OB_LIB_DIR/acceptance-check.sh" ] || . "$_OB_LIB_DIR/acceptance-check.sh"
 
 # Skills in the `verify` group that deliberately owe no per-module artifact. The reverse check
 # warns about any verify-group skill NOT named by an obligation; anything listed here is an
@@ -74,7 +81,7 @@ learned-skill-ux-audit  a technique applied during the LOOK, which already owes 
 fast-look              a way to run the LOOK; its report is the look obligation's mark
 learned-skill-scope-delta  a technique, not a pass
 wiring-sweep           the sweep obligation is its mark
-unhappy-path-testing   one final whole-app pass, never per module; gate-check 6's final-unhappy line is its mark
+unhappy-path-testing   the fault classes are planned as journeys; the journeys obligation measures them
 unhappy-path-reference reference for wording a case, not a pass
 "
 
@@ -161,6 +168,14 @@ _ob_waiver() {
       printf '%s\n' "$val"; return 0
     fi
   done
+  return 1
+}
+
+# _ob_required <register> <obligation> → 0 when the register makes an on-demand row owed again:
+#     Required obligation integrity: stock balances, audited
+_ob_required() {
+  _ob_register_norm "$1"
+  case $'\n'"$_OB_REG_NORM" in *$'\n'"required obligation $2"$'\t'*) return 0 ;; esac
   return 1
 }
 
@@ -602,7 +617,7 @@ _ob_journeys_ran() {
 # HAM KIT (Mendix CLI route): there is no verify-module.sh and no summary.tsv. journeys-lib.js record() appends
 # one line per STEP to tests/results.jsonl: {t, run, id, status, scenario, step}. Same #709 rule as above: a file
 # that only proves the runner started does not count, and note-only lines (no id, no status) are nothing.
-# The module map is the plan's own: the table in docs/progress/TEST-PLAN.md whose header has a `Module` column
+# The module map is the plan's own: the table in docs/progress/TEST-PLAN.md (an old path: test-plan.sh) whose header has a `Module` column
 # (cell may list several: `Packing, Approval`); the test id is the `Id` column, else the first. A module is
 # discharged when at least one of ITS test ids has a step line with status PASS or FAIL. Whether it went green
 # is Stage 6's question (stage6_proof_check), not this one.
@@ -613,9 +628,10 @@ _ob_journeys_ran() {
 # writes the {module_run} line) exists. Else the reason starts "short:" and names what did not run. Field: a "full"
 # run left out the restart, row-lock and health proofs, and nothing said so. A table without Kind reads as before.
 _ob_journeys_results_ran() {
-  local f="$1/tests/results.jsonl" plan="$1/docs/progress/TEST-PLAN.md"
+  local f="$1/tests/results.jsonl" plan
   [ -s "$f" ] || { printf 'no step in tests/results.jsonl'; return 1; }
-  [ -f "$plan" ] || { printf 'no docs/progress/TEST-PLAN.md to map tests to modules'; return 1; }
+  plan="$(mxtk_test_plan_file "$1")" || { printf 'no docs/progress/TEST-PLAN.md to map tests to modules'; return 1; }
+  plan="$1/$plan"
   awk -v mod="$2" '
     function trim(s) { gsub(/^[[:space:]`*]+|[[:space:]`*]+$/, "", s); return s }
     FNR == NR {
@@ -821,7 +837,7 @@ _ob_denom_shortfall() {
   return 0
 }
 
-# _ob_stale <project-root> <artifact>  → prints "<hash>+<n>" and returns 0 if the mark has
+# _ob_stale <project-root> <artifact>  → prints "<hash>+<n>+<newest sha>" and returns 0 if the mark has
 # expired; returns 1 if current, unstamped, or unmeasurable.
 #
 # A review artifact may stamp the commit it was true at: "VALID AT: <short-hash>"
@@ -887,38 +903,53 @@ _ob_newest_stamp() {
 #
 # WHAT COUNTS AS A CHANGE (round 4, 2026-12-10). The model is *.mpr, mdlsource/ and, on an MPR v2
 # app, mprcontents/ (the units live there; a commit can change one without the .mpr). For the
-# VISUAL passes only — look and final-look, the third argument — a theme commit counts too
+# VISUAL passes — look and final-look, the third argument — a theme commit counts too
 # (theme/ and themesource/ of the app: root, app/, apps/<App>/; never a theme SOURCE kept elsewhere,
 # such as scripts/theme/, until it is applied): a theme change re-owes the LOOK, and nothing else. Field
 # evidence for the rule: SampleAppB branded its sign-in page (app/theme only) and the look
 # stayed current; SampleAppA's CSS-only row 41 read STALE only because the same commit also carried
 # a constants re-sync of the .mpr. A theme change never re-owes journeys: that row is not stamped.
+#
+# STALE BY IMPACT, NOT BY DATE (2026-12-25). For final-look, a commit that a `re-run:` line of docs/progress/STAGE6-CLOSE.md
+# names as its fix does not re-owe the whole LOOK when that line says what it means for the LOOK: `LOOK <page>` (looked at
+# again) or `LOOK none: <why>`. gate-check.sh stage6_proof_check judges the line. A commit no such line names counts as before.
+_ob_look_fixes() {   # <root> → the fix commits of those lines, one per line
+  tr -d '\r' < "$1/docs/progress/STAGE6-CLOSE.md" 2>/dev/null \
+    | sed -nE 's/^[[:space:]]*([-*][[:space:]]*)?re-run[[:space:]]*:[[:space:]]*full [0-9a-f]{7,40}, fix (([0-9a-f]{7,40}[ ,+]+)+)\((local|shared): .+\), ran (.*[^[:alnum:]])?LOOK .*, commit [0-9a-f]{7,40}.*/\2/p' \
+    | tr ' ,+' '\n\n\n' | sed '/^$/d'
+}
 _ob_stale() {
-  local root="$1" hit="$2" ob="${3:-}" hash n
+  local root="$1" hit="$2" ob="${3:-}" hash n set fixes
   hash="$(_ob_newest_stamp "$root" "$hit")"
   [ -n "$hash" ] || return 1
   git -C "$root" cat-file -e "${hash}^{commit}" 2>/dev/null || return 1
   case "$ob" in
-    look|final-look|look-login)
+    look|final-look)
       # A theme commit that also writes this report is the review's own fix, shot for the report
       # (SampleAppB's LOOK-addenda commit carried a main.scss fix): not counted.
       # A commit whose theme changes are only the sign-in page (theme/web/login.html, logo.png)
-      # re-owes only the theme.login unit (look-login), not every module's look or the final look.
+      # re-owes no LOOK: that page is a look unit of its own (theme.login).
       local mc tc rc rel="${hit#"$root"/}"
       mc="$(git -C "$root" log --format=%H "${hash}..HEAD" -- '*.mpr' mdlsource mprcontents '*/mprcontents/*' 2>/dev/null)"
       tc="$(git -C "$root" log --format='@%H' --name-only "${hash}..HEAD" -- theme themesource app/theme app/themesource 'apps/*/theme/*' 'apps/*/themesource/*' 2>/dev/null \
-            | awk -v login="$([ "$ob" = look-login ] && echo 1)" '
-                /^@/ { if (h != "" && (login || other)) print h; h = substr($0, 2); other = 0; next }
+            | awk '
+                /^@/ { if (h != "" && other) print h; h = substr($0, 2); other = 0; next }
                 NF { if ($0 !~ /(^|\/)theme\/web\/(login\.html|logo\.png)$/) other = 1 }
-                END { if (h != "" && (login || other)) print h }')"
+                END { if (h != "" && other) print h }')"
       rc="$(git -C "$root" log --format=%H "${hash}..HEAD" -- "$rel" 2>/dev/null)"
       [ -n "$rc" ] && tc="$(printf '%s\n' "$tc" | grep -vxF -f <(printf '%s\n' "$rc"))"
-      n="$(printf '%s\n%s\n' "$mc" "$tc" | sed '/^$/d' | LC_ALL=C sort -u | wc -l | tr -d ' ')" ;;
+      set="$(printf '%s\n%s\n' "$mc" "$tc" | sed '/^$/d' | LC_ALL=C sort -u)"
+      if [ -n "$set" ] && [ "$ob" = final-look ]; then
+        fixes="$(_ob_look_fixes "$root")"
+        [ -n "$fixes" ] && set="$(printf '%s\n' "$set" | F="$fixes" awk '
+          BEGIN { n = split(ENVIRON["F"], a, "\n") } { for (i = 1; i <= n; i++) if (index($0, a[i]) == 1) next; print }')"
+      fi ;;
     *)
-      n="$(git -C "$root" log --oneline "${hash}..HEAD" -- '*.mpr' mdlsource mprcontents '*/mprcontents/*' 2>/dev/null | wc -l | tr -d ' ')" ;;
+      set="$(git -C "$root" log --format=%H "${hash}..HEAD" -- '*.mpr' mdlsource mprcontents '*/mprcontents/*' 2>/dev/null)" ;;
   esac
-  [ "${n:-0}" -gt 0 ] || return 1
-  printf '%s+%s' "$hash" "$n"
+  [ -n "$set" ] || return 1
+  n="$(printf '%s\n' "$set" | wc -l | tr -d ' ')"
+  printf '%s+%s+%s' "$hash" "$n" "$(git -C "$root" rev-list "${hash}..HEAD" 2>/dev/null | grep -m1 -xF -f <(printf '%s\n' "$set"))"
   return 0
 }
 
@@ -940,9 +971,13 @@ _ob_proto_sha() {
   fi
   printf '%s' "$_OB_PROTO_SHA"
 }
-# _ob_proto_stamp <report> → the report's "PROTOTYPE-SHA: <hex>" stamp (last one wins), or nothing.
+# _ob_commit_name <project-root> <sha> → "<short sha> <subject>": which commit made a mark stale (upstream #995). Cut to
+# 60 characters and to printable ones, so a subject cannot break the one-line verdict.
+_ob_commit_name() { git -C "$1" log -1 --format='%h %s' "$2" 2>/dev/null | LC_ALL=C tr -cd '[:print:]' | cut -c1-60; }
+
+# _ob_proto_stamp <report> → the report's "PROTOTYPE-SHA: <hex>" stamp (the FIRST one — the headline, right after the first line per design-artifacts.md Step 3 — wins; a later sentence quoting the LOOK it replaces never decides, #922), or nothing.
 _ob_proto_stamp() {
-  tr -d '\r' < "$1" 2>/dev/null | grep -oiE 'PROTOTYPE-SHA:?[[:space:]]*[0-9a-f]{8,64}' | tail -1 | grep -oiE '[0-9a-f]{8,64}$' | tr 'A-F' 'a-f'
+  tr -d '\r' < "$1" 2>/dev/null | grep -oiE 'PROTOTYPE-SHA:?[[:space:]]*[0-9a-f]{8,64}' | head -1 | grep -oiE '[0-9a-f]{8,64}$' | tr 'A-F' 'a-f'
 }
 # _ob_proto_stale <project-root> <report> → prints the stamp and returns 0 when the prototype the
 # report looked at is not the one on disk now; returns 1 when it matches or cannot be measured.
@@ -1087,6 +1122,11 @@ _ob_build_evidence() {
       && { printf 'exec rows in %s' "${f#"$t"/}"; return 0; }
   done
   [ "${_OB_BUILT_SCRIPTS:-0}" -gt 0 ] && { printf '%s *.mdl script(s) with no page statement' "$_OB_BUILT_SCRIPTS"; return 0; }
+  # HAM KIT (#40): gated rows of an app whose changes left no script. A row id has a digit; `baseline` or `-` is no row.
+  for t in $_OB_BUILT_ROOTS; do
+    f="$(tr -d '\r' < "$t/docs/progress/GATE-LOG.tsv" 2>/dev/null | awk -F'\t' '$4 == "PASS" && $3 != "test" && $2 ~ /[0-9]/ && !s[$2]++ { n++ } END { print n+0 }')"
+    [ "$f" = 0 ] || { printf '%s gated row(s) in docs/progress/GATE-LOG.tsv' "$f"; return 0; }
+  done
   [ "$cur_rank" -ge 6 ] && [ "$cur_rank" -lt 99 ] && { printf 'derived Current stage is 5 or later'; return 0; }
   return 1
 }
@@ -1300,7 +1340,7 @@ _ob_wfm() {
   if [ "$vr" = 1 ]; then
     [ -n "$self" ] && _OB_VR_BAD="$_OB_VR_BAD NOT INDEPENDENT ($who):$self;"
     if [ -z "$tot" ]; then _OB_VR_BAD="$_OB_VR_BAD NO OPEN TOTALS (write 'Open totals P1: n · P2: n');"
-    elif [ "$tot" != "0 0" ]; then _OB_VR_BAD="$_OB_VR_BAD OPEN P1 ${tot% *} · P2 ${tot#* } (closes at 0 and 0);"; fi
+    elif [ "${tot% *}" != 0 ]; then _OB_VR_BAD="$_OB_VR_BAD OPEN P1 ${tot% *} · P2 ${tot#* } (closes at 0 P1; open P2s go to the final LOOK);"; fi
     [ -n "$no390" ] && _OB_VR_BAD="$_OB_VR_BAD NO 390 SHOT:$no390;"
   fi
   return 0
@@ -1453,6 +1493,20 @@ _ob_scm_modules() {
   return 0
 }
 
+# _ob_written_modules <root> → the modules this build has written or run, one per line: row scripts, their pages (or the
+# floor's), a verify run, a --module journeys run ("all" = every module). Call after _ob_scm_pages.
+_ob_written_modules() {
+  local root="$1" t
+  { _ob_scm_modules "$root"
+    printf '%s\n%s\n' "$(printf '%s\n' "$_OB_SCM_PAGES" | cut -d. -f1)" "$_OB_BUILT_MODS"
+    for t in "$root/.claude/loop/verify"/*/; do [ -d "$t" ] && basename "$t"; done
+    for t in "$root/tests/results.jsonl" "$root/app/tests/results.jsonl"; do
+      [ -s "$t" ] && sed -n 's/.*"module_run" *: *"\([^"]*\)".*/\1/p' "$t"
+    done
+  } | sed '/^$/d' | LC_ALL=C sort -u
+  return 0
+}
+
 # ── the forward check ───────────────────────────────────────────────────────
 # mxtk_obligations_report <project-dir> [register-path]
 # Prints one line per obligation. Sets MXTK_OB_STATUS to the worst verdict seen.
@@ -1462,11 +1516,12 @@ mxtk_obligations_report() {
   # Counts for the run summary. The verdict lines are printed here, far above the
   # summary a reader actually quotes; without these the summary said "0 need
   # attention" over three passes nobody had performed.
+  MXTK_OB_LOOK_OK=""; MXTK_OB_LOOK_READ=""   # look: " <Module> ..." reviewed or waived, and 1 once the row was judged (gate-check's Stage 5)
   MXTK_OB_N_PENDING=0; MXTK_OB_N_FAULT=0; MXTK_OB_N_FAIL=0
   # Round 4: what is still open, for gate-check's RELEASE CANDIDATE line ("<row> <VERDICT>" per row
   # that is PENDING (STALE included), FAULT, FAIL or NOT YET DUE), and the structural wireframe
   # divergences nobody fixed or accepted, for its Stage 5 module close.
-  MXTK_OB_OPEN=""; MXTK_OB_DIVERGE=""; MXTK_OB_FINAL_NYD=""; MXTK_OB_RESUME_NYD=""
+  MXTK_OB_OPEN=""; MXTK_OB_DIVERGE=""; MXTK_OB_FINAL_NYD=""; MXTK_OB_RESUME_NYD=""; MXTK_OB_ACCEPT=""
 
   if [ ! -f "$OBLIGATIONS_TSV" ]; then
     # The table is the thing this check IS. Missing table is a fault in the check, and it says so
@@ -1534,8 +1589,8 @@ mxtk_obligations_report() {
   local limit_rank=99 skipped_n=0 from_rank
   [ -n "${MXTK_ROWS_UPTO:-}" ] && limit_rank="$(_ob_rank "$MXTK_ROWS_UPTO")"
 
-  local modes
-  while IFS=$'\t' read -r ob performer scope match artifact denom degradable from_stage skill modes; do
+  local modes owed od_mark od_neg
+  while IFS=$'\t' read -r ob performer scope match artifact denom degradable from_stage skill modes owed; do
     case "$ob" in ''|'#'*|obligation) continue ;; esac
 
     # _ob_rank inline: it was a command substitution (a fork) three times per row.
@@ -1555,6 +1610,23 @@ mxtk_obligations_report() {
       printf 'Obligation %-10s ADOPTED — project joined at stage %s, above this pass'"'"'s stage %s (%s)\n' \
         "$ob" "$adopted" "$from_stage" "$skill"
       continue
+    fi
+
+    # On demand (column 11): not required, so no mark is no verdict. One case still counts, as it did before: a current,
+    # complete mark that itself records a failure falls through to the reading below and prints FAIL. A stale or partial
+    # one is only mentioned (never the words PENDING, FAULT or FAIL: bin/status.sh reads those as owed).
+    if [ "$owed" = on-demand ] && ! _ob_required "$reg" "$ob"; then
+      od_mark=""; od_neg=""
+      if [ "$scope" = project ] && [ "$from_rank" -le "$current_rank" ] && ! _ob_waiver "$reg" "$ob" project >/dev/null; then
+        od_mark="$(_ob_find "$root" "$match" "$artifact" "-" | head -1)"
+        [ -n "$od_mark" ] && od_neg="$(_ob_negative_verdict "$ob" "$od_mark")"
+      fi
+      case "$od_neg" in FAIL:*) ;; *) od_neg="" ;; esac
+      if [ -z "$od_neg" ] || ! _ob_has_denominator "$od_mark" || _ob_denom_shortfall "$od_mark" "$ob" >/dev/null || _ob_stale "$root" "$od_mark" "$ob" >/dev/null; then
+        printf 'Obligation %-10s ON DEMAND — not required%s (%s)\n' "$ob" \
+          "${od_neg:+; an older or partial run in $artifact recorded $(printf '%s' "${od_neg#FAIL:}" | sed 's/FAIL/failed/g')}" "$skill"
+        continue
+      fi
     fi
 
     # Not yet due: final-look ONLY, the one row that by definition runs last. Every other row
@@ -1598,6 +1670,25 @@ mxtk_obligations_report() {
         MXTK_OB_N_PENDING=$((MXTK_OB_N_PENDING+1)); [ "$MXTK_OB_STATUS" = "PASS" ] && MXTK_OB_STATUS="PENDING"
         MXTK_OB_OPEN="$MXTK_OB_OPEN${MXTK_OB_OPEN:+, }$ob PENDING"
       fi
+      continue
+    fi
+
+    # acceptance: judged per criterion, not per mark file (bin/lib/acceptance-check.sh holds the rule).
+    if [ "$ob" = "acceptance" ]; then
+      if ! type mxtk_acceptance_row >/dev/null 2>&1; then
+        printf 'Obligation %-10s FAULT — bin/lib/acceptance-check.sh is missing: cannot evaluate, which is not a pass (%s)\n' "$ob" "$skill"
+        MXTK_AC_VERDICT=FAULT; MXTK_AC_FAIL=""
+      else
+        _ob_register_norm "$reg"
+        mxtk_acceptance_row "$root" "$_OB_REG_NORM" "$(_ob_written_modules "$root")" "$skill" "$(_ob_current_stage "$reg")"
+      fi
+      case "$MXTK_AC_VERDICT" in
+        FAIL)    MXTK_OB_N_FAIL=$((MXTK_OB_N_FAIL+1)); MXTK_OB_STATUS="FAIL"; MXTK_OB_ACCEPT="$MXTK_AC_FAIL" ;;
+        FAULT)   MXTK_OB_N_FAULT=$((MXTK_OB_N_FAULT+1)); MXTK_OB_STATUS="FAULT" ;;
+        PENDING) MXTK_OB_N_PENDING=$((MXTK_OB_N_PENDING+1)); [ "$MXTK_OB_STATUS" = "PASS" ] && MXTK_OB_STATUS="PENDING" ;;
+        *) continue ;;
+      esac
+      MXTK_OB_OPEN="$MXTK_OB_OPEN${MXTK_OB_OPEN:+, }$ob $MXTK_AC_VERDICT"
       continue
     fi
 
@@ -1698,13 +1789,14 @@ mxtk_obligations_report() {
     case "$ob" in look|final-look|prototype-look) is_look=1 ;; esac
     [ "$ob" = "final-look" ] && needs_stamp=1
     [ "$ob" = "prototype-look" ] && [ "$sup_only" = 0 ] && needs_proto=1
+    [ "$ob" = look ] && MXTK_OB_LOOK_READ=1
     local total=0 done_n=0 waived_n=0 failed="" incomplete="" noctl="" negv pending="" faulted="" stale="" noproof="" unstamped="" noproto="" norun="" nomap="" nomap_all="" kshort="" why="" u hit reason stale_at proof_why candidates c newest
-    local short="" assumed_acc="" stale_ob="$ob" is_login=0 login_file="" nologin="" nowfm="" wfm_n=0 wfm_m=0 diverge="" brief_note="" bf rdy applied
+    local short="" assumed_acc="" is_login=0 login_file="" nologin="" nowfm="" wfm_n=0 wfm_m=0 diverge="" brief_note="" bf rdy applied
     while IFS= read -r u; do
       [ -n "$u" ] || continue
       total=$((total+1))
       if reason="$(_ob_waiver "$reg" "$ob" "$u")"; then
-        waived_n=$((waived_n+1)); continue
+        waived_n=$((waived_n+1)); [ "$ob" = look ] && MXTK_OB_LOOK_OK="$MXTK_OB_LOOK_OK $u"; continue
       fi
       # brief (round 4): a module-brief.md, or a `## Module brief — <M>` section in the build plan,
       # with its Ready-check ticked. No brief while row scripts already wrote the module = FAULT:
@@ -1737,11 +1829,11 @@ mxtk_obligations_report() {
         continue
       fi
       # The sign-in page unit: FAIL while it is still the stock Atlas template, whatever a report says.
-      is_login=0; login_file=""; stale_ob="$ob"
+      is_login=0; login_file=""
       if [ "$ob" = "look" ] && [ -n "$_ob_login" ]; then
         login_file="$(printf '%s\n' "$_ob_login" | awk -F'\t' -v u="$u" '$1==u {print $2; exit}')"
         if [ -n "$login_file" ]; then
-          is_login=1; stale_ob=look-login
+          is_login=1
           if why="$(_ob_login_stock "$login_file")"; then
             failed="$failed $u(${login_file#"$root"/} is still the stock Atlas sign-in page: $why — brand it, then shoot it signed out at 1280 and 390 into a ui-review report; or --waive look/$u --reason \"...\")"
             continue
@@ -1778,7 +1870,9 @@ mxtk_obligations_report() {
         if [ "$needs_proto" = 1 ] && _ob_proto_stale "$root" "$c" >/dev/null; then continue; fi
         if [ "$is_look" = 1 ] && _ob_look_proof_broken "$root" "$c" >/dev/null; then continue; fi
         if [ "$is_login" = 1 ] && ! _ob_login_shots "$u" "$c"; then continue; fi
-        if _ob_stale "$root" "$c" "$stale_ob" >/dev/null; then continue; fi
+        # A look that closed clean has no expiry (2026-12-25): one LOOK per module at build time; what changes later is
+        # the final LOOK's. One with open findings is owed again once the model moved (below).
+        if [ "$ob" != look ] && _ob_stale "$root" "$c" "$ob" >/dev/null; then continue; fi
         hit="$c"; break
       done <<< "$candidates"
 
@@ -1806,6 +1900,12 @@ mxtk_obligations_report() {
              && { [ -n "$_OB_WFM_BAD" ] || [ -n "$_OB_WFM_NOMARK" ] || [ -n "$_OB_VR_BAD" ]; }; then
           # The report looked and recorded a structural divergence (or recorded no yardstick verdict):
           # not discharged, whatever severity the prose gave it (module-review.md 4d, WIREFRAME-MATCH).
+          # Built past since (the fix is in, or the page changed): owed again, as before, not FAIL.
+          if stale_at="$(_ob_stale "$root" "$hit" look)"; then
+            pending="$pending $u"
+            stale="$stale $u(valid-at ${stale_at%%+*}, $(cut -d+ -f2 <<<"$stale_at") model/theme commit(s) since, newest $(_ob_commit_name "$root" "${stale_at##*+}"))"
+            continue
+          fi
           wfm_n=$((wfm_n+_OB_WFM_N)); wfm_m=$((wfm_m+_OB_WFM_M)); assumed_acc="$assumed_acc$_OB_WFM_ASSUMED"
           if [ -n "$_OB_WFM_BAD" ]; then
             failed="$failed $u(structural divergence from the wireframe:$_OB_WFM_BAD)"
@@ -1816,7 +1916,7 @@ mxtk_obligations_report() {
         else
           [ "$ob" = "look" ] && [ "$is_login" = 0 ] && [ "$_OB_WFM_M" -gt 0 ] 2>/dev/null \
             && { wfm_n=$((wfm_n+_OB_WFM_N)); wfm_m=$((wfm_m+_OB_WFM_M)); assumed_acc="$assumed_acc$_OB_WFM_ASSUMED"; }
-          done_n=$((done_n+1))
+          done_n=$((done_n+1)); [ "$ob" = look ] && MXTK_OB_LOOK_OK="$MXTK_OB_LOOK_OK $u"
           # HAM KIT: tests/results.jsonl has no positive-control row; the control check reads summary.tsv only.
           [ "$ob" = "journeys" ] && [ "${hit##*/}" != results.jsonl ] && _ob_control_unrecorded "$hit" && noctl="$noctl $u"
         fi
@@ -1852,11 +1952,11 @@ mxtk_obligations_report() {
         # verify-module.sh ran but the journeys did not (#709): owed, with the reason on its own line.
         pending="$pending $u"
         norun="$norun $u"
-      elif stale_at="$(_ob_stale "$root" "$newest" "$stale_ob")"; then
+      elif [ "$ob" != look ] && stale_at="$(_ob_stale "$root" "$newest" "$ob")"; then
         # A stamped mark the model has been built past is not a mark — the pass is owed again.
         pending="$pending $u"
-        case "$ob" in look|final-look) _ob_what="model/theme" ;; *) _ob_what="model" ;; esac
-        stale="$stale $u(valid-at ${stale_at%%+*}, ${stale_at##*+} $_ob_what commit(s) since)"
+        case "$ob" in final-look) _ob_what="model/theme" ;; *) _ob_what="model" ;; esac
+        stale="$stale $u(valid-at ${stale_at%%+*}, $(cut -d+ -f2 <<<"$stale_at") $_ob_what commit(s) since, newest $(_ob_commit_name "$root" "${stale_at##*+}"))"
       else
         pending="$pending $u"
       fi
@@ -1955,8 +2055,11 @@ mxtk_obligations_report() {
     if [ -n "$stale" ] && [ "$needs_proto" = 1 ]; then
       printf 'Obligation %-10s   STALE:%s — the prototype was re-assembled after the LOOK; look again (design-artifacts.md Step 3d)\n' \
         "$ob" "$stale"
+    elif [ -n "$stale" ] && [ "$ob" = look ]; then
+      printf 'Obligation %-10s   STALE:%s — the report left findings open and the model or the app theme changed after it; LOOK again at those pages (module-review.md stage 5)\n' \
+        "$ob" "$stale"
     elif [ -n "$stale" ] && [ "$is_look" = 1 ]; then
-      printf 'Obligation %-10s   STALE:%s — the model or the app theme changed after the report; LOOK again (a theme change re-owes the LOOK, not the journeys — module-review.md stage 5, VALID AT)\n' \
+      printf 'Obligation %-10s   STALE:%s — the model or the app theme changed after the report; LOOK again at what the change touched, with a re-run line in STAGE6-CLOSE.md that says so (LOOK <page>, or LOOK none: <why>; build-judge.md "The release chain runs once")\n' \
         "$ob" "$stale"
     elif [ -n "$stale" ]; then
       printf 'Obligation %-10s   STALE:%s — the model was built past the report; re-run the pass (module-review.md stage 5, VALID AT)\n' \

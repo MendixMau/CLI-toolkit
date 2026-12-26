@@ -1,6 +1,6 @@
 # Skill: unhappy-path-reference — case classes, timed windows and the source run behind unhappy-path-testing.md
 
-**Applies to:** writing the text of a final-pass case (`unhappy-path-testing.md` § "The final pass"), a requirement
+**Applies to:** writing the text of a fault-class case (`unhappy-path-testing.md` § "The fault classes"), a requirement
 that asks for one specific unhappy case, or a case that must prove something did NOT happen inside a time window.
 **Purpose:** the reference half of `unhappy-path-testing.md`, moved out of the always-loaded file 2026-12-15 when
 unhappy testing became one light final pass. Nothing here is a Stage 6 requirement on its own.
@@ -27,6 +27,36 @@ requirement asks for a specific case (a REST backend that must survive being dow
 11. **Security posture**: grants read from the model with `(access-view 'M)` (anonymous CRUD, over-broad module roles).
     Report as findings; do not drive them through Playwright.
 
+## Reads by id: the recipe for case 3
+
+Closed screens do not prove closed data. `mx.data.get` is refused in strict mode (`mendixcli-gotchas.md`), so post to `/xas/`
+from the signed-in page. Field-proven on Mendix 11.18 (migration build of 2026-12-24), where it found the leak and then
+proved the fix:
+
+```js
+const send = (page, body) => page.evaluate(async b => {
+  const token = mx.session.sessionData.csrftoken;
+  if (!token) throw new Error('no CSRF token: refusing to probe');   // else every refusal is the token's, not the access rules'
+  const r = await fetch('/xas/', { method: 'POST', body: JSON.stringify(b),
+    headers: { 'Content-Type': 'application/json', 'X-Csrf-Token': token } });
+  return { status: r.status, text: await r.text() };
+}, body);
+const byIds = (page, ids) => send(page, { action: 'retrieve_by_ids', params: { ids, schema: {} }, changes: {}, objects: [] });
+// as the right user: page.on('response') on /xas/, walk the screens, collect every "(\d{12,20})" from the answers
+```
+
+1. As the right user, walk every screen the other user may not open; collect the ids. Say how many, and of which entities.
+2. Positive control: the right user gets the records back by id, and `/file?guid=<id>` answers 200 for a file.
+3. As the other role, and as another user of the same role: the same ids, the same file addresses, and the right user's
+   recorded `/xas/` requests sent again. Anything beyond what this user's own screens show is a P1.
+4. No id reaches the browser (all data in view objects): write `NOT APPLICABLE: no record ids`, with the control's empty
+   answer as proof, and still send the recorded requests again.
+
+## Where cases 3 to 5 and 12 to 14 come from
+
+Added or sharpened 2026-12-25: in three rebuilt apps the builders' own tests were green (809 journeys) while independent
+reviews found serious faults in exactly these classes.
+
 ## Timed windows: prove absence without paying real time
 
 An "it did NOT happen" case needs an observation window. A field project (offline PWA, an edge hub per
@@ -36,7 +66,7 @@ eight. The waits are the behaviour, so cut them at the source, not with shorter 
 
 | Lever | How | Cuts | Limit |
 |---|---|---|---|
-| Timing constants | Put every backoff, window and interval in a Mendix constant. For the test run set the short value in the Default configuration (`mendixcli-idioms.md`: `set-configuration-value!`), re-sync with `bin/mendix-constants.sh body`, restart with the data-keeping start (`mendixcli-gotchas.md`). Window = N x the knob, not a number. | 31 s to 2 s, 120 s to 8 s | Only timers the model reads from a constant. A hard-coded schedule interval stays. No per-run override flag is known on Mendix CLI, so the test value is a saved change: put the production value back and re-sync before close. |
+| Timing constants | Put every backoff, window and interval in a Mendix constant. For the test run set the short value in the Default configuration (`mendixcli-idioms.md`: `set-configuration-value!`), re-sync with `bin/mendix-constants.sh body` (only on 11.16 and 11.17), restart with the data-keeping start (`mendixcli-gotchas.md`). Window = N x the knob, not a number. | 31 s to 2 s, 120 s to 8 s | Only timers the model reads from a constant. A hard-coded schedule interval stays. No per-run override flag is known on Mendix CLI, so the test value is a saved change: put the production value back (and re-sync there) before close. |
 | Fast tick, due check | A scheduled event cannot read a constant for its interval. Run it on a short fixed tick and let the microflow decide "due" from a constant (`DueAfterMinutes`). Test sets 0 or 1, production keeps 15. | 15 min to one tick | One more constant and a small flow change; review it like any production path. Scheduled events do not run locally by default (`mendixcli-gotchas.md` B-11). |
 | Event-driven wait | Poll a count shown in the UI, a log line or a counter and stop at the first hit. For presence ("retry happened") this ends at the event, not at the deadline. | Presence waits to the real latency | Absence still needs the full window. |
 | Window as a multiple | Absence ("no loop") = observe K ticks of the knob, K at least 3, and assert the count at start, middle and end. | Bounded by knob x K | K x knob must exceed the longest legitimate gap, or the case passes vacuously. |

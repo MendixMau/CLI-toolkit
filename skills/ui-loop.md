@@ -52,16 +52,13 @@ After a script that creates or changes a page:
    1280×800), not the whole page: a tall full-page shot reaches you shrunk to ~1024 px high
    with unreadable text. Below the fold, scroll and take a second viewport shot.
    Name the file after the page —
-   `order-overview.png` or `Order_Overview_1280.png` for `Orders.Order_Overview`. The
-   build gate (`bin/mendix-gate.sh check`) records the page as owed a look when the row lands; opening a screenshot whose name
-   contains the page name, taken after that build, is what clears it. Until every built page is
-   cleared, `gate-check.sh <project> 5` FAILs and names the pages still owed (a text score
+   `order-overview.png` or `Order_Overview_1280.png` for `Orders.Order_Overview`. `gate-check.sh <project> 5` FAILs until every module
+   with a built page has a valid LOOK report, and names the pages still owed (a text score
    does not clear it: a score is not a look). Two unattended builds shipped every page
    unseen before this existed. A page that genuinely needs no look: `--waive look/<Module>
    --reason "..."`.
-   Opening a journey run's own screenshot of the page clears it too: `bin/look-ledger.sh shots`
-   lists every owed page as OPEN (that journey step's PNG, open it) or UNREACHED (no journey got
-   there: a short gap-fill journey, or `page-audit.js`), so OPEN pages need no separate pass.
+   A journey run's own screenshot of the page counts too, so a page a journey reached needs no
+   separate pass; one it did not reach gets a short gap-fill journey (`module-review.md` 4a).
    **A hand-written screenshot script that logs in must end with `helpers.logout(page)`**: a
    closed browser keeps its session, and six leaked ones hit a trial licence's cap, so every
    later journey fails login as "Sign in failed" (speed experiment E2).
@@ -73,7 +70,7 @@ After a script that creates or changes a page:
    - **Would you put this in front of the customer tomorrow?** If not, one sentence why.
    - **Reachable?** Click to the page through the built navigation as that role. A `/p/` deep
      link that works while the menu does not is a defect the screenshot cannot show.
-4. **Score it when a wireframe exists** — `node project-bin/page-fidelity.js` for the page. The
+4. **Score it when a wireframe exists** — upstream only (`upstream/project-bin/page-fidelity.js`; here compare by hand, last section). The
    row it appends to `docs/PAGE-FIDELITY.tsv` is the score of record (target ≥80%) and the
    `fidelity` obligation reads it; a page nobody scored is a page nobody checked, however the
    screenshot looked. The number prints as `text-match`: identifier overlap, blind to placement,

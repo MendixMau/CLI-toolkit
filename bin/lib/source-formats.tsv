@@ -52,11 +52,11 @@ bak|mdf|ldf|bacpac|dmp|dump	data	RESTORE into a container (SQL Server / Oracle /
 mdb|accdb	schema	schema + data via mdbtools / ODBC; forms, queries, macros and VBA modules are code	no	An Access file is a whole app: schema, data, UI and logic in one container. The disposition names all four.
 dbf|db|sqlite|sqlite3	schema	schema + data	no
 cls|bas|frm|vb|vbs|vba	code	Path A code extraction (VBA/VB6): modules, procedures, form controls, event handlers	no	.frm carries form layout (UI) as well as code; .cls with WORKBOOK/SHEET headers is Excel-hosted.
-ts|tsx|js|jsx|mjs|cjs|vue|svelte	code	Path A code extraction (pipelines/node-express-react or new)	no
-java|kt	code	Path A code extraction (pipelines/java-angular or new)	no
+ts|tsx|js|jsx|mjs|cjs|vue|svelte	code	Path A code extraction (upstream/pipelines/node-express-react or new)	no
+java|kt	code	Path A code extraction (upstream/pipelines/java-angular or new)	no
 cs|vbproj|csproj|aspx|ascx|cshtml	code	Path A code extraction (.NET — new extractor)	no
 py|go|rb|php|pl	code	Path A code extraction (new extractor)	no
-oml|xif	code	Path A (pipelines/outsystems)	no	OutSystems module exports.
+oml|xif	code	Path A (upstream/pipelines/outsystems)	no	OutSystems module exports.
 png|jpg|jpeg|gif|bmp|webp|tif|tiff|svg	media	vision read: describe what the image shows; screenshots are UI evidence	no	One row each. "Looked at" is a disposition; "it's just an image" is not.
 vsd|vsdx|drawio|bpmn	diagram	shapes + connectors + labels (vsdx is a zip: visio/pages/*.xml; drawio is XML; bpmn is XML)	yes	Process diagrams are process specifications. Export to PNG as well and read both.
 msg|eml|mbox|pst	mail	headers + body + attachments (each attachment becomes its own inventory row)	yes	Decisions live in threads. A .pst is an archive: expand it.

@@ -23,6 +23,9 @@
 #          (other uncommitted work stays); a check that could not run (2) keeps the save. ROW_KEEP=1 keeps a failed row
 #          too: a repair of several rows on a model that already had errors. Not done under a live server, which keeps
 #          its own model in memory: a restore beneath it splits the two (0.9.0-beta: the next (save!) is MML5011).
+#          Prints one line per step, and for a step that fails its errors (40 at most, new warnings too); the CLI's full
+#          output is in .mendix-serve/row-<row>.log (git-ignored, one run). So it needs no `| tail`, which hides the exit
+#          code (issue #45: 52 of 54 applies in one build were piped; one dry run printed 74,719 characters on one line).
 #   body   print the script without its import line, for the MCP tools
 #   trailer  print the commit trailers of the row, from the build plan: `Row: <row>` and `Claims: <pointers>` (its
 #          claims: block, read by _claims.sh). Commit the row with them, so row -> commit -> claims is a git query:
@@ -39,7 +42,9 @@
 # in GATE-LOG.tsv that names a script in scripts/, or a commit that changed the .mpr together with one), PROJECT.md with
 # `Adopted at stage: 5` or later, `Waived stage 4: <reason>`, `Build type: poc`, or an existing-app or a-la-carte entry
 # mode. `lint` and `dry` write nothing and always run. No toolkit clone found, or no verdict from it: one warning, and it
-# goes on. The MCP route is covered through `body`; a raw mcp__mendix__apply that skips `row.sh body` is not.
+# goes on. `plan` (no row) runs this guard alone: bin/mcp-call.py asks it before a raw apply that changes the model, so
+# mcp__mendix__apply is covered too when .mcp.json starts `mendix-serve.sh mcp`. Not covered, no script of ours is in between:
+# a client on the HTTP server itself, `mendix script run` by hand, Studio Pro. gate-check.sh names those afterwards (brief).
 # Exit: 0 ok · 1 the script or the gate failed · 2 could not run, or refused.
 root=$(cd "$(dirname "$0")/.." && pwd)
 . "$(dirname "$0")/mendix-bin.sh"; resolve_mendix_bin || true
@@ -55,6 +60,23 @@ restore_model() {
     cp -pR "$keep/mprcontents" "$_mc.row$$" && rm -rf "$_mc" && mv "$_mc.row$$" "$_mc" || return 1
   fi
   cp -p "$keep/model.mpr" "$mpr"
+}
+# step <name> <command>...: run it with the output in $log, and print the short form (header, apply). Returns its exit code.
+step() {
+  _n=$1; shift; _o=$(mktemp "${TMPDIR:-/tmp}/row-out.XXXXXX") || return 2
+  "$@" > "$_o" 2>&1; _rc=$?
+  { echo "== $_n: exit $_rc"; cat "$_o"; echo; } >> "$log" 2>/dev/null || { cat "$_o"; rm -f "$_o"; return $_rc; }  # no log: print it all
+  # a run answers on one line: (run ... (errors (error MML…)) (diagnostic warning CW… …)); a lint prints `error MML…  file:line`
+  _d=$(tr -d '\r' < "$_o" | awk '{ gsub(/\((diagnostic|error) /, "\n&"); print }' | grep -E '^\((diagnostic (error|warning)|error) |^(error|warning)[: ]')
+  _e=$(printf '%s\n' "$_d" | grep -E '^\((diagnostic error|error) |^error[: ]')  # errors first: 40 warnings must not push one out
+  [ -z "$_e" ] || _d=$(printf '%s\n' "$_e"; printf '%s\n' "$_d" | grep -vE '^\((diagnostic error|error) |^error[: ]')
+  echo "row: $_n: $([ $_rc -eq 0 ] && echo ok || echo "FAILED (exit $_rc)")"
+  if [ -n "$_d" ]; then
+    printf '%s\n' "$_d" | cut -c1-300 | head -40; _k=$(printf '%s\n' "$_d" | wc -l | tr -d ' ')
+    [ "$_k" -le 40 ] || echo "row: ... and $((_k - 40)) more"
+  fi
+  [ $_rc -eq 0 ] || [ -n "$_e" ] || tail -c 2000 "$_o"  # failed with no error line of a known form, e.g. a Java exception after a warning
+  rm -f "$_o"; return $_rc
 }
 # rows_applied: 0 when this project already has an applied row (header, PLAN BEFORE BUILD).
 rows_applied() {
@@ -80,7 +102,7 @@ rows_applied() {
 plan_stamp_ok() {
   _st="$root/.mpr-snapshots/.build-ready-pass"; [ -f "$_st" ] || return 1
   [ -z "$(find "$tk/bin/gate-check.sh" "$tk/bin/lib" -newer "$_st" -print 2>/dev/null | head -1)" ] || return 1
-  [ -z "$(find "$root" \( -name .git -o -name .mpr-snapshots -o -name node_modules -o -name mprcontents -o -name .mendix-cache \
+  [ -z "$(find "$root" \( -name .git -o -name .mpr-snapshots -o -name .mendix-serve -o -name node_modules -o -name mprcontents -o -name .mendix-cache \
     -o -name theme-cache -o -name deployment -o -path "$root/scripts" -o -path "$root/docs/progress" \) -prune \
     -o ! -name '*.mpr' ! -name '*.lock' -newer "$_st" -print 2>/dev/null | head -1)" ]
 }
@@ -108,7 +130,7 @@ plan_guard() {
       echo "There is no PROJECT.md. Run this first; the commands below write to it:"
       echo "  \"$tk/bin/init-project.sh\" \"$root\""
     fi
-    echo "Fix: do Stages 0-4 (skills/conversion-runbook.md in the toolkit), run this until it passes, then run row.sh again:"
+    echo "Fix: do Stages 0-4 (skills/conversion-runbook.md in the toolkit), run this until it passes, then try again:"
     echo "  \"$tk/bin/gate-check.sh\" \"$root\" build-ready"
     if [ "${2:-}|${3:-}" = "none|none" ]; then
       echo "No entry mode is declared yet. Ask the user, then (a demo is --mode poc, which owes no plan):"
@@ -121,10 +143,11 @@ plan_guard() {
   } >&2
   return 1
 }
+[ "${1:-}" != plan ] || { r="an apply without a row"; plan_guard || exit 2; exit 0; }
 RUN=${MX_RUN:-run-${L:-lisp}}; LINT=${MX_LINT:-check-${L:-lisp}}
 if command -v find_project_mpr >/dev/null 2>&1; then mpr=$(find_project_mpr "$root"); else mpr=${MENDIX_PROJECT:-$(ls "$root"/*.mpr "$root"/app/*.mpr 2>/dev/null | head -1)}; fi  # an older, project-edited mendix-bin.sh lacks find_project_mpr
 what=${1:-}; r=${2:-}
-[ -n "$what" ] && [ -n "$r" ] || { sed -n '2,43p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
+[ -n "$what" ] && [ -n "$r" ] || { sed -n '2,46p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
 if [ "$what" = trailer ]; then
   plan="$root/architecture/build-plan.md"
   [ -f "$plan" ] || { echo "row: no $plan; no trailer" >&2; exit 1; }
@@ -159,12 +182,14 @@ case "$what" in
       echo "row: the MCP server holds the project; run 'bin/row.sh body $r' through mcp__mendix__apply instead" >&2; exit 2
     fi
     if command -v mendix_lock_check >/dev/null 2>&1 && ! mendix_lock_check "$mpr"; then echo "row: nothing applied" >&2; exit 2; fi
-    "$MENDIX" $LINT "$f" --mpr-file "$mpr" || exit 1
-    "$MENDIX" $RUN "$mpr" "$f" --dry-run --output-limit 72000 || { echo "row: dry run failed; nothing applied" >&2; exit 1; }
+    log="$root/.mendix-serve/row-$(printf '%s' "$r" | tr '/' '-').log"; mkdir -p "$root/.mendix-serve"; (: > "$log") 2>/dev/null
+    echo "row: full output: ${log#"$root"/}"
+    step lint "$MENDIX" $LINT "$f" --mpr-file "$mpr" || exit 1
+    step "dry run" "$MENDIX" $RUN "$mpr" "$f" --dry-run --output-limit 72000 || { echo "row: dry run failed; nothing applied" >&2; exit 1; }
     save_model || { echo "row: cannot copy the model before the save; nothing applied" >&2; rm -rf "$keep"; exit 2; }
     tmp=$(mktemp "${TMPDIR:-/tmp}/row.XXXXXX") || { rm -rf "$keep"; exit 2; }
     { cat "$f"; echo; echo "(save!)"; } > "$tmp"
-    "$MENDIX" $RUN "$mpr" "$tmp" --output-limit 72000; rc=$?; rm -f "$tmp"
+    step "apply and save" "$MENDIX" $RUN "$mpr" "$tmp" --output-limit 72000; rc=$?; rm -f "$tmp"
     [ $rc -eq 0 ] || rm -rf "$keep"
     [ $rc -ne 7 ] || { echo "row: another writer holds the app (exit 7: Studio Pro or an MCP server); nothing saved" >&2; exit 2; }
     [ $rc -eq 0 ] || { echo "row: run failed (exit $rc); nothing saved" >&2; exit 1; }
@@ -179,6 +204,6 @@ case "$what" in
     rm -rf "$keep"
     [ $rc -ne 1 ] || { echo "row: check failed; the row stays saved (ROW_KEEP=1)" >&2; exit 1; }
     [ $rc -eq 0 ] || { echo "row: the check could not run; the row is saved, not checked: run bin/mendix-gate.sh check $r" >&2; exit 2; }
-    echo "row: commit with the row's trailers: git commit -m \"Row $r: ...\" -m \"\$(bin/row.sh trailer $r)\" -- <paths>" ;;
+    echo "row: log, mark and commit it: bin/row-close.sh $r scripts/$r.scm ${mpr#"$root"/} <what else it wrote>" ;;
   *) echo "usage: $0 lint|dry|apply|body|trailer <row>" >&2; exit 2 ;;
 esac

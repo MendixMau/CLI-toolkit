@@ -110,6 +110,6 @@ A capability that has never been exercised by hand does not yet know what it nee
 ## Related
 
 - `skills/measured-claims.md` — a claim about the harness is itself a claim; measure it
-- `skills/harness-architecture.md` — instrument boundaries and the verdict vocabulary
+- `upstream/skills/harness-architecture.md` — instrument boundaries and the verdict vocabulary
 - `skills/journey-proof.md`, `skills/module-review.md`,
   `skills/monkey-test.md` — the judgement skills; the harness serves these, not the reverse

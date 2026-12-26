@@ -16,11 +16,9 @@
 The baseline set is the toolkit's one routing table (`bin/lib/skill-routing.tsv`), rendered with its Stage(s) and Role(s) columns into your project's `CLAUDE.local.md` and the toolkit's `ROUTING.md` — read it there; it is not copied into this file.
 
 **Downstream:** every stage skill listed in §2 — this runbook sequences them, it does not replace their content.
-**Root pointer:** `CONVERSION-RUNBOOK.md` at the repo root is a thin pointer to this skill plus "how to start"; this file is the executable detail. `toolkit-guide.html` at the repo root is the same journey as a visual page, and doubles as the shared CSS shell/token source for every stage HTML surface.
+**Root pointer:** `CONVERSION-RUNBOOK.md` at the repo root is a thin pointer to this skill plus "how to start"; this file is the executable detail. The shared CSS tokens for every stage HTML surface are the `:root` block in `bin/brd-report.sh` (upstream's visual guide page is cut in this fork). **`upstream/<path>`** anywhere in the kit = a file of `MendixMau/mxcli-project-toolkit` that this fork does not carry: read it there if you need it, never run it here.
 
 **How to read this file: not whole.** A session reads **§1b** (the Live Checklist Protocol — it applies to every stage) **plus its own stage's section under §2**, and nothing else until a question sends it elsewhere. `bin/gate-check.sh <project> <stage>` prints the exact spans at the top of its output — `Read for this gate: skills/conversion-runbook.md §"Stage N — …" (lines A–B) + §1b Live Checklist (lines C–D)` — derived from the headings on every run, so they are never stale. "Read the runbook first, every session" in a project's `CLAUDE.local.md` means *those* lines, not the ~11,700 words: the whole-file read was measured cause three of a requirements-driven project's slow Stages 1–4 (2026-09-09). A helper that runs no gate gets the same two spans, printed, from `bin/runbook-slice.sh <stage>`.
-
-**Do not open `toolkit-guide.html` because you read this line.** Opening is governed by the first-touch rule in the toolkit's `CLAUDE.md` — open only if `<project-root>/.claude/.guide-shown` is absent, then `touch` it. You are reading this file *every session*; an unconditional "open it at kickoff" here means a browser tab every session, which is exactly the bug this wording replaced.
 
 ---
 
@@ -29,7 +27,7 @@ The baseline set is the toolkit's one routing table (`bin/lib/skill-routing.tsv`
 `bin/doctor.sh` also detects *which kind* of machine — cloud container, devcontainer, or local
 with Studio Pro — and prints what that lane changes (`CONVERSION-RUNBOOK.md` → *Where you run
 this*). Record it in `PROJECT.md` as `Environment: <lane>`; a cloud container then follows
-`cloud-dev-environment.md` for its setup order. Nobody is asked to choose.
+`docs/TRY-HAM.md` for its setup order. Nobody is asked to choose.
 
 This runbook drives shell scripts. They need **bash** and a **Python 3**, and on Windows neither
 is guaranteed. Do not discover that partway into a stage; find out now:
@@ -58,9 +56,8 @@ does none of that plumbing for you. Git Bash runs in the Windows filesystem and 
 which is where Studio Pro, mxcli and your model all live. `bin/doctor.sh` detects WSL and warns.
 
 **What does not work on Windows yet, and is not a mistake on your part.** The Studio Pro
-automation scripts — `project-bin/save-sp.sh`, `project-bin/restart-sp.sh`, and the Studio Pro
-handling inside `project-bin/exec.sh` — are macOS-only: they are built on `osascript`, `lsof` and
-`open -a`. On Windows, drive Studio Pro by hand at the points where those scripts would run.
+automation scripts were macOS-only and are cut in this fork: on any machine, open Studio Pro by hand
+where a step needs it.
 Everything else in the pipeline works.
 
 
@@ -70,14 +67,14 @@ The stages are the same for everyone; what differs is where you enter and which 
 
 **The entry mode is a Stage-P interview decision, not a silent inference.** The agent proposes a mode *with evidence* ("you have specs in X and source in Y, so…") and records it `CONFIRMED` in `PROJECT.md` before any stage is skipped. A skipped stage in the wrong mode is a gap; in the confirmed mode it's correct. Classification rules — apply in order, first match wins:
 
-1. **The app you are changing already exists in Mendix and stays** — a live `.mpr` you are adding to or altering, not rebuilding → **Change an existing app** (`existing-app-change.md`). The knowledge base comes from the model itself (Path D), stages 2–4 run over the slice being changed, and every gate from Stage 5 on is also a regression gate. Auditing or testing an app nobody is changing is not this mode — that is à-la-carte `existing-app-assurance.md`, no pipeline; with a `PROJECT.md`, record `Entry mode: a-la-carte` (no pipeline: audit or tooling use).
+1. **The app you are changing already exists in Mendix and stays** — a live `.mpr` you are adding to or altering, not rebuilding → **Requirements-driven, scoped to the change** (the *Change an existing app* mode is cut in this fork). Say so to the user, and read `mendixcli-existing-app.md` before opening the `.mpr`: what is proven is the CLI mechanics, not a regression net. Auditing or testing an app nobody is changing runs no pipeline; with a `PROJECT.md`, record `Entry mode: a-la-carte` (no pipeline: audit or tooling use).
 2. **Any legacy/source code exists** (even a reference implementation you're not "migrating" — if it encodes behavior you want, it gets analyzed) → **Migration** (or at minimum, Stage 1 Path A runs on it).
 3. **Any requirements artifacts exist** — specs, BRDs, context docs, wireframes, workshop outputs → **Requirements-driven**. Having "complete" specs does *not* mean skipping to Stage 5: stages 2–4 are where those specs become validated BRDs, an architecture, module boundaries, a design system, and an ordered plan. Skipping them means improvising all of that mid-build.
-4. **None of the above — an idea.** Two doors, no third: a demo or proof of concept → **`Build type: poc`** (`poc-build.md`); a real app → **Requirements-driven, with the conversation as the source** — Stages 1–2 run as a short interview that writes the BRDs (`brd-generation.md`, by hand or from the SME), then 3–6 as for any requirements-driven project; `small-project-tier.md` and `Pipeline mode: high-speed` keep it light. No mode skips design and planning. A POC that becomes a real app hands over its hand-over (`poc-build.md` step 9) as the requirements source of a requirements-driven build, or starts `existing-app-change.md` — this is the one statement of that rule. (`greenfield` was retired 2026-11-17; `sync-project.sh` maps an old register line to requirements-driven, adopted at its current stage.)
+4. **None of the above — an idea.** Two doors, no third: small-app mode → **`Build type: poc`** (`poc-build.md`; when to recommend it: "Which build mode" below); a normal build → **Requirements-driven, with the conversation as the source** — Stages 1–2 run as a short interview that writes the BRDs (`brd-generation.md`, by hand or from the SME), then 3–6 as for any requirements-driven project; `small-project-tier.md` and `Pipeline mode: high-speed` keep it light. No mode skips design and planning. A small app that continues as a normal build hands over its hand-over (`poc-build.md` step 9, `docs/trace.md` first) as the requirements source of a requirements-driven build, where `docs/light-plan.md` seeds Stage 3 (blueprint) and Stage 4 (build order), or is changed under rule 1 — this is the one statement of that rule. (`greenfield` was retired 2026-11-17; `sync-project.sh` maps an old register line to requirements-driven, adopted at its current stage.)
 
-(Failure: a project with full specs + analyzable source was classified greenfield "because there's nothing to migrate" and proposed skipping 0–4 — `process/baseline-incident-history.md` §R1. Retiring greenfield removes that door: no classification skips 1–4 any more.)
+(Failure: a project with full specs + analyzable source was classified greenfield "because there's nothing to migrate" and proposed skipping 0–4 — `upstream/process/baseline-incident-history.md` §R1. Retiring greenfield removes that door: no classification skips 1–4 any more.)
 
-**Declared, or the toolkit says so.** With no `Entry mode:` and no `Adopted at stage:` line, `bin/status.sh` and `bin/gate-check.sh`'s summary print one banner: *No entry mode declared: the toolkit treats this project as Stage P, not started.* **Plan before build:** the project's `bin/row.sh apply` and `body` refuse the first model script until `bin/gate-check.sh <p> build-ready` passes. The refusal lists what is missing and prints the commands. Cleared by a register line: `bin/gate-check.sh <p> --waive 4 --reason "..."`, or `--adopt 5` for a build already underway. Never refused: a project with an applied row, `a-la-carte`, `Build type: poc`, change an existing app. The MCP route is covered through `row.sh body`; a raw `mcp__mendix__apply` that skips it is not. Under `Interview mode: auto` an `--adopt` past Stage 3 or 4 is recorded as a ✋ human-pending decision (Stage 6 FAILs until a person confirms it). Unattended kick-off text: `CONVERSION-RUNBOOK.md` → "Running unattended".
+**Declared, or the toolkit says so.** With no `Entry mode:` and no `Adopted at stage:` line, `bin/status.sh` and `bin/gate-check.sh`'s summary print one banner: *No entry mode declared: the toolkit treats this project as Stage P, not started.* **Plan before build:** the project's `bin/row.sh apply` and `body` refuse the first model script until `bin/gate-check.sh <p> build-ready` passes. The refusal lists what is missing and prints the commands. Cleared by a register line: `bin/gate-check.sh <p> --waive 4 --reason "..."`, or `--adopt 5` for a build already underway. Never refused: a project with an applied row, `a-la-carte`, `Build type: poc`, change an existing app. A raw `mcp__mendix__apply` gets the same refusal when `.mcp.json` starts `bin/mendix-serve.sh mcp`; an `http` entry there, `mendix script run` by hand and Studio Pro do not. Under `Interview mode: auto` an `--adopt` past Stage 3 or 4 is recorded as a ✋ human-pending decision (Stage 6 FAILs until a person confirms it). Unattended kick-off text: `CONVERSION-RUNBOOK.md` → "Running unattended".
 
 **Mode changes are decisions — the single source of this rule.** Each mode (Entry mode + Build type) is a contract: its steps are the rows `bin/lib/artifact-manifest.tsv` lists for it; a step the mode drops reads "not owed (mode)", never PASS. Switching mode after kickoff needs the user to say so, is logged first as a `decision` CR row (`change-intake.md`), stays `open` until the user confirms (under auto: ✋ human-pending), and never happens because a step was hard. *Failure: a Stage 5 project whose user mentioned a demo dropped its gates.* *Failure (two field runs, 2026-11): a full frozen spec plus clickable prototypes, "requirements-driven" in the brief, and ~78 pages built with no plan or wireframe target, missing whole sections the prototypes showed; nothing spoke, because nothing was declared.*
 
@@ -85,8 +82,22 @@ The stages are the same for everyone; what differs is where you enter and which 
 |---|---|---|---|
 | **Legacy source code** (± docs, ± SME) | **Migration** | P, 0–7 (all) | The default everything below describes. Path A (code extractors) always runs. |
 | **Requirements only** — BRDs, specs, workshop outputs, wireframes; no legacy code | **Requirements-driven** | P, 0–6 (skip 7) | Stage 0 runs. `document-discovery.md` runs over the whole corpus for the inventory, **and** the extraction call runs per extractable structure inside it — a schema, a table dump, a data export or entity tables in a spec each get one; `N/A` is earned on evidence, never on the mode label (`source-triage.md` owns that rule — see "Stage 0 runs in every entry mode" below). Stage 1 runs Path B (`kb-generation.md`) + Path C (SME) only; Path A is declared not-applicable, not "skipped". Stages 2–6 run unchanged — BRDs come from documents instead of extraction; supplied prototypes are adopted, not redrawn (`design-artifacts.md` Step 2a). Stage 7 only if legacy data exists somewhere to cut over. **A text-native corpus — Markdown and HTML pages, no legacy code, no Office/PDF containers — takes the docs-ready fast path below.** |
-| **Just an idea** | **Requirements-driven, conversation as the source** (a real app) — or **`Build type: poc`** (a demo) | P, 0–6 — or `poc-build.md` steps 1–9 | Rule 4 above. Stage 0 has no corpus to grade, so it reduces to CAC-1's brainstorm and its sign-off; Stages 1–2 are the interview that writes the BRDs; Stage 3 is the design front end (questions, wireframes or a supplied prototype, buildability, one approval stop) and Stage 4 the plan with a few lines of brief per module. |
-| **A live Mendix app you are changing** — a feature or flow is being added or altered, the rest stays as it is | **Change an existing app** | P, 0–6 per change (skip 7 — the app is live) | `existing-app-change.md` owns the mode. Stage 1 runs **Path D** — `mxcli` queries the `.mpr` into the knowledge base, scoped to the change **plus what it touches**, which Stage 0 writes into `triage.md` as its own section. A regression net (Track B baseline) goes under the app before anything changes. Stages 2–4 run over the change only: one as-is/to-be BRD per capability being changed, Stage 3 in full only when the change crosses a module boundary, adds an integration or alters the domain model — otherwise it collapses to "which existing module owns this". Stage 7 is N/A in the register with that reason. The coverage ledger is `mxcli brain plan`, not a hand-kept file. |
+| **Just an idea** | **Requirements-driven, conversation as the source** — or **small-app mode** (`Build type: poc`) | P, 0–6 — or `poc-build.md` steps 0–9 | Rule 4 above. Stage 0 has no corpus to grade, so it reduces to CAC-1's brainstorm and its sign-off; Stages 1–2 are the interview that writes the BRDs; Stage 3 is the design front end (questions, wireframes or a supplied prototype, buildability, one approval stop) and Stage 4 the plan with a few lines of brief per module. |
+| **A live Mendix app you are changing** | **Requirements-driven**, scoped to the change | P, 0–6 | Rule 1 above: `mendixcli-existing-app.md` first. Stage 4 (scope, intake Q4 and Q5) names what the change touches and what must not break. |
+
+### Which build mode
+
+The kickoff question (intake Q16) recommends one; the user chooses; "you decide" or no answer = normal mode.
+
+| | **Normal mode** (`Build type: full`) | **Small-app mode** (`Build type: poc`) |
+|---|---|---|
+| **Recommend for** | migration of existing code; required stage sign-offs or an audit trail; several apps sharing a platform module | a new app from a spec or a conversation |
+| **Produces** | triage, BRDs, blueprint and fit-gap, design system and wireframes, build plan and coverage ledger, row scripts, journeys, visual reports, judge report, trace table | design system, wireframes, clickable prototype, one-page light plan (data model, access, build order), row scripts, one journey script, must-have ticks, hand-over documents (use cases, role matrix, what is not built, backlog), judge report, trace table |
+| **Skips** | nothing without a recorded waiver | the other intake questions, BRDs, full blueprint and build plan, StyleGallery, microflow tests |
+| **Gates** | stages P to 7, with owner sign-offs | Stage P; the per-row check; one approval stop on the prototype and the light plan; the owner's security check at hand-over. Stages 0–4, 6, 7 read `WAIVED`, Stage 5 `MANUAL` |
+| **Tests** | journeys per module (fault classes included), five-rung proof, one LOOK per module and a final one, judge | one journey (happy path, one refusal per rule, one cross-user refusal per role), run twice plus a broken control; every page looked at in 1280 and 390; one judge round |
+
+Evidence, one build per cell: small-app mode was accepted in the first round in all three kinds of work, at 27 to 40% of normal mode's cost in the two kinds where both were built ([RESULTS.md](https://github.com/MendixMau/ham-toolkit/blob/b542159c9e65d5564769bb92a657f274c5cae760/docs/research/poc-vs-normal-2026-12-24/RESULTS.md)). Migration stays a normal-mode recommendation by the owner's decision, for its sign-offs and trail, not because this experiment showed better quality.
 
 ### Stage 0 runs in every entry mode
 
@@ -95,7 +106,7 @@ The stages are the same for everyone; what differs is where you enter and which 
 
 Failure it prevents: a requirements-driven project skipped Stage 0 whole — no triage, and no
 scope conversation, since CAC-1 never fired — then extracted far beyond the subsystems in scope; a
-hundred validation-clean BRDs about things nobody asked for passed Stage 2 (2026-08-20, `process/baseline-incident-history.md` §R2).
+hundred validation-clean BRDs about things nobody asked for passed Stage 2 (2026-08-20, `upstream/process/baseline-incident-history.md` §R2).
 
 So: **no entry mode may skip Stage 0, because no entry mode may skip the scope conversation.**
 What varies is how much of the stage is applicable, and inapplicability is *recorded*, never
@@ -123,7 +134,7 @@ their `_files/` sidecars), no legacy code, no Office/PDF containers. A corpus wi
 embedded images that owe their own accounting (`bin/lib/source-formats.tsv`, `media = yes`).
 
 **Why (2026-09-09):** a project of this shape read raw HTML every session (3–10× the tokens) and
-owed a ledger disposition per sidecar file (`process/baseline-incident-history.md` §R3). Nothing below skips a gate; it is the
+owed a ledger disposition per sidecar file (`upstream/process/baseline-incident-history.md` §R3). Nothing below skips a gate; it is the
 shortest honest route through them, each command run against the gates before it was written.
 
 | Stage | Docs-ready form |
@@ -141,10 +152,10 @@ skipped Stage 1.
 25 use cases, CAC-1 asks (Q3) and the register records `Size tier: small — <counts>`; from there
 `small-project-tier.md` applies: the same gates, bounded artifacts (one BRD, a 600-word blueprint, one
 brief, the single-file coverage ledger) and two renders waived by name. Measured need: a 3-file
-corpus produced 30k words of stage artifacts, a 200-file one 44–58k (`process/token-path-ab-2026-09-09.md`).
+corpus produced 30k words of stage artifacts, a 200-file one 44–58k (`upstream/process/token-path-ab-2026-09-09.md`).
 Declared, never inferred from a thin sources folder.
 
-**No pipeline at all — à-la-carte tool use.** An existing Mendix app that just needs an audit, lint pass, or a regression/e2e test net doesn't enter this pipeline: no intake, no stages, no gates. Route straight to `existing-app-assurance.md` (which points at `query-the-model.md`, `e2e-harness-base.md`, `learned-db-assertions.md`, and the bundled lint/graph/quality skills). The pipeline is for *producing* an app; the tool shelf is for everything else.
+**No pipeline at all — à-la-carte tool use.** An existing Mendix app that just needs an audit, lint pass, or a regression/e2e test net doesn't enter this pipeline: no intake, no stages, no gates. Use `query-the-model.md`, `module-review.md` and `e2e-harness-base.md` directly (upstream's assurance route is cut in this fork). The pipeline is for *producing* an app; the tool shelf is for everything else.
 
 ## When to Use This Skill
 
@@ -165,7 +176,7 @@ Every gate in §2 runs the same six-step shape. This is the thing that should be
 5. **The decision is written to two places**: the stage's HTML proposal doc (the artifact, customer-showable) and `PROJECT.md` (the register), marked `CONFIRMED`.
 6. **`ASSUMED` is earned by asking, never by skipping.** An answer may be recorded `ASSUMED` only after the question was actually posed and the user said "don't know" / "you decide" — that is delegation-by-consent, recorded with the risk if wrong. Deriving an answer yourself and not asking is a protocol violation, not an `ASSUMED`.
 
-**The gate's own questions are not the only questions — raise the accumulated batch too.** Steps 1–6 govern the questions the *gate* asks; the pipeline also accumulates a second stream — every BRD `openQuestions` entry, every `analysis/sme-questions.md` row — and unwired, it rots. Failure: 46 SME rows with 7 answered, ~35 unresolved BRD questions, and a hardcode-vs-rules-engine product choice taken as a "drafting position" nobody was shown (2026-08-12, `process/baseline-incident-history.md` §R4).
+**The gate's own questions are not the only questions — raise the accumulated batch too.** Steps 1–6 govern the questions the *gate* asks; the pipeline also accumulates a second stream — every BRD `openQuestions` entry, every `analysis/sme-questions.md` row — and unwired, it rots. Failure: 46 SME rows with 7 answered, ~35 unresolved BRD questions, and a hardcode-vs-rules-engine product choice taken as a "drafting position" nobody was shown (2026-08-12, `upstream/process/baseline-incident-history.md` §R4).
 
 So, **as a required step at every gate, before the gate's own questions**:
 
@@ -193,7 +204,7 @@ Note the ruling this encodes, from the user, 2026-08-12: *"At each gate, also gi
 
 A proposal beats a questionnaire because it asks the user to **correct** something rather than supply it cold — and by the time each gate arrives, the agent has read the source and has evidence to put behind its recommendation.
 
-**Unattended mode is opt-in, never inferred.** The "default + record + proceed" behavior (skipping the wait, not the question — questions still get logged in `PROJECT.md` open-questions) is only legal when the user explicitly said to run unattended, recorded at Stage P in `PROJECT.md` (`Interview mode: auto`, alias `unattended`; modes in `interview-protocol.md`). Default is **steering**: every gate question is asked in chat and the turn ends there. (Failure: an attended run reached Stage 3 with zero questions asked, reading "a solo run never stalls" as "never ask" — `process/baseline-incident-history.md` §R5.)
+**Unattended mode is opt-in, never inferred.** The "default + record + proceed" behavior (skipping the wait, not the question — questions still get logged in `PROJECT.md` open-questions) is only legal when the user explicitly said to run unattended, recorded at Stage P in `PROJECT.md` (`Interview mode: auto`, alias `unattended`; modes in `interview-protocol.md`). Default is **steering**: every gate question is asked in chat and the turn ends there. (Failure: an attended run reached Stage 3 with zero questions asked, reading "a solo run never stalls" as "never ask" — `upstream/process/baseline-incident-history.md` §R5.)
 
 **Unattended runs keep a Ruling ledger.** Nobody can be asked, so the register alone is not
 enough: an `ASSUMED` line records the decision and sometimes the reason, never the blast
@@ -223,7 +234,7 @@ obra/superpowers, adapted; the ledger is the compensating control for the fact t
 
 And at **every** checkpoint, after the 2+1 questions: one standing open-floor question — "anything else you want changed, added, or worried about — scope, priorities, anything?" — before the gate closes.
 
-**Lightweight-change carve-out — small, unambiguous, already-decided changes skip dispatch, never skip the record.** Not every BRD/architecture edit needs the six-step protocol or a `ba-agent`/`architect-agent` round-trip. If the change is small in scope (renaming a field, adding one or two entities/attributes whose shape was already settled in the current conversation, fixing a stale line that contradicts an already-CONFIRMED decision) *and* unambiguous (no real alternatives to weigh, nothing left for the user to correct), the acting agent may edit the BRD/architecture doc directly instead of dispatching a subagent. It still MUST: (a) log the change in `PROJECT.md` — a `## Change log` row when the user asked for it (`change-intake.md`: an S change the user typed needs no question, only that row), a decision row when it settles a choice — (b) set or flip the drift-sync marker on any BRD/wireframe it touched and did not flush in the same session, per §3b. What this carve-out buys back is the interview/dispatch overhead, not the paper trail — a change made without a recorded decision or marker is exactly the drift this runbook exists to catch, however small the diff. Anything touching module boundaries, the security model, a new integration, or requiring a judgment call between real alternatives still runs the full protocol. (Failure: a settled 4-entity edit took three subagent round-trips, ~270k tokens — `process/baseline-incident-history.md` §R8.)
+**Lightweight-change carve-out — small, unambiguous, already-decided changes skip dispatch, never skip the record.** Not every BRD/architecture edit needs the six-step protocol or a `ba-agent`/`architect-agent` round-trip. If the change is small in scope (renaming a field, adding one or two entities/attributes whose shape was already settled in the current conversation, fixing a stale line that contradicts an already-CONFIRMED decision) *and* unambiguous (no real alternatives to weigh, nothing left for the user to correct), the acting agent may edit the BRD/architecture doc directly instead of dispatching a subagent. It still MUST: (a) log the change in `PROJECT.md` — a `## Change log` row when the user asked for it (`change-intake.md`: an S change the user typed needs no question, only that row), a decision row when it settles a choice — (b) set or flip the drift-sync marker on any BRD/wireframe it touched and did not flush in the same session, per §3b. What this carve-out buys back is the interview/dispatch overhead, not the paper trail — a change made without a recorded decision or marker is exactly the drift this runbook exists to catch, however small the diff. Anything touching module boundaries, the security model, a new integration, or requiring a judgment call between real alternatives still runs the full protocol. (Failure: a settled 4-entity edit took three subagent round-trips, ~270k tokens — `upstream/process/baseline-incident-history.md` §R8.)
 
 **The packaged form of this protocol is a checkpoint — and checkpoints are mandatory where they exist.** `skills/checkpoints/` ships ready-made Context-Aware Checkpoints (CAC) for the six busiest transitions (scope, BRD, architecture, design, build, cutover) — each runs the protocol above as a "2 predefined questions + 1 open question" script, derived from what the pipeline actually found. Run the raw six steps only where no checkpoint exists. **A checkpoint fires *before* the next stage's artifacts are produced** — creating architecture diagrams or a design system before their checkpoint ran is a protocol violation: stop, run the checkpoint, and be prepared to throw the premature artifact away. Either way the decisions land in `PROJECT.md` — checkpoints keep no state file of their own.
 
@@ -296,7 +307,7 @@ Rules — these apply to every stage and every per-module build loop:
 
    **Why:** a full Stage-5 build closed green with `gate-check.sh` run once, at scaffold; run
    late, it showed LOOK, wiring, journeys and coherence all `PENDING` and the seven screens at
-   0–69% of their wireframes (2026-09-19, `process/baseline-incident-history.md` §R9).
+   0–69% of their wireframes (2026-09-19, `upstream/process/baseline-incident-history.md` §R9).
 
 The final full-checklist repost before a gate doubles as the gate's evidence: the user should
 be able to approve the gate by reading that one message. The close-out block is what the
@@ -307,7 +318,7 @@ reader approves the *transition* on — checklist for the work, block for the ha
 ## 1c. Dispatch — what leaves the main session, in what batch, on which model
 
 **Why (2026-09-14):** with no rule for *when* to hand work over, the main session did nearly all
-of Stages P–4 itself at its own model's price (`process/baseline-incident-history.md` §R10). Owner is accountability; this table is
+of Stages P–4 itself at its own model's price (`upstream/process/baseline-incident-history.md` §R10). Owner is accountability; this table is
 the runtime rule. It is the single source; `agent-roles.md` (setup) defers here. *How* to dispatch —
 model named on every call, fresh agent not fork, fix rounds, notices — is `dispatching.md`.
 
@@ -381,7 +392,7 @@ Eight stages (plus Stage P kickoff). For each: what the user co-defines, what th
 CAC files run the §1 interview protocol at the busiest transitions; they write to `PROJECT.md`,
 never to a separate state file. They are wired to *stages*, not pipeline phases, so a project
 running no pipeline still gets them (failure: reachable only from `migration-pipeline.md`, they
-never fired in requirements-driven mode — `process/baseline-incident-history.md` §R12).
+never fired in requirements-driven mode — `upstream/process/baseline-incident-history.md` §R12).
 
 | Fires at the close of | Checkpoint | The question it exists to force |
 |---|---|---|
@@ -393,7 +404,7 @@ never fired in requirements-driven mode — `process/baseline-incident-history.m
 | Stage 4 | `checkpoint-build.md` (CAC-5) | Build order and slice boundaries. Opens with a brainstorm. |
 | Stage 6 | `checkpoint-cutover.md` (CAC-6) | Cutover readiness. `✋`, `CONFIRMED` only. |
 
-**These rows are routing, not specs.** Before producing any stage artifact, open the stage's owning skill file and follow *its* output list end-to-end — the summary here (and in the README / `toolkit-guide.html`) names the highlights, not the full deliverable. (Real incident, 2026-07-14: a Stage-3 run worked from the summary, produced a design system, and skipped the one-wireframe-per-screen requirement that only `design-artifacts.md` spells out — half the deliverable, and the half the build loop depends on.)
+**These rows are routing, not specs.** Before producing any stage artifact, open the stage's owning skill file and follow *its* output list end-to-end — the summary here (and in the README) names the highlights, not the full deliverable. (Real incident, 2026-07-14: a Stage-3 run worked from the summary, produced a design system, and skipped the one-wireframe-per-screen requirement that only `design-artifacts.md` spells out — half the deliverable, and the half the build loop depends on.)
 
 ### What a gate verdict means — and how a project that joined late says so
 
@@ -407,7 +418,7 @@ never fired in requirements-driven mode — `process/baseline-incident-history.m
 | `WAIVED` | Declared out of scope for this project, in the register, with a reason. | 0 |
 | `MANUAL` | Not machine-checkable; paste the stage's own evidence. | 2 |
 
-An informational run (no stage argument) exits 0 whatever it finds — it is a status report.
+A run with no stage argument exits 1 when anything but Stage 0 or 1 says `FAIL`, else 0: pending and manual work is not a failure.
 
 **Not every project starts at Stage P, and the ones that don't are not behind.** A project that
 wires the toolkit in mid-build, or whose entry mode does not run a stage, would otherwise carry a
@@ -449,8 +460,8 @@ is the expensive one. Acking never obliges anyone to produce anything; it record
 
 | | |
 |---|---|
-| **User defines** | Which kind of build, asked first (full or POC, intake Q16). Which source folder. Licence/security constraints on storing the client source. Is an SME available, and who? **Pipeline mode** (intake Q14: `high-speed`, `balanced` default, `high-quality`), recorded as `Pipeline mode:` in PROJECT.md; `bin/init-project.sh` writes `balanced`, and `iterative-build-loop.md` (Pipeline mode) is the table. |
-| **Agent produces** | Workspace scaffold (`bin/init-project.sh`), `CLAUDE.local.md` (paths, tools, routing), `PROJECT.md` (empty register), **all six agent stubs** (`bin/init-agents.sh <session-root>` — stubs are inert until completed, so all six exist from day one), `intake.md` (8 questions, no guesses). Complete ba/architect placeholders + domain context now (per `agent-roles.md`); complete mdl/gate/test/**review** at Stage 5 kickoff — review-agent owns `module-review.md` stage 4, the LOOK, and a project that leaves it a stub reviews no pages. |
+| **User defines** | Which kind of build, asked first (normal or small-app mode, intake Q16). Which source folder. Licence/security constraints on storing the client source. Is an SME available, and who? **Pipeline mode** (intake Q15: `high-speed`, `balanced` default, `high-quality`), recorded as `Pipeline mode:` in PROJECT.md; `bin/init-project.sh` writes `balanced`, and `iterative-build-loop.md` (Pipeline mode) is the table. |
+| **Agent produces** | Workspace scaffold (`bin/init-project.sh`), `CLAUDE.local.md` (paths, tools, routing), `PROJECT.md` (empty register), **all agent stubs** (same script — stubs are inert until completed, so all exist from day one), `intake.md` (15 questions, no guesses). Complete ba/architect placeholders + domain context now (per `agent-roles.md`); complete mdl/gate/test/**review** at Stage 5 kickoff — review-agent owns `module-review.md` stage 4, the LOOK, and a project that leaves it a stub reviews no pages. |
 | **Surface** | `index.html` — the project dashboard, created here, grows every stage. |
 | **Gate** | Every intake question has an answer or an explicit "Unverified — how to verify". No blanks. |
 | **Owner** | `ba-agent` |
@@ -499,7 +510,7 @@ P, and discuss it openly. No option lists.
 
 Failure out of order: a four-file corpus got a correct ten-dimension grade, then a closed,
 rubric-shaped gate question — the grade was the only artifact in front of the agent (2026-08-19,
-`process/baseline-incident-history.md` §R16). **An uncovered dimension is an open question
+`upstream/process/baseline-incident-history.md` §R16). **An uncovered dimension is an open question
 for a human. A low rating is a closed one. Reach the first list before the second.**
 
 Three things come out of pass 2, and each changes what you do next:
@@ -529,7 +540,7 @@ inside a spec are extractable structure, and each earns a Coverage Matrix row an
 reuse-or-build call exactly as a codebase would. A mode-shaped `N/A` is precisely how the most
 common presales misroute happens: the corpus reads like requirements, the whole of it goes down
 Path B, and the entities that were sitting in the schema are re-typed out of prose three stages
-later (`process/baseline-incident-history.md` §R17). Markdown alongside a schema does not downgrade the schema.
+later (`upstream/process/baseline-incident-history.md` §R17). Markdown alongside a schema does not downgrade the schema.
 
 **"Does not apply" stops at the extraction rows. It never reaches the scope brainstorm.** Read
 that sentence as licence to move on to Stage 1 and you have skipped the one thing Stage 0 exists
@@ -551,7 +562,7 @@ Three extraction methods, not two. Each is either **done** or **explicitly decla
 confirmation; a checkpoint you run, not a gate that stops you. Stage 0 confirms scope *in*; it
 cannot confirm scope *out*, because nobody knows what extraction produces until it has. Failure:
 extraction ran across the whole corpus, and validation-clean BRDs about unrequested subsystems
-passed every remaining gate until modules were being built (`process/baseline-incident-history.md` §R18).
+passed every remaining gate until modules were being built (`upstream/process/baseline-incident-history.md` §R18).
 
 So before any BRD is written: put the extraction result next to the Stage 0 scope decision, name
 the delta, and get a decision on it — writing BRDs first makes narrowing feel expensive, which is
@@ -565,7 +576,7 @@ late against the BRD set you already have.
 |---|---|
 | **User defines** | Do documents exist that aren't in the folder (specs, manuals, field-label sheets, screenshots)? DB schema? Sample data? Who has them? SME access for what neither code nor docs answer. **Then, at CAC-1b: does the extraction output match the intended scope — accept, narrow, or re-extract.** |
 | **Agent produces** | **Path A — code → AST extractors** (always runs *in migration mode*; N/A with attribution otherwise). **Path B — documents → LLM extraction** (`kb-generation.md`). **Path C — SME interview** (closes `openQuestions` that neither code nor docs answer). Plus CAC-1b's scope-out surface — the delta table when CAC-1 recorded a slice to diff against, otherwise the one-line statement of what extraction covers (a single app dropped in a folder needs stating, not interrogating). |
-| **Surface** | `analysis/source-ledger.html` — `bin/source-ledger.sh report <project-root>`: every inventoried file, its verdict, and what consumed it. `<kb>/extraction-report.html` — `bin/extraction-report.sh <project-root>`. One renderer for every entry mode: it reads the knowledge base, not the source, so a Path B document corpus gets the same surface as a Path A extraction, one page per knowledge base at the path the gate looks for. Each section carries a `report-schema.md` verdict, and no zero is printed unless a second record (the pre-merge `extracted/*.json`, or `reports/summary.md`) agrees with it — one method returning zero renders `manual`, not a green. History: `process/baseline-incident-history.md` §R19. |
+| **Surface** | `analysis/source-ledger.html` — `bin/source-ledger.sh report <project-root>`: every inventoried file, its verdict, and what consumed it. `<kb>/extraction-report.html` — `bin/extraction-report.sh <project-root>`. One renderer for every entry mode: it reads the knowledge base, not the source, so a Path B document corpus gets the same surface as a Path A extraction, one page per knowledge base at the path the gate looks for. Each section carries a `report-schema.md` verdict, and no zero is printed unless a second record (the pre-merge `extracted/*.json`, or `reports/summary.md`) agrees with it — one method returning zero renders `manual`, not a green. History: `upstream/process/baseline-incident-history.md` §R19. |
 | **Gate** | Where a validator scored the extraction, its `extraction-quality*.json` is at or above its threshold (`extractor-quality-loop.md`; the gate FAILs a file below it). Paths B and C are done or declared-unavailable, with attribution (who declared it, when). **Every row of the Stage 0 inventory has a disposition that holds up** — `bin/source-ledger.sh check <project>`: an artifact that exists, is non-empty and *names* the file (with one specific finding as evidence, and for a container its images and pages accounted for: `mark <rel> --artifact <path> --evidence "<finding → where>" --pages N --media N --by <who>`; a mention is not a reading, post-mortem 2026-09-02 F3), or a person's waiver (`bin/gate-check.sh <project> --waive source/<rel> --reason "..."`), and no file on disk without an inventory row. This part **blocks** — `bin/gate-check.sh <project> 1` exits 1 on it, and so does Stage 2 — because it is a file test, not a conversation test: "the triage already used the deck" is grepped, not believed (the 2026-09-02 miss). The rest stays advisory. Record CAC-1b's outcome as a Stage-1 `Extraction scope:` decision naming what is in and what is out, so the next session isn't guessing. |
 | **Owner** | `ba-agent` |
 
@@ -574,8 +585,8 @@ late against the BRD set you already have.
 | | |
 |---|---|
 | **User defines** | Confirms business rules the code implies. Answers `openQuestions` (via SME). Narrative is never invented. |
-| **Agent produces** | BRD scaffolds → enrichment from `KB.md` → validation. `F{NNN}.brd.json`. Many questions: draft `process-map.md` (pass 1). |
-| **Surface** | `analysis/brd-report.html` — `bin/brd-report.sh <project-root>`. Opens with the pass-1 process map; requirements and open questions are listed under it, a click on a step shows that step's rows (this page replaced `docs/open-questions.html`). One renderer for every entry mode: it reads BRDs, not source, so a requirements-driven project — from documents or a conversation — gets the same surface as a migration, and so does a BRD no extractor produced. Each section carries a `report-schema.md` verdict, so a section that is empty because this kind of BRD has nothing to put there reads differently from one that is empty because something broke. History: `process/baseline-incident-history.md` §R20. |
+| **Agent produces** | BRD scaffolds → enrichment from `KB.md` → validation. `F{NNN}.brd.json`. Then the process map (`process-map.md` pass 1): required, drawn before the questions are raised. |
+| **Surface** | `analysis/brd-report.html` — `bin/brd-report.sh <project-root>`. Opens with the pass-1 process map; requirements and open questions are listed under it, a click on a step shows that step's rows (this page replaced `docs/open-questions.html`). One renderer for every entry mode: it reads BRDs, not source, so a requirements-driven project — from documents or a conversation — gets the same surface as a migration, and so does a BRD no extractor produced. Each section carries a `report-schema.md` verdict, so a section that is empty because this kind of BRD has nothing to put there reads differently from one that is empty because something broke. History: `upstream/process/baseline-incident-history.md` §R20. |
 | **Gate** | Every BRD validation-clean; `validation-report.md` has 0 issues; **every `openQuestions` entry raised in chat** — `bin/open-questions.sh <root> --stage 2` reports 0 blocking, which `gate-check.sh` enforces. Close-out block pasted (§1b rule 7) — CAC-3 opens with it. "Chased to closure" was the old wording and it was unenforceable: a question logged with a self-answer read as closed. |
 | **Owner** | `ba-agent` |
 
@@ -586,8 +597,8 @@ The biggest gap before this runbook existed. Module boundaries, wiring diagrams 
 | | |
 |---|---|
 | **User defines** | ① One Mendix app or several (if flagged at Stage 0). ② **Module boundaries** (agent proposes with `modularize-domain.md` criteria). ③ **Buy vs build vs stub, per fit-gap item** — the confirming step `brd-to-build-plan.md` assumed already happened. ④ **Target security / role model** — not just whether auth existed in the source, but what the target should be. ⑤ **Data volumes, concurrency, NFRs** — these decide indexing, pagination, datagrid-vs-paged-gallery, loop batch sizes. ⑥ **Integration contracts** — real or stub, endpoint, credentials, owner, test environment. ⑦ **Branding inputs** — logo, palette, type, spacing, per `design-artifacts.md`; with no brand, the design direction (Step 0b question D1: ideation-library directions or Atlas defaults). |
-| **Agent produces** | `.mx-brd.json`, `architecture/` (module defs, layer diagram, wiring diagram, `fit-gap.md`, `blueprint.html` checkpoint render, plus a workflow and/or agent-wiring diagram when CAC-3's Q3 flags real scope for either, plus cross-persona journey diagrams + journey list — `architecture-blueprint.md` Step 3d — whenever the BRDs carry more than one persona; a single-persona skip is noted in one line), `design/` per `design-artifacts.md`: `design/interaction-model.md` (first) + `ds.css` + `design-system.html` + **`wireframes/*.html`, one annotated wireframe per screen** — the design system without wireframes is half the deliverable and fails the gate. Many questions: `process-map.md` pass 2. |
-| **Surface** | `module-design.html` · `architecture/blueprint.html` (generated from `blueprint.md`, architecture-blueprint.md Step 7, never hand-edited) · `design-system.html` + `wireframes/*.html` · (optional: `process-map.html`, the full map with screens, linked both ways with the prototype) |
+| **Agent produces** | `.mx-brd.json`, `architecture/` (module defs, layer diagram, wiring diagram, `fit-gap.md`, `blueprint.html` checkpoint render, plus a workflow and/or agent-wiring diagram when CAC-3's Q3 flags real scope for either, plus cross-persona journey diagrams + journey list — `architecture-blueprint.md` Step 3d — whenever the BRDs carry more than one persona; a single-persona skip is noted in one line), `design/` per `design-artifacts.md`: `design/interaction-model.md` (first) + `ds.css` + `design-system.html` + **`wireframes/*.html`, one annotated wireframe per screen** — the design system without wireframes is half the deliverable and fails the gate. After the wireframes, `process-map.html` (`process-map.md` pass 2): required. |
+| **Surface** | `module-design.html` · `architecture/blueprint.html` (generated from `blueprint.md`, architecture-blueprint.md Step 7, never hand-edited) · `design-system.html` + `wireframes/*.html` · `process-map.html` (the full map with screens, linked both ways with the prototype) |
 | **Gate ✋** | Boundaries approved. Marketplace calls made: every `fit-gap.md` capability looked up in `marketplace-catalogue.md` (`build-ready` reports a missing review, advisory for now). Interaction model walked with two objects, two roles. Role model, volumes, integrations and branding **each asked and answered**: `CONFIRMED`, or explicitly delegated by the user ("you decide" → `ASSUMED` with risk). Never `ASSUMED` without the question having reached the user. Close-out block pasted before the ✋ decision is asked (§1b rule 7) — this stage has no closing checkpoint, so the gate is where the Stage-4 open (its approach, skills and optional artifacts) is shown. **No architecture/design artifact is produced before its checkpoint ran.** |
 | **Owner** | `architect-agent` (interviews run by `ba-agent`) |
 
@@ -630,11 +641,10 @@ and `ui-review-loop.md`, which were two skills for one job — and the one that 
 the looking. Both files are now tombstones pointing here. Five stages, one report:
 
 ```
-1. BUILD    mdl-agent drafts + validates MDL (mxcli check --references, 0 errors)
-2. GATE     bin/exec.sh (snapshot -> exec -> mxbuild -> auto-restore on failure); 0 errors, lint clean
-3. PROVE    the mechanical rungs: UI (Playwright) + Data (OQL/DB) + wiring-sweep
-            (every clickable element, not just what a journey visits); monkey runs
-            once, in the final unhappy pass. Deep form, when an instrument is green and you cannot say what
+1. BUILD    build-agent drafts the row script (MCP read = dry run, 0 errors)
+2. GATE     apply -> (save!) -> bin/mendix-gate.sh check, build at module close; 0 errors
+3. PROVE    the mechanical rungs: UI (Playwright) + Data (OQL/DB); on demand
+            wiring-sweep (every clickable element). Deep form, when an instrument is green and you cannot say what
             would have made it red: journey-proof.md
 4. LOOK     THE INTELLIGENCE CHECK — every screen in the module, not the ones a test
             visited. Is it logical? Does it look right? Does it match our design?
@@ -643,16 +653,14 @@ the looking. Both files are now tombstones pointing here. Five stages, one repor
 5. CONFIRM  one report, explicit denominator, a human look, then next module
 ```
 
-`bin/verify-module.sh` runs the mechanical instruments of stage 3 in one shot and keeps
+`bin/mendix-gate.sh build <Module>` is the module-close gate (`<Module>` only labels the row: it builds the whole app); report
 **"instrument faulted"** apart from **"feature failed"**. It does not perform stage 4, and a green
 run buys no exemption from it — per `skills-over-scripts.md`, judgement lives in the skill and code
 only fetches facts a reader cannot.
 
-**Every N=2–3 modules, also run `process-coherence-pass.md`** — the cross-module seam check (does
-the whole persona journey actually chain across the modules just closed, not just within each
-one). Do not wait for Stage 6 to run it for the first time; that is how a wiring defect planted
-early survives every later module-review pass, each of which only looks at its own module.
-`process-coherence-pass.md` leads with `mxcli lint` QUAL004 and the `GRAPH_DEAD_ASSETS`/
+**On demand: `process-coherence-pass.md`** — the cross-module seam check (does the whole persona journey
+actually chain across the modules just closed, not just within each one), when the pieces pass and the
+process does not chain. `process-coherence-pass.md` leads with `mxcli lint` QUAL004 and the `GRAPH_DEAD_ASSETS`/
 `GRAPH_INTEGRATION_SURFACE` tables, not hand-rolled `SHOW REFERENCES` queries.
 
 ### Stage 6 — Test
@@ -675,9 +683,9 @@ cited as evidence.*
 | | |
 |---|---|
 | **User defines** | Test scope beyond the golden path; which edge cases matter. |
-| **Agent produces** | Playwright golden-path + edge-case tests, DB assertions, results reported verbatim. A full-app **`module-review.md`** pass: the diagnostic punch-list (`design/ui-reviews/ui-review-<YYYY-MM-DD>.html`) covering render/interaction/reuse/wireframe-divergence across **every** page, with the `ba-agent` conformance cross-check. `journey-proof.md` for any journey whose green you cannot explain — five rungs, each proven non-vacuous by a deliberately-broken control. One light final unhappy pass on the release package (`unhappy-path-testing.md`, about 10 cases, never per module), with `monkey-test.md` as one of its cases, **after** the journeys pass, never before: a monkey run against a broken module reports the breakage as a crash and buries the real finding. `process-coherence-pass.md`, which asks what none of the above can — is the piece being tested even the right piece, and do the individually-passing pieces chain into the process the requirements describe. Optionally `e2e-evidence-report.md`, to repackage an already-rigorous run for a stakeholder who will not run anything. |
+| **Agent produces** | Playwright golden-path + edge-case tests, DB assertions, results reported verbatim. A full-app **`module-review.md`** pass: the diagnostic punch-list (`design/ui-reviews/ui-review-<YYYY-MM-DD>.html`) covering render/interaction/reuse/wireframe-divergence across **every** page, with the `ba-agent` conformance cross-check. `journey-proof.md` for any journey whose green you cannot explain — five rungs, each proven non-vacuous by a deliberately-broken control. The fault classes of `unhappy-path-testing.md` as rows of the test plan. On demand: `wiring-sweep.md`, `data-integrity-pack.md`, `monkey-test.md` and `process-coherence-pass.md`, which asks whether the individually-passing pieces chain into the process the requirements describe (`mendixcli-build-loop.md` Stage 6 has the triggers). Optionally `e2e-evidence-report.md`, to repackage an already-rigorous run for a stakeholder who will not run anything. |
 | **Surface** | `test-report.html` · `design/ui-reviews/ui-review-<YYYY-MM-DD>.html` · `docs/report.json` — the append-only contract instruments write and renderers only read (`report-schema.md`), so a renderer can be swapped without touching a harness |
-| **Gate** | Golden path + edge cases + DB assertions pass. **`module-review` app-wide: zero open P1** (blank required fields, unclickable nav, empty grids, wrong-page wiring, silent save failures). **The headline states the denominator** — pages reviewed of pages that exist, journeys executed of journeys that exist, and any dimension left UNMEASURED named explicitly. A pass over 2 of 6 journeys reported as "all green" has already cost one demo. Failures fixed and re-run. **Last, the pre-judge gate** (`build-judge.md`): works, UI and testing proven on a fresh documented start, every test-plan suite N/N on the release commit, before any release, demo video or polish. |
+| **Gate** | Golden path + edge cases + DB assertions pass. The full chain runs once, on the release candidate; after a fix, only what it touched. **`module-review` app-wide: zero open P1** (blank required fields, unclickable nav, empty grids, wrong-page wiring, silent save failures). **The headline states the denominator** — pages reviewed of pages that exist, journeys executed of journeys that exist, and any dimension left UNMEASURED named explicitly. A pass over 2 of 6 journeys reported as "all green" has already cost one demo. Failures fixed and re-run. **Last, the pre-judge gate** (`build-judge.md`): works, UI and testing proven on a fresh documented start, every test-plan suite N/N on the release commit, before any release, demo video or polish. |
 | **Owner** | `test-agent` (E2E) + `review-agent` (the review pass is diagnostic; fixes route back through the build loop, and are never applied from inside the harness) |
 
 > **Instruments vs. judgement.** `harness-architecture.md` is the map of the machine — which part
@@ -701,7 +709,7 @@ Migration-specific — a new app has no legacy system to cut over from and skips
 
 ### Wrap-up
 
-Promote proven patterns into `skills/learned-*.md`. **Every point where the pipeline's silence forced an improvised decision is a runbook defect** — fix it in this file or the relevant stage skill, not by working around it locally on the next project. Log new mxcli bugs in `bug-logs/mxcli-bugs.md`. Archive the project workspace.
+Promote proven patterns into `skills/learned-*.md`. **Every point where the pipeline's silence forced an improvised decision is a runbook defect** — fix it in this file or the relevant stage skill, not by working around it locally on the next project. Log new Mendix CLI traps in `docs/progress/FINDINGS.md`. Archive the project workspace.
 
 ---
 
@@ -782,11 +790,11 @@ Write MDL  →  check the STOP table
                 ├─ STOP → MCP       → mxcli --mcp exec (SP open) — bypasses the BSON serializer
                 ├─ STOP → GUI       → Studio Pro by hand (security-bearing drops; settings too on mxcli < v0.20)
                 └─ no MDL syntax    → hand-rolled MCP (pg_patch_page)
-Crashed anyway? → bin/restore-mpr.sh  (restores .mpr AND mprcontents/ — either alone is useless)
-                → log it in bug-logs/mxcli-bugs.md
+Crashed anyway? → git restore  (the .mpr AND mprcontents/ — either alone is useless)
+                → log it in docs/progress/FINDINGS.md
 ```
 
-An MPR is two parts: `Project.mpr` (SQLite index) and `mprcontents/` (BSON units with the actual model). `bin/exec.sh` snapshots **both** automatically before every batch; 5 rotate; `bin/restore-mpr.sh` rolls back; git commits at phase gates are the real history. Ad-hoc `.mpr.backup` copies are banned.
+An MPR is two parts: `Project.mpr` (SQLite index) and `mprcontents/` (BSON units with the actual model). Commit **both** together; there is no snapshot script on this route, git is the history. Ad-hoc `.mpr.backup` copies are banned.
 
 ---
 

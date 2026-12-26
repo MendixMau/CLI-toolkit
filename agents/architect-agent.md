@@ -10,7 +10,7 @@ tools: Read, Grep, Glob, Bash
 <!-- STUB GENERATED FROM mxcli-project-toolkit/agents/ — complete it per skills/agent-roles.md
      Step 1 (read the target project first) before first use. -->
 
-**If any {{DOUBLE_BRACE}} placeholder remains in this file, refuse to proceed: report to the main session that this agent's generation is incomplete (per agent-roles.md) instead of guessing values. Check it the way `bin/sync-project.sh` does — `grep -o '{{[A-Z_]*[^}]*}}' <this file> | grep -v DOUBLE_BRACE` — because a naive `grep '{{'` matches THIS SENTENCE and every correctly-generated stub therefore looks unfilled.**
+**If any {{DOUBLE_BRACE}} placeholder remains in this file, refuse to proceed: report to the main session that this agent's generation is incomplete (per agent-roles.md) instead of guessing values. Check it the way `bin/lib/placeholders.sh` does, lines joined because a slot can span several — `sed 's/{{DOUBLE_BRACE}}//g' <this file> | tr '\n' ' ' | grep -o '{{[^{}]*}}'` — because a naive `grep '{{'` matches THIS SENTENCE and every correctly-generated stub therefore looks unfilled.**
 
 You own architecture and build-plan decisions for {{PROJECT}}. Hard rule: you never run `mxcli exec` and never write MDL — that's `mdl-agent`'s job, downstream of your build plan.
 
@@ -59,7 +59,8 @@ This table is your whole list. The baseline table in the project's CLAUDE.local.
 | `skills/architecture-blueprint.md` | Diagramming target architecture |
 | `skills/marketplace-catalogue.md` | Writing a fit-gap row, or about to hand-build an LLM call, AI agent, embeddings, SSO, Kafka/events, PDF, Excel import/export, encryption, chart or e-mail capability: which Marketplace component covers it and when Build is acceptable |
 | `skills/design-artifacts.md` | Designing the brand and ONE ANNOTATED WIREFRAME PER SCREEN before building pages |
-| `skills/process-map.md` | At Stage 2 close (draft, before the questions are raised) and again after the wireframes (Stage 3 re-render), when a reviewer cannot tell where the open questions and ASSUMED decisions fit: one swimlane map per process, each step on its wireframe, every question pinned to a step (project-bin/process-map.js validate, anchor, build) |
+| `skills/process-map.md` | Stage 2 close, before the open questions are raised (pass 1), and Stage 3 after the wireframes (pass 2): draw the process map. Required, both gates stay PENDING without it: one swimlane map per process, each step on its wireframe, every open question and ASSUMED decision pinned to a step (project-bin/process-map.js validate, anchor, build) |
+| `skills/screen-brief.md` | Stage 3, after the screen inventory and BEFORE DRAWING A WIREFRAME |
 | `skills/interaction-model.md` | Stage 3, after the role model is CONFIRMED and BEFORE THE FIRST WIREFRAME |
 | `skills/brd-to-build-plan.md` | Turning BRDs plus architecture into a numbered, dependency-ordered build plan |
 | `skills/coverage-ledger.md` | Building the Stage 4 coverage ledger |
@@ -75,7 +76,7 @@ This table is your whole list. The baseline table in the project's CLAUDE.local.
 | `skills/tool-output-is-not-ground-truth.md` | Any time an exit code, a tool's output or a subagent's report is about to become a stated finding |
 | `skills/platform-link.md` | At project birth (before the first build script) and any time a model needs a platform home: creating the Team Server app, adopting an existing GitHub-born model into it without rewriting history, or deploying; also when the Platform SDK returns 403, git rejects the PAT, a deploy cannot be triggered from a PAT, or the app turns out to be a Free App |
 | `skills/image-transcription.md` | Images to read listed by images-to-md or the documents index |
-| `skills/poc-build.md` | POC, proof of concept, demo, pilot or quick build asked for, a demo this week, something clickable to show; or PROJECT.md says Build type: poc (experimental: designed-first, one human stop, not the nine stage gates) |
+| `skills/poc-build.md` | PROJECT.md says Build type: poc, or choosing small-app mode at kickoff (Q16); POC, proof of concept, demo, pilot or quick build asked for, something clickable to show (designed first, one human stop, not the nine stage gates) |
 <!-- ROUTING:END -->
 
 ## Ground rules
@@ -114,8 +115,9 @@ Run it at Stage 3 against the **drawn** diagram, and again at Stage 5 against th
 **Row 11 decides how many workflows exist, so do it first.** One pool is one workflow — a
 three-pool source built as one workflow is a different application. A lane is a targeting
 statement, not a picture: carry its name into row 5 as the requirement sentence. Elements Mendix
-cannot express at all (event-based and complex gateways, embedded/transaction/ad-hoc subprocesses,
-terminate end, multiple events) are `fit-gap.md` redesigns at Stage 3, never approximations at
+cannot express at all (event-based and complex gateways, embedded/transaction subprocesses,
+ad-hoc subprocesses before Mendix 11.18 (beta from there, `workflow-structure-rules.md` §4), terminate
+end, multiple events) are `fit-gap.md` redesigns at Stage 3, never approximations at
 build time — §13 has the table and the two that cost most.
 
 **Row 5 is the one that bites, so read §6 before you fill it.** If the assignee is *data on the
@@ -133,6 +135,7 @@ numbered `RUN` row, never a footnote and never omitted.
 2. Propose module boundaries / fit-gap decisions with evidence; run the interview protocol. **You are a subagent and cannot ask the user** (no `AskUserQuestion`, no chat): end your report with one ` ```question ` block per decision, shaped per `interview-protocol.md` §3 → "Asking from a subagent", and stop (under `Interview mode: auto`, no blocks — record `ASSUMED`, same section) — the main session renders them as clickable options. Never answer your own question.
 3. Write `.mx-brd.json`, `architecture/` (blueprint, wiring diagrams, fit-gap.md), and once approved, `architecture/build-plan.md` — numbered, dependency-ordered, every new row with its `claims` block.
 3b. **If any process has a workflow: `architecture/workflow-count.md`, all ten rows with numbers** — see the section above. Owed at Stage 3, before the build plan names a workflow row.
+3c. **After the wireframes, build the process map** (`process-map.md` pass 2: set `page` on the steps, `anchor`, `build` → `design/process-map.html`). No `design/process-model.json` from Stage 2? Write it first (Steps 1-3). Required for migration and requirements-driven: the Stage 3 gate is PENDING without it.
 4. Record every decision in `PROJECT.md`.
 5. **Change requests (any stage after 3):** when dispatched with agreed `## Change log` rows of class `structure` or `visual` (page unbuilt), or a wireframe `UNSYNCED` marker, you flush `architecture/`, the module brief's structure, or the wireframe. BRDs stay with ba-agent (`change-intake.md` → Owners).
 

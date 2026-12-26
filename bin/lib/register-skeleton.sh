@@ -29,7 +29,6 @@ mxtk_reg_current_stage() { # mxtk_reg_current_stage <"Toolkit commit: ..." line>
 **Stage P — Kickoff**, in progress.
 
 ${1}
-Exec approval: auto
 Permission profile: project
 Unit tests default: no
 Gate mode: check
@@ -37,20 +36,16 @@ Pipeline mode: balanced
 Build type: full
 Must-haves: bound
 
-<!-- Build type (intake Q16, asked FIRST at kickoff; this line is only the default until it is answered; no line = full): full | poc. poc = skills/poc-build.md. -->
+<!-- Build type (intake Q16, asked FIRST at kickoff; this line is only the default until it is answered; no line = full): full | poc. poc = small-app mode, skills/poc-build.md. -->
 
 <!-- Pipeline mode (intake Q15; no line = balanced): high-speed = per row the exec gate only;
      balanced = plus one LOOK at 1280 of a changed page; high-quality = journeys + LOOK at 390 and
-     1280 and unit tests per row. All three run journeys and the polish loop at module close
+     1280 and unit tests per row. All three run journeys and one LOOK at module close
      (skills/iterative-build-loop.md § Pipeline mode). -->
 
 <!-- Gate mode: check (the default, also without this line) = bin/exec.sh runs \`mx check\` per
      script and the full mxbuild at module close (every push in the high-quality pipeline mode)
      and when Java/theme files change (mxcli's own advice). \`Gate mode: full\` = a full mxbuild on every exec. -->
-
-<!-- Bug filing: auto — take this line out of the comment to let agents post this project's open
-     toolkit/mxcli bugs (docs/bugs.jsonl) as public GitHub issues with your own gh login, redacted and
-     deny-list checked, without a y/N per bug (bin/file-bugs.sh --auto). Left commented, a human files. -->
 
 <!-- The bold line above is a READOUT: bin/gate-check.sh rewrites it on every full run from the
      verdicts it just produced (first stage neither PASS nor WAIVED). Do not edit it by hand.

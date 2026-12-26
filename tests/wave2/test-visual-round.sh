@@ -5,7 +5,7 @@
 # obligation), on captured field input (fixtures/visual-round/CAPTURE.md):
 #   I  a WIREFRAME-MATCH verdict counts only from a reviewer that did not build the pages (X1 FAILs,
 #      PurchaseRequests v1.2 passes on its "Independent LOOK round 4" commit)
-#   E  the module closes at Open totals P1 0 · P2 0, with a 390 shot beside every 1280
+#   E  the module closes at Open totals P1 0 (open P2s go to the final LOOK), with a 390 shot beside every 1280
 #   F  wireframes are frozen at the sign-off: EquipmentLoans' D-5.6 redraw FAILs, a CR-<n> commit or a
 #      CONFIRMED register line does not, a register `Wireframes frozen:` line moves the point, and a
 #      module whose look is waived is not owed it
@@ -72,10 +72,12 @@ case "$(row "$(ob "$P2")")" in *PASS*) ok "I8 ... the canonical Reviewer: line d
 sed -i.bak 's#Reviewer: review-agent — did not build PurchaseRequests#Reviewer: the lead#' "$P2/design/ui-reviews/ui-review-PurchaseRequests.html"
 case "$(row "$(ob "$P2")")" in *FAIL*"NOT INDEPENDENT"*) ok "I9 'Reviewer: the lead' is refused" ;; *) bad "I9" "$(row "$(ob "$P2")")" ;; esac
 
-echo "== E: the exit — 0 P1 / 0 P2 at 1280 and 390 =="
+echo "== E: the exit — 0 P1 at 1280 and 390 =="
 f="$P/design/ui-reviews/ui-review-PurchaseRequests.html"
 sed -i.bak 's/P2: 0 · P3: 4/P2: 1 · P3: 4/' "$f"
-case "$(row "$(ob "$P")")" in *FAIL*"OPEN P1 0 · P2 1"*) ok "E1 one open P2: FAIL, the module does not close" ;; *) bad "E1" "$(row "$(ob "$P")")" ;; esac
+case "$(row "$(ob "$P")")" in *"OPEN P1"*) bad "E1 an open P2 held the module" "$(row "$(ob "$P")")" ;; *) ok "E1 one open P2 does not hold the module: no polish round (its written divergences still need a person)" ;; esac
+mv "$f.bak" "$f"; sed -i.bak 's/P1: 0 · P2: 0 · P3: 4/P1: 1 · P2: 0 · P3: 4/' "$f"
+case "$(row "$(ob "$P")")" in *FAIL*"OPEN P1 1 · P2 0"*) ok "E1b one open P1: FAIL, the module does not close" ;; *) bad "E1b" "$(row "$(ob "$P")")" ;; esac
 mv "$f.bak" "$f"; find "$P/design/ui-reviews/shots" -name '*-390.png' -delete
 case "$(row "$(ob "$P")")" in *FAIL*"NO 390 SHOT"*"PurchaseRequests.Dashboard"*) ok "E2 no 390 shot beside the 1280: FAIL" ;; *) bad "E2" "$(row "$(ob "$P")")" ;; esac
 

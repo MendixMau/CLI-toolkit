@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """mcp-call.py — one scripted call to a running `mendix mcp serve --http` server (run-mcp-server before 0.0.11-beta), then close the session.
 
-WHY. The server serves ONE client at a time, and a client that leaves without an HTTP DELETE blocks it:
+WHY. Before 0.9.0-beta the server serves ONE client at a time, and a client that leaves without an HTTP DELETE blocks it:
 every later client (Claude Code included) gets 409 "already has an agent connected" until the server is
 restarted, which drops unsaved model changes. This script always sends the DELETE, also on an error.
 
@@ -21,10 +21,13 @@ Usage:
       session takes no .mpr lock; the first tool call starts (or reuses) the project's server through mendix-serve.sh.
       Each call opens and closes its own server session, so a client that dies leaves none open. (0.9.0-beta accepts a
       second client beside an open one, checked 2026-12-23; earlier versions answered it with 409.)
+PLAN BEFORE BUILD (#41). `apply`, here and through stdio, asks `bin/row.sh plan` first when the script changes the model,
+and refuses the first change of a project that is not build-ready, with the commands that clear it. An apply that only
+starts, tests, saves, undoes or merges (NOT_MODEL) always goes. No bin/row.sh, an older one, or no answer: not refused.
 Env: MENDIX_MCP_URL, MENDIX_MCP_TOKEN. Unset, they resolve as bin/mendix-serve.sh does: port from
 MENDIX_MCP_PORT, else <project>/.mendix-port; token from ~/.mendix-mcp/<project dir name>.token. <project> is
 the folder above this script. No `eval "$(bin/mendix-serve.sh env)"` needed (field round 4, #30).
-Exit: 0 call ok (tool result not an error) · 1 tool reported an error · 2 transport/protocol failure.
+Exit: 0 call ok (tool result not an error) · 1 tool reported an error · 2 transport/protocol failure, or refused.
 """
 import json, os, queue, re, signal, socket, subprocess, sys, threading, time, urllib.request, urllib.error
 
@@ -110,6 +113,40 @@ INIT = {"jsonrpc": "2.0", "id": 1, "method": "initialize",
 READY = {"jsonrpc": "2.0", "method": "notifications/initialized"}
 
 
+# Forms with a `!` that do not change the app's model. Saving, undoing and merging stay allowed: work that is there must not be lost.
+# branch! and merge! are the names before Mendix CLI 0.0.11.
+NOT_MODEL = set("""set! save! undo! redo! checkpoint! create-branch! branch! use-branch! merge-branch! merge! delete-branch! open-app! use-app!
+close-app! start-app! stop-app! run-tests! run-microflow! check-build! save-app-data! restore-app-data! remove-app-data!
+export-package!""".split())
+plan_ok = False
+
+
+def changes_model(script):
+    """True when a name ending in ! outside NOT_MODEL (or load, include, eval) is left once strings and comments are gone."""
+    code = re.sub(r'"(?:\\.|[^"\\])*"|;[^\n]*|#\|.*?\|#', " ", script, flags=re.S)
+    names = re.findall(r"[^\s()'`,\[\]]+", code)
+    return any((n.endswith("!") and n not in NOT_MODEL) or n in ("load", "include", "eval") for n in names)
+
+
+def plan_refusal(tool, script):
+    """The refusal text of `bin/row.sh plan`, or "" to go on. A yes holds for the life of this process."""
+    global plan_ok
+    if tool != "apply" or plan_ok or not changes_model(script):
+        return ""
+    try:
+        r = subprocess.run(["sh", os.path.join(ROOT, "bin", "row.sh"), "plan"], stdin=subprocess.DEVNULL, timeout=300,
+                           stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+        said = r.stderr.decode("utf-8", "replace").strip()
+    except (OSError, subprocess.SubprocessError) as e:
+        r, said = None, str(e)
+    if r and r.returncode == 2 and said.startswith("row: REFUSED"):
+        return said + "\nNothing was applied."
+    plan_ok = bool(r) and r.returncode == 0
+    if not plan_ok:
+        sys.stderr.write("mcp-call: warning: plan not checked, no answer from bin/row.sh plan (an older copy? run the toolkit's bin/sync-project.sh)\n")
+    return ""
+
+
 class Bridge:
     """stdio MCP server for Claude Code; the header's `stdio` entry says why."""
 
@@ -193,6 +230,11 @@ class Bridge:
 
     def answer(self, msg):
         call, said = msg["method"] == "tools/call", ""
+        if call:
+            p = msg.get("params") or {}
+            no = plan_refusal(p.get("name"), str((p.get("arguments") or {}).get("script", "")))
+            if no:
+                return self.send({"jsonrpc": "2.0", "id": msg["id"], "result": {"isError": True, "content": [{"type": "text", "text": no}]}})
         try:
             try:
                 return self.http(msg)
@@ -282,6 +324,10 @@ def main():
         else:
             sys.stderr.write("mcp-call: extra argument %s\n" % x)
             return 2
+    no = plan_refusal(tool, script or "")
+    if no:
+        sys.stderr.write(no + "\n")
+        return 2
     sid, body = post(INIT)
     if not sid:
         sys.stderr.write("mcp-call: no session id in the initialize answer\n")

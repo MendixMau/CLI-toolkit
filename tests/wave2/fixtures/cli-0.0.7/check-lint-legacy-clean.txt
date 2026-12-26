@@ -1,0 +1,12 @@
+Checking your app for issues...
+Checking the version of the mpr file.
+The mpr file version is '11.17.0'.
+Loading the mpr file.
+The mpr file version is '11.17.0'.
+Checking app for errors, warnings...
+The app contains: 0 errors, 0 warnings, 0 information diagnostics.
+Found 0 recommendations to follow Best Practices.
+
+[Code]      [Count]  [Description]                             [% Auto Fixable]
+
+Total 0 recommendations, of which - are auto-fixable

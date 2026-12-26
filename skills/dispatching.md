@@ -62,6 +62,15 @@ it reads the helper's report or the tail of its output file. In headless (`-p`) 
 `until …; do sleep`, no `pgrep`/`ps`/`ls` checks between notices. Cost: the lean-2 lead spent 263 of
 505 minutes (52%) waiting in 43 poll calls, and each call re-read 370–470k cached tokens.
 
+**A run you must wait for in the foreground** (a helper has no lead's notice to wake it), in one tool call with
+timeout 600000 and a new log for each run: `nohup <cmd> > <log> 2>&1 & bin/wait-for.sh <log> --pid $! --done-text '<its last line>' --stall 300`.
+It returns when the run ends, dies or goes quiet; `RUNNING` names the pid: call it again. Exit 0 means ended,
+not passed: read the verdict, never chain with `&&`. No `sleep N`, no loop that only greps.
+
+**"Agent … is waiting for permission"**: a chat message does not answer the prompt. Tell the user once. If the step
+is not needed, or your own permitted tools may do it, stop the helper (TaskStop) and do that. Never get a refused
+step done another way. Cost: a helper waited 71 minutes in an unattended session until the lead did just this.
+
 **Keep the lead's context for conclusions.** A log, transcript, screenshot set or full test output
 goes to a helper (or a `check-agent`) that writes its conclusion to a file; the lead reads the
 conclusion. The lead reads files by range (`grep -n` first, then `sed -n a,bp` or Read with
@@ -87,14 +96,11 @@ Done when: the batch names its N drafts; each of the 4 shared parts (access gran
 theme/SCSS, seed data) has 1 named owner; there is 1 writer per `.mpr`.
 
 **App restarts: the implementer restarts its own app, through one script only.** Write this into
-every implementer brief: "When `exec.sh` prints `restart needed`, or `unknown — restart if
-behaviour looks stale` and it does, run `./bin/app-restart.sh` yourself and carry on; never
-stop or start an app another way (no `pkill`, no second `run --local`) or touch another lane's
-app." The helper stops only the pid that `run --local` recorded for that project and refuses
-otherwise (`ui-loop.md` § "What watch picks up"). Why the old lead-only rule went: `process/baseline-incident-history.md` § DP1. If the
-helper refuses (exit 3), the app does not come back (exit 1), a process it did not record
-holds the app or admin port (exit 4, nothing started; the recorded app may already be stopped), or the stop left a live
-MxTest after-startup in place (exit 5, nothing started), the implementer reports
+every implementer brief: "After a model change, or when
+behaviour looks stale, run `bin/warm-app.sh up` yourself and carry on; never
+stop or start an app another way (no `pkill`, no second server) or touch another lane's
+app." It restarts only when the saved model moved. Why the old lead-only rule went: `upstream/process/baseline-incident-history.md` § DP1. If the
+app does not come back (exit 1), or another client holds the server (exit 4, nothing started), the implementer reports
 `BLOCKED NEEDS_RESTART` with its output, as before.
 
 **STOP: a per-row brief carries only the per-row checks of the project's `Pipeline mode:`**

@@ -78,12 +78,12 @@ component for each capability (`marketplace-catalogue.md`); Build only with a re
 fit-gap row"*, written to `PROJECT.md`. Failure: an unattended run left it unasked, skipped the
 fit-gap, and hand-wrote in Java an LLM call the GenAI modules provide.
 
-### Exec approval is a separate knob
+### Permission to run is a separate knob
 
-`bin/exec-approval.sh <project-dir>` resolves `ask` or `auto` for exec-style writes — a
-different knob from interview mode, and no longer derived from it. **Single source of the
-rule (text, resolution order, STOP-table carve-out): `bin/lib/wiring-item3.sh`** — every
-agent's Start-here stamp is rendered from it; read it there, do not restate it here.
+`Permission profile:` in PROJECT.md (intake Q12, `bin/permission-profile.sh`) sets what runs
+without a prompt — a different knob from interview mode, never derived from it.
+Whatever the profile, still say in chat what you are about to do before a drop with data in it,
+a security-level change or a cross-module move.
 **Never set the knob yourself to dodge a block** — only the user flips it.
 
 ---
@@ -139,7 +139,7 @@ sign-off, licensing, cutover date): the list is `interview-protocol-detail.md` I
 *Failure:* "Are there branding inputs?" rode in a seven-item batch with the default *"use Atlas
 defaults"*; the batch was approved, and a real art direction plus a WCAG AA target surfaced only
 after the design system was built. The recommendation converted "I don't know" into "I've
-decided" (2026-08-19, `process/baseline-incident-history.md` §IP1).
+decided" (2026-08-19, `upstream/process/baseline-incident-history.md` §IP1).
 
 **Design-system questions specifically.** Branding and accessibility are `user-only` on every
 project and are asked plainly and separately at the design step — not folded into a batched
@@ -207,6 +207,7 @@ interest. Not all 74 either. One batch, scoped to the gate you are trying to pas
 (`--stage N`), grouped so related questions are decided together.
 
 Then **end the turn**. Do not ask and keep working. Do not ask and assume in the same message.
+The last line of an ask in the chat is `⏸ Waiting for you — <the question in one line>`, so nobody takes a waiting session for a stuck one.
 
 **`user-only` questions do not go in the batch.** A batch is answerable in one pass — often with
 a single "approve all as recommended" — and that is exactly what must not happen to a question
@@ -235,9 +236,8 @@ it survives in the transcript.
 points here rather than restating it.**
 
 `AskUserQuestion` is a Claude Code **built-in harness tool**. It is not a package, not an MCP
-server, not a skill, and there is nothing to install. Of the other harnesses `bin/wire-agents.sh`
-wires — all first-class consumers of this toolkit — Codex CLI and Cursor have a picker only in a
-planning mode; Copilot, Windsurf, Continue, Aider and Kiro have none and no way to add one.
+server, not a skill, and there is nothing to install. The other tools `bin/wire-agents.sh` wires are
+first-class consumers of this toolkit; some have a picker of their own (table below), some have none.
 
 So separate the *invariant* from its *rendering*. Three things hold on every agent:
 
@@ -253,16 +253,17 @@ Only (1)'s rendering is tool-specific:
 |---|---|
 | Claude Code, main session | `AskUserQuestion` — clickable options, structured answers; up to 4 questions per call, the tool adds "Other" itself. Also paste the batch as chat text so it survives compaction. |
 | Claude Code subagent (any harness's subagent) | Cannot ask. Ends its report with question blocks (below); the main session renders them. |
-| Codex CLI | `request_user_input` in Plan/Pair mode (1–3 questions, 2–3 options, plus "Other"); in any other mode, numbered markdown. (Checked 2026-11-05, [Codex protocol](https://codex-sdk.hexdocs.pm/Codex.Protocol.RequestUserInput.md).) |
+| Codex CLI | `request_user_input`, offered in Plan mode only; in Default mode, numbered markdown. |
+| Gemini CLI, Copilot CLI, Copilot in VS Code, OpenCode, Kilo Code, Cline | The picker: `ask_user`, `ask_user`, `askQuestions`, `question`, `question`, `ask_question`. Not in your tool list: numbered markdown. |
 | Cursor | The clarifying-question picker in Plan Mode; in Agent mode not reliably offered — numbered markdown. (Checked 2026-11-05, [plan mode](https://cursor.com/blog/plan-mode), [forum](https://forum.cursor.com/t/interactive-multiple-choice-prompts-for-agent-decisions/152809).) |
-| Copilot, Windsurf, Continue, Aider, Kiro, anything else | Plain numbered markdown in the chat — `1.` / `2.` / `3. Something else — tell me`. Then stop. |
+| Windsurf, Continue, Aider, Kiro, anything else | Plain numbered markdown in the chat — `1.` / `2.` / `3. Something else — tell me`. Then stop. |
 
 Both satisfy the protocol. **Neither is optional**; the *end-the-turn* half is not tool-specific at all
 (why it is dropped first: `interview-protocol-detail.md` IP-4).
 
 *Failure:* a Copilot dry run asked *"AskUserQuestion doesn't seem installed, is that something
 we can include in the setup?"* — while the tool was named as **the** mechanism, the gate was
-unfollowable off Claude Code, which is a silent skip, not a loud failure (2026-08-19, `process/baseline-incident-history.md` §IP2).
+unfollowable off Claude Code, which is a silent skip, not a loud failure (2026-08-19, `upstream/process/baseline-incident-history.md` §IP2).
 
 #### Asking from a subagent — the question block
 
@@ -338,7 +339,7 @@ from `raisedAt` and the collector reads both.
 The one form of answer that reads as settled and cannot be trusted: *"X already covers this."*
 Failure: *"the `.pptx` … was already used as triage input by the Group A–D triage pass"* — the
 triage never named the deck, and two months of artifacts inherited the gap; the answer *cited a
-document*, which is exactly why it was believed (2026-09-02, `process/baseline-incident-history.md` §IP3; also `source-triage.md`).
+document*, which is exactly why it was believed (2026-09-02, `upstream/process/baseline-incident-history.md` §IP3; also `source-triage.md`).
 
 **Rule.** Before recording an answer of the form "X already handled Y": open X and find Y in it —
 `grep -il "<Y's name>" X`. Zero hits means the answer is "not yet accounted for", whatever the

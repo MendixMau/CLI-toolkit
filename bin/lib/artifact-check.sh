@@ -65,6 +65,7 @@ set -uo pipefail
 
 _ART_LIB_DIR="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" && pwd)"
 . "$_ART_LIB_DIR/entry-mode.sh"
+. "$_ART_LIB_DIR/test-plan.sh"
 ARTIFACT_TSV="${ARTIFACT_TSV:-$_ART_LIB_DIR/artifact-manifest.tsv}"
 
 # ── helpers ─────────────────────────────────────────────────────────────────
@@ -223,6 +224,17 @@ _art_entry_mode() {
   esac
 }
 
+# Small-app mode, read as gate-check.sh reads it: `Build type:` starts with the word poc, or `Entry mode: poc`; a
+# Build type that names full wins over both. The rows with modes `poc` are owed in that mode only.
+_art_small_app() {
+  local bt em
+  bt="$(_art_field "$1" "build type" 2>/dev/null || true)"
+  mxtk_bt_names_full "$bt" && return 1
+  case "$bt" in [Pp][Oo][Cc]|[Pp][Oo][Cc][!A-Za-z]*) return 0 ;; esac
+  em="$(_art_field "$1" "entry mode" 2>/dev/null || true)"
+  [ "$(entry_mode_token "$em")" = poc ]
+}
+
 # Highest stage rank the register itself attests: CONFIRMED decision rows (field-exact, the
 # same test as gate-check.sh's has_confirmed_decision) and "Waived stage N" lines.
 _art_register_rank() {
@@ -349,6 +361,8 @@ _art_find() {
     done
     if [ -n "$newest_hit" ]; then ART_HIT="$newest_hit${sect:+ (section \"$sect\")}"; return 0; fi
   done
+  # The test plan at a path used before 2026-12-23 (test-plan.sh): only with test rows in it, as its readers take it. An empty file at the new path stays the FAULT it is.
+  if [ -z "$ART_EMPTY" ] && [ "$2" = "$MXTK_TEST_PLAN" ] && f="$(mxtk_test_plan_file "$root")"; then ART_HIT="$root/$f"; fi
   return 0
 }
 
@@ -414,6 +428,14 @@ mxtk_artifacts_report() {
     # An optional artifact is never position evidence: a swimlane sketched early must not
     # make a whole stage's mandatory artifacts owed.
     [ "$absence" = "optin" ] && continue
+    # Nor is the process map: built early (its script needs no wireframe) it would make all of Stage 3 owed at Stage 2.
+    [ "$id" = "process-map" ] && continue
+    # Nor is the test plan: the Stage 4 opt-in `test-plan` is the same file, begun early.
+    [ "$id" = "test-plan-ids" ] && continue
+    # Nor is the trace table: small-app mode writes it too, and it would make all of Stage 6 owed there.
+    [ "$id" = "trace" ] && continue
+    # Nor is small-app mode's light plan: kept as the seed of a full build, it would make all of Stage 3 owed early.
+    [ "$id" = "light-plan" ] && continue
     _art_find "$root" "$paths"
     [ -n "$ART_HIT" ] && present_rank="$r"
   done < "$ARTIFACT_TSV"
@@ -437,7 +459,11 @@ mxtk_artifacts_report() {
 
     # Entry mode: excused stages are said out loud, never skipped silently. An unknown mode
     # (young register, no line yet) excuses nothing.
-    if [ -n "$mode" ]; then
+    if [ "$modes" = poc ]; then
+      if ! _art_small_app "$reg"; then
+        printf 'Artifact %-24s N/A — not owed (small-app mode only)\n' "$id"; continue
+      fi
+    elif [ -n "$mode" ]; then
       case ",$modes," in
         *",$mode,"*) ;;
         *) printf 'Artifact %-24s N/A — not owed (mode %s; manifest modes: %s)\n' \
@@ -475,8 +501,11 @@ mxtk_artifacts_report() {
     fi
 
     _art_find "$root" "$paths"
+    local note=""
     if [ -n "$ART_HIT" ]; then
-      printf 'Artifact %-24s PRESENT — %s\n' "$id" "$ART_HIT"
+      case "$id:$ART_HIT" in test-plan*:*/"$MXTK_TEST_PLAN") ;; test-plan*:*)
+        note=" (NOTE: old path, still read; move it to $MXTK_TEST_PLAN, the one the gates name)" ;; esac
+      printf 'Artifact %-24s PRESENT — %s%s\n' "$id" "$ART_HIT" "$note"
       continue
     fi
     if [ -n "$ART_EMPTY" ]; then

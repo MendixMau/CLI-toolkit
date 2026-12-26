@@ -1,0 +1,112 @@
+mendix 0.0.7-beta  Mendix CLI reads, checks, converts and edits Mendix projects.
+
+Usage  mendix <command> [arguments] [options]
+
+mx: Commands from mx, with mx's exit codes
+  check                           Check the app for issues
+  convert                         Convert Mendix project
+  create-project                  Create a new Mendix project
+  show-version                    Show the version of Studio Pro that was last used to edit the app
+  module-import                   Import module package into passed .mpr file
+  show-app-version                Show the Application Version of the app
+  set-app-version                 Sets the Application Version of the app
+  show-module-version             Show the version of the module specified
+  set-module-version              Set the version of the module specified
+  show-java-version               Show the configured Java version of the app
+  sync-java-dependencies          Synchronize managed Java dependencies
+  dump-mpr                        Export a model as JSON data
+  analyze-mpr                     Analyze the storage used by an MPR file
+  export-security-overview        Export the security overview
+  export-update-assistant         Export Update Assistant deprecations
+  create-project-package          Export a project package
+  create-solution-package         Export a solution package
+  create-module-package           Export a module package
+  diff                            Diff mpr files
+  merge                           Merge mpr files
+  translate                       Export and import translatable texts for an App.
+  update-widgets                  Update widgets in Mendix project to match widget definitions in
+                                  mpks
+  rename-design-properties        Update renamed Design Properties
+  collect-native-deps             Collect native dependencies
+  apply-mpr-format-v1             Rewrite an MPR file using MPR storage format version 1
+  apply-mpr-format-v2             Rewrite an MPR file using MPR storage format version 2
+
+conversion-diagnostics: Show and resolve what a conversion left to decide
+  show-conversion-diagnostics     List the conversion diagnostics an upgrade or a save left open
+  resolve-conversion-diagnostics  Resolve stored conversion diagnostics with a note
+
+app: Build and run an app
+  create-portable-package         Build a portable application package with MxBuild
+  run-app                         Build and run the saved project locally until stopped
+
+toolchain: The toolchain each metamodel version builds with
+  toolchain list                  Show the toolchain each metamodel version builds with
+  toolchain find                  Find and save an installed Studio Pro for each version
+  toolchain set                   Save a Studio Pro installation or toolchain
+  toolchain download              Download MxBuild from the Mendix CDN
+
+agents: The coding agents and Mendix CLI's MCP server in each
+  agents list                     Show the coding agents and Mendix CLI's MCP server in each
+  agents setup                    Register the MCP server with every agent found
+  agents remove                   Remove the MCP server setup registered
+  agents doctor                   Check that each agent's server runs this mendix and answers
+
+mcp: An MCP server for agents, and the skills it teaches with
+  run-mcp-server                  An MCP server with the tools read and apply
+  export-skills                   Write the skills the server teaches with into a directory
+  show-skill                      Show one skill
+
+scheme: Run, check and format Scheme scripts
+  run-scheme                      Run a Scheme script against a project as one run
+  run-scheme-repl                 A prompt in which every complete form is one run
+  check-scheme                    Report every problem of Scheme scripts before they run
+  format-scheme                   Format Scheme scripts in place
+
+launcher: Commands the launcher answers
+  metamodels                      List the Mendix versions this mendix holds an engine for
+
+Global options
+  --legacy                        Write mx's lines, help and errors, as a script written for mx
+                                  reads them. MENDIX_OUTPUT=legacy does the same.
+  --rich                          Write the rich form, the default, even when MENDIX_OUTPUT=legacy
+                                  is set.
+  --color <when>                  auto, always or never. By default color shows on a terminal only;
+                                  NO_COLOR and FORCE_COLOR change the default.
+  --metamodel <version>           Run the engine of this metamodel version, one of those this mendix
+                                  holds. MENDIX_METAMODEL does the same.
+  -h, --help                      Show this help.
+
+Exit codes
+  0    ok
+  1    completed, and the result needs attention; the command's exit table says what it means
+  2    the arguments are wrong
+  3    the input is not found
+  4    not a Mendix project file, or the file is damaged
+  5    the project is too old to open
+  6    the project is too new to open
+  7    the project is locked by another writer
+  9    an output can't be written
+  10   permission denied
+  11   configuration invalid
+  12   the toolchain is missing or invalid
+  13   the download failed
+  14   authentication failed
+  15   timed out
+  16   the project has errors
+  17   not supported on this platform or version
+  18   an internal error
+  130  stopped with Ctrl+C
+
+These codes mean the same in every command; a command group adds codes of its own, which mendix help
+<group> lists. The mx group is an exception: its commands keep mx's codes and their meaning, which
+mendix <command> --help lists.
+
+mendix <command> --help shows a command's options and exit codes, mendix help <group> shows a
+group's commands and exit codes, one of mx, conversion-diagnostics, app, toolchain, agents, mcp,
+scheme, and mendix --version shows the version of Mendix CLI. A project is an .mpr file, a directory
+that holds exactly one, or an app package (.mpk). A package is unpacked once into a directory beside
+it named after it, or into --unpack-into. This mendix holds the engines of the metamodel versions
+11.12, 11.16 and 11.17. It runs a command in the nearest engine: the oldest at or above the newest
+project the command opens, where diff and merge open several, else the latest. A command without a
+project runs in the latest. convert runs the engine --to names, or the latest. --metamodel <version>
+anywhere before --, or MENDIX_METAMODEL, names another engine, and mendix metamodels lists them.

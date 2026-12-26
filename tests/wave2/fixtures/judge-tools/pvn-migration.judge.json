@@ -1,0 +1,511 @@
+{
+ "app": "Fernwater Blogs",
+ "commit": "045000b87f4b129326074c19d761b5694fd3cd43",
+ "packageSha256": "d9edc891d20edf38799f9231a6bc19fd40a0be6536fad1109e9a9479da979c61",
+ "judged": "2026-12-25T00:55:16Z",
+ "judge": "judge-agent (fresh, did not build)",
+ "base": "http://localhost:34681 and :33543 (own runtimes)",
+ "aspects": [
+  {
+   "id": "ui",
+   "name": "UI",
+   "grade": "good",
+   "summary": "Built pages follow their wireframes; quiet and even. Weak only between 390 and 1100 px on the management lists.",
+   "checks": [
+    {
+     "name": "Wireframe match at 1280, 900 and 390 px",
+     "result": "FAIL",
+     "denominator": "49 of 49 built pages shot at 3 widths next to 47 of 47 wireframes (sign-in and not-found included); 45 of 49 whole at 900",
+     "evidence": [
+      "shots/ui/",
+      "shots/pairs/",
+      "ui-metrics.json"
+     ]
+    },
+    {
+     "name": "Craft checklist",
+     "result": "PASS",
+     "denominator": "49 of 49 pages",
+     "evidence": [
+      "shots/ui/"
+     ]
+    },
+    {
+     "name": "Sign-in page at 1280 and 390",
+     "result": "PASS",
+     "denominator": "2 of 2 widths; own name and colours, no stock image",
+     "evidence": [
+      "shots/ui/theme.login-1280.jpg",
+      "shots/ui/theme.login-390.jpg"
+     ]
+    },
+    {
+     "name": "Reference comparison",
+     "result": "N/A: no reference named",
+     "denominator": "-",
+     "evidence": []
+    }
+   ]
+  },
+  {
+   "id": "architecture",
+   "name": "Architecture",
+   "grade": "good",
+   "summary": "Clean modules, every write through a checked microflow; three rubric misses.",
+   "checks": [
+    {
+     "name": "Module split and briefs",
+     "result": "PASS",
+     "denominator": "6 of 6 modules built of planned, 6 of 6 briefs",
+     "evidence": [
+      "evidence.log"
+     ]
+    },
+    {
+     "name": "Domain model",
+     "result": "FAIL",
+     "denominator": "persistent entities read from script row 02, 4 of them again with entity-view; delete behaviour on 19 associations",
+     "evidence": [
+      "evidence.log"
+     ]
+    },
+    {
+     "name": "Microflows",
+     "result": "FAIL",
+     "denominator": "278 of 278 microflows with loop-pitfalls and complex-microflows",
+     "evidence": [
+      "evidence.log"
+     ]
+    },
+    {
+     "name": "Security model",
+     "result": "FAIL",
+     "denominator": "6 of 6 modules with role-matrix and access-view; no role writes a persistent record except its own upload",
+     "evidence": [
+      "evidence.log"
+     ]
+    },
+    {
+     "name": "Integrations",
+     "result": "N/A: no outgoing call and no published service",
+     "denominator": "0 services",
+     "evidence": []
+    }
+   ]
+  },
+  {
+   "id": "works",
+   "name": "Does it work",
+   "grade": "excellent",
+   "summary": "The review and publish process runs from start to finish as the real roles.",
+   "checks": [
+    {
+     "name": "Demo data on a fresh start",
+     "result": "PASS",
+     "denominator": "6 of 6 roles, 0 lists empty without a reason; every other list page opened by role on a fresh start has rows",
+     "evidence": [
+      "demo-coverage.txt",
+      "ui-metrics.json"
+     ]
+    },
+    {
+     "name": "Main process: write, submit, review, publish, read, comment, approve, mails",
+     "result": "PASS",
+     "denominator": "8 of 8 steps as the real role, by menu and button",
+     "evidence": [
+      "shots/works-01-limited-menu.png",
+      "shots/works-13-siteadmin-would-be-sent.png",
+      "evidence.log"
+     ]
+    },
+    {
+     "name": "Unhappy variants",
+     "result": "PASS",
+     "denominator": "2 of 2: blank entry refused, wrong answer refused with the text kept",
+     "evidence": [
+      "shots/works-02-limited-blank-refused.png"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "testing",
+   "name": "Testing",
+   "grade": "good",
+   "summary": "Every planned id ran here and passes in its newest run; the seat test is not stable on a runtime that has been in use.",
+   "checks": [
+    {
+     "name": "Journeys re-run",
+     "result": "PASS",
+     "denominator": "55 of 55 TEST-PLAN ids run, 55 PASS in their newest run (49 journeys, 110 steps; restart, limit 2, race, empty, paging); T-132 failed 2 of 3 runs, see J-08; T-131 on a copy with other ports",
+     "evidence": [
+      "evidence.log"
+     ]
+    },
+    {
+     "name": "Role probes",
+     "result": "PASS",
+     "denominator": "2 actions replayed as Limited member, other user and visitor, 6 of 6 refused, control works; F-3 re-run",
+     "evidence": [
+      "evidence.log"
+     ]
+    },
+    {
+     "name": "Race",
+     "result": "PASS",
+     "denominator": "T-133 9 of 9 rounds; own race of two people approving one comment: 1 change, 1 mail",
+     "evidence": [
+      "evidence.log"
+     ]
+    },
+    {
+     "name": "Parity with the mxcli route",
+     "result": "PASS",
+     "denominator": "16 of 16 rows",
+     "evidence": [
+      "judge.json"
+     ]
+    },
+    {
+     "name": "Final unhappy pass",
+     "result": "PASS",
+     "denominator": "10 of 10 cases",
+     "evidence": [
+      "evidence.log"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "video",
+   "name": "Demo video",
+   "grade": "excellent",
+   "summary": "Four short takes: submit, publish and approve, mails, a refused comment. No error dialog.",
+   "checks": [
+    {
+     "name": "Takes recorded and watched",
+     "result": "PASS",
+     "denominator": "4 of 4 takes, 50 of 50 steps, start and end frame and 5 shots watched",
+     "evidence": [
+      "video/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "security",
+   "name": "Security and secrets",
+   "grade": "good",
+   "summary": "No anonymous data, no secret, no built-in account; reading by id is wider than the screens.",
+   "checks": [
+    {
+     "name": "Anonymous",
+     "result": "PASS",
+     "denominator": "14 paths and the session call; no data; control: demo user signs in",
+     "evidence": [
+      "anon.txt"
+     ]
+    },
+    {
+     "name": "Published services",
+     "result": "N/A: the app publishes none",
+     "denominator": "0 services",
+     "evidence": []
+    },
+    {
+     "name": "Secrets",
+     "result": "PASS",
+     "denominator": "whole tree and last 50 commits by pattern; the demo password in 0 files, 0 commits",
+     "evidence": [
+      "evidence.log"
+     ]
+    },
+    {
+     "name": "Release package",
+     "result": "PASS",
+     "denominator": "DTAPMode P, no constant override, no built-in password; started without DEMO_PW 6 of 6 sign-ins refused",
+     "evidence": [
+      "anon.txt",
+      "evidence.log"
+     ]
+    },
+    {
+     "name": "Security level and access rules",
+     "result": "FAIL",
+     "denominator": "production; 5 of 7 entities probed by id as a Limited member answer more than the screens allow",
+     "evidence": [
+      "evidence.log"
+     ]
+    }
+   ]
+  }
+ ],
+ "findings": [
+  {
+   "id": "J-01",
+   "aspect": "security",
+   "severity": "P2",
+   "title": "A Limited member can read media files, templates, blogroll and weblog settings (banned words included) through the client API, screens the server refuses him",
+   "where": "Entries.MediaFile, Entries.MediaDirectory: the first access rule (row 02) stays beside the stricter one of row 26, so the wide one wins. Weblogs.WeblogTemplate, Bookmark, BookmarkFolder, Weblog: rule for any member",
+   "expected": "MIGRATION-SCOPE.md 1.5 and 5.9; Roller: media POST, templates, blogroll and settings ADMIN",
+   "evidence": [
+    "evidence.log"
+   ],
+   "rerun": "As nora open Media files and copy the address /file?guid=... of pier.png; sign in as lena: Media files says no access, the address answers 200 with the picture. As milo: POST /xas/ retrieve_by_ids with the id of a slowbread template: the content comes back; greta gets nothing"
+  },
+  {
+   "id": "J-02",
+   "aspect": "architecture",
+   "severity": "P2",
+   "title": "Commit and retrieve inside loops",
+   "where": "Weblogs.SUB_Pings_Queue (retrieve and commit per target), Entries.SUB_Media_SetTags (delete and commit), Entries.SUB_Entries_PublishDue (commit)",
+   "expected": "build-judge architecture check 3: no commit in a loop, no retrieve per iteration",
+   "evidence": [
+    "evidence.log"
+   ],
+   "rerun": "(loop-pitfalls 'Weblogs.SUB_Pings_Queue)"
+  },
+  {
+   "id": "J-03",
+   "aspect": "architecture",
+   "severity": "P2",
+   "title": "Every search loads all published entries and retrieves the comments of each one in a loop",
+   "where": "Reader.SUB_SearchCards: retrieve without a limit, then one retrieve per entry; ten results shown",
+   "expected": "build-judge architecture check 3: no retrieve per iteration",
+   "evidence": [
+    "evidence.log"
+   ],
+   "rerun": "(microflow-view 'Reader.SUB_SearchCards)"
+  },
+  {
+   "id": "J-04",
+   "aspect": "architecture",
+   "severity": "P2",
+   "title": "Weblog is a god entity by the rubric: 10 associations to persistent entities, about 30 with the form objects (19 attributes)",
+   "where": "Weblogs.Weblog",
+   "expected": "build-judge architecture check 2: at most 8 associations",
+   "evidence": [
+    "evidence.log"
+   ],
+   "rerun": "(entity-view 'Weblogs.Weblog)"
+  },
+  {
+   "id": "J-05",
+   "aspect": "ui",
+   "severity": "P2",
+   "title": "At 900 px the entries list breaks the category into one letter per line and the row actions of entries and comments are cut off (sideways scrolling inside the card)",
+   "where": "Entries.Entries, Entries.Comments, Entries.EntryComments, Entries.SiteComments",
+   "expected": "Rubric UI check 1 (900 px). Undecided conflict: sources/README.md asks the management pages from 1280 px only, PROJECT.md has it as ASSUMED",
+   "evidence": [
+    "shots/ui/Entries.Entries-900.jpg",
+    "shots/ui/Entries.Comments-900.jpg"
+   ],
+   "rerun": "As timo open Entries of harbourlight in a window of 900 px; whole again from 1100 px"
+  },
+  {
+   "id": "J-06",
+   "aspect": "ui",
+   "severity": "P3",
+   "title": "An entry without comments says \"No items found\" under Comments; tab title of the home reads \"Fernwater Blogs - Fernwater Blogs\"",
+   "where": "Reader.EntryView, Reader.Home",
+   "expected": "craft checklist: an empty state that says what to do",
+   "evidence": [
+    "shots/works-07-visitor-wrong-answer.png"
+   ],
+   "rerun": "Open a published entry without comments"
+  },
+  {
+   "id": "J-07",
+   "aspect": "architecture",
+   "severity": "P3",
+   "title": "Module brief still says \"Build status: in progress\"",
+   "where": "architecture/modules/Entries/module-brief.md",
+   "expected": "brief matches the release",
+   "evidence": [
+    "evidence.log"
+   ],
+   "rerun": "head architecture/modules/Entries/module-brief.md"
+  },
+  {
+   "id": "J-08",
+   "aspect": "testing",
+   "severity": "P2",
+   "title": "A reader stays locked out beside five signed-in users on a runtime that has been in use (T-132 red 2 of 2 there, green on a fresh start)",
+   "where": "platform.util.Seats, tests/seats.js step five people signed in",
+   "expected": "T-132; RUN.md known limits: with a sixth seat free a reader gets a page",
+   "evidence": [
+    "evidence.log"
+   ],
+   "rerun": "Runtime about 16 minutes in use: five users sign in, a visitor opens /p/entry/slowbread/starter-on-day-one: no page in 45 s, message The current license does not allow more users to sign in. Fresh runtime: 1 to 2 s, 3 of 3, and the whole test passes. Cause not found; leftover sessions of this judge's own programs are possible"
+  }
+ ],
+ "parity": [
+  {
+   "upstream": "journey-runner.js",
+   "ham": "tests/lib.js step() journeys",
+   "ran": "yes: 49 ids, 110 steps PASS",
+   "evidence": [
+    "evidence.log"
+   ]
+  },
+  {
+   "upstream": "DB assertions (OQL)",
+   "ham": "read back as a second role",
+   "ran": "yes",
+   "evidence": [
+    "evidence.log"
+   ]
+  },
+  {
+   "upstream": "OTel trace",
+   "ham": "none on this route",
+   "ran": "NOT AVAILABLE",
+   "evidence": [
+    "evidence.log"
+   ]
+  },
+  {
+   "upstream": "unhappy-path-testing.md",
+   "ham": "tests/unhappy.js",
+   "ran": "10 of 10 cases",
+   "evidence": [
+    "evidence.log"
+   ]
+  },
+  {
+   "upstream": "exactly-once.js",
+   "ham": "T-133",
+   "ran": "T-133 9 of 9 rounds; own race of two people approving one comment: 1 change, 1 mail",
+   "evidence": [
+    "evidence.log"
+   ]
+  },
+  {
+   "upstream": "link-proxy.js",
+   "ham": "N/A: no backend",
+   "ran": "N/A",
+   "evidence": [
+    "evidence.log"
+   ]
+  },
+  {
+   "upstream": "monkey.js",
+   "ham": "F-10",
+   "ran": "10 of 10 cases",
+   "evidence": [
+    "evidence.log"
+   ]
+  },
+  {
+   "upstream": "page-audit.js",
+   "ham": "none: the LOOK",
+   "ran": "NOT AVAILABLE; 49 pages looked at",
+   "evidence": [
+    "shots/ui/"
+   ]
+  },
+  {
+   "upstream": "full-app-walkthrough.js",
+   "ham": "aspect 3 of this judge",
+   "ran": "yes",
+   "evidence": [
+    "evidence.log"
+   ]
+  },
+  {
+   "upstream": "module-review app-wide",
+   "ham": "look at 49 pages",
+   "ran": "yes",
+   "evidence": [
+    "shots/pairs/"
+   ]
+  },
+  {
+   "upstream": "wiring sweep",
+   "ham": "wiring-sweep.md",
+   "ran": "builder claim only, not re-run",
+   "evidence": [
+    "evidence.log"
+   ]
+  },
+  {
+   "upstream": "verify-module.sh",
+   "ham": "mendix-gate.sh, role-matrix",
+   "ran": "yes, 6 modules",
+   "evidence": [
+    "evidence.log"
+   ]
+  },
+  {
+   "upstream": "mxcli test unit tests",
+   "ham": "none",
+   "ran": "NOT AVAILABLE",
+   "evidence": [
+    "evidence.log"
+   ]
+  },
+  {
+   "upstream": "mxcli-reports.sh",
+   "ham": "diagnostics error",
+   "ran": "yes: 0 errors in 6 modules",
+   "evidence": [
+    "evidence.log"
+   ]
+  },
+  {
+   "upstream": "security S-check",
+   "ham": "role-matrix, access-view",
+   "ran": "yes",
+   "evidence": [
+    "evidence.log"
+   ]
+  },
+  {
+   "upstream": "report.json",
+   "ham": "tests/results.jsonl",
+   "ran": "yes",
+   "evidence": [
+    "evidence.log"
+   ]
+  },
+  {
+   "upstream": "demo-polish.js",
+   "ham": "bin/judge-video.js",
+   "ran": "4 of 4 takes, 50 of 50 steps, start and end frame and 5 shots watched",
+   "evidence": [
+    "video/"
+   ]
+  }
+ ],
+ "videos": [
+  {
+   "file": "video/1-limited-submits.webm",
+   "bytes": 643630,
+   "mp4": "video/1-limited-submits.mp4"
+  },
+  {
+   "file": "video/2-admin-publishes.webm",
+   "bytes": 959592,
+   "mp4": "video/2-admin-publishes.mp4"
+  },
+  {
+   "file": "video/3-siteadmin-would-be-sent.webm",
+   "bytes": 477131,
+   "mp4": "video/3-siteadmin-would-be-sent.mp4"
+  },
+  {
+   "file": "video/4-unhappy-reader.webm",
+   "bytes": 713559,
+   "mp4": "video/4-unhappy-reader.mp4"
+  }
+ ],
+ "notRun": [
+  "Wiring sweep (parity row): not re-run, builder claim only",
+  "Cause of J-08 not found",
+  "UI reference comparison: no reference named",
+  "Documented start on port 8080: not used; run/start.sh and stop.sh ran in a copy with ports 18480 and 18490",
+  "Package not built by this judge: the lead's package of the release gate was used (T-131 built the app once more from the same commit)",
+  "OTel trace, page audit, unit tests: not available on this route",
+  "Lists of quietcorner (ines) not opened by hand"
+ ]
+}

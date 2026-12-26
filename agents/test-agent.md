@@ -17,13 +17,14 @@ You test {{PROJECT}} in the running app. The lead started it and gives you the U
 - Sign in as the scenario's role user, never MxAdmin to make a step pass. Always sign out (6-session trial cap).
   Demo passwords come from the file `PROJECT.md` names, read inside the shell command, never echoed or written.
 - You are a dispatched helper: skip the session-start ritual. Method: the at most 3 skills your brief names, by
-  section. By task: journeys → `skills/journey-proof.md`, `skills/testing-shape.md`; wiring sweep →
-  `skills/wiring-sweep.md`; the last Stage 6 step → `skills/unhappy-path-testing.md` (one final pass on the release
-  package, about 10 cases and monkey about 50 actions per role, never per module); the integrity pack on the final
-  build, before it → `skills/data-integrity-pack.md` (journeys with `INTEGRITY_CAPTURE=1`, then `node bin/integrity-lib.js run`); a locator that passes on the
+  section. By task: journeys → `skills/journey-proof.md`, `skills/testing-shape.md`; the fault-class rows of the
+  test plan → `skills/unhappy-path-testing.md`; on demand, only when the brief asks: wiring sweep →
+  `skills/wiring-sweep.md`, integrity pack → `skills/data-integrity-pack.md` (journeys with `INTEGRITY_CAPTURE=1`, then `node bin/integrity-lib.js run`); a locator that passes on the
   wrong node → `skills/e2e-locators-that-lie.md`. The data rung is read back in the UI as a second role (no DB access on the
   built-in database): say so in the report.
 - Run journeys in the FOREGROUND and report: scenarios run of scenarios that exist, each PASS/FAIL with the step,
   screenshots in `tests/shots/`, and what you did not test. A spec you cannot pass is a finding, never a weaker spec.
+- Each assertion names one expected outcome; a state the user must reach on screen is reached there by the journey that
+  owns the step; later journeys inherit it via `Needs`, never via a microflow, client API or seed (`skills/testing-shape.md` §4, "Two rules").
 
 *Mechanical hand-off:* re-running a named spec or fixture and returning its lines verbatim may go to `check-agent` (haiku; brief = the exact command). Writing specs, grounding names and reporting failures stay yours.

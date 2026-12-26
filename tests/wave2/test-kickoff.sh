@@ -15,7 +15,7 @@
 #   K2  requirements-driven + auto: Stage P PASS; register lines and Stage-P rows written; the
 #       template's defaults ASSUMED (intake + Assumptions); a second run changes no byte
 #   K3  --mode poc: Build type: poc and poc-build.md's verbatim markers; Stage P PASS; Stage 1 not owed;
-#       without --interview too (Q9 takes the POC marker, re-review of #828)
+#       without --interview too (Q9 takes the POC marker, re-review of #828); small-app = poc, byte for byte
 #   K4  requirements-driven + steering: the unasked questions are listed and Stage P stays FAIL; an
 #       --answers file for them makes it PASS, each answer verbatim; Q1 in --answers is refused
 #   K5  a declared mode is never changed by a re-run: exit 3, files byte-identical
@@ -26,6 +26,8 @@
 #       files byte-identical (review of #55, F3); init's own default line is still replaced (K2, K4)
 #   K6  --mode change records `Change an existing app`, which the shared tokeniser reads as
 #       existing-app-change
+#   K10 an empty POC project after kickoff + a full gate run: Current stage is Stage 5 PENDING, never "All gates passed";
+#       the progress report does not count waived stages as progress
 set -uo pipefail
 
 TK="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -89,17 +91,48 @@ mkp; ko "$P" --mode poc --by "the sponsor"
 [ "$rc" = 0 ] && gcP "$P" && grep -qx 'Unverified — how to verify: not asked, POC build (Build type: poc, skills/poc-build.md); ask it if the build continues as a full build' <<<"$(sec "$P" 9)" \
   && ok "K3 --mode poc without --interview: Q9 gets the POC marker, Stage P PASS" || bad "K3 poc without --interview" "rc=$rc $(sec "$P" 9 | head -3)"
 
+# small-app is the name people see; the files it writes are byte for byte those of poc (every reader parses `poc`).
+A="$P"; mkp; ko "$P" --mode small-app --by "the sponsor"
+[ "$rc" = 0 ] && same "$P" "$A" && ok "K3 --mode small-app writes the same files as --mode poc" || bad "K3 --mode small-app" "rc=$rc $(diff "$A/PROJECT.md" "$P/PROJECT.md" | head -5)"
+ko "$P" --mode requirements-driven --build-type small-app --by "x"; [ "$rc" = 3 ] && ok "K3 --build-type small-app is a known value (refused only because the mode is declared: exit 3)" || bad "K3 --build-type small-app" "rc=$rc $out"
+
+# K10: the empty POC project after kickoff (field, 2026-12-23: "All gates passed — through Stage 7", with no model).
+echo "-- K10: an empty project after kickoff is PENDING, not passed"
+mkp; ko "$P" --mode poc --by "PM"; bash "$TK/bin/gate-check.sh" "$P" >/dev/null 2>&1
+cur() { awk '/^## Current stage/ { f = 1; next } f && /^\*\*/ { print; exit }' "$P/PROJECT.md"; }
+l="$(cur)"
+case "$l" in "**Stage 5 — Build**, PENDING: nothing built yet"*"gates passed: P · manual: 5 · waived: 0, 1, 2, 3, 4, 6, 7 ("*) ok "K10 POC: Stage 5 PENDING, only P passed, the waived stages named" ;; *) bad "K10 POC current stage" "$l" ;; esac
+case "$(bash "$TK/bin/status.sh" "$P" 2>&1)" in *"Stage 5 — Build, PENDING: nothing built yet"*) ok "K10 status.sh shows Stage 5 PENDING" ;; *) bad "K10 status.sh does not show Stage 5 PENDING" ;; esac
+. "$TK/bin/lib/portable.sh"
+if R="$(resolve_py)"; then
+  "$R" "$TK/project-bin/progress-report.py" "$P" --toolkit "$TK" --no-log --out "$WORK/k10.html" >/dev/null 2>&1
+  o="$(grep -oE 'Overall progress [0-9]+%' "$WORK/k10.html" 2>/dev/null)"
+  cp -R "$P" "$WORK/k10nohtml"; rm -f "$WORK/k10nohtml/index.html"
+  "$R" "$TK/project-bin/progress-report.py" "$WORK/k10nohtml" --toolkit "$TK" --no-log --out "$WORK/k10b.html" >/dev/null 2>&1
+  grep -q 'Overall progress 50%' "$WORK/k10b.html" 2>/dev/null && ok "K10 progress report without index.html: waived stages read from the Current stage line" || bad "K10 progress report without index.html" "$(grep -oE 'Overall progress [0-9]+%' "$WORK/k10b.html" 2>/dev/null)"
+  [ "$o" = "Overall progress 50%" ] && ok "K10 progress report: 50% (Kickoff of Kickoff and Build), waived stages left out" || bad "K10 progress report" "${o:-no line}"
+else echo "  NOT RUN - K10 progress report: no Python 3"; fi
+# control: one gate row and the build is in progress; a real release build row is not needed
+mkdir -p "$P/docs/progress"; printf 'time\trow\tgate\tresult\tseconds\n2026-12-23 10:00:00\tR1\tcheck\tPASS\t2\n' > "$P/docs/progress/GATE-LOG.tsv"
+bash "$TK/bin/gate-check.sh" "$P" >/dev/null 2>&1; l="$(cur)"
+case "$l" in "**Stage 5 — Build**, in progress (manual gate"*) ok "K10 control: a gate row in GATE-LOG.tsv makes it in progress" ;; *) bad "K10 control" "$l" ;; esac
+
 echo "-- K4: steering, then --answers"
 mkp; ko "$P" --mode requirements-driven --build-type full --interview steering --by "the sponsor"
-[ "$rc" = 0 ] && case "$out" in *"Still to ask in chat (Interview mode: steering): Q2 Q3 Q4 Q5 Q6 Q7 Q8 Q10 Q11 Q12 Q13 Q14 Q15"*) true ;; *) false ;; esac \
-  && ok "K4 steering: the 13 unasked questions are listed, none invented" || bad "K4 unasked listed" "$(printf '%s\n' "$out" | tail -3)"
+[ "$rc" = 0 ] && case "$out" in *"Still to ask in chat (Interview mode: steering): Q2 Q3 Q4 Q5 Q6 Q7 Q8 Q10 Q12 Q13 Q14 Q15"*) true ;; *) false ;; esac \
+  && ok "K4 steering: the 12 unasked questions are listed, none invented" || bad "K4 unasked listed" "$(printf '%s\n' "$out" | tail -3)"
 gcP "$P" && bad "K4 Stage P must still FAIL with questions unasked" || ok "K4 Stage P stays FAIL until they are answered"
-{ echo "# answers given in chat"; for n in 2 3 4 5 6 7 8 10 11 12 13 14 15; do echo "Q$n: answer $n | from chat"; done; } > "$WORK/answers"
+{ echo "# answers given in chat"; for n in 2 3 4 5 6 7 8 10 12 13 14 15; do echo "Q$n: answer $n | from chat"; done; } > "$WORK/answers"
 ko "$P" --mode requirements-driven --build-type full --interview steering --by "the sponsor" --answers "$WORK/answers"
 [ "$rc" = 0 ] && gcP "$P" && ok "K4 --answers: Stage P PASS" || bad "K4 --answers Stage P" "rc=$rc $(printf '%s\n' "$out" | tail -2)"
 grep -qx 'Answered (CONFIRMED by the sponsor): answer 12 | from chat' <<<"$(sec "$P" 12)" && ok "K4 each answer written verbatim" || bad "K4 verbatim" "$(sec "$P" 12 | head -3)"
 printf 'Q1: migration\n' > "$WORK/bad-answers"; ko "$P" --mode requirements-driven --interview steering --answers "$WORK/bad-answers"
 [ "$rc" = 2 ] && ok "K4 Q1 in --answers refused (it is --mode)" || bad "K4 Q1 refused" "rc=$rc"
+printf 'Q11: auto\n' > "$WORK/bad-answers"; ko "$P" --mode requirements-driven --interview steering --answers "$WORK/bad-answers"
+[ "$rc" = 2 ] && case "$out" in *retired*) true ;; *) false ;; esac && ok "K4 retired Q11 refused, saying so" || bad "K4 Q11 refused" "rc=$rc $out"
+printf '\n## 11. Exec approval: `auto` (default) or `ask`?\n\n_Not yet asked._\n' >> "$P/intake.md"
+ko "$P" --mode requirements-driven --build-type full --interview steering --by "the sponsor" --answers "$WORK/bad-answers"
+[ "$rc" = 0 ] && gcP "$P" && ok "K4 an older intake that still asks Q11 can be answered" || bad "K4 older intake Q11" "rc=$rc $out"
 
 echo "-- K5: a declared mode is not changed by a re-run"
 cp -R "$WORK/k2-after1" "$WORK/k5"; P="$WORK/k5"; cp -R "$P" "$WORK/k5-before"
