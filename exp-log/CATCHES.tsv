@@ -16,3 +16,12 @@ time	step	fault	severity	commit-that-fixed-it
 2026-12-26T07:29:00Z	look Establishments	detail page kept its old buttons after declaring a conflict	minor	next commit
 2026-12-26T07:29:00Z	look Establishments	empty Action column for people who may not act; filters on two lines; empty rating chip	minor	next commit
 2026-12-26T07:29:00Z	look Checklists	no space between cards and buttons, pale radio circles	minor	next commit
+2026-12-26T08:12:09Z	T-101 look	contact saw the Home menu item	minor	5cecd49
+2026-12-26T08:12:09Z	start	duplicate widget names stopped the app start	minor	5cecd49
+2026-12-26T08:12:09Z	run contract trial	run/start.sh did not find JDK 25 when JAVA_HOME was another version	medium	next commit
+2026-12-26T08:12:09Z	self review	settings change wrote a record number in the audit trail, the source says empty	minor	next commit
+2026-12-26T08:18:51Z	T-507	no connection with the laboratory was reported as "HTTP status 0"	medium	next commit
+2026-12-26T08:22:48Z	T-415	contact without establishments saw no explanation (empty text hidden)	medium	next commit
+2026-12-26T08:39:59Z	self look	dashboard: district picker collapsed to the width of its arrow; fifth figure alone on a second line	medium	next commit
+2026-12-26T08:39:59Z	self look	two focus rings on a drop-down field	minor	next commit
+2026-12-26T08:39:59Z	self look	badge, next-step and list spacing	minor	5cecd49

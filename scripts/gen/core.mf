@@ -30,7 +30,7 @@ MF Core.ACT_Settings_Save(Form: SettingsForm) [Administrator]
   Detail := $Detail + (if $Settings/RateMinor != $Form/RateMinor then 'Rate Minor ' + toString($Settings/RateMinor) + ' to ' + toString($Form/RateMinor) + '; ' else '')
   Detail := $Detail + (if $Settings/SecondApprovalThreshold != $Form/SecondApprovalThreshold then 'Second approval from ' + toString($Settings/SecondApprovalThreshold) + ' to ' + toString($Form/SecondApprovalThreshold) + '; ' else '')
   set Settings {LabBaseUrl=$Url; AutoSync=$Form/AutoSync; RateCritical=$Form/RateCritical; RateMajor=$Form/RateMajor; RateMinor=$Form/RateMinor; SecondApprovalThreshold=$Form/SecondApprovalThreshold; Revision=$Settings/Revision + 1} commit refresh
-  call Core.SUB_Audit_Write(Kind=#RecordKind.Settings; RecordNumber='Settings'; EventName='Changed'; OldState=''; NewState=''; Detail=$Detail)
+  call Core.SUB_Audit_Write(Kind=#RecordKind.Settings; RecordNumber=''; EventName='Changed'; OldState=''; NewState=''; Detail=$Detail)
   close
 MF Core.ACT_Holiday_Open() [Administrator]
   Allowed = call Core.SUB_Administrator_Is()

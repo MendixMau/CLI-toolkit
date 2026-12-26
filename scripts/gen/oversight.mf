@@ -1,0 +1,155 @@
+// Rows 44-47: dashboard, CSV export and daily processing (BR-40 to BR-47).
+// A team lead sees the rows of the own district; an auditor those of the chosen district, or all rows.
+MF Oversight.SUB_Scope_All(Chosen: Core.District) : Boolean []
+  P = call Core.SUB_Profile_Current()
+  return $P != empty and $P/RoleName = #UserRole.Auditor and $Chosen = empty
+MF Oversight.SUB_Scope_District(Chosen: Core.District) : Core.District []
+  P = call Core.SUB_Profile_Current()
+  if $P != empty and $P/RoleName = #UserRole.Auditor:
+    return $Chosen
+  if $P != empty and $P/RoleName = #UserRole.TeamLead:
+    Own = over P Profile_District
+    return $Own
+  return empty
+// Every figure is counted from the current data (BR-45). Establishments with an active conflict of this user count nowhere.
+MF Oversight.SUB_Dashboard_Fill(Data: DashboardData) : Boolean []
+  P = call Core.SUB_Profile_Current()
+  Chosen = over Data DashboardData_District
+  All = call Oversight.SUB_Scope_All(Chosen=$Chosen)
+  District = call Oversight.SUB_Scope_District(Chosen=$Chosen)
+  Today = call Core.SUB_Today()
+  var From DateTime = addDaysUTC($Today, -90)
+  var Until DateTime = addDaysUTC($Today, 1)
+  var WaitLimit DateTime = addDaysUTC($Today, -5)
+  LPlanned = all Inspections.Inspection [State = 'Planned'][$All = true() or @>Inspection_Establishment/@Establishment_District = $District][not(@>Inspection_Establishment/@<Conflict_Establishment[Active = true() and @Conflict_Profile = $P])]
+  NPlanned = count LPlanned
+  LInProgress = all Inspections.Inspection [State = 'InProgress'][$All = true() or @>Inspection_Establishment/@Establishment_District = $District][not(@>Inspection_Establishment/@<Conflict_Establishment[Active = true() and @Conflict_Profile = $P])]
+  NInProgress = count LInProgress
+  LSubmitted = all Inspections.Inspection [State = 'Submitted'][$All = true() or @>Inspection_Establishment/@Establishment_District = $District][not(@>Inspection_Establishment/@<Conflict_Establishment[Active = true() and @Conflict_Profile = $P])]
+  NSubmitted = count LSubmitted
+  LApproved = all Inspections.Inspection [State = 'Approved'][$All = true() or @>Inspection_Establishment/@Establishment_District = $District][not(@>Inspection_Establishment/@<Conflict_Establishment[Active = true() and @Conflict_Profile = $P])]
+  NApproved = count LApproved
+  LClosed = all Inspections.Inspection [State = 'Closed'][$All = true() or @>Inspection_Establishment/@Establishment_District = $District][not(@>Inspection_Establishment/@<Conflict_Establishment[Active = true() and @Conflict_Profile = $P])]
+  NClosed = count LClosed
+  LCancelled = all Inspections.Inspection [State = 'Cancelled'][$All = true() or @>Inspection_Establishment/@Establishment_District = $District][not(@>Inspection_Establishment/@<Conflict_Establishment[Active = true() and @Conflict_Profile = $P])]
+  NCancelled = count LCancelled
+  LOver = all Inspections.CorrectiveAction [State = 'Overdue'][$All = true() or @>CorrectiveAction_Inspection/@>Inspection_Establishment/@Establishment_District = $District][not(@>CorrectiveAction_Inspection/@>Inspection_Establishment/@<Conflict_Establishment[Active = true() and @Conflict_Profile = $P])]
+  NOver = count LOver
+  LScore = all Inspections.Inspection [(State = 'Approved' or State = 'Closed') and FinalScore != empty and ApprovalDate >= $From and ApprovalDate < $Until][$All = true() or @>Inspection_Establishment/@Establishment_District = $District][not(@>Inspection_Establishment/@<Conflict_Establishment[Active = true() and @Conflict_Profile = $P])]
+  NScore = count LScore
+  var Average String = '–'
+  if $NScore > 0:
+    Mean = avg LScore FinalScore
+    Average := formatDecimal(round($Mean, 1), '0.0')
+  EA = all Establishments.Establishment [CurrentRating = 'A'][$All = true() or @Establishment_District = $District][not(@<Conflict_Establishment[Active = true() and @Conflict_Profile = $P])]
+  NEA = count EA
+  EB = all Establishments.Establishment [CurrentRating = 'B'][$All = true() or @Establishment_District = $District][not(@<Conflict_Establishment[Active = true() and @Conflict_Profile = $P])]
+  NEB = count EB
+  EC = all Establishments.Establishment [CurrentRating = 'C'][$All = true() or @Establishment_District = $District][not(@<Conflict_Establishment[Active = true() and @Conflict_Profile = $P])]
+  NEC = count EC
+  ED = all Establishments.Establishment [CurrentRating = 'D'][$All = true() or @Establishment_District = $District][not(@<Conflict_Establishment[Active = true() and @Conflict_Profile = $P])]
+  NED = count ED
+  ENone = all Establishments.Establishment [CurrentRating = empty][$All = true() or @Establishment_District = $District][not(@<Conflict_Establishment[Active = true() and @Conflict_Profile = $P])]
+  NENone = count ENone
+  EPast = all Establishments.Establishment [NextDueDate < $Today][$All = true() or @Establishment_District = $District][not(@<Conflict_Establishment[Active = true() and @Conflict_Profile = $P])]
+  NEPast = count EPast
+  LWait = all Laboratory.Sample [State = 'Sent' and HandedInAt < $WaitLimit][$All = true() or @>Sample_Inspection/@>Inspection_Establishment/@Establishment_District = $District][not(@>Sample_Inspection/@>Inspection_Establishment/@<Conflict_Establishment[Active = true() and @Conflict_Profile = $P])]
+  NWait = count LWait
+  LPay = all Penalties.Penalty [State = 'Approved' or State = 'Late'][$All = true() or @>Penalty_Inspection/@>Inspection_Establishment/@Establishment_District = $District][not(@>Penalty_Inspection/@>Inspection_Establishment/@<Conflict_Establishment[Active = true() and @Conflict_Profile = $P])]
+  Pay = sum LPay AmountDue
+  set Data {Planned=$NPlanned; InProgress=$NInProgress; Submitted=$NSubmitted; Approved=$NApproved; Closed=$NClosed; Cancelled=$NCancelled; OverdueActions=$NOver; AverageScore=$Average; RatingA=$NEA; RatingB=$NEB; RatingC=$NEC; RatingD=$NED; NotRated=$NENone; PastDue=$NEPast; WaitingSamples=$NWait; OutstandingAmount=round($Pay); IsAuditor=$P/RoleName = #UserRole.Auditor} refresh
+  return true
+MF Oversight.DS_Dashboard() : DashboardData [TeamLead Auditor]
+  Data = new DashboardData {}
+  call Oversight.SUB_Dashboard_Fill(Data=$Data)
+  return $Data
+MF Oversight.ACT_Dashboard_Refresh(Data: DashboardData) [TeamLead Auditor]
+  call Oversight.SUB_Dashboard_Fill(Data=$Data)
+MF Oversight.DS_ExportForm() : ExportForm [TeamLead Auditor]
+  Form = new ExportForm {}
+  return $Form
+MF Oversight.ACT_Export(Form: ExportForm) [TeamLead Auditor]
+  P = call Core.SUB_Profile_Current()
+  require $P != empty and ($P/RoleName = #UserRole.TeamLead or $P/RoleName = #UserRole.Auditor) :: "You may not do this. Only team leads and auditors can export inspections."
+  var Ok Boolean = true
+  check $Form/FromDate = empty or $Form/ToDate = empty or $Form/FromDate <= $Form/ToDate :: Form.FromDate "The first date must not be after the last date."
+  ok?
+  var From DateTime = if $Form/FromDate = empty then dateTimeUTC(1900) else trimToDaysUTC($Form/FromDate)
+  var Until DateTime = if $Form/ToDate = empty then dateTimeUTC(9000) else addDaysUTC(trimToDaysUTC($Form/ToDate), 1)
+  All = call Oversight.SUB_Scope_All(Chosen=empty)
+  District = call Oversight.SUB_Scope_District(Chosen=empty)
+  Rows = all Inspections.Inspection [PlannedDate >= $From and PlannedDate < $Until][$All = true() or @>Inspection_Establishment/@Establishment_District = $District][not(@>Inspection_Establishment/@<Conflict_Establishment[Active = true() and @Conflict_Profile = $P])] sort InspectionNumber
+  Today = call Core.SUB_Today()
+  Exp = new CsvExport {CreatedFor=$P/Name; System.FileDocument.DeleteAfterDownload=true} commit
+  java Oversight.WriteInspectionCsv(Export=$Exp; Inspections=$Rows; FileName='inspections-' + formatDateTimeUTC($Today, 'yyyy-MM-dd') + '.csv')
+  NRows = count Rows
+  var Range String = if $Form/FromDate = empty and $Form/ToDate = empty then '' else ', planned ' + (if $Form/FromDate = empty then '' else 'from ' + formatDateTimeUTC($Form/FromDate, 'yyyy-MM-dd') + ' ') + (if $Form/ToDate = empty then '' else 'to ' + formatDateTimeUTC($Form/ToDate, 'yyyy-MM-dd'))
+  call Core.SUB_Audit_Write(Kind=#RecordKind.CsvExport; RecordNumber=''; EventName='CSV exported'; OldState=''; NewState=''; Detail=toString($NRows) + ' inspections' + $Range)
+  (action (DownloadFileAction (fileDocumentVariableName "Exp")))
+// Daily processing (BR-41 to BR-43) for one day. Running it again for the same day finds nothing more to do.
+MF Oversight.SUB_Daily_Overdue(Day: DateTime; Form: DailyRunForm) : Boolean []
+  Requests = all Inspections.ExtensionRequest [State = 'Pending' and @>ExtensionRequest_CorrectiveAction/State = 'Open' and @>ExtensionRequest_CorrectiveAction/Deadline < $Day]
+  var NLapsed Integer = 0
+  for Request in Requests:
+    RequestAction = over Request ExtensionRequest_CorrectiveAction
+    set Request {State=#RequestState.Lapsed}
+    NLapsed := $NLapsed + 1
+    call Core.SUB_Audit_Write(Kind=#RecordKind.ExtensionRequest; RecordNumber=$RequestAction/ActionNumber; EventName='Lapsed'; OldState=getCaption(#RequestState.Pending); NewState=getCaption(#RequestState.Lapsed); Detail='The action became overdue')
+  commit Requests
+  Actions = all Inspections.CorrectiveAction [State = 'Open' and Deadline < $Day] sort ActionNumber
+  var NOver Integer = 0
+  for Action in Actions:
+    set Action {State=#ActionState.Overdue}
+    NOver := $NOver + 1
+    call Core.SUB_Audit_Write(Kind=#RecordKind.CorrectiveAction; RecordNumber=$Action/ActionNumber; EventName='Became overdue'; OldState=getCaption(#ActionState.Open); NewState=getCaption(#ActionState.Overdue); Detail='Deadline was ' + formatDateTimeUTC($Action/Deadline, 'dd MMM yyyy'))
+  commit Actions
+  set Form {ActionsOverdue=$NOver; RequestsLapsed=$NLapsed}
+  return true
+MF Oversight.SUB_Daily_Late(Day: DateTime; Form: DailyRunForm) : Boolean []
+  Late = all Penalties.Penalty [State = 'Approved' and DueDate < $Day] sort PenaltyNumber
+  var NLate Integer = 0
+  for Penalty in Late:
+    set Penalty {State=#PenaltyState.Late; LateSurcharge=round($Penalty/Amount * 0.1); AmountDue=$Penalty/Amount + round($Penalty/Amount * 0.1)}
+    NLate := $NLate + 1
+    call Core.SUB_Audit_Write(Kind=#RecordKind.Penalty; RecordNumber=$Penalty/PenaltyNumber; EventName='Became late'; OldState=getCaption(#PenaltyState.Approved); NewState=getCaption(#PenaltyState.Late); Detail='Surcharge EUR ' + toString($Penalty/LateSurcharge) + ', amount due EUR ' + toString($Penalty/AmountDue))
+  commit Late
+  set Form {PenaltiesLate=$NLate}
+  return true
+MF Oversight.SUB_Daily_Plan(Day: DateTime; Form: DailyRunForm) : Boolean []
+  var Limit DateTime = addDaysUTC($Day, 14)
+  Due = all Establishments.Establishment [NextDueDate <= $Limit][not(@<Inspection_Establishment[State = 'Planned' or State = 'InProgress' or State = 'Submitted'])] sort Code
+  var NPlanned Integer = 0
+  for Establishment in Due:
+    PlanDay = call Core.SUB_WorkingDay_MoveTo(Day=if $Establishment/NextDueDate < $Day then $Day else $Establishment/NextDueDate)
+    call Inspections.SUB_Inspection_Create(Establishment=$Establishment; InspectionType=#InspectionType.Routine; Day=$PlanDay; Person=empty; Note=', by daily processing')
+    NPlanned := $NPlanned + 1
+  set Form {InspectionsPlanned=$NPlanned}
+  return true
+MF Oversight.SUB_Daily_Process(Day: DateTime; Form: DailyRunForm) : Boolean []
+  call Core.SUB_TakeLock()
+  call Oversight.SUB_Daily_Overdue(Day=$Day; Form=$Form)
+  call Oversight.SUB_Daily_Late(Day=$Day; Form=$Form)
+  call Oversight.SUB_Daily_Plan(Day=$Day; Form=$Form)
+  set Form {Done=true; DoneFor=formatDateTimeUTC($Day, 'dd MMM yyyy')} refresh
+  call Core.SUB_Audit_Write(Kind=#RecordKind.DailyProcessing; RecordNumber=''; EventName='Daily processing run'; OldState=''; NewState=''; Detail='For ' + $Form/DoneFor + ': ' + toString($Form/ActionsOverdue) + ' actions overdue, ' + toString($Form/RequestsLapsed) + ' requests lapsed, ' + toString($Form/PenaltiesLate) + ' penalties late, ' + toString($Form/InspectionsPlanned) + ' inspections planned')
+  return true
+// Runs by itself every day at 02:00 UTC.
+MF Oversight.SE_Daily_Process() []
+  Today = call Core.SUB_Today()
+  Form = new DailyRunForm {ProcessingDate=$Today}
+  call Oversight.SUB_Daily_Process(Day=$Today; Form=$Form)
+MF Oversight.DS_DailyRunForm() : DailyRunForm [Administrator]
+  Today = call Core.SUB_Today()
+  Form = new DailyRunForm {ProcessingDate=$Today}
+  return $Form
+MF Oversight.ACT_DailyRun(Form: DailyRunForm) [Administrator]
+  Admin = call Core.SUB_Administrator_Is()
+  require $Admin :: "You may not do this. Only an administrator can run daily processing."
+  Today = call Core.SUB_Today()
+  var Ok Boolean = true
+  check $Form/ProcessingDate != empty and $Form/ProcessingDate >= $Today and $Form/ProcessingDate <= addDaysUTC($Today, 60) :: Form.ProcessingDate "Choose today or a date at most 60 days ahead."
+  ok?
+  call Oversight.SUB_Daily_Process(Day=trimToDaysUTC($Form/ProcessingDate); Form=$Form)
+MF Oversight.ACT_Request_Open(Request: ExtensionRequest) [TeamLead]
+  Action = over Request ExtensionRequest_CorrectiveAction
+  show Inspections.Action_Detail(Action=$Action)

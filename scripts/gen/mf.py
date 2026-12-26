@@ -114,8 +114,8 @@ class C:
                 s.types[v]=c if xe==p else '(list %s)'%p
                 return [('retrieve %s (over %s %s)'%(v,x,qn),'n')]
             if h=='new':
-                mm=re.match(r'new ([\w.]+)\s*(?:\{(.*)\})?\s*(commit)?$',r,re.S); e=ent(mm.group(1)); s.types[v]=e
-                return [('create %s %s %s%s'%(v,e,s.sets(v,mm.group(2)) if mm.group(2) else '',' (commit)' if mm.group(3) else ''),'n')]
+                mm=re.match(r'new ([\w.]+)\s*(?:\{(.*)\})?\s*(commit(?: refresh)?)?$',r,re.S); e=ent(mm.group(1)); s.types[v]=e
+                return [('create %s %s %s%s'%(v,e,s.sets(v,mm.group(2)) if mm.group(2) else '',(' (commit)' if mm.group(3) else '')+(' (refresh)' if mm.group(3) and 'refresh' in mm.group(3) else '')),'n')]
             if h=='list': e=ent(r.split()[1]); s.types[v]='(list %s)'%e; return [('create-list %s %s'%(v,e),'n')]
             if h in('count','sum','avg','max','min'):
                 p=r.split(None,2); e=s.types[p[1]].replace('(list ','').rstrip(')')
@@ -188,7 +188,7 @@ def number(steps,base):
         elif isinstance(t,tuple): res.append('(%d %s%s\n    %s)'%(x['n'],t[1],g,'\n    '.join(number(t[2],x['n']*100))))
         else: res.append('(%d %s%s)'%(x['n'],t,g))
     return res
-RET={'Core.SUB_Profile_Current':'Core.Profile'} # object-returning flows of other files
+RET={'Core.SUB_Profile_Current':'Core.Profile','Laboratory.ReadResults':'(list Laboratory.LabItem)','Inspections.SUB_Inspection_Create':'Inspections.Inspection','Oversight.SUB_Scope_District':'Core.District'} # object-returning flows of other files
 SUGAR_RET={}
 def expand(lines,ret):
     """require COND :: "message"   -> if not(COND): msg; return

@@ -1,0 +1,282 @@
+// Penalties: UC-18, UC-19, UC-20. BR-35 to BR-39, table 5.4.
+// ---------------------------------------------------------------- who may what
+MF Penalties.SUB_LegalMay(Inspection: Inspection) : Boolean []
+  P = call Core.SUB_Profile_Current()
+  if $P = empty or $P/RoleName != #UserRole.LegalOfficer:
+    return false
+  E = over Inspection Inspection_Establishment
+  Conflict = call Establishments.SUB_Conflict_Has(Establishment=$E; Person=$P)
+  return not($Conflict)
+MF Penalties.SUB_CreatorIs(Penalty: Penalty) : Boolean []
+  P = call Core.SUB_Profile_Current()
+  Own = first Penalty [id = $Penalty and @Penalty_Creator = $P]
+  Inspection = over Penalty Penalty_Inspection
+  May = call Penalties.SUB_LegalMay(Inspection=$Inspection)
+  return $Own != empty and $May
+// The creator, or any other legal officer when the creator has an active conflict (table 5.4).
+MF Penalties.SUB_CancelMay(Penalty: Penalty) : Boolean []
+  Mine = call Penalties.SUB_CreatorIs(Penalty=$Penalty)
+  if $Mine:
+    return true
+  Inspection = over Penalty Penalty_Inspection
+  May = call Penalties.SUB_LegalMay(Inspection=$Inspection)
+  if not($May):
+    return false
+  E = over Inspection Inspection_Establishment
+  Creator = over Penalty Penalty_Creator
+  if $Creator = empty:
+    return true
+  Conflict = call Establishments.SUB_Conflict_Has(Establishment=$E; Person=$Creator)
+  return $Conflict
+MF Penalties.SUB_SecondMay(Penalty: Penalty) : Boolean []
+  Inspection = over Penalty Penalty_Inspection
+  May = call Inspections.SUB_LeadMay(Inspection=$Inspection)
+  if not($May):
+    return false
+  P = call Core.SUB_Profile_Current()
+  ApprovedIt = first Inspection [id = $Inspection and @Inspection_ApprovedBy = $P]
+  return $ApprovedIt = empty
+// Empty text = a penalty is possible (BR-35). Except = the penalty that is checked again.
+MF Penalties.SUB_Penalty_Problem(Inspection: Inspection; Except: Penalty) : String []
+  I = first Inspection [id = $Inspection]
+  if $I = empty or $I/State != #InspectionState.Approved:
+    return 'A penalty is possible only for an inspection that is Approved.'
+  Late = first CorrectiveAction [@CorrectiveAction_Inspection = $I and State = 'Overdue']
+  if $Late = empty:
+    return if $Except = empty then 'This inspection has no overdue action, so no penalty is possible.' else 'There is no overdue action any more. Cancel this draft.'
+  Others = all Penalty [@Penalty_Inspection = $I and State != 'Cancelled']
+  Rest = filter Others $currentObject != $Except
+  Number = count Rest
+  if $Number > 0:
+    return 'This inspection already has a penalty.'
+  return ''
+// ---------------------------------------------------------------- the amount (BR-36)
+MF Penalties.SUB_Penalty_Calculate(Penalty: Penalty) []
+  Inspection = over Penalty Penalty_Inspection
+  E = over Inspection Inspection_Establishment
+  Settings = first AppSettings
+  Today = call Core.SUB_Today()
+  Overdue = all CorrectiveAction [@CorrectiveAction_Inspection = $Inspection and State = 'Overdue'] sort Deadline
+  var Base Integer = 0
+  for One in Overdue:
+    Base := $Base + (if $One/Severity = #Severity.Critical then $Settings/RateCritical else if $One/Severity = #Severity.Major then $Settings/RateMajor else $Settings/RateMinor)
+  First = head Overdue
+  var Days Integer = 0
+  if $First != empty and $First/Deadline < $Today:
+    Between = call Core.SUB_WorkingDays_Between(FromDay=$First/Deadline; ToDay=$Today)
+    Days := $Between
+  var Size Decimal = if $E/SizeClass = #SizeClass.Large then 2.25 else if $E/SizeClass = #SizeClass.Medium then 1.5 else 1.0
+  var Since DateTime = addMonthsUTC($Today,-24)
+  Earlier = all Penalty [@>Penalty_Inspection/@Inspection_Establishment = $E and (State = 'Approved' or State = 'Late' or State = 'Settled') and FinalApprovalDate >= $Since]
+  Others = filter Earlier $currentObject != $Penalty
+  NOthers = count Others
+  var Repeat Boolean = $NOthers > 0
+  // Whole numbers first, one division at the end: F and R in hundredths, D and A in percent.
+  var Percent Integer = if $Days >= 15 then 130 else 100 + 2 * $Days
+  var Exact Decimal = $Base * $Size * (if $Repeat then 1.25 else 1.0) * $Percent * (100 + $Penalty/AdjustmentPercentage) div 10000
+  var Whole Integer = round($Exact)
+  set Penalty {BaseAmount=$Base; SizeFactor=$Size; RepeatSurcharge=$Repeat; WorkingDaysOverdue=$Days; Amount=if $Whole > 5000 then 5000 else $Whole}
+// ---------------------------------------------------------------- draft
+MF Penalties.ACT_Penalty_Create(Inspection: Inspection) [LegalOfficer]
+  call Core.SUB_TakeLock()
+  May = call Penalties.SUB_LegalMay(Inspection=$Inspection)
+  require $May :: "You may not do this. Only a legal officer without a conflict of interest can create a penalty."
+  Problem = call Penalties.SUB_Penalty_Problem(Inspection=$Inspection; Except=empty)
+  require $Problem = '' :: "{1}" | $Problem
+  P = call Core.SUB_Profile_Current()
+  Number = call Core.SUB_NextNumber(SeriesKey='P'; Digits=4)
+  Penalty = new Penalty {PenaltyNumber=$Number; State=#PenaltyState.Draft; Penalty_Inspection=$Inspection; Penalty_Creator=$P}
+  call Penalties.SUB_Penalty_Calculate(Penalty=$Penalty)
+  set Penalty {} commit refresh
+  call Core.SUB_Audit_Write(Kind=#RecordKind.Penalty; RecordNumber=$Number; EventName='Created'; OldState=''; NewState='Draft'; Detail='For inspection ' + $Inspection/InspectionNumber + ', amount EUR ' + toString($Penalty/Amount))
+  set Inspection {} refresh
+  show Penalties.Penalty_Detail(Penalty=$Penalty)
+MF Penalties.ACT_Penalty_EditOpen(Penalty: Penalty) [LegalOfficer]
+  Mine = call Penalties.SUB_CreatorIs(Penalty=$Penalty)
+  Now = first Penalty [id = $Penalty]
+  require $Mine and $Now/State = #PenaltyState.Draft :: "Only the creator can change a penalty, while it is a Draft."
+  Form = new PenaltyForm {Purpose=#PenaltyPurpose.Edit; Subject='Penalty ' + $Now/PenaltyNumber + '. The amount is calculated again when you save.'; AdjustmentPercentage=$Now/AdjustmentPercentage; AdjustmentReason=$Now/AdjustmentReason; Motivation=$Now/Motivation; Revision=$Now/Revision; PenaltyForm_Penalty=$Now}
+  show Penalties.Penalty_Edit(Form=$Form)
+MF Penalties.ACT_Penalty_Save(Form: PenaltyForm) [LegalOfficer]
+  Linked = over Form PenaltyForm_Penalty
+  require $Linked != empty :: "The record has changed. Refresh the page and try again."
+  var Ok Boolean = true
+  check $Form/AdjustmentPercentage != empty and $Form/AdjustmentPercentage >= -20 and $Form/AdjustmentPercentage <= 20 :: Form.AdjustmentPercentage "Enter a whole number from -20 to 20."
+  check $Form/AdjustmentPercentage = empty or $Form/AdjustmentPercentage = 0 or ($Form/AdjustmentReason != empty and trim($Form/AdjustmentReason) != '') :: Form.AdjustmentReason "Enter a reason for the adjustment."
+  ok?
+  call Core.SUB_TakeLock()
+  Mine = call Penalties.SUB_CreatorIs(Penalty=$Linked)
+  require $Mine :: "You may not do this. Only the creator can change this penalty."
+  Penalty = first Penalty [id = $Linked]
+  require $Penalty/State = #PenaltyState.Draft and $Penalty/Revision = $Form/Revision :: "The record has changed. Refresh the page and try again."
+  set Penalty {AdjustmentPercentage=$Form/AdjustmentPercentage; AdjustmentReason=if $Form/AdjustmentReason = empty or trim($Form/AdjustmentReason) = '' then empty else trim($Form/AdjustmentReason); Motivation=if $Form/Motivation = empty or trim($Form/Motivation) = '' then empty else trim($Form/Motivation); Revision=$Penalty/Revision + 1}
+  call Penalties.SUB_Penalty_Calculate(Penalty=$Penalty)
+  set Penalty {} commit refresh
+  call Core.SUB_Audit_Write(Kind=#RecordKind.Penalty; RecordNumber=$Penalty/PenaltyNumber; EventName='Changed'; OldState='Draft'; NewState='Draft'; Detail='Adjustment ' + toString($Penalty/AdjustmentPercentage) + '%, amount EUR ' + toString($Penalty/Amount) + (if $Penalty/AdjustmentReason != empty then '. Reason: ' + $Penalty/AdjustmentReason else ''))
+  close
+MF Penalties.ACT_Penalty_Propose(Penalty: Penalty) [LegalOfficer]
+  call Core.SUB_TakeLock()
+  Mine = call Penalties.SUB_CreatorIs(Penalty=$Penalty)
+  require $Mine :: "You may not do this. Only the creator can propose this penalty."
+  Now = first Penalty [id = $Penalty]
+  require $Now/State = #PenaltyState.Draft and $Now/Revision = $Penalty/Revision :: "The record has changed. Refresh the page and try again."
+  Inspection = over Now Penalty_Inspection
+  Problem = call Penalties.SUB_Penalty_Problem(Inspection=$Inspection; Except=$Now)
+  require $Problem = '' :: "{1}" | $Problem
+  require $Now/Motivation != empty and trim($Now/Motivation) != '' :: "Enter a motivation first: choose Change draft."
+  call Penalties.SUB_Penalty_Calculate(Penalty=$Now)
+  set Now {State=#PenaltyState.Proposed; Revision=$Now/Revision + 1} commit refresh
+  call Core.SUB_Audit_Write(Kind=#RecordKind.Penalty; RecordNumber=$Now/PenaltyNumber; EventName='Proposed'; OldState='Draft'; NewState='Proposed'; Detail='Amount EUR ' + toString($Now/Amount))
+MF Penalties.ACT_Penalty_Cancel(Penalty: Penalty) [LegalOfficer]
+  call Core.SUB_TakeLock()
+  May = call Penalties.SUB_CancelMay(Penalty=$Penalty)
+  require $May :: "You may not do this. Only the creator can cancel this draft."
+  Now = first Penalty [id = $Penalty]
+  require $Now/State = #PenaltyState.Draft :: "The record has changed: this penalty is no longer a Draft. Refresh the page and try again."
+  set Now {State=#PenaltyState.Cancelled; Revision=$Now/Revision + 1} commit refresh
+  call Core.SUB_Audit_Write(Kind=#RecordKind.Penalty; RecordNumber=$Now/PenaltyNumber; EventName='Cancelled'; OldState='Draft'; NewState='Cancelled'; Detail='')
+  Inspection = over Now Penalty_Inspection
+  call Inspections.SUB_Inspection_CloseIfDone(Inspection=$Inspection)
+// ---------------------------------------------------------------- approval
+MF Penalties.SUB_Penalty_Finish(Penalty: Penalty) []
+  Today = call Core.SUB_Today()
+  set Penalty {State=#PenaltyState.Approved; FinalApprovalDate=$Today; DueDate=addDaysUTC($Today,30); AmountDue=$Penalty/Amount}
+MF Penalties.ACT_Penalty_FirstApprove(Penalty: Penalty) [LegalOfficer]
+  call Core.SUB_TakeLock()
+  Now = first Penalty [id = $Penalty]
+  Inspection = over Now Penalty_Inspection
+  May = call Penalties.SUB_LegalMay(Inspection=$Inspection)
+  Mine = call Penalties.SUB_CreatorIs(Penalty=$Now)
+  require $May :: "You may not do this. Only a legal officer without a conflict of interest can approve this penalty."
+  require not($Mine) :: "You proposed this penalty. Another legal officer must approve it."
+  require $Now/State = #PenaltyState.Proposed and $Now/Revision = $Penalty/Revision :: "The record has changed. Refresh the page and try again."
+  P = call Core.SUB_Profile_Current()
+  Settings = first AppSettings
+  if $Now/Amount < $Settings/SecondApprovalThreshold:
+    call Penalties.SUB_Penalty_Finish(Penalty=$Now)
+    set Now {Penalty_FirstApprover=$P; Revision=$Now/Revision + 1} commit refresh
+  else:
+    set Now {State=#PenaltyState.AwaitingSecondApproval; Penalty_FirstApprover=$P; Revision=$Now/Revision + 1} commit refresh
+  call Core.SUB_Audit_Write(Kind=#RecordKind.Penalty; RecordNumber=$Now/PenaltyNumber; EventName='First approval'; OldState='Proposed'; NewState=getCaption($Now/State); Detail='Amount EUR ' + toString($Now/Amount))
+MF Penalties.ACT_Penalty_SecondApprove(Penalty: Penalty) [TeamLead]
+  call Core.SUB_TakeLock()
+  Now = first Penalty [id = $Penalty]
+  May = call Penalties.SUB_SecondMay(Penalty=$Now)
+  require $May :: "You may not do this. The second approval is for a team lead of this district who did not approve the inspection and has no conflict of interest."
+  require $Now/State = #PenaltyState.AwaitingSecondApproval and $Now/Revision = $Penalty/Revision :: "The record has changed. Refresh the page and try again."
+  P = call Core.SUB_Profile_Current()
+  call Penalties.SUB_Penalty_Finish(Penalty=$Now)
+  set Now {Penalty_SecondApprover=$P; Revision=$Now/Revision + 1} commit refresh
+  call Core.SUB_Audit_Write(Kind=#RecordKind.Penalty; RecordNumber=$Now/PenaltyNumber; EventName='Second approval'; OldState='Awaiting second approval'; NewState='Approved'; Detail='Amount EUR ' + toString($Now/Amount))
+// ---------------------------------------------------------------- withdraw and return, one form
+MF Penalties.ACT_Penalty_WithdrawOpen(Penalty: Penalty) [LegalOfficer]
+  Mine = call Penalties.SUB_CreatorIs(Penalty=$Penalty)
+  Now = first Penalty [id = $Penalty]
+  require $Mine and ($Now/State = #PenaltyState.Proposed or $Now/State = #PenaltyState.AwaitingSecondApproval) :: "Only the creator can withdraw a penalty, before its last approval."
+  Form = new PenaltyForm {Purpose=#PenaltyPurpose.Withdraw; Subject='Withdraw penalty ' + $Now/PenaltyNumber + '. The penalty becomes a draft again.'; Revision=$Now/Revision; PenaltyForm_Penalty=$Now}
+  show Penalties.Penalty_Reason(Form=$Form)
+MF Penalties.SUB_ReturnMay(Penalty: Penalty) : Boolean []
+  if $Penalty/State = #PenaltyState.AwaitingSecondApproval:
+    Second = call Penalties.SUB_SecondMay(Penalty=$Penalty)
+    return $Second
+  if $Penalty/State = #PenaltyState.Proposed:
+    Inspection = over Penalty Penalty_Inspection
+    May = call Penalties.SUB_LegalMay(Inspection=$Inspection)
+    Mine = call Penalties.SUB_CreatorIs(Penalty=$Penalty)
+    return $May and not($Mine)
+  return false
+MF Penalties.ACT_Penalty_ReturnOpen(Penalty: Penalty) [LegalOfficer TeamLead]
+  Now = first Penalty [id = $Penalty]
+  May = call Penalties.SUB_ReturnMay(Penalty=$Now)
+  require $May :: "Only the person who may approve this penalty now can return it."
+  Form = new PenaltyForm {Purpose=#PenaltyPurpose.ReturnPenalty; Subject='Return penalty ' + $Now/PenaltyNumber + '. The penalty becomes a draft again.'; Revision=$Now/Revision; PenaltyForm_Penalty=$Now}
+  show Penalties.Penalty_Reason(Form=$Form)
+MF Penalties.ACT_Penalty_BackToDraft(Form: PenaltyForm) [LegalOfficer TeamLead]
+  Linked = over Form PenaltyForm_Penalty
+  require $Linked != empty and ($Form/Purpose = #PenaltyPurpose.Withdraw or $Form/Purpose = #PenaltyPurpose.ReturnPenalty) :: "The record has changed. Refresh the page and try again."
+  var Ok Boolean = true
+  check $Form/Reason != empty and trim($Form/Reason) != '' :: Form.Reason "Enter a reason."
+  ok?
+  call Core.SUB_TakeLock()
+  Penalty = first Penalty [id = $Linked]
+  require $Penalty/Revision = $Form/Revision and ($Penalty/State = #PenaltyState.Proposed or $Penalty/State = #PenaltyState.AwaitingSecondApproval) :: "The record has changed. Refresh the page and try again."
+  var OldState String = getCaption($Penalty/State)
+  var Reason String = trim($Form/Reason)
+  if $Form/Purpose = #PenaltyPurpose.Withdraw:
+    Mine = call Penalties.SUB_CreatorIs(Penalty=$Penalty)
+    require $Mine :: "You may not do this. Only the creator can withdraw this penalty."
+    set Penalty {State=#PenaltyState.Draft; Penalty_FirstApprover=empty; Revision=$Penalty/Revision + 1} commit refresh
+    call Core.SUB_Audit_Write(Kind=#RecordKind.Penalty; RecordNumber=$Penalty/PenaltyNumber; EventName='Withdrawn'; OldState=$OldState; NewState='Draft'; Detail=$Reason)
+  else:
+    May = call Penalties.SUB_ReturnMay(Penalty=$Penalty)
+    require $May :: "You may not do this. Only the person who may approve this penalty now can return it."
+    set Penalty {State=#PenaltyState.Draft; Penalty_FirstApprover=empty; LastReturnReason=$Reason; Revision=$Penalty/Revision + 1} commit refresh
+    call Core.SUB_Audit_Write(Kind=#RecordKind.Penalty; RecordNumber=$Penalty/PenaltyNumber; EventName='Returned'; OldState=$OldState; NewState='Draft'; Detail=$Reason)
+  close
+// ---------------------------------------------------------------- settlement
+MF Penalties.ACT_Penalty_SettleOpen(Penalty: Penalty) [LegalOfficer]
+  Now = first Penalty [id = $Penalty]
+  Inspection = over Now Penalty_Inspection
+  May = call Penalties.SUB_LegalMay(Inspection=$Inspection)
+  require $May and ($Now/State = #PenaltyState.Approved or $Now/State = #PenaltyState.Late) :: "A legal officer can settle a penalty that is Approved or Late."
+  Today = call Core.SUB_Today()
+  Form = new PenaltyForm {Purpose=#PenaltyPurpose.Settle; Subject='Penalty ' + $Now/PenaltyNumber + ', amount due EUR ' + toString($Now/AmountDue); SettledOn=$Today; Revision=$Now/Revision; PenaltyForm_Penalty=$Now}
+  show Penalties.Penalty_Settle(Form=$Form)
+MF Penalties.ACT_Penalty_Settle(Form: PenaltyForm) [LegalOfficer]
+  Linked = over Form PenaltyForm_Penalty
+  require $Linked != empty :: "The record has changed. Refresh the page and try again."
+  if $Form/SettledOn = empty:
+    feedback Form.SettledOn "Choose a date."
+    return
+  call Core.SUB_TakeLock()
+  Penalty = first Penalty [id = $Linked]
+  Inspection = over Penalty Penalty_Inspection
+  May = call Penalties.SUB_LegalMay(Inspection=$Inspection)
+  require $May :: "You may not do this. Only a legal officer without a conflict of interest can settle this penalty."
+  require $Penalty/State = #PenaltyState.Approved or $Penalty/State = #PenaltyState.Late :: "The record has changed: this penalty can no longer be settled. Refresh the page and try again."
+  Today = call Core.SUB_Today()
+  var Day DateTime = trimToDaysUTC($Form/SettledOn)
+  if $Day > $Today or $Day < $Penalty/FinalApprovalDate:
+    feedback Form.SettledOn "The settlement date cannot be in the future or before the final approval date, {1}." | formatDateTimeUTC($Penalty/FinalApprovalDate,'dd MMM yyyy')
+    return
+  var OldState String = getCaption($Penalty/State)
+  set Penalty {State=#PenaltyState.Settled; SettledOn=$Day; Revision=$Penalty/Revision + 1} commit refresh
+  call Core.SUB_Audit_Write(Kind=#RecordKind.Penalty; RecordNumber=$Penalty/PenaltyNumber; EventName='Settled'; OldState=$OldState; NewState='Settled'; Detail='EUR ' + toString($Penalty/AmountDue) + ', settled on ' + formatDateTimeUTC($Day,'dd MMM yyyy'))
+  call Inspections.SUB_Inspection_CloseIfDone(Inspection=$Inspection)
+  close
+// ---------------------------------------------------------------- the page
+MF Penalties.ACT_Penalty_Inspection(Penalty: Penalty) [LegalOfficer TeamLead Auditor]
+  Inspection = over Penalty Penalty_Inspection
+  show Inspections.Inspection_Detail(Inspection=$Inspection)
+MF Penalties.SUB_Penalty_Rights(Penalty: Penalty) : PenaltyRights [LegalOfficer TeamLead Auditor]
+  R = new PenaltyRights
+  X = first Penalty [id = $Penalty]
+  if $X = empty:
+    return $R
+  Inspection = over X Penalty_Inspection
+  Creator = over X Penalty_Creator
+  Legal = call Penalties.SUB_LegalMay(Inspection=$Inspection)
+  Mine = call Penalties.SUB_CreatorIs(Penalty=$X)
+  var Who String = if $Creator = empty then 'the creator' else $Creator/FullName
+  if $X/State = #PenaltyState.Draft:
+    CancelMay = call Penalties.SUB_CancelMay(Penalty=$X)
+    Problem = call Penalties.SUB_Penalty_Problem(Inspection=$Inspection; Except=$X)
+    var Written Boolean = $X/Motivation != empty
+    set R {CanEdit=$Mine; CanCancel=$CancelMay; CanPropose=$Mine and $Written and $Problem = ''}
+    if $Problem != '':
+      set R {NextTitle=if $CancelMay then 'Cancel this draft' else 'This draft cannot be proposed'; NextText=$Problem}
+    elif $Mine:
+      set R {NextTitle=if $Written then 'Propose this penalty' else 'Enter a motivation, then propose'; NextText='The amount is calculated again when you propose. Another legal officer approves it.'}
+    else:
+      set R {NextTitle=$Who + ' completes this draft'; NextText=if $CancelMay then 'The creator has a conflict of interest, so you can cancel this draft.' else 'Only the creator can change or propose it.'}
+  elif $X/State = #PenaltyState.Proposed:
+    var Can Boolean = $Legal and not($Mine)
+    set R {CanFirstApprove=$Can; CanReturn=$Can; CanWithdraw=$Mine; NextTitle=if $Can then 'Approve or return this penalty' else 'Another legal officer approves this penalty'; NextText=if $Mine then 'You proposed this penalty. Another legal officer must approve it.' else 'Proposed by ' + $Who + '.'}
+  elif $X/State = #PenaltyState.AwaitingSecondApproval:
+    Second = call Penalties.SUB_SecondMay(Penalty=$X)
+    set R {CanSecondApprove=$Second; CanReturn=$Second; CanWithdraw=$Mine; NextTitle=if $Second then 'Give or refuse the second approval' else 'A team lead gives the second approval'; NextText=if $Second then 'Proposed by ' + $Who + '. A high amount needs two approvals.' else 'It must be a team lead of the district who did not approve the inspection.'}
+  elif $X/State = #PenaltyState.Approved or $X/State = #PenaltyState.Late:
+    set R {CanSettle=$Legal; NextTitle=if $Legal then 'Settle this penalty after the payment' else 'A legal officer settles this penalty after the payment'; NextText=(if $X/State = #PenaltyState.Late then 'Payment is late since ' else 'Payment is due on ') + formatDateTimeUTC($X/DueDate,'dd MMM yyyy') + '.'}
+  else:
+    set R {NextTitle='Nothing left to do'; NextText=if $X/State = #PenaltyState.Settled then 'This penalty is settled.' else 'This penalty is cancelled.'}
+  return $R

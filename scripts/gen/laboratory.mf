@@ -1,0 +1,310 @@
+// Rows 35-37: samples, the link with the laboratory (BR-27 to BR-34) and its log.
+// Order of a call: lock, check, mark the sample as busy, commit, call without the lock, lock again, record.
+MF Laboratory.SUB_Sample_Busy(Sample: Sample) : Boolean []
+  return $Sample/CallStartedAt != empty and $Sample/CallStartedAt > addMinutes([%CurrentDateTime%], -1)
+// Empty text = the current user may hand in this sample now.
+MF Laboratory.SUB_HandIn_Problem(Sample: Sample) : String []
+  I = over Sample Sample_Inspection
+  Own = call Inspections.SUB_InspectorMay(Inspection=$I)
+  Lead = call Inspections.SUB_LeadMay(Inspection=$I)
+  if not($Own) and not($Lead):
+    return 'You may not do this. Only the inspector of the inspection or a team lead of the district can hand in a sample.'
+  Busy = call Laboratory.SUB_Sample_Busy(Sample=$Sample)
+  if $Busy:
+    return 'This sample is being handed in at the moment. Refresh the page in a few seconds.'
+  if $Sample/State != #SampleState.NewSample and $Sample/State != #SampleState.Failed and $Sample/State != #SampleState.Rejected:
+    return 'The record has changed: this sample is already ' + getCaption($Sample/State) + '. Refresh the page and try again.'
+  if $Sample/State = #SampleState.Failed:
+    if $I/State != #InspectionState.InProgress and $I/State != #InspectionState.Submitted:
+      return 'A failed sample can be handed in again while the inspection is In progress or Submitted.'
+    return ''
+  if not($Own):
+    return 'Only the inspector of the inspection can hand in this sample.'
+  if $I/State != #InspectionState.InProgress:
+    return 'This sample can be handed in only while the inspection is In progress.'
+  return ''
+MF Laboratory.SUB_Cancel_Problem(Sample: Sample) : String []
+  I = over Sample Sample_Inspection
+  Own = call Inspections.SUB_InspectorMay(Inspection=$I)
+  Lead = call Inspections.SUB_LeadMay(Inspection=$I)
+  if not($Own) and not($Lead):
+    return 'You may not do this. Only the inspector of the inspection or a team lead of the district can cancel a sample.'
+  Busy = call Laboratory.SUB_Sample_Busy(Sample=$Sample)
+  if $Busy:
+    return 'This sample is being handed in at the moment. Refresh the page in a few seconds.'
+  if $Sample/State = #SampleState.Sent or $Sample/State = #SampleState.Completed or $Sample/State = #SampleState.Cancelled:
+    return 'The record has changed: this sample is already ' + getCaption($Sample/State) + ' and can no longer be cancelled. Refresh the page.'
+  if $I/State != #InspectionState.InProgress and $I/State != #InspectionState.Submitted:
+    return 'A sample can be cancelled only while the inspection is In progress or Submitted.'
+  return ''
+// Empty text = the assigned inspector may take or change a sample now (BR-16).
+MF Laboratory.SUB_Edit_Problem(Inspection: Inspection; Sample: Sample) : String []
+  Own = call Inspections.SUB_InspectorMay(Inspection=$Inspection)
+  if not($Own):
+    return 'You may not do this. Only the assigned inspector can take or change samples.'
+  if $Inspection/State != #InspectionState.InProgress:
+    return 'The record has changed: samples can be taken and changed only while the inspection is In progress.'
+  if $Sample = empty:
+    return ''
+  Busy = call Laboratory.SUB_Sample_Busy(Sample=$Sample)
+  if $Busy:
+    return 'This sample is being handed in at the moment. Refresh the page in a few seconds.'
+  if $Sample/State != #SampleState.NewSample and $Sample/State != #SampleState.Rejected:
+    return 'The record has changed: this sample is ' + getCaption($Sample/State) + ' and can no longer be changed.'
+  return ''
+MF Laboratory.ACT_Sample_New(Inspection: Inspection) [Inspector]
+  I = first Inspection [id = $Inspection]
+  Problem = call Laboratory.SUB_Edit_Problem(Inspection=$I; Sample=empty)
+  require $Problem = '' :: "{1}" | $Problem
+  E = over I Inspection_Establishment
+  Form = new SampleForm {Subject='For inspection ' + $I/InspectionNumber + ' at ' + $E/Name; TakenAt=trimToMinutes([%CurrentDateTime%]); IsNew=true; SampleForm_Inspection=$I}
+  show Laboratory.Sample_Edit(Form=$Form)
+MF Laboratory.ACT_Sample_Open(Sample: Sample) [Inspector]
+  S = first Sample [id = $Sample]
+  I = over S Sample_Inspection
+  Problem = call Laboratory.SUB_Edit_Problem(Inspection=$I; Sample=$S)
+  require $Problem = '' :: "{1}" | $Problem
+  Form = new SampleForm {Subject=$S/SampleNumber + ' of inspection ' + $I/InspectionNumber; ProductName=$S/ProductName; TestType=$S/TestType; TakenAt=$S/TakenAt; IsNew=false; SampleForm_Inspection=$I; SampleForm_Sample=$S}
+  show Laboratory.Sample_Edit(Form=$Form)
+MF Laboratory.ACT_Sample_Save(Form: SampleForm) [Inspector]
+  Linked = over Form SampleForm_Inspection
+  LinkedSample = over Form SampleForm_Sample
+  require $Linked != empty and ($Form/IsNew or $LinkedSample != empty) :: "The record has changed. Refresh the page and try again."
+  var Product String = if $Form/ProductName = empty then '' else trim($Form/ProductName)
+  var Ok Boolean = true
+  check $Product != '' :: Form.ProductName "Enter a product name."
+  check length($Product) <= 100 :: Form.ProductName "Use at most 100 characters."
+  check $Form/TestType != empty :: Form.TestType "Choose a test."
+  check $Form/TakenAt != empty :: Form.TakenAt "Enter the time the sample was taken."
+  check $Form/TakenAt = empty or $Form/TakenAt <= [%CurrentDateTime%] :: Form.TakenAt "The time taken cannot be in the future."
+  ok?
+  call Core.SUB_TakeLock()
+  I = first Inspection [id = $Linked]
+  S = first Sample [id = $LinkedSample]
+  Problem = call Laboratory.SUB_Edit_Problem(Inspection=$I; Sample=$S)
+  require $Problem = '' :: "{1}" | $Problem
+  if $Form/IsNew:
+    Number = call Core.SUB_NextNumber(SeriesKey='S'; Digits=4)
+    RequestId = java Laboratory.NewRequestId()
+    NewOne = new Sample {SampleNumber=$Number; ProductName=$Product; TestType=$Form/TestType; TakenAt=$Form/TakenAt; State=#SampleState.NewSample; RequestId=$RequestId; Attempts=0; Sample_Inspection=$I} commit refresh
+    call Core.SUB_Audit_Write(Kind=#RecordKind.Sample; RecordNumber=$Number; EventName='Taken'; OldState=''; NewState='New'; Detail='For ' + $I/InspectionNumber + ': ' + $Product + ', ' + getCaption($Form/TestType))
+    set I {} refresh
+  else:
+    set S {ProductName=$Product; TestType=$Form/TestType; TakenAt=$Form/TakenAt} commit refresh
+  close
+MF Laboratory.ACT_Sample_CancelOpen(Sample: Sample) [Inspector TeamLead]
+  S = first Sample [id = $Sample]
+  Problem = call Laboratory.SUB_Cancel_Problem(Sample=$S)
+  require $Problem = '' :: "{1}" | $Problem
+  Form = new SampleForm {Subject='Cancel sample ' + $S/SampleNumber + ', ' + $S/ProductName + '. This cannot be undone.'; IsNew=false; SampleForm_Sample=$S}
+  show Laboratory.Sample_Cancel(Form=$Form)
+MF Laboratory.ACT_Sample_Cancel(Form: SampleForm) [Inspector TeamLead]
+  Linked = over Form SampleForm_Sample
+  require $Linked != empty :: "The record has changed. Refresh the page and try again."
+  var Ok Boolean = true
+  check $Form/Reason != empty and trim($Form/Reason) != '' :: Form.Reason "Enter a reason."
+  ok?
+  call Core.SUB_TakeLock()
+  S = first Sample [id = $Linked]
+  Problem = call Laboratory.SUB_Cancel_Problem(Sample=$S)
+  require $Problem = '' :: "{1}" | $Problem
+  var OldState String = getCaption($S/State)
+  set S {State=#SampleState.Cancelled; CancellationReason=trim($Form/Reason)} commit refresh
+  call Core.SUB_Audit_Write(Kind=#RecordKind.Sample; RecordNumber=$S/SampleNumber; EventName='Cancelled'; OldState=$OldState; NewState='Cancelled'; Detail=$S/CancellationReason)
+  close
+// ---------------------------------------------------------------- handing in
+// One attempt. The caller has marked the sample as busy and committed; this flow holds no lock during the call.
+MF Laboratory.SUB_Sample_Attempt(Sample: Sample) : #LabOutcome []
+  I = over Sample Sample_Inspection
+  E = over I Inspection_Establishment
+  Settings = first Core.AppSettings
+  Number = java Laboratory.JsonText(Value=$Sample/SampleNumber)
+  RequestId = java Laboratory.JsonText(Value=$Sample/RequestId)
+  Code = java Laboratory.JsonText(Value=$E/Code)
+  Product = java Laboratory.JsonText(Value=$Sample/ProductName)
+  var Body String = '{"requestId":' + $RequestId + ',"sampleNumber":' + $Number + ',"establishmentCode":' + $Code + ',"productName":' + $Product + ',"testType":"' + getKey($Sample/TestType) + '","takenAt":"' + formatDateTimeUTC($Sample/TakenAt,'yyyy-MM-dd') + 'T' + formatDateTimeUTC($Sample/TakenAt,'HH:mm:ss') + 'Z"}'
+  Answer = new LabAnswer
+  java Laboratory.LabRequest(Method='POST'; Url=$Settings/LabBaseUrl + '/samples'; Body=$Body; Answer=$Answer)
+  java Laboratory.ReadSampleAnswer(Answer=$Answer)
+  call Core.SUB_TakeLock()
+  S = first Sample [id = $Sample]
+  var Attempt Integer = $S/Attempts + 1
+  var OldState String = getCaption($S/State)
+  var Outcome #LabOutcome = #LabOutcome.TechnicalFailure
+  if ($Answer/HttpStatus = 200 or $Answer/HttpStatus = 202) and $Answer/Readable:
+    Outcome := #LabOutcome.Accepted
+  elif $Answer/HttpStatus != empty and $Answer/HttpStatus >= 400 and $Answer/HttpStatus < 500:
+    Outcome := #LabOutcome.Rejected
+  if $S/State = #SampleState.Completed or $S/State = #SampleState.Cancelled:
+    // The result came in while this call was still waiting for its answer: that result stands.
+    set S {Attempts=$Attempt; CallStartedAt=empty; HandedInAt=if $S/HandedInAt = empty then [%CurrentDateTime%] else $S/HandedInAt; LabReference=if $Outcome = #LabOutcome.Accepted then $Answer/Reference else $S/LabReference} commit refresh
+  elif $Outcome = #LabOutcome.Accepted:
+    set S {State=#SampleState.Sent; Attempts=$Attempt; CallStartedAt=empty; HandedInAt=[%CurrentDateTime%]; LabReference=$Answer/Reference; LastError=empty} commit refresh
+  elif $Outcome = #LabOutcome.Rejected:
+    set S {State=#SampleState.Rejected; Attempts=$Attempt; CallStartedAt=empty; LastError=$Answer/Message} commit refresh
+  else:
+    set S {State=if $Attempt >= 4 then #SampleState.Failed else #SampleState.Retry; Attempts=$Attempt; CallStartedAt=empty; LastError=$Answer/Message} commit refresh
+  Line = new LabLogLine {LoggedAt=[%CurrentDateTime%]; CallName=#LabCall.HandInSample; SampleNumber=$S/SampleNumber; Attempt=$Attempt; Outcome=$Outcome; HttpStatus=$Answer/HttpStatus; Detail=if $Outcome = #LabOutcome.Accepted then 'reference ' + $Answer/Reference else $Answer/Message; LabLogLine_Sample=$S} commit refresh
+  call Core.SUB_Audit_Write(Kind=#RecordKind.Sample; RecordNumber=$S/SampleNumber; EventName='Handed in'; OldState=$OldState; NewState=getCaption($S/State); Detail='Attempt ' + toString($Attempt) + ': ' + getCaption($Outcome) + (if $Outcome = #LabOutcome.Accepted then '' else ', ' + $Answer/Message))
+  return $Outcome
+MF Laboratory.ACT_Sample_HandIn(Sample: Sample) [Inspector TeamLead]
+  call Core.SUB_TakeLock()
+  S = first Sample [id = $Sample]
+  require $S != empty :: "The record has changed. Refresh the page and try again."
+  Problem = call Laboratory.SUB_HandIn_Problem(Sample=$S)
+  require $Problem = '' :: "{1}" | $Problem
+  if $S/State = #SampleState.Rejected:
+    FreshId = java Laboratory.NewRequestId()
+    set S {RequestId=$FreshId}
+  set S {Attempts=0; CallStartedAt=[%CurrentDateTime%]} commit
+  java Core.CommitNow()
+  call Laboratory.SUB_Sample_Attempt(Sample=$S)
+// ---------------------------------------------------------------- synchronisation
+// One retry of the synchronisation; empty = the sample changed in the meantime and was left alone.
+MF Laboratory.SUB_Sample_Retry(Sample: Sample) : #LabOutcome []
+  call Core.SUB_TakeLock()
+  S = first Sample [id = $Sample]
+  if $S = empty or $S/State != #SampleState.Retry:
+    java Core.CommitNow()
+    return empty
+  Busy = call Laboratory.SUB_Sample_Busy(Sample=$S)
+  if $Busy:
+    java Core.CommitNow()
+    return empty
+  set S {CallStartedAt=[%CurrentDateTime%]} commit
+  Mark = first LabState
+  set Mark {SyncStartedAt=[%CurrentDateTime%]} commit
+  java Core.CommitNow()
+  Outcome = call Laboratory.SUB_Sample_Attempt(Sample=$S)
+  java Core.CommitNow()
+  return $Outcome
+MF Laboratory.SUB_Event_Log(Sample: Sample; Outcome: #LabOutcome; Status: Integer; Detail: String) []
+  Line = new LabLogLine {LoggedAt=[%CurrentDateTime%]; CallName=#LabCall.FetchResults; SampleNumber=if $Sample = empty then '' else $Sample/SampleNumber; Outcome=$Outcome; HttpStatus=$Status; Detail=$Detail; LabLogLine_Sample=$Sample} commit refresh
+// One event of the answer (BR-33). An event id seen before comes first, whatever happened then.
+MF Laboratory.SUB_Event_Process(Item: LabItem; Status: Integer) : #LabOutcome []
+  var EventId String = if $Item/EventId = empty then '' else $Item/EventId
+  var EventText String = 'event ' + (if $EventId = '' then 'without id' else if length($EventId) > 60 then substring($EventId,0,60) + '...' else $EventId)
+  S = first Sample [RequestId = $Item/RequestId and RequestId != empty]
+  if $EventId != '' and length($EventId) <= 200:
+    Seen = first LabEvent [EventId = $EventId]
+    if $Seen != empty:
+      call Laboratory.SUB_Event_Log(Sample=$S; Outcome=#LabOutcome.Duplicate; Status=$Status; Detail=$EventText + ', received before')
+      return #LabOutcome.Duplicate
+    Mark = new LabEvent {EventId=$EventId} commit
+  if $Item/Problem != empty and $Item/Problem != '':
+    call Laboratory.SUB_Event_Log(Sample=$S; Outcome=#LabOutcome.Ignored; Status=$Status; Detail=$EventText + ', ' + $Item/Problem)
+    return #LabOutcome.Ignored
+  if $S = empty:
+    call Laboratory.SUB_Event_Log(Sample=empty; Outcome=#LabOutcome.Ignored; Status=$Status; Detail=$EventText + ', unknown request id')
+    return #LabOutcome.Ignored
+  Busy = call Laboratory.SUB_Sample_Busy(Sample=$S)
+  if not($S/State = #SampleState.Sent or $S/State = #SampleState.Retry or $S/State = #SampleState.Failed or ($Busy and ($S/State = #SampleState.NewSample or $S/State = #SampleState.Rejected))):
+    call Laboratory.SUB_Event_Log(Sample=$S; Outcome=#LabOutcome.Ignored; Status=$Status; Detail=$EventText + ', the sample is ' + getCaption($S/State))
+    return #LabOutcome.Ignored
+  var OldState String = getCaption($S/State)
+  set S {State=#SampleState.Completed; Result=if $Item/Result = 'FAIL' then #LabResult.FAIL else #LabResult.PASS; MeasuredValue=$Item/MeasuredValue; LimitValue=$Item/LimitValue; Unit=$Item/Unit; LastError=empty} commit refresh
+  call Laboratory.SUB_Event_Log(Sample=$S; Outcome=#LabOutcome.Processed; Status=$Status; Detail=$EventText + ', ' + getKey($S/Result))
+  call Core.SUB_Audit_Write(Kind=#RecordKind.Sample; RecordNumber=$S/SampleNumber; EventName='Result received'; OldState=$OldState; NewState='Completed'; Detail='Result ' + getKey($S/Result) + ', measured ' + $S/MeasuredValue + ', limit ' + $S/LimitValue + ' ' + $S/Unit)
+  I = over S Sample_Inspection
+  if $I/State = #InspectionState.Submitted:
+    call Inspections.SUB_Inspection_Score(Inspection=$I)
+    commit I refresh
+  return #LabOutcome.Processed
+MF Laboratory.SUB_Lab_Synchronise() : SyncResult []
+  R = new SyncResult
+  call Core.SUB_TakeLock()
+  St = first LabState
+  if $St = empty:
+    Fresh = new LabState {LastSequence=0} commit
+  St2 = first LabState
+  if $St2/SyncStartedAt != empty and $St2/SyncStartedAt > addMinutes([%CurrentDateTime%], -1):
+    java Core.CommitNow()
+    set R {Failed=true; Message='A synchronisation is running already. Try again in a minute.'}
+    return $R
+  set St2 {SyncStartedAt=[%CurrentDateTime%]} commit
+  java Core.CommitNow()
+  Waiting = all Sample [State = 'Retry'] sort SampleNumber
+  var Tried Integer = 0
+  var Sent Integer = 0
+  for S in Waiting:
+    Out = call Laboratory.SUB_Sample_Retry(Sample=$S)
+    if $Out != empty:
+      Tried := $Tried + 1
+    if $Out = #LabOutcome.Accepted:
+      Sent := $Sent + 1
+  Settings = first Core.AppSettings
+  Answer = new LabAnswer
+  java Laboratory.LabRequest(Method='GET'; Url=$Settings/LabBaseUrl + '/results?since=' + toString($St2/LastSequence); Body=''; Answer=$Answer)
+  Items = java Laboratory.ReadResults(Answer=$Answer)
+  call Core.SUB_TakeLock()
+  Mark = first LabState
+  var First String = 'Handed in again: ' + toString($Tried) + (if $Tried > 0 then ' (' + toString($Sent) + ' sent)' else '') + '. '
+  if not($Answer/Readable):
+    call Laboratory.SUB_Event_Log(Sample=empty; Outcome=#LabOutcome.TechnicalFailure; Status=$Answer/HttpStatus; Detail=$Answer/Message)
+    set Mark {SyncStartedAt=empty} commit
+    set R {Failed=true; Message=$First + 'Fetching results failed: ' + $Answer/Message + '. Try again later.'}
+    return $R
+  Count = count Items
+  call Laboratory.SUB_Event_Log(Sample=empty; Outcome=#LabOutcome.Accepted; Status=$Answer/HttpStatus; Detail=toString($Count) + (if $Count = 1 then ' event' else ' events'))
+  var Processed Integer = 0
+  var Duplicate Integer = 0
+  var Ignored Integer = 0
+  for Item in Items:
+    Done = call Laboratory.SUB_Event_Process(Item=$Item; Status=$Answer/HttpStatus)
+    if $Done = #LabOutcome.Processed:
+      Processed := $Processed + 1
+    elif $Done = #LabOutcome.Duplicate:
+      Duplicate := $Duplicate + 1
+    else:
+      Ignored := $Ignored + 1
+  set Mark {LastSequence=$Answer/LastSequence; SyncStartedAt=empty} commit
+  set R {Failed=false; Message='Synchronisation finished. ' + $First + 'Results: ' + toString($Processed) + ' processed, ' + toString($Duplicate) + ' duplicate, ' + toString($Ignored) + ' ignored.'}
+  return $R
+MF Laboratory.ACT_Lab_Synchronise() [Inspector TeamLead Administrator]
+  P = call Core.SUB_Profile_Current()
+  require $P != empty and ($P/RoleName = #UserRole.Inspector or $P/RoleName = #UserRole.TeamLead or $P/RoleName = #UserRole.Administrator) :: "You may not do this."
+  R = call Laboratory.SUB_Lab_Synchronise()
+  if $R/Failed:
+    msg warning "{1}" | $R/Message
+  else:
+    msg info "{1}" | $R/Message
+// Every 10 minutes; the setting decides (BR-32).
+MF Laboratory.SE_Lab_Synchronise() []
+  Settings = first Core.AppSettings
+  if $Settings != empty and $Settings/AutoSync:
+    call Laboratory.SUB_Lab_Synchronise()
+// ---------------------------------------------------------------- what the page shows
+MF Laboratory.SUB_Sample_Rights(Sample: Sample) : SampleRights [Inspector TeamLead LegalOfficer Auditor]
+  R = new SampleRights
+  S = first Sample [id = $Sample]
+  if $S = empty:
+    return $R
+  P = call Core.SUB_Profile_Current()
+  I = over S Sample_Inspection
+  HandIn = call Laboratory.SUB_HandIn_Problem(Sample=$S)
+  Cancel = call Laboratory.SUB_Cancel_Problem(Sample=$S)
+  Edit = call Laboratory.SUB_Edit_Problem(Inspection=$I; Sample=$S)
+  Busy = call Laboratory.SUB_Sample_Busy(Sample=$S)
+  var Who String = if $HandIn = '' then '' else 'The inspector of the inspection can do this while it is In progress.'
+  set R {CanHandIn=$HandIn = ''; CanCancel=$Cancel = ''; CanEdit=$Edit = ''; IsBusy=$Busy; CanSynchronise=$P/RoleName = #UserRole.Inspector or $P/RoleName = #UserRole.TeamLead}
+  if $Busy:
+    set R {NextTitle='The sample is being handed in'; NextText='Refresh the page in a few seconds to see the answer of the laboratory.'}
+  elif $S/State = #SampleState.NewSample:
+    set R {NextTitle='Hand in the sample'; NextText='The laboratory gets the sample number, the establishment code, the product, the test and the time. ' + $Who}
+  elif $S/State = #SampleState.Retry:
+    set R {NextTitle='Try again with a synchronisation'; NextText='The laboratory did not answer. The sample is tried again at the next synchronisation. Attempts so far: ' + toString($S/Attempts) + ' of 4.'}
+  elif $S/State = #SampleState.Sent:
+    set R {NextTitle='Wait for the result'; NextText='The laboratory has the sample. The result arrives with a synchronisation.'}
+  elif $S/State = #SampleState.Failed:
+    set R {NextTitle='Hand in the sample again'; NextText='The laboratory did not answer four times. Nothing is tried again until somebody hands in the sample. ' + (if $HandIn = '' then '' else 'The inspector or a team lead of the district can do this.')}
+  elif $S/State = #SampleState.Rejected:
+    set R {NextTitle='Correct the sample and hand it in again'; NextText='The laboratory said: ' + (if $S/LastError = empty then 'no reason' else $S/LastError) + (if $HandIn = '' then '' else '. ' + $Who)}
+  elif $S/State = #SampleState.Completed:
+    set R {NextTitle='Nothing to do'; NextText=if $S/Result = #LabResult.FAIL then 'The sample failed the test. It lowers the final score by 10 points and gives a Critical action when the inspection is approved.' else 'The sample passed the test.'}
+  else:
+    set R {NextTitle='Nothing to do'; NextText='This sample is cancelled. Reason: ' + (if $S/CancellationReason = empty then 'none' else $S/CancellationReason)}
+  return $R
+MF Laboratory.ACT_Sample_Inspection(Sample: Sample) [Inspector TeamLead LegalOfficer Auditor]
+  I = over Sample Sample_Inspection
+  require $I != empty :: "You may not see this inspection."
+  show Inspections.Inspection_Detail(Inspection=$I)

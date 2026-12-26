@@ -61,7 +61,7 @@
   (42 change-variable Detail "$Detail + (if $Settings/RateMinor != $Form/RateMinor then 'Rate Minor ' + toString($Settings/RateMinor) + ' to ' + toString($Form/RateMinor) + '; ' else '')")
   (43 change-variable Detail "$Detail + (if $Settings/SecondApprovalThreshold != $Form/SecondApprovalThreshold then 'Second approval from ' + toString($Settings/SecondApprovalThreshold) + ' to ' + toString($Form/SecondApprovalThreshold) + '; ' else '')")
   (44 change Settings (set Core.AppSettings.LabBaseUrl "$Url") (set Core.AppSettings.AutoSync "$Form/AutoSync") (set Core.AppSettings.RateCritical "$Form/RateCritical") (set Core.AppSettings.RateMajor "$Form/RateMajor") (set Core.AppSettings.RateMinor "$Form/RateMinor") (set Core.AppSettings.SecondApprovalThreshold "$Form/SecondApprovalThreshold") (set Core.AppSettings.Revision "$Settings/Revision + 1") (commit) (refresh))
-  (45 call Core.SUB_Audit_Write (Kind "Core.RecordKind.Settings") (RecordNumber "'Settings'") (EventName "'Changed'") (OldState "''") (NewState "''") (Detail "$Detail"))
+  (45 call Core.SUB_Audit_Write (Kind "Core.RecordKind.Settings") (RecordNumber "''") (EventName "'Changed'") (OldState "''") (NewState "''") (Detail "$Detail"))
   (46 close-page)
   (47 end)))
 (mf! 'Core.ACT_Holiday_Open '(microflow ACT_Holiday_Open  

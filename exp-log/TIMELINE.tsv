@@ -12,3 +12,7 @@ start	end	step	note
 2026-12-26T06:35:00Z	2026-12-26T06:55:54Z	Rows 07-13: module briefs (helper), six domains with access rules, demo data	app starts on an empty database, 17 users
 2026-12-26T06:56:00Z	2026-12-26T07:29:00Z	Rows 02-22: Core, Establishments and Checklists rules and pages, looked at in the browser	0 errors; journeys not run yet
 2026-12-26T07:35:00Z	2026-12-26T07:42:35Z	Inspections flows and pages	13 pages, flows applied, app starts
+2026-12-26T07:56:05Z	2026-12-26T07:56:05Z	tests	two helpers start on journeys T-1xx..T-4xx on own app copies
+2026-12-26T07:43:00Z	2026-12-26T08:39:59Z	Rows 35-38 Laboratory	flows, Java calls, 4 pages; journeys T-501, T-503..T-506 pass, T-507 failed and was fixed
+2026-12-26T08:00:00Z	2026-12-26T08:39:59Z	Rows 39-42 Penalties	5 pages, calculation; looked at in the browser
+2026-12-26T08:20:00Z	2026-12-26T08:39:59Z	Rows 44-48 Oversight and homes	dashboard, export, daily processing, home per role; figures equal the plan's; daily run gives 1,1,1,1

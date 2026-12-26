@@ -6,7 +6,7 @@ D="formatDateTime(%s,'dd MMM yyyy')"
 def opt(e,none='none yet'): return "=if %s = empty or %s = '' then '%s' else %s"%(e,e,none,e)
 def optd(e,none): return "=if %s = empty then '%s' else %s"%(e,none,D%e)
 p=PAGE('Inspections.Inspection_Overview','Inspections',STAFF,url='inspections',nav='inspections')
-p(HEAD('Inspections',ACTS(*([BTN('Export as CSV','mf:Oversight.ACT_Export_Open',n='exportInspections',roles='Inspections.TeamLead Inspections.Auditor')] if OVR else []),BTN('Plan inspection','mf:Inspections.ACT_Inspection_PlanNew','primary',n='planInspection',roles='Inspections.TeamLead'))),
+p(HEAD('Inspections',ACTS(*([BTN('Export as CSV','page:Oversight.Export',n='exportInspections',roles='Inspections.TeamLead Inspections.Auditor')] if OVR else []),BTN('Plan inspection','mf:Inspections.ACT_Inspection_PlanNew','primary',n='planInspection',roles='Inspections.TeamLead'))),
   GRID('inspectionGrid','Inspection','sort InspectionNumber desc',[('number','Number',[LINK('Inspection.InspectionNumber','page:Inspections.Inspection_Detail',n='openInspection')],'fit'),
     ('estab','Establishment','Inspection_Establishment>Name'),('type','Type','InspectionType'),('state','State','State:badge'),('planned','Planned','PlannedDate:date','nowrap'),('inspector','Inspector','Inspection_Inspector>FullName'),
     ('score','Final score','FinalScore:n1','right'),('rating','Rating','Rating:badge')],'No inspections match these filters.',
@@ -31,9 +31,9 @@ if LAB:
     LV('[@Sample_Inspection = $Inspection] sort SampleNumber','Sample',B(B(T('{1} {2}','Sample.SampleNumber','Sample.ProductName',cls='sp-strong'),T('{1}, taken {2} (UTC)','Sample.TestType','Sample.TakenAt:dt',cls='sp-label')),BADGE('Sample.State'),BADGE('Sample.Result',vis='$currentObject/Result != empty'),BTN('Open','page:Laboratory.Sample_Detail',n='openSample'),cls='sp-item'),n='sampleList'),
     ACTS(BTN('Take sample','mf:Laboratory.ACT_Sample_New(Inspection=$Inspection)',n='takeSample',vis='$currentObject/CanTakeSample')),n='sampleCard'))
 if PEN:
-  RIGHT.append(CARD('Penalty',LV('[@Penalty_Inspection = $Inspection] sort PenaltyNumber','Penalty',B(B(T('{1}','Penalty.PenaltyNumber',cls='sp-strong'),T('EUR {1}','Penalty.AmountDue:n0',cls='sp-label')),BADGE('Penalty.State'),BTN('Open','page:Penalties.Penalty_Detail',n='openPenalty'),cls='sp-item'),n='penaltyList'),
+  RIGHT.append(CARD('Penalty',LV('[@Penalty_Inspection = $Inspection] sort PenaltyNumber','Penalty',B(B(T('{1}','Penalty.PenaltyNumber',cls='sp-strong'),T('EUR {1}','Penalty.Amount:n0',cls='sp-label',vis='$currentObject/AmountDue = empty'),T('EUR {1} due','Penalty.AmountDue:n0',cls='sp-label',vis='$currentObject/AmountDue != empty')),BADGE('Penalty.State'),BTN('Open','page:Penalties.Penalty_Detail',n='openPenalty'),cls='sp-item'),n='penaltyList'),
     T('No penalty was made for this inspection.',cls='sp-label',vis='not($currentObject/HasPenalty)'),
-    ACTS(BTN('Create penalty','mf:Penalties.ACT_Penalty_Create(Inspection=$Inspection)',n='createPenalty',vis='$currentObject/CanCreatePenalty')),n='penaltyCard',vis='$currentObject/ShowPenalty'))
+    ACTS(BTN('Create penalty','mf:Penalties.ACT_Penalty_Create(Inspection=$Inspection)',n='createPenalty',vis='$currentObject/CanCreatePenalty')),n='penaltyCard',vis='$currentObject/ShowPenalty',roles='Inspections.TeamLead Inspections.LegalOfficer Inspections.Auditor'))
 def onI(t,*w): return CARD(t,DV('Inspection','Inspection',FACTS(*w),n=nm('dvI')))
 O_='$currentObject/'
 RIGHT.append(onI('Score and rating',FACT('Checklist score','{1}','Inspection.ChecklistScore:n1',vis='$currentObject/ChecklistScore != empty'),FACT('Checklist score','after submitting',vis='$currentObject/ChecklistScore = empty'),FACT('Final score','{1}','Inspection.FinalScore:n1',vis='$currentObject/FinalScore != empty'),FACT('Final score','after submitting',vis='$currentObject/FinalScore = empty'),FACT('Rating','',badge='Inspection.Rating')))
@@ -75,11 +75,11 @@ DUE="=(if $currentObject/Deadline < [%BeginOfCurrentDayUTC%] then 'Was due ' els
 MYACT=B(B(T('{1} {2}','CorrectiveAction.ActionNumber','CorrectiveAction.Description',cls='sp-strong'),T('{1}',DUE,cls='sp-label')),BADGE('CorrectiveAction.State'),BTN('Open action','page:Inspections.Action_Detail','primary',n='openAction'),cls='sp-item')
 MYINS=B(B(T('Inspection {1}','Inspection.InspectionNumber',cls='sp-strong'),T('{1}, score {2}','Inspection.InspectionDate:date','Inspection.FinalScore:n1',cls='sp-label')),BADGE('Inspection.Rating'),BTN('Open result','page:Inspections.MyInspection',n='openResult'),cls='sp-item')
 CO="'[%CurrentObject%]'"
+p=PAGE('Inspections.MyEstablishments','My establishments','BusinessContact',url='my-establishments',nav='mine')
 MYPEN=[LV('[@>Penalty_Inspection/@Inspection_Establishment = %s] sort PenaltyNumber desc'%CO,'Penalty',B(B(T('Penalty {1}','Penalty.PenaltyNumber',cls='sp-strong'),
-   T('{1}. Penalty EUR {2}.',"=(if $currentObject/State = #PenaltyState.Settled then 'Settled on ' + formatDateTime($currentObject/SettledOn,'dd MMM yyyy') else (if $currentObject/DueDate < [%BeginOfCurrentDayUTC%] then 'Was due ' else 'Due ') + formatDateTime($currentObject/DueDate,'dd MMM yyyy'))",'Penalty.Amount:n0',cls='sp-label'),
+   T('{1}. Penalty EUR {2}.',"=(if $currentObject/State = #PenaltyState.Settled then 'Settled' else (if $currentObject/DueDate < [%BeginOfCurrentDayUTC%] then 'Was due ' else 'Due ') + formatDateTime($currentObject/DueDate,'dd MMM yyyy'))",'Penalty.Amount:n0',cls='sp-label'),
    T('Late surcharge EUR {1}.','Penalty.LateSurcharge:n0',vis='$currentObject/LateSurcharge > 0',cls='sp-label'),
    T('To pay now: EUR {1}','Penalty.AmountDue:n0',cls='sp-strong',vis='$currentObject/State != #PenaltyState.Settled')),BADGE('Penalty.State'),cls='sp-item'),n='myPenalties')] if PEN else []
-p=PAGE('Inspections.MyEstablishments','My establishments','BusinessContact',url='my-establishments',nav='mine')
 p(HEAD('My establishments'),T('No establishment is linked to you yet. Ask the authority to link you.',cls='sp-empty sp-empty-mine',vis=None,n='emptyMine'),
   LV('sort Code','Establishment',CARD('(dynamic-text %s "{1} {2}" %s %s h2)'%('mineTitle',A('Establishment.Code'),A('Establishment.Name')),FACTS(FACT('Rating','',badge='Establishment.CurrentRating'),FACT('Address','{1}','Establishment.Address')),
    LV('[@>CorrectiveAction_Inspection/@Inspection_Establishment = %s and State != \'Verified\'] sort Deadline'%CO,'CorrectiveAction',MYACT,n='myActions'),*MYPEN,

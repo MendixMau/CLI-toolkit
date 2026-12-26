@@ -176,6 +176,9 @@ MF Inspections.ACT_Inspection_Cancel(Form: ReasonForm) [TeamLead]
   require $May :: "You may not do this. You are not a team lead of this district, or you declared a conflict of interest."
   I = first Inspection [id = $Linked]
   require $I/State = #InspectionState.Planned or $I/State = #InspectionState.InProgress or $I/State = #InspectionState.Submitted :: "The record has changed: this inspection can no longer be cancelled. Refresh the page and try again."
+  var Lease DateTime = addMinutes([%CurrentDateTime%], -1)
+  Calling = first Laboratory.Sample [@Sample_Inspection = $I and CallStartedAt > $Lease]
+  require $Calling = empty :: "Sample {1} is being handed in at the moment. Try again in a few seconds." | $Calling/SampleNumber
   var OldState String = getCaption($I/State)
   set I {State=#InspectionState.Cancelled; CancellationReason=trim($Form/Reason)} commit refresh
   call Core.SUB_Audit_Write(Kind=#RecordKind.Inspection; RecordNumber=$I/InspectionNumber; EventName='Cancelled'; OldState=$OldState; NewState='Cancelled'; Detail=$I/CancellationReason)
@@ -407,6 +410,13 @@ MF Inspections.SUB_Inspection_Rights(Inspection: Inspection) : InspectionRights 
     NOpen = count OpenActions
     FirstOpen = head OpenActions
     set R {NextTitle=if $NOpen > 0 then toString($NOpen) + (if $NOpen = 1 then ' corrective action is not verified yet' else ' corrective actions are not verified yet') else 'A penalty is still open'; NextText=if $NOpen > 0 then 'First deadline: ' + formatDateTimeUTC($FirstOpen/Deadline,'dd MMM yyyy') + ' (' + $FirstOpen/ActionNumber + '). The inspection closes when all actions are verified and no penalty is open.' else 'The inspection closes when the penalty is settled or cancelled.'}
+  if $I/State = #InspectionState.Approved or $I/State = #InspectionState.Closed:
+    Viewer = call Core.SUB_Profile_Current()
+    if $Viewer != empty and $Viewer/RoleName != #UserRole.Inspector:
+      Any = first Penalties.Penalty [@Penalty_Inspection = $I]
+      Legal = call Penalties.SUB_LegalMay(Inspection=$I)
+      Possible = call Penalties.SUB_Penalty_Problem(Inspection=$I; Except=empty)
+      set R {ShowPenalty=true; HasPenalty=$Any != empty; CanCreatePenalty=$Legal and $Possible = ''}
   if $I/State = #InspectionState.Closed:
     set R {NextTitle='Nothing left to do'; NextText='All actions are verified and no penalty is open.'}
   if $I/State = #InspectionState.Cancelled:

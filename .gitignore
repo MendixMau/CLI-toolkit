@@ -20,3 +20,6 @@ docs/integrity/capture.jsonl
 .mxtk/
 /.mpr-snapshots/
 scripts/gen/__pycache__/
+/run/app.log
+/run/app.pid
+/run/.data-ready

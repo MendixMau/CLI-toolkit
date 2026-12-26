@@ -212,9 +212,22 @@ $nav: (home: 'Home', administration: 'Administration', audit: 'Audit trail', est
 .widget-datagrid .td .btn + .btn { margin-left: var(--sp-2); }
 .sp-popup-body .sp-label:first-child { margin-bottom: var(--sp-2); display: block; }
 .mx-radiobuttons input[type="radio"], .mx-radiogroup input[type="radio"] { &::before { border: 2px solid var(--sp-ink-soft) !important; } &:checked::before { border-color: var(--sp-accent, #0f5a6b) !important; } }
-.mx-page:has(.sp-minelist > ul > li) .sp-empty-mine, .sp-main:has(.sp-minelist > ul > li) .sp-empty-mine { display: none; }
+.mx-page:has(.sp-minelist > ul > li:not(.mx-listview-empty)) .sp-empty-mine, .sp-main:has(.sp-minelist > ul > li:not(.mx-listview-empty)) .sp-empty-mine { display: none; }
 .sp-question .ham-badge { margin-left: var(--sp-2); }
 .sp-item .ham-badge { flex: 0 0 auto; }
 .sp-next .sp-actions { margin-top: var(--sp-3); }
 .sp-minelist > ul > li + li { margin-top: var(--sp-4); }
 .sp-form { margin-top: var(--sp-3); }
+.widget-combobox input, .widget-combobox input:focus, .widget-combobox input:focus-visible { outline: none !important; box-shadow: none !important; }
+
+/* Start page: the "nothing waits" line shows only when its list is empty. */
+.sp-part:has(li:not(.mx-listview-empty)) .sp-none { display: none; }
+.sp-part .mx-listview-empty { display: none; }
+.sp-tiles-small { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
+.sp-facts + .sp-actions { margin-top: var(--sp-4); }
+/* Dashboard: five figures on one line at desktop width; the district picker keeps a readable width. */
+.sp-tiles { grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); }
+.sp-tiles.sp-tiles-small { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
+.sp-tile { display: flex; flex-direction: column; justify-content: space-between; }
+.sp-filter .widget-combobox { min-width: 220px; }
+.sp-form .mx-text + .form-group, .sp-form .mx-text + .sp-field { margin-top: var(--sp-3); }

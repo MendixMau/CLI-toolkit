@@ -52,7 +52,7 @@ def ent(n):
 def member(e,a):
     if '.' in a: return a
     if a in ASS: return ASS[a][0]
-    if a not in ATTR.get(e,{}) and e!='Core.Profile': raise SystemExit(f'unknown attribute {e}.{a}')
+    if a not in ATTR.get(e,{}) and e not in ('Core.Profile','Oversight.CsvExport'): raise SystemExit(f'unknown attribute {e}.{a}')
     return e+'.'+a
 def macros(s):
     def d(m):

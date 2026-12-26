@@ -14,7 +14,7 @@ p(HEAD('Administration'),
       ('action','Action',[BTN('Remove','mf:Core.ACT_Holiday_Remove','danger',n='removeHoliday')],'fit')],
       'No holidays yet. Only weekends count as days off.'),
     ACTS(BTN('Add holiday','mf:Core.ACT_Holiday_Open',n='addHoliday'))),
-  B(n='otherTasks'))
+  CARD('Other tasks',ACTS(BTN('Daily processing','page:Oversight.DailyRun',n='goDaily'),BTN('Contact links, at the establishment','page:Establishments.Establishment_Overview',n='goLinks'),BTN('Laboratory log','page:Laboratory.LabLog_Overview',n='goLabLog')),n='otherTasks'))
 pg.cur and None
 pg.OUT.append("(ask! (widget 'Core.Administration 'removeHoliday) \"Remove this holiday? Working days are counted without it from now on.\" \"Remove\")")
 p=PAGE('Core.Holiday_New','Add holiday','Administrator',params={'Form':'HolidayForm'},popup=True)
