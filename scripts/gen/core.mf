@@ -1,0 +1,62 @@
+// UC-22 settings and holidays, BR-01, BR-43
+MF Core.SUB_Administrator_Is() : Boolean []
+  P = call Core.SUB_Profile_Current()
+  return $P != empty and $P/RoleName = #UserRole.Administrator
+MF Core.ACT_Settings_Open() [Administrator]
+  Allowed = call Core.SUB_Administrator_Is()
+  require $Allowed :: "You may not do this."
+  Settings = first AppSettings
+  Form = new SettingsForm {LabBaseUrl=$Settings/LabBaseUrl; AutoSync=$Settings/AutoSync; RateCritical=$Settings/RateCritical; RateMajor=$Settings/RateMajor; RateMinor=$Settings/RateMinor; SecondApprovalThreshold=$Settings/SecondApprovalThreshold; Revision=$Settings/Revision}
+  show Core.Settings_Edit(Form=$Form)
+MF Core.ACT_Settings_Save(Form: SettingsForm) [Administrator]
+  Allowed = call Core.SUB_Administrator_Is()
+  require $Allowed :: "You may not do this."
+  var Ok Boolean = true
+  var Url String = trim($Form/LabBaseUrl)
+  check $Url != empty and (startsWith($Url,'http://') or startsWith($Url,'https://')) and length($Url) <= 200 and length($Url) > 10 :: Form.LabBaseUrl "Enter an address that starts with http:// or https://."
+  check $Form/RateCritical != empty and $Form/RateCritical >= 0 and $Form/RateCritical <= 5000 :: Form.RateCritical "Enter a whole number from 0 to 5000."
+  check $Form/RateMajor != empty and $Form/RateMajor >= 0 and $Form/RateMajor <= 5000 :: Form.RateMajor "Enter a whole number from 0 to 5000."
+  check $Form/RateMinor != empty and $Form/RateMinor >= 0 and $Form/RateMinor <= 5000 :: Form.RateMinor "Enter a whole number from 0 to 5000."
+  check $Form/SecondApprovalThreshold != empty and $Form/SecondApprovalThreshold >= 0 and $Form/SecondApprovalThreshold <= 5000 :: Form.SecondApprovalThreshold "Enter a whole number from 0 to 5000."
+  ok?
+  call Core.SUB_TakeLock()
+  Settings = first AppSettings
+  require $Settings/Revision = $Form/Revision :: "Somebody else has changed the settings since you opened them. Close this form, open it again and make your change once more."
+  var Detail String = ''
+  Detail := $Detail + (if $Settings/LabBaseUrl != $Url then 'Laboratory address ' + $Settings/LabBaseUrl + ' to ' + $Url + '; ' else '')
+  Detail := $Detail + (if $Settings/AutoSync != $Form/AutoSync then 'Automatic synchronisation ' + (if $Form/AutoSync then 'on' else 'off') + '; ' else '')
+  Detail := $Detail + (if $Settings/RateCritical != $Form/RateCritical then 'Rate Critical ' + toString($Settings/RateCritical) + ' to ' + toString($Form/RateCritical) + '; ' else '')
+  Detail := $Detail + (if $Settings/RateMajor != $Form/RateMajor then 'Rate Major ' + toString($Settings/RateMajor) + ' to ' + toString($Form/RateMajor) + '; ' else '')
+  Detail := $Detail + (if $Settings/RateMinor != $Form/RateMinor then 'Rate Minor ' + toString($Settings/RateMinor) + ' to ' + toString($Form/RateMinor) + '; ' else '')
+  Detail := $Detail + (if $Settings/SecondApprovalThreshold != $Form/SecondApprovalThreshold then 'Second approval from ' + toString($Settings/SecondApprovalThreshold) + ' to ' + toString($Form/SecondApprovalThreshold) + '; ' else '')
+  set Settings {LabBaseUrl=$Url; AutoSync=$Form/AutoSync; RateCritical=$Form/RateCritical; RateMajor=$Form/RateMajor; RateMinor=$Form/RateMinor; SecondApprovalThreshold=$Form/SecondApprovalThreshold; Revision=$Settings/Revision + 1} commit refresh
+  call Core.SUB_Audit_Write(Kind=#RecordKind.Settings; RecordNumber='Settings'; EventName='Changed'; OldState=''; NewState=''; Detail=$Detail)
+  close
+MF Core.ACT_Holiday_Open() [Administrator]
+  Allowed = call Core.SUB_Administrator_Is()
+  require $Allowed :: "You may not do this."
+  Form = new HolidayForm
+  show Core.Holiday_New(Form=$Form)
+MF Core.ACT_Holiday_Save(Form: HolidayForm) [Administrator]
+  Allowed = call Core.SUB_Administrator_Is()
+  require $Allowed :: "You may not do this."
+  var Ok Boolean = true
+  check $Form/HolidayDate != empty :: Form.HolidayDate "Choose a date."
+  check $Form/Name != empty and trim($Form/Name) != '' :: Form.Name "Enter a name."
+  ok?
+  call Core.SUB_TakeLock()
+  Same = first Holiday [HolidayDate = $Form/HolidayDate]
+  check $Same = empty :: Form.HolidayDate "This date is already in the list."
+  ok?
+  Holiday = new Holiday {HolidayDate=$Form/HolidayDate; Name=trim($Form/Name)}
+  set Holiday {} commit refresh
+  call Core.SUB_Audit_Write(Kind=#RecordKind.Holiday; RecordNumber=formatDateTimeUTC($Holiday/HolidayDate,'yyyy-MM-dd'); EventName='Added'; OldState=''; NewState=''; Detail=$Holiday/Name)
+  close
+MF Core.ACT_Holiday_Remove(Holiday: Holiday) [Administrator]
+  Allowed = call Core.SUB_Administrator_Is()
+  require $Allowed :: "You may not do this."
+  call Core.SUB_TakeLock()
+  Found = first Holiday [id = $Holiday]
+  require $Found != empty :: "This holiday no longer exists."
+  call Core.SUB_Audit_Write(Kind=#RecordKind.Holiday; RecordNumber=formatDateTimeUTC($Found/HolidayDate,'yyyy-MM-dd'); EventName='Removed'; OldState=''; NewState=''; Detail=$Found/Name)
+  delete Found refresh

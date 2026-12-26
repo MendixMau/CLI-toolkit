@@ -168,7 +168,36 @@ $ham-tones: (neutral: (#e8edf0, #3d4d56, #e8edf0), info: (#e1eefa, #0b4f8a, #e1e
   .widget-datagrid .td { display: grid !important; grid-template-columns: 128px minmax(0, 1fr); gap: var(--sp-2); align-items: center; max-width: none; min-width: 0; min-height: 30px; padding: 3px 0 !important; border: 0 !important; text-align: left; }
   .widget-datagrid .td::before { font-size: var(--sp-text-s); color: var(--sp-ink-soft); }
   .widget-datagrid .td > * { justify-self: start; }
-  $labels: (number: 'Number', estab: 'Establishment', code: 'Code', name: 'Name', state: 'State', date: 'Date', planned: 'Planned date', type: 'Type', inspector: 'Inspector', score: 'Final score', rating: 'Rating', risk: 'Risk class', size: 'Size class', district: 'District', kind: 'Kind', nextdue: 'Next due date', severity: 'Severity', deadline: 'Deadline', reason: 'Reason', person: 'Person', start: 'Start date', end: 'End date', active: 'Active', version: 'Version', activated: 'Activated on', by: 'By', questions: 'Questions', points: 'Points', order: 'Order', text: 'Question', amount: 'Amount (EUR)', duedate: 'Due date', surcharge: 'Late surcharge (EUR)', amountdue: 'Amount due (EUR)', inspection: 'Inspection', time: 'Time (UTC)', user: 'User', record: 'Record', event: 'Event', change: 'Change', detail: 'Detail', result: 'Result', test: 'Test', product: 'Product', call: 'Call', attempt: 'Attempt', outcome: 'Outcome', http: 'HTTP status', sample: 'Sample', requested: 'Requested deadline', decision: 'Decision', linked: 'Linked on', taken: 'Taken at', value: 'Measured value', desc: 'Description', approved: 'Approval date', creator: 'Created by', count: 'Count', average: 'Average score', edited: 'Last edited by', address: 'Address');
+  $labels: (action: 'Action', old: 'Old state', new: 'New state', number: 'Number', estab: 'Establishment', code: 'Code', name: 'Name', state: 'State', date: 'Date', planned: 'Planned date', type: 'Type', inspector: 'Inspector', score: 'Final score', rating: 'Rating', risk: 'Risk class', size: 'Size class', district: 'District', kind: 'Kind', nextdue: 'Next due date', severity: 'Severity', deadline: 'Deadline', reason: 'Reason', person: 'Person', start: 'Start date', end: 'End date', active: 'Active', version: 'Version', activated: 'Activated on', by: 'By', questions: 'Questions', points: 'Points', order: 'Order', text: 'Question', amount: 'Amount (EUR)', duedate: 'Due date', surcharge: 'Late surcharge (EUR)', amountdue: 'Amount due (EUR)', inspection: 'Inspection', time: 'Time (UTC)', user: 'User', record: 'Record', event: 'Event', change: 'Change', detail: 'Detail', result: 'Result', test: 'Test', product: 'Product', call: 'Call', attempt: 'Attempt', outcome: 'Outcome', http: 'HTTP status', sample: 'Sample', requested: 'Requested deadline', decision: 'Decision', linked: 'Linked on', taken: 'Taken at', value: 'Measured value', desc: 'Description', approved: 'Approval date', creator: 'Created by', count: 'Count', average: 'Average score', edited: 'Last edited by', address: 'Address');
   @each $k, $v in $labels { .widget-datagrid .td.l-#{$k}::before { content: $v; } }
 }
 @media (max-width: 400px) { .sp-answers { grid-template-columns: minmax(0, 1fr); } }
+
+/* Page building blocks used by every page */
+.sp-popup-body { padding: var(--sp-4) var(--sp-5) var(--sp-5); background: var(--sp-surface); }
+.modal-content, .modal-body { background: var(--sp-surface); }
+.sp-facts + .sp-actions, .sp-grid + .sp-actions, .sp-itemlist + .sp-actions { margin-top: var(--sp-4); }
+.sp-plainlist > ul, .sp-itemlist > ul { list-style: none; margin: 0; padding: 0; }
+.sp-plainlist > ul > li, .sp-itemlist > ul > li { background: transparent; border: 0; padding: 0; }
+.sp-plainlist .mx-listview-empty, .sp-itemlist .mx-listview-empty { color: var(--sp-ink-soft); }
+.region-topbar .mx-name-currentUserList > ul { list-style: none; margin: 0; padding: 0; }
+.region-topbar .mx-name-currentUserList > ul > li { background: transparent; border: 0; padding: 0; }
+.sp-field { margin-bottom: var(--sp-3); }
+.sp-field > .form-group, .sp-field > .mx-dateinput, .sp-field > .widget-combobox { margin-bottom: 0; }
+.sp-fact { min-width: 0; overflow-wrap: anywhere; }
+.sp-grid { min-width: 0; }
+.mx-demouserswitcher { display: none !important; }
+@media (max-width: 575px) {
+  .region-topbar .mx-name-currentUserName { display: block !important; max-width: 104px; font-size: 12px; line-height: 1.3; white-space: normal; text-align: right; }
+}
+/* Filters above a list: one line, wrapping when narrow */
+.widget-datagrid .widget-datagrid-header.header-filters { display: flex; flex-wrap: wrap; gap: var(--sp-3); margin-bottom: var(--sp-3); }
+.widget-datagrid .header-filters > * { flex: 1 1 190px; max-width: 280px; }
+.widget-datagrid .header-filters .form-control { min-height: var(--sp-tap); }
+@media (max-width: 575px) { .widget-datagrid .header-filters > * { max-width: none; flex-basis: 100%; } }
+/* The menu item of the page you are on, also after a deep link or a detail page */
+$nav: (home: 'Home', administration: 'Administration', audit: 'Audit trail', establishments: 'Establishments', conflicts: 'Conflicts of interest', checklists: 'Checklists', inspections: 'Inspections', mine: 'My establishments', actions: 'Corrective actions', lablog: 'Laboratory log', penalties: 'Penalties', dashboard: 'Dashboard', export: 'Export', daily: 'Daily processing');
+.region-sidebar .mx-navigationtree a.active { background: transparent !important; box-shadow: none !important; }
+@each $k, $v in $nav {
+  body:has(.nav-#{$k}) .region-sidebar .mx-navigationtree .navbar-inner > ul > li > a[title='#{$v}'] { background: rgba(255,255,255,.14) !important; color: #fff !important; font-weight: 600; box-shadow: inset 4px 0 0 #fff !important; }
+}

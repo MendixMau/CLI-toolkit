@@ -1,0 +1,16 @@
+(define (dress1 w o)
+  (case (car o)
+    ((class) (with w 'appearance (with (or (property w 'appearance) '(Pages$Appearance)) 'class (cadr o))))
+    ((dynamic-classes) (with w 'appearance (with (or (property w 'appearance) '(Pages$Appearance)) 'dynamicClasses (cadr o))))
+    (else (with w 'conditionalVisibilitySettings `(Pages$ConditionalVisibilitySettings (expression ,(cadr o)))))))
+(define (en t) `(Texts$Text (translations (Texts$Translation (languageCode "en_US") (text ,t)))))
+(define (ask! w question proceed)
+  (transform! (property w 'action)
+    (lambda (a) (with a 'microflowSettings
+      (with (property a 'microflowSettings) 'confirmationInfo
+        `(Pages$ConfirmationInfo (question ,(en question)) (proceedButtonCaption ,(en proceed)) (cancelButtonCaption ,(en "Keep it"))))))))
+(define (datefmt! w pattern)
+  (transform! w (lambda (d) (with d 'formattingInfo `(Pages$FormattingInfo (dateFormat Custom) (customDateFormat ,pattern))))))
+(define (set-keys! g)
+  (set-widget-value! g "columnsDraggable" "false")
+  (set-widget-value! g "columnsHidable" "false"))

@@ -1,0 +1,177 @@
+// UC-02, 03, 06, 07: BR-03, 05..09, 48, 50, 51
+MF Establishments.SUB_Conflict_Has(Establishment: Establishment; Person: Core.Profile) : Boolean []
+  C = first Conflict [@Conflict_Establishment = $Establishment and @Conflict_Profile = $Person and Active = true()]
+  return $C != empty
+// The signed-in person may act for this establishment: no active conflict, and inspectors and team leads only in their own district.
+MF Establishments.SUB_Establishment_InReach(Establishment: Establishment) : Boolean []
+  P = call Core.SUB_Profile_Current()
+  if $P = empty or $Establishment = empty:
+    return false
+  Conflict = call Establishments.SUB_Conflict_Has(Establishment=$Establishment; Person=$P)
+  if $Conflict:
+    return false
+  if $P/RoleName = #UserRole.LegalOfficer:
+    return true
+  if $P/RoleName != #UserRole.Inspector and $P/RoleName != #UserRole.TeamLead:
+    return false
+  Same = first Establishment [id = $Establishment and @>Establishment_District[Core.Profile_District/Core.Profile = $P]]
+  return $Same != empty
+MF Establishments.SUB_LeadInReach(Establishment: Establishment) : Boolean []
+  P = call Core.SUB_Profile_Current()
+  if $P = empty or $P/RoleName != #UserRole.TeamLead:
+    return false
+  Reach = call Establishments.SUB_Establishment_InReach(Establishment=$Establishment)
+  return $Reach
+MF Establishments.ACT_Establishment_New() [TeamLead]
+  P = call Core.SUB_Profile_Current()
+  require $P != empty and $P/RoleName = #UserRole.TeamLead :: "You may not do this."
+  D = over P Profile_District
+  Form = new EstablishmentForm {Code='District ' + $D/Name + '. The app sets the code, the rating and the next due date.'}
+  show Establishments.Establishment_Edit(Form=$Form)
+MF Establishments.ACT_Establishment_Open(Establishment: Establishment) [TeamLead]
+  Allowed = call Establishments.SUB_LeadInReach(Establishment=$Establishment)
+  require $Allowed :: "You cannot change this establishment. It is in another district, or you declared a conflict of interest."
+  E = first Establishment [id = $Establishment]
+  D = over E Establishment_District
+  Form = new EstablishmentForm {Code=$E/Code + ', district ' + $D/Name + '. The app sets the rating and the next due date.'; Name=$E/Name; Address=$E/Address; Kind=$E/Kind; RiskClass=$E/RiskClass; SizeClass=$E/SizeClass; Revision=$E/Revision; EstablishmentForm_Establishment=$E}
+  show Establishments.Establishment_Edit(Form=$Form)
+MF Establishments.ACT_Establishment_Save(Form: EstablishmentForm) [TeamLead]
+  P = call Core.SUB_Profile_Current()
+  require $P != empty and $P/RoleName = #UserRole.TeamLead :: "You may not do this."
+  var Ok Boolean = true
+  check $Form/Name != empty and trim($Form/Name) != '' :: Form.Name "Enter a name."
+  check $Form/Address != empty and trim($Form/Address) != '' :: Form.Address "Enter an address."
+  check $Form/Kind != empty :: Form.Kind "Choose a type."
+  check $Form/RiskClass != empty :: Form.RiskClass "Choose a risk class."
+  check $Form/SizeClass != empty :: Form.SizeClass "Choose a size."
+  ok?
+  call Core.SUB_TakeLock()
+  Linked = over Form EstablishmentForm_Establishment
+  if $Linked = empty:
+    require $Form/Revision != -1 :: "This establishment has already been saved."
+    set Form {Revision=-1}
+    D = over P Profile_District
+    require $D != empty :: "Your user has no district, so you cannot add an establishment."
+    NewCode = call Core.SUB_NextNumber(SeriesKey='E'; Digits=3)
+    Today = call Core.SUB_Today()
+    Due = call Core.SUB_WorkingDay_MoveTo(Day=addDaysUTC($Today,30))
+    N = new Establishment {Code=$NewCode; Name=trim($Form/Name); Address=trim($Form/Address); Kind=$Form/Kind; RiskClass=$Form/RiskClass; SizeClass=$Form/SizeClass; NextDueDate=$Due; Revision=1; Establishment_District=$D}
+    set N {} commit refresh
+    call Core.SUB_Audit_Write(Kind=#RecordKind.Establishment; RecordNumber=$NewCode; EventName='Added'; OldState=''; NewState=''; Detail=$N/Name + ', district ' + $D/Name)
+    close
+    return
+  Allowed = call Establishments.SUB_LeadInReach(Establishment=$Linked)
+  require $Allowed :: "You cannot change this establishment. It is in another district, or you declared a conflict of interest."
+  E = first Establishment [id = $Linked]
+  require $E/Revision = $Form/Revision :: "Somebody else has changed this establishment since you opened it. Close this form, open it again and make your change once more."
+  var Detail String = ''
+  Detail := $Detail + (if $E/Name != trim($Form/Name) then 'Name ' + $E/Name + ' to ' + trim($Form/Name) + '; ' else '')
+  Detail := $Detail + (if $E/Address != trim($Form/Address) then 'Address ' + $E/Address + ' to ' + trim($Form/Address) + '; ' else '')
+  Detail := $Detail + (if $E/Kind != $Form/Kind then 'Type ' + getCaption($E/Kind) + ' to ' + getCaption($Form/Kind) + '; ' else '')
+  Detail := $Detail + (if $E/RiskClass != $Form/RiskClass then 'Risk class ' + getCaption($E/RiskClass) + ' to ' + getCaption($Form/RiskClass) + '; ' else '')
+  Detail := $Detail + (if $E/SizeClass != $Form/SizeClass then 'Size ' + getCaption($E/SizeClass) + ' to ' + getCaption($Form/SizeClass) + '; ' else '')
+  set E {Name=trim($Form/Name); Address=trim($Form/Address); Kind=$Form/Kind; RiskClass=$Form/RiskClass; SizeClass=$Form/SizeClass; Revision=$E/Revision + 1} commit refresh
+  call Core.SUB_Audit_Write(Kind=#RecordKind.Establishment; RecordNumber=$E/Code; EventName='Changed'; OldState=''; NewState=''; Detail=$Detail)
+  close
+MF Establishments.ACT_ContactLink_Open(Establishment: Establishment) [Administrator]
+  Allowed = call Core.SUB_Administrator_Is()
+  require $Allowed :: "You may not do this."
+  Form = new ContactLinkForm {EstablishmentName=$Establishment/Code + ' ' + $Establishment/Name; ContactLinkForm_Establishment=$Establishment}
+  show Establishments.ContactLink_New(Form=$Form)
+MF Establishments.ACT_ContactLink_Save(Form: ContactLinkForm) [Administrator]
+  Allowed = call Core.SUB_Administrator_Is()
+  require $Allowed :: "You may not do this."
+  C = over Form ContactLinkForm_Profile
+  E = over Form ContactLinkForm_Establishment
+  var Ok Boolean = true
+  check $C != empty :: Form.ContactLinkForm_Profile "Choose a business contact."
+  ok?
+  require $E != empty and $C/RoleName = #UserRole.BusinessContact :: "Only a business contact can be linked to an establishment."
+  call Core.SUB_TakeLock()
+  Same = first ContactLink [@ContactLink_Establishment = $E and @ContactLink_Profile = $C]
+  check $Same = empty :: Form.ContactLinkForm_Profile "This contact is already linked to this establishment."
+  ok?
+  Today = call Core.SUB_Today()
+  Link = new ContactLink {LinkedOn=$Today; ContactLink_Profile=$C; ContactLink_Establishment=$E}
+  set Link {} commit refresh
+  call Core.SUB_Audit_Write(Kind=#RecordKind.ContactLink; RecordNumber=$E/Code; EventName='Added'; OldState=''; NewState=''; Detail=$C/FullName + ' (' + $C/Name + ')')
+  close
+MF Establishments.ACT_ContactLink_Remove(ContactLink: ContactLink) [Administrator]
+  Allowed = call Core.SUB_Administrator_Is()
+  require $Allowed :: "You may not do this."
+  call Core.SUB_TakeLock()
+  Found = first ContactLink [id = $ContactLink]
+  require $Found != empty :: "This link no longer exists."
+  C = over Found ContactLink_Profile
+  E = over Found ContactLink_Establishment
+  call Core.SUB_Audit_Write(Kind=#RecordKind.ContactLink; RecordNumber=$E/Code; EventName='Removed'; OldState=''; NewState=''; Detail=$C/FullName + ' (' + $C/Name + ')')
+  delete Found refresh
+MF Establishments.ACT_Conflict_New() [Inspector TeamLead LegalOfficer]
+  Form = new ConflictForm
+  show Establishments.Conflict_New(Form=$Form)
+MF Establishments.ACT_Conflict_NewFor(Establishment: Establishment) [Inspector TeamLead LegalOfficer]
+  Form = new ConflictForm {ConflictForm_Establishment=$Establishment}
+  show Establishments.Conflict_New(Form=$Form)
+MF Establishments.ACT_Conflict_Save(Form: ConflictForm) [Inspector TeamLead LegalOfficer]
+  P = call Core.SUB_Profile_Current()
+  require $P != empty and ($P/RoleName = #UserRole.Inspector or $P/RoleName = #UserRole.TeamLead or $P/RoleName = #UserRole.LegalOfficer) :: "You may not do this."
+  E = over Form ConflictForm_Establishment
+  var Ok Boolean = true
+  check $E != empty :: Form.ConflictForm_Establishment "Choose an establishment."
+  check $Form/Reason != empty and trim($Form/Reason) != '' :: Form.Reason "Give a reason."
+  ok?
+  call Core.SUB_TakeLock()
+  Conflict = call Establishments.SUB_Conflict_Has(Establishment=$E; Person=$P)
+  check not($Conflict) :: Form.ConflictForm_Establishment "You already declared a conflict for this establishment."
+  ok?
+  Reach = call Establishments.SUB_Establishment_InReach(Establishment=$E)
+  check $Reach :: Form.ConflictForm_Establishment "This establishment is not in your district."
+  ok?
+  Busy = first Inspections.Inspection [@Inspection_Establishment = $E and @Inspection_Inspector = $P and (State = 'InProgress' or State = 'Submitted')]
+  if $Busy != empty:
+    feedback Form.ConflictForm_Establishment "You have inspection {1} under way here. A team lead must cancel or approve it first." | $Busy/InspectionNumber
+    return
+  Today = call Core.SUB_Today()
+  N = new Conflict {Reason=trim($Form/Reason); StartDate=$Today; Active=true; Conflict_Profile=$P; Conflict_Establishment=$E}
+  set N {} commit refresh
+  call Core.SUB_Audit_Write(Kind=#RecordKind.Conflict; RecordNumber=$E/Code; EventName='Declared'; OldState=''; NewState=''; Detail=$P/FullName + ': ' + $N/Reason)
+  Mine = all Inspections.Inspection [@Inspection_Establishment = $E and @Inspection_Inspector = $P and State = 'Planned']
+  for Insp in Mine:
+    set Insp {Inspection_Inspector=empty} commit
+    call Core.SUB_Audit_Write(Kind=#RecordKind.Inspection; RecordNumber=$Insp/InspectionNumber; EventName='Assigned'; OldState='Planned'; NewState='Planned'; Detail='No inspector: ' + $P/FullName + ' declared a conflict of interest')
+  close
+MF Establishments.ACT_Conflict_EndOpen(Conflict: Conflict) [Administrator]
+  Allowed = call Core.SUB_Administrator_Is()
+  require $Allowed :: "You may not do this."
+  C = first Conflict [id = $Conflict]
+  require $C != empty and $C/Active :: "This conflict has changed. It has already ended."
+  P = over C Conflict_Profile
+  E = over C Conflict_Establishment
+  Form = new ConflictForm {Subject=$P/FullName + ', ' + $E/Code + ' ' + $E/Name + '. Ends today.'; ConflictForm_Conflict=$C}
+  show Establishments.Conflict_End(Form=$Form)
+MF Establishments.ACT_Conflict_End(Form: ConflictForm) [Administrator]
+  Allowed = call Core.SUB_Administrator_Is()
+  require $Allowed :: "You may not do this."
+  var Ok Boolean = true
+  check $Form/Reason != empty and trim($Form/Reason) != '' :: Form.Reason "Give a reason."
+  ok?
+  call Core.SUB_TakeLock()
+  Linked = over Form ConflictForm_Conflict
+  C = first Conflict [id = $Linked]
+  require $C != empty and $C/Active :: "This conflict has changed. It has already ended."
+  P = over C Conflict_Profile
+  E = over C Conflict_Establishment
+  Today = call Core.SUB_Today()
+  set C {Active=false; EndDate=$Today; EndReason=trim($Form/Reason)} commit refresh
+  call Core.SUB_Audit_Write(Kind=#RecordKind.Conflict; RecordNumber=$E/Code; EventName='Ended'; OldState=''; NewState=''; Detail=$P/FullName + ': ' + $C/EndReason)
+  close
+// What the signed-in person may do on the establishment page
+MF Establishments.SUB_Establishment_Rights(Establishment: Establishment) : EstablishmentRights [Inspector TeamLead LegalOfficer Auditor Administrator]
+  Reach = call Establishments.SUB_Establishment_InReach(Establishment=$Establishment)
+  Lead = call Establishments.SUB_LeadInReach(Establishment=$Establishment)
+  Admin = call Core.SUB_Administrator_Is()
+  P = call Core.SUB_Profile_Current()
+  Conflict = call Establishments.SUB_Conflict_Has(Establishment=$Establishment; Person=$P)
+  Today = call Core.SUB_Today()
+  R = new EstablishmentRights {CanEdit=$Lead; CanPlan=$Lead; CanDeclare=$Reach; CanLink=$Admin; Hint=if $Conflict then 'You declared a conflict of interest for this establishment. Its inspections, actions and penalties are hidden for you.' else ''; Overdue=$Establishment/NextDueDate < $Today}
+  return $R
