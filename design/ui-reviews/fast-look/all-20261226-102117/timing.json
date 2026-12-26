@@ -1,0 +1,47 @@
+{
+ "n": 3,
+ "widths": [
+  1280,
+  900,
+  390
+ ],
+ "roles": [
+  "inspector",
+  "lead",
+  "legal",
+  "contact",
+  "auditor",
+  "admin"
+ ],
+ "rolesSkipped": [],
+ "pages": 40,
+ "units": 74,
+ "visits": 222,
+ "timeouts": 0,
+ "fails": 0,
+ "norecipe": [],
+ "noRole": [],
+ "unknown": [],
+ "logins": {
+  "inspector": "signed-in",
+  "lead": "signed-in",
+  "legal": "signed-in",
+  "contact": "signed-in",
+  "auditor": "signed-in",
+  "admin": "signed-in"
+ },
+ "signedOut": [
+  "inspector:200",
+  "lead:200",
+  "legal:200",
+  "contact:200",
+  "auditor:200",
+  "admin:200"
+ ],
+ "launchMs": 75,
+ "loginMs": 8854,
+ "captureMs": 92565,
+ "totalMs": 106021,
+ "loadavg": "8.16 7.23 5.61",
+ "at": "2026-12-26T10:23:07.489Z"
+}

@@ -26,3 +26,4 @@ start	end	step	note
 2026-12-26T09:33:00Z	2026-12-26T10:00:40Z	test: empty database, restart, menu sweep	T-812 T-813 pass; 92 menu looks 0 bad; server had lost its app, restarted
 2026-12-26T10:01:00Z	2026-12-26T10:10:46Z	gate: release build and package start	build PASS, production start PASS, layout of 158 flows
 2026-12-26T10:21:00Z	2026-12-26T10:24:14Z	Stage 6: capture for the final LOOK	40 of 40 pages, 6 roles, 3 widths, own copy at d1f81c8
+2026-12-26T10:23:50Z	2026-12-26T10:29:05Z	Stage 6: final LOOK (independent)	40 of 40 pages, 6 of 6 roles, 0 P1, 0 P2, 43 P3
