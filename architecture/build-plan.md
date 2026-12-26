@@ -305,7 +305,7 @@ acceptance: 0 errors in `bin/warm-app.sh check 15`, and the journeys that name i
 
 | # | Kind | Step | Produces / Proves | Depends on | Skills | State |
 |---|---|---|---|---|---|---|
-| 16 | BUILD | `scripts/11-approval.scm` — UC-12 | ACT_Inspection_Approve, SUB_Inspection_CloseIfDone | 15 | `mendixcli-app-rules` rule 1 | not built |
+| 16 | BUILD | `scripts/11-approval.scm` — UC-12 | ACT_Inspection_Approve, SUB_Inspection_CloseIfDone | 15 | `mendixcli-app-rules` rule 1 | built |
 claims:
   F002/useCases/6/* (18)
   F002/useCases/6/acceptanceCriteria/0 (guard: FoodSafety.ACT_Reason_Submit and FoodSafety.SUB_Inspection_CloseIfDone checks it on the fresh record under SUB_Lock, concurrent)
