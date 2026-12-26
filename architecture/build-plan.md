@@ -95,7 +95,7 @@ acceptance: 0 errors in `bin/warm-app.sh check 4`, and the journeys that name it
 
 | # | Kind | Step | Produces / Proves | Depends on | Skills | State |
 |---|---|---|---|---|---|---|
-| 5 | RUN | Walking skeleton: start the app, sign in as each role, 7 of 7 steps in `docs/skeleton-proof.md` | the frame runs | 4 | `walking-skeleton` | not built |
+| 5 | RUN | Walking skeleton: start the app, sign in as each role, 7 of 7 steps in `docs/skeleton-proof.md` | the frame runs | 4 | `walking-skeleton` | built |
 
 ## Phase 2 — Establishments and administration
 

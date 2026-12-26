@@ -8,3 +8,4 @@
 | 7 | 2026-12-26 21:38:02 | BUILD | ACT_Establishment_Edit, ACT_Establishment_New, ACT_Establishment_Save; Establishment_Detail, Establishment_Edit, Establishment_Overview |
 | 8 | 2026-12-26 21:39:17 | BUILD | ACT_Conflict_Declare, ACT_ContactLink_Delete, ACT_ContactLink_Save; Conflict_New, Conflict_Overview, ContactLink_New, ContactLink_Overview |
 | 10 | 2026-12-26 21:42:22 | BUILD | ACT_Holiday_Delete, ACT_Holiday_Save, ACT_Settings_Save; Admin_Home, Audit_Overview, Holiday_New, Holiday_Overview, Settings_Edit |
+| 5 | 2026-12-26 21:39:17 | RUN | walking skeleton 7 of 7: T-02 passes, its broken copy fails |
