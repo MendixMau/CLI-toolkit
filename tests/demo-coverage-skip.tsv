@@ -1,0 +1,7 @@
+lead	Start / Submitted inspections to approve	the demo data has no submitted inspection in the North district
+lead	Start / Penalties that need a second approval	no demo penalty waits for a second approval
+legal	Start / My draft penalties	the demo data has no draft penalty
+inspector	Start / My samples that need attention	the two demo samples are Completed and Sent
+admin	LabLog_Overview	sources/README.md: the laboratory log is empty after loading
+auditor	LabLog_Overview	sources/README.md: the laboratory log is empty after loading
+contactNone	Contact_Home	contact.quinn has no establishment in sources/README.md; the page says so

@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
 # T-37: the run contract, from a copy that holds only app/, bin/, run/, RUN.md and sources/ (files git knows, so nothing
-# of this machine helps). The development app must be stopped: both use port 8080. Usage: bash tests/contract.sh
+# of this machine helps). Both apps use port 8080: the development app is stopped first and started again at the end. Usage: bash tests/contract.sh
 set -u
 root="$(cd "$(dirname "$0")/.." && pwd)"; cd "$root" || exit 2
 : "${DEMO_PW:?set DEMO_PW}"
-(exec 3<>/dev/tcp/127.0.0.1/8080) 2>/dev/null && { echo "port 8080 is in use: stop the development app first"; exit 2; }
+busy() { (exec 3<>/dev/tcp/127.0.0.1/8080) 2>/dev/null; }
+dev=no; if busy; then python3 bin/mcp-call.py apply '(stop-app!)' >/dev/null 2>&1; sleep 1; dev=yes; fi
+busy && { echo "port 8080 is in use by another program"; exit 2; }
 copy="$(mktemp -d)/safeplate"; mkdir -p "$copy"; bad=0
 git ls-files -z --cached --others --exclude-standard -- app bin run RUN.md sources | xargs -0 cp --parents -t "$copy"
 ok() { if [ "$1" = 0 ]; then echo "  ok   $2"; else echo "  FAIL $2"; bad=1; fi; }
@@ -27,4 +29,5 @@ grep -rqF -- "$DEMO_PW" "$copy/run" "$copy/out.txt"; [ $? = 1 ]; ok $? "the demo
 [ -z "$(cd "$root" && git status --porcelain -- run)" ] || true
 node "$root/tests/more.js" record T-37 "run contract from a clean copy" $bad >/dev/null
 if [ $bad = 0 ]; then rm -rf "$(dirname "$copy")"; echo "T-37 PASS"; else echo "T-37 FAIL (copy kept: $copy)"; fi
+[ $dev = yes ] && (cd "$root" && bash bin/warm-app.sh up > /dev/null 2>&1 < /dev/null)
 exit $bad

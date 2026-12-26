@@ -11,3 +11,4 @@ time	step	fault	severity	commit-that-fixed-it
 2026-12-26T22:20:18Z	look row 21	a page opened from a row far down started half way down on a phone	medium	14-contact
 2026-12-26T22:33:49Z	look row 26	district filter of the dashboard was blank instead of All districts; menu of the auditor wrapped at 1440; empty lists on a phone showed a column label	minor	row 26
 2026-12-26T23:05:30Z	must-have check	role and name were not both in the top bar, no menu item was marked right after signing in or on a record page	minor	row 29
+2026-12-26T23:08:54Z	app rule 9	seven attributes used to filter or sort a list had no index	minor	row 29

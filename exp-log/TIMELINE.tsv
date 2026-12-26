@@ -31,3 +31,4 @@ start	end	step	note
 2026-12-26T22:33:51Z	2026-12-26T22:38:31Z	proof	T-37 run contract from a clean copy: PASS (12 checks)
 2026-12-26T22:38:31Z	2026-12-26T22:48:48Z	proof	T-33 races: 8 actions, 3 rounds, each carried out once (one check of the script itself read a cut-off message, corrected)
 2026-12-26T22:48:48Z	2026-12-26T23:02:00Z	proof	fault journeys T-26 to T-32, T-34 empty database, T-35 bad events, T-36 restart, T-39 scheduled runs: all pass
+2026-12-26T23:02:20Z	2026-12-26T23:09:51Z	review	row 29: module review prepared, 39 pages shot, hand-over documents, seven indexes; two independent reviewers at work
