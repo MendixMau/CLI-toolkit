@@ -1,0 +1,19 @@
+{"t":"2026-12-26T11:15:15.970Z","run":"2026-12-26T11:14:35.102Z","id":"T-401","status":"PASS","scenario":"plan an inspection","step":"yesterday refused"}
+{"t":"2026-12-26T11:16:34.071Z","run":"2026-12-26T11:14:35.102Z","id":"T-402","status":"PASS","scenario":"who can be assigned","step":"I-0005: ravi refused (rotation)"}
+{"t":"2026-12-26T11:18:52.128Z","run":"2026-12-26T11:14:35.102Z","id":"T-404","status":"PASS","scenario":"reschedule and cancel","step":"reschedule I-0005 to W+6"}
+{"t":"2026-12-26T11:20:15.200Z","run":"2026-12-26T11:14:35.102Z","id":"T-405","status":"PASS","scenario":"start and save answers","step":"start I-0006 on a 768 px tablet"}
+{"t":"2026-12-26T11:21:38.087Z","run":"2026-12-26T11:14:35.102Z","id":"T-406","status":"PASS","scenario":"submit refusals","step":"one unanswered: refused"}
+{"t":"2026-12-26T11:22:46.476Z","run":"2026-12-26T11:14:35.102Z","id":"T-407","status":"PASS","scenario":"score examples","step":"all Compliant 100.0 A"}
+{"t":"2026-12-26T11:25:43.983Z","run":"2026-12-26T11:14:35.102Z","id":"T-408","status":"PASS","scenario":"score with a failed sample","step":"89.6 minus 10 is 79.6, rating C"}
+{"t":"2026-12-26T11:26:10.843Z","run":"2026-12-26T11:14:35.102Z","id":"T-409","status":"PASS","scenario":"return and resubmit","step":"return without reason refused"}
+{"t":"2026-12-26T11:27:00.906Z","run":"2026-12-26T11:14:35.102Z","id":"T-410","status":"PASS","scenario":"approve with one Major","step":"approve I-0007"}
+{"t":"2026-12-26T11:27:43.686Z","run":"2026-12-26T11:14:35.102Z","id":"T-411","status":"PASS","scenario":"approve with a Critical","step":"Critical: ravi carries out and submits I-0006"}
+{"t":"2026-12-26T11:29:25.451Z","run":"2026-12-26T11:14:35.102Z","id":"T-412","status":"PASS","scenario":"report, verify, close","step":"report without note refused"}
+{"t":"2026-12-26T11:31:01.451Z","run":"2026-12-26T11:14:35.102Z","id":"T-413","status":"PASS","scenario":"reject a report","step":"reject A-0004 without reason refused"}
+{"t":"2026-12-26T11:31:13.025Z","run":"2026-12-26T11:30:16.632Z","id":"T-814","status":"PASS","scenario":"a holiday","step":"A-0005 deadline unchanged after a holiday inside its period"}
+{"t":"2026-12-26T11:32:07.187Z","run":"2026-12-26T11:14:35.102Z","id":"T-414","status":"PASS","scenario":"ask for and decide on more time","step":"A-0005: W+16 refused"}
+{"t":"2026-12-26T11:33:15.845Z","run":"2026-12-26T11:14:35.102Z","id":"T-415","status":"PASS","scenario":"contact sees only the own","step":"petra: establishments and inspections"}
+{"t":"2026-12-26T11:34:48.670Z","run":"2026-12-26T11:14:35.102Z","id":"T-805","status":"PASS","scenario":"double press","step":"Submit"}
+{"t":"2026-12-26T11:36:23.545Z","run":"2026-12-26T11:14:35.102Z","id":"T-806","status":"PASS","scenario":"two tabs","step":"approve in tab 2"}
+{"t":"2026-12-26T11:37:24.682Z","run":"2026-12-26T11:14:35.102Z","id":"T-807","status":"PASS","scenario":"back button","step":"submit, Back, submit again"}
+{"t":"2026-12-26T11:38:18.889Z","run":"2026-12-26T11:14:35.102Z","id":"T-811","status":"PASS","scenario":"cancel vs submit I-0006","step":"run 1"}

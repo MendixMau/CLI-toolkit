@@ -15,8 +15,10 @@
 // (journey 7 of 7, testflow 1 of 1, restart 1 of 2); ...`, names each proof NOT RUN, and exits 1 while there is one
 // (field: a build's "full" run skipped its restart, row-lock and health proofs, which lived in other files, and read
 // green). It appends {t, run, module_run, planned, ran, not_run} to tests/results.jsonl; bin/lib/obligation-check.sh
-// (journeys) reads it when the plan has a Kind column. Once per module close; after a red, run the red and the NOT RUN
-// ids alone (`node bin/journeys-run.js T-07 T-12`; a planned Run command runs by its id too): the obligation adds them up.
+// (journeys) reads it when the plan has a Kind column. A journey that threw before it recorded any PASS or FAIL step (no
+// seed snapshot, no sign-in) tested nothing: NOT RUN, with the crash as its reason; a crash behind a recorded step is a red.
+// Once per module close; after a red, run the red and the NOT RUN ids alone (`node bin/journeys-run.js T-07 T-12`; a planned
+// Run command runs by its id too): the obligation adds them up.
 //
 // --smoke reads one line of the plan, `Smoke set: T-01, T-12, T-31`: the few journeys (about 3 minutes) that show the app still
 // starts, signs in and does its main thing. The full run stays at module close and release.
@@ -316,6 +318,9 @@ function cascadeFrom(lines, id) {
   const r = lines.find(x => x.id === id && (x.status === 'FAIL' || x.status === 'SKIPPED')); return r ? (r.status === 'FAIL' ? id + '/' + r.step : r.cascade) : '';
 }
 
+const crashes = {};   // id -> the first line of what its journey threw (runOne)
+const isCrash = x => x.scenario === 'harness' && x.step === 'crash';   // the line runOne writes; obligation-check.sh knows it by the same two fields
+
 // Runs planned rows, journeys first. module: the name its module_run line and headline carry; '' = a re-run of some ids.
 async function runProofs(o, rows, module) {
   const T = loadJourneys(o, true); if (!T) return 2;
@@ -348,16 +353,19 @@ async function runProofs(o, rows, module) {
     else why[r.id] = (x.error ? String(x.error.message) : 'exit ' + x.status) + (last ? ': ' + last : '');
     L.record({ note: 'proof-time', id: r.id, kind: r.kind, ms: Date.now() - t });
   }
-  // What ran is what left a step line in this process's run: a journey that recorded no step proved nothing.
-  const file = path.join(ROOT, 'tests/results.jsonl'), seen = {}, skip = {};
-  for (const x of runLines(L, since)) if (x.status === 'SKIPPED') skip[x.id] = x.cascade; else if (/^(PASS|FAIL)$/.test(x.status)) seen[x.id] = seen[x.id] === 'FAIL' ? 'FAIL' : x.status;
-  logRun(couldNot ? {} : seen);   // the journeys never started: this was no full run, so the guard must allow it again
-  const ran = rows.filter(r => seen[r.id]), notRun = rows.filter(r => !seen[r.id]), red = ran.filter(r => seen[r.id] === 'FAIL');
+  // What ran is what left a step line in this process's run: a journey that recorded no step proved nothing,
+  // and one whose only line is the runner's own crash line neither (field: 19 of 19 crashed on missing seed data, "19 of 19 ran").
+  const file = path.join(ROOT, 'tests/results.jsonl'), seen = {}, skip = {}, tested = {};
+  for (const x of runLines(L, since)) if (x.status === 'SKIPPED') skip[x.id] = x.cascade; else if (/^(PASS|FAIL)$/.test(x.status)) { seen[x.id] = seen[x.id] === 'FAIL' ? 'FAIL' : x.status; if (!isCrash(x)) tested[x.id] = 1; }
+  // The journeys never started: this was no full run, so the guard must allow it again. A crash stays a FAIL for the guard: as
+  // "no result" an older PASS on the same code would refuse the very re-run that the crashed id now owes.
+  logRun(couldNot ? {} : seen);
+  const ran = rows.filter(r => tested[r.id]), notRun = rows.filter(r => !tested[r.id]), red = ran.filter(r => seen[r.id] === 'FAIL');
   const kinds = [...new Set(rows.map(r => r.kind))].map(k => `${k} ${ran.filter(r => r.kind === k).length} of ${rows.filter(r => r.kind === k).length}`);
   console.log(`${module ? 'module-close ' + module : 're-run'}: ${ran.length} of ${rows.length} planned proofs ran (${kinds.join(', ')}); ${ran.length - red.length} PASS, ${red.length} FAIL`);
-  for (const r of notRun) console.log(`  NOT RUN: ${r.id} (${r.kind}): ${why[r.id] || (r.id in skip ? 'SKIPPED (cascade of ' + skip[r.id] + ')' : 'it recorded no PASS or FAIL step')}`);
-  if (red.length) {   // the skipped ones go with the red they waited for
-    const again = [...red, ...notRun.filter(r => r.id in skip)].map(r => r.id);
+  for (const r of notRun) console.log(`  NOT RUN: ${r.id} (${r.kind}): ${why[r.id] || (r.id in crashes ? 'crashed before its first step: ' + crashes[r.id] : r.id in skip ? 'SKIPPED (cascade of ' + skip[r.id] + ')' : 'it recorded no PASS or FAIL step')}`);
+  if (red.length) {   // the skipped ones go with the red they waited for, the crashed ones are owed too
+    const again = [...red, ...notRun.filter(r => r.id in skip || r.id in crashes)].map(r => r.id);
     console.log(`  red: ${red.map(r => r.id).join(', ')}: fix, then run only ${smokeOf().length ? 'these with the smoke set: node bin/journeys-run.js --smoke' : 'these ids: node bin/journeys-run.js'} ${again.join(' ')} (a fix in shared code: --module again)`);
   }
   if (module && !couldNot) fs.appendFileSync(file, JSON.stringify({ t: new Date().toISOString(), run: L.RUN_ID, module_run: module, planned: rows.length, ran: ran.length, not_run: notRun.map(r => r.id) }) + '\n');
@@ -475,7 +483,7 @@ async function main(given) {
     const t = Date.now(); let timer;
     const guard = new Promise((_, rej) => { if (JT > 0) timer = setTimeout(() => rej(new Error(`timeout: journey ran over ${JT} ms (JOURNEY_TIMEOUT_MS)`)), JT); });
     let crashed = false;
-    await Promise.race([T[id](), guard]).catch(e => { crashed = true; L.record({ row: id, scenario: 'harness', step: 'crash', result: 'FAIL', defect: String(e && e.message || e).slice(0, 300) }); });
+    await Promise.race([T[id](), guard]).catch(e => { crashed = true; crashes[id] = String(e && e.message || e).split('\n')[0].slice(0, 200); L.record({ row: id, scenario: 'harness', step: 'crash', result: 'FAIL', defect: String(e && e.message || e).slice(0, 300) }); });
     clearTimeout(timer); const ms = Date.now() - t;
     if (!crashed && !aborted) times[id] = ms;   // a crashed or interrupted journey's time would skew the next plan (field: lane est 79 s, ran 345 s)
     L.record({ note: 'journey-time', id, ms, lane: (L.lane ? L.lane().name : ''), kept: !crashed && !aborted });
