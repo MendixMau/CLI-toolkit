@@ -43,12 +43,12 @@ State is kept by the build. `bin/x` in a Step is the project's copy, `gate-check
 
 | # | Kind | Step | Produces / Proves | Depends on | Skills | State |
 |---|---|---|---|---|---|---|
-| 01 | BRIEF | Check architecture/modules/Core/module-brief.md exists and covers rows 02 to 08; create or extend it | module brief | none | module-brief | not built |
+| 01 | BRIEF | Check architecture/modules/Core/module-brief.md exists and covers rows 02 to 08; create or extend it | module brief | none | module-brief | built |
 | 02 | BUILD | scripts/1-core/00-scaffold.scm | AppShell layout and theme, six user roles, module roles of all seven modules, production security, sign-in page, empty navigation | 01 | mendixcli-idioms, mendixcli-app-rules, security-is-not-a-later-script, ui-kit | built |
 | 03 | BUILD | scripts/1-core/10-core-domain.scm, 11-core-shared.scm | Core entities with grants; lock, numbering, audit line and working-day flows | 02 | mendixcli-idioms, mendixcli-app-rules, security-is-not-a-later-script | built |
 | 04 | BUILD | UC-22: scripts/1-core/20-settings.scm | Core.Administration, Holiday_New, Settings_Edit and their save flows, grants | 03 | mendixcli-idioms, mendixcli-app-rules, security-is-not-a-later-script, ui-preflight-pages, design-spacing | built |
 | 05 | BUILD | UC-24: scripts/1-core/21-audit.scm | Core.AuditTrail with filters, grants | 03 | mendixcli-idioms, mendixcli-app-rules, security-is-not-a-later-script, ui-preflight-pages, design-spacing | built |
-| 06 | PROVE | Skeleton: one journey, its broken control, one look, docs/skeleton-proof.md | 7 of 7 skeleton steps proven | 05 | walking-skeleton, testing-shape | not built |
+| 06 | PROVE | Skeleton: one journey, its broken control, one look, docs/skeleton-proof.md | 7 of 7 skeleton steps proven | 05 | walking-skeleton, testing-shape | built: walking skeleton |
 
 03 · scripts/1-core/10-core-domain.scm, 11-core-shared.scm
 claims:
@@ -109,15 +109,15 @@ claims:
 
 | # | Kind | Step | Produces / Proves | Depends on | Skills | State |
 |---|---|---|---|---|---|---|
-| 07 | BRIEF | Check the module briefs of Establishments, Checklists, Inspections, Laboratory, Penalties and Oversight exist and cover their domain rows; create them | six module briefs | 06 | module-brief | not built |
-| 08 | BUILD | scripts/2-domain/10-establishments-domain.scm | Establishment, ContactLink, Conflict with read grants and indexes | 07 | mendixcli-idioms, mendixcli-app-rules, security-is-not-a-later-script | not built |
-| 09 | BUILD | scripts/2-domain/11-checklists-domain.scm | ChecklistVersion, Question with read grants | 07 | mendixcli-idioms, mendixcli-app-rules, security-is-not-a-later-script | not built |
-| 10 | BUILD | scripts/2-domain/12-inspections-domain.scm | Inspection, Answer, CorrectiveAction, ExtensionRequest with read grants and indexes | 08, 09 | mendixcli-idioms, mendixcli-app-rules, security-is-not-a-later-script | not built |
-| 11 | BUILD | scripts/2-domain/13-laboratory-domain.scm | Sample, LabLogLine, LabEvent, LabState with read grants | 10 | mendixcli-idioms, mendixcli-app-rules, security-is-not-a-later-script | not built |
-| 12 | BUILD | scripts/2-domain/14-penalties-domain.scm | Penalty with read grants | 10 | mendixcli-idioms, mendixcli-app-rules, security-is-not-a-later-script | not built |
+| 07 | BRIEF | Check the module briefs of Establishments, Checklists, Inspections, Laboratory, Penalties and Oversight exist and cover their domain rows; create them | six module briefs | 06 | module-brief | built |
+| 08 | BUILD | scripts/2-domain/10-establishments-domain.scm | Establishment, ContactLink, Conflict with read grants and indexes | 07 | mendixcli-idioms, mendixcli-app-rules, security-is-not-a-later-script | built |
+| 09 | BUILD | scripts/2-domain/11-checklists-domain.scm | ChecklistVersion, Question with read grants | 07 | mendixcli-idioms, mendixcli-app-rules, security-is-not-a-later-script | built |
+| 10 | BUILD | scripts/2-domain/12-inspections-domain.scm | Inspection, Answer, CorrectiveAction, ExtensionRequest with read grants and indexes | 08, 09 | mendixcli-idioms, mendixcli-app-rules, security-is-not-a-later-script | built |
+| 11 | BUILD | scripts/2-domain/13-laboratory-domain.scm | Sample, LabLogLine, LabEvent, LabState with read grants | 10 | mendixcli-idioms, mendixcli-app-rules, security-is-not-a-later-script | built |
+| 12 | BUILD | scripts/2-domain/14-penalties-domain.scm | Penalty with read grants | 10 | mendixcli-idioms, mendixcli-app-rules, security-is-not-a-later-script | built |
 | 13 | BUILD | scripts/2-domain/15-oversight-domain.scm, 16-demo-data.scm | CsvExport; start-up flow that loads the demo data of SPEC section 10 once, behind Oversight.DemoMode | 11, 12 | mendixcli-idioms, mendixcli-app-rules, security-is-not-a-later-script | built |
-| 14 | PROVE | (entity-view) and (access-view) of every entity; the app starts on an empty database and counts the demo rows | every demo record of SPEC section 10 present, 17 users | 13 | testing-shape | not built |
-| 15 | HARNESS | bin/mendix-gate.sh build Core, then LOOK per module-review.md | no FAULT; 5 of 5 pages reviewed | 14 | module-review, journey-proof, must-haves | not built |
+| 14 | PROVE | (entity-view) and (access-view) of every entity; the app starts on an empty database and counts the demo rows | every demo record of SPEC section 10 present, 17 users | 13 | testing-shape | done: docs/progress/proofs/row-visibility.txt |
+| 15 | HARNESS | bin/mendix-gate.sh build Core, then LOOK per module-review.md | no FAULT; 5 of 5 pages reviewed | 14 | module-review, journey-proof, must-haves | done: 5 of 5 pages looked at |
 
 08 · scripts/2-domain/10-establishments-domain.scm
 claims:
@@ -172,11 +172,11 @@ claims:
 
 | # | Kind | Step | Produces / Proves | Depends on | Skills | State |
 |---|---|---|---|---|---|---|
-| 16 | BRIEF | Check architecture/modules/Establishments/module-brief.md covers rows 17 to 20; extend it | module brief | 15 | module-brief | not built |
+| 16 | BRIEF | Check architecture/modules/Establishments/module-brief.md covers rows 17 to 20; extend it | module brief | 15 | module-brief | built |
 | 17 | BUILD | UC-02: scripts/3-establishments/20-establishments.scm | Establishment_Overview, Establishment_Detail, Establishment_Edit, ACT_Establishment_Save, grants | 16 | mendixcli-idioms, mendixcli-app-rules, security-is-not-a-later-script, ui-preflight-pages, design-spacing | built |
-| 18 | BUILD | UC-03: scripts/3-establishments/21-contacts.scm | ContactLink_New, link and remove flows, grants | 17 | mendixcli-idioms, mendixcli-app-rules, security-is-not-a-later-script, ui-preflight-pages, design-spacing | not built |
-| 19 | BUILD | UC-06 + UC-07: scripts/3-establishments/22-conflicts.scm | Conflict_Overview, Conflict_New, Conflict_End, save and end flows, SUB_Conflict_Has, grants | 17 | mendixcli-idioms, mendixcli-app-rules, security-is-not-a-later-script, ui-preflight-pages, design-spacing | not built |
-| 20 | HARNESS | bin/mendix-gate.sh build Establishments, then LOOK per module-review.md | no FAULT; 7 of 7 pages reviewed | 17, 18, 19 | module-review, journey-proof, must-haves | not built |
+| 18 | BUILD | UC-03: scripts/3-establishments/21-contacts.scm | ContactLink_New, link and remove flows, grants | 17 | mendixcli-idioms, mendixcli-app-rules, security-is-not-a-later-script, ui-preflight-pages, design-spacing | built |
+| 19 | BUILD | UC-06 + UC-07: scripts/3-establishments/22-conflicts.scm | Conflict_Overview, Conflict_New, Conflict_End, save and end flows, SUB_Conflict_Has, grants | 17 | mendixcli-idioms, mendixcli-app-rules, security-is-not-a-later-script, ui-preflight-pages, design-spacing | built |
+| 20 | HARNESS | bin/mendix-gate.sh build Establishments, then LOOK per module-review.md | no FAULT; 7 of 7 pages reviewed | 17, 18, 19 | module-review, journey-proof, must-haves | done: 7 of 7 pages looked at |
 
 17 · UC-02
 claims:
@@ -238,9 +238,9 @@ claims:
 
 | # | Kind | Step | Produces / Proves | Depends on | Skills | State |
 |---|---|---|---|---|---|---|
-| 21 | BRIEF | Check architecture/modules/Checklists/module-brief.md covers row 22; extend it | module brief | 15 | module-brief | not built |
-| 22 | BUILD | UC-21: scripts/4-checklists/20-versions.scm | Checklist_Overview, Checklist_Detail, Question_Edit, start, save, remove and activate flows, grants | 21 | mendixcli-idioms, mendixcli-app-rules, security-is-not-a-later-script, ui-preflight-pages, design-spacing | not built |
-| 23 | HARNESS | bin/mendix-gate.sh build Checklists, then LOOK per module-review.md | no FAULT; 3 of 3 pages reviewed | 22 | module-review, journey-proof, must-haves | not built |
+| 21 | BRIEF | Check architecture/modules/Checklists/module-brief.md covers row 22; extend it | module brief | 15 | module-brief | built |
+| 22 | BUILD | UC-21: scripts/4-checklists/20-versions.scm | Checklist_Overview, Checklist_Detail, Question_Edit, start, save, remove and activate flows, grants | 21 | mendixcli-idioms, mendixcli-app-rules, security-is-not-a-later-script, ui-preflight-pages, design-spacing | built |
+| 23 | HARNESS | bin/mendix-gate.sh build Checklists, then LOOK per module-review.md | no FAULT; 3 of 3 pages reviewed | 22 | module-review, journey-proof, must-haves | done: 3 of 3 pages looked at |
 
 22 · UC-21
 claims:
@@ -269,17 +269,17 @@ claims:
 
 | # | Kind | Step | Produces / Proves | Depends on | Skills | State |
 |---|---|---|---|---|---|---|
-| 24 | BRIEF | Check architecture/modules/Inspections/module-brief.md covers rows 25 to 34; extend it | module brief | 20 | module-brief | not built |
+| 24 | BRIEF | Check architecture/modules/Inspections/module-brief.md covers rows 25 to 34; extend it | module brief | 20 | module-brief | built |
 | 25 | BUILD | UC-04: scripts/5-inspections/20-plan.scm | Inspection_Overview, Inspection_Plan, ACT_Inspection_Plan, inspector and date checks, grants | 24 | mendixcli-idioms, mendixcli-app-rules, security-is-not-a-later-script, ui-preflight-pages, design-spacing | built |
-| 26 | BUILD | UC-05: scripts/5-inspections/21-replan.scm | Inspection_Assign, Inspection_Reschedule, Inspection_Reason, their flows, grants | 25 | mendixcli-idioms, mendixcli-app-rules, security-is-not-a-later-script, ui-preflight-pages, design-spacing | not built |
-| 27 | BUILD | UC-08: scripts/5-inspections/22-answer.scm | Inspection_Detail with the checklist, start and answer flows, rights object, grants | 26 | mendixcli-idioms, mendixcli-app-rules, security-is-not-a-later-script, ui-preflight-pages, design-spacing | not built |
-| 28 | BUILD | UC-11: scripts/5-inspections/23-submit.scm | ACT_Inspection_Submit, SUB_Inspection_Score, grants | 27 | mendixcli-idioms, mendixcli-app-rules, security-is-not-a-later-script | not built |
-| 29 | BUILD | UC-12: scripts/5-inspections/24-approve.scm | approve and return flows, corrective actions, next due date, SUB_Inspection_CloseIfDone, grants | 28 | mendixcli-idioms, mendixcli-app-rules, security-is-not-a-later-script | not built |
-| 30 | BUILD | UC-13: scripts/5-inspections/30-contact.scm | MyEstablishments, MyInspection, Action_Overview, grants | 29 | mendixcli-idioms, mendixcli-app-rules, security-is-not-a-later-script, ui-preflight-pages, design-spacing | not built |
-| 31 | BUILD | UC-14 + UC-15: scripts/5-inspections/31-report-verify.scm | Action_Detail, Action_Report, Action_Reason, report, verify and reject flows, SUB_Action_Rights, grants | 30 | mendixcli-idioms, mendixcli-app-rules, security-is-not-a-later-script, ui-preflight-pages, design-spacing | not built |
-| 32 | BUILD | UC-16 + UC-17: scripts/5-inspections/32-extension.scm | Extension_New, request, grant and refuse flows, grants | 31 | mendixcli-idioms, mendixcli-app-rules, security-is-not-a-later-script, ui-preflight-pages, design-spacing | not built |
-| 33 | PROVE | Data proof: the score examples of SPEC 6.4 through the app (100.0 A, 79.6 C, 75.9 C, 92.6 A) | four of four examples equal | 32 | testing-shape | not built |
-| 34 | HARNESS | bin/mendix-gate.sh build Inspections, then LOOK per module-review.md | no FAULT; 13 of 13 pages reviewed | 33 | module-review, journey-proof, must-haves | not built |
+| 26 | BUILD | UC-05: scripts/5-inspections/21-replan.scm | Inspection_Assign, Inspection_Reschedule, Inspection_Reason, their flows, grants | 25 | mendixcli-idioms, mendixcli-app-rules, security-is-not-a-later-script, ui-preflight-pages, design-spacing | built |
+| 27 | BUILD | UC-08: scripts/5-inspections/22-answer.scm | Inspection_Detail with the checklist, start and answer flows, rights object, grants | 26 | mendixcli-idioms, mendixcli-app-rules, security-is-not-a-later-script, ui-preflight-pages, design-spacing | built |
+| 28 | BUILD | UC-11: scripts/5-inspections/23-submit.scm | ACT_Inspection_Submit, SUB_Inspection_Score, grants | 27 | mendixcli-idioms, mendixcli-app-rules, security-is-not-a-later-script | built |
+| 29 | BUILD | UC-12: scripts/5-inspections/24-approve.scm | approve and return flows, corrective actions, next due date, SUB_Inspection_CloseIfDone, grants | 28 | mendixcli-idioms, mendixcli-app-rules, security-is-not-a-later-script | built |
+| 30 | BUILD | UC-13: scripts/5-inspections/30-contact.scm | MyEstablishments, MyInspection, Action_Overview, grants | 29 | mendixcli-idioms, mendixcli-app-rules, security-is-not-a-later-script, ui-preflight-pages, design-spacing | built |
+| 31 | BUILD | UC-14 + UC-15: scripts/5-inspections/31-report-verify.scm | Action_Detail, Action_Report, Action_Reason, report, verify and reject flows, SUB_Action_Rights, grants | 30 | mendixcli-idioms, mendixcli-app-rules, security-is-not-a-later-script, ui-preflight-pages, design-spacing | built |
+| 32 | BUILD | UC-16 + UC-17: scripts/5-inspections/32-extension.scm | Extension_New, request, grant and refuse flows, grants | 31 | mendixcli-idioms, mendixcli-app-rules, security-is-not-a-later-script, ui-preflight-pages, design-spacing | built |
+| 33 | PROVE | Data proof: the score examples of SPEC 6.4 through the app (100.0 A, 79.6 C, 75.9 C, 92.6 A) | four of four examples equal | 32 | testing-shape | done: T-404, T-405 and T-406 (100.0 A, 79.6 C, 75.9 C, 92.6 A) |
+| 34 | HARNESS | bin/mendix-gate.sh build Inspections, then LOOK per module-review.md | no FAULT; 13 of 13 pages reviewed | 33 | module-review, journey-proof, must-haves | done: 13 of 13 pages looked at |
 
 25 · UC-04
 claims:
@@ -425,10 +425,10 @@ claims:
 
 | # | Kind | Step | Produces / Proves | Depends on | Skills | State |
 |---|---|---|---|---|---|---|
-| 35 | BRIEF | Check architecture/modules/Laboratory/module-brief.md covers rows 36 to 38; extend it | module brief | 29 | module-brief | not built |
-| 36 | BUILD | UC-09: scripts/6-laboratory/20-samples.scm, 21-lab-client.scm | Sample_Edit, Sample_Detail, Sample_Cancel, save, hand-in and cancel flows, the LabLink client, grants | 35 | mendixcli-idioms, mendixcli-app-rules, security-is-not-a-later-script, ui-preflight-pages, design-spacing, mendixcli-gotchas | not built |
-| 37 | BUILD | UC-10: scripts/6-laboratory/22-synchronise.scm | LabLog_Overview, synchronise and result flows, scheduled event, grants | 36 | mendixcli-idioms, mendixcli-app-rules, security-is-not-a-later-script, ui-preflight-pages, design-spacing | not built |
-| 38 | HARNESS | bin/mendix-gate.sh build Laboratory, then LOOK per module-review.md; journeys run against sources/mock | no FAULT; 4 of 4 pages reviewed | 37 | module-review, journey-proof, must-haves | not built |
+| 35 | BRIEF | Check architecture/modules/Laboratory/module-brief.md covers rows 36 to 38; extend it | module brief | 29 | module-brief | built |
+| 36 | BUILD | UC-09: scripts/6-laboratory/20-samples.scm, 21-lab-client.scm | Sample_Edit, Sample_Detail, Sample_Cancel, save, hand-in and cancel flows, the LabLink client, grants | 35 | mendixcli-idioms, mendixcli-app-rules, security-is-not-a-later-script, ui-preflight-pages, design-spacing, mendixcli-gotchas | built |
+| 37 | BUILD | UC-10: scripts/6-laboratory/22-synchronise.scm | LabLog_Overview, synchronise and result flows, scheduled event, grants | 36 | mendixcli-idioms, mendixcli-app-rules, security-is-not-a-later-script, ui-preflight-pages, design-spacing | built |
+| 38 | HARNESS | bin/mendix-gate.sh build Laboratory, then LOOK per module-review.md; journeys run against sources/mock | no FAULT; 4 of 4 pages reviewed | 37 | module-review, journey-proof, must-haves | done: 4 of 4 pages looked at |
 
 36 · UC-09
 claims:
@@ -480,11 +480,11 @@ claims:
 
 | # | Kind | Step | Produces / Proves | Depends on | Skills | State |
 |---|---|---|---|---|---|---|
-| 39 | BRIEF | Check architecture/modules/Penalties/module-brief.md covers rows 40 to 43; extend it | module brief | 29 | module-brief | not built |
-| 40 | BUILD | UC-18: scripts/7-penalties/20-penalty.scm | Penalty_Overview, Penalty_Detail, Penalty_Edit, create, save, propose, withdraw and cancel flows, calculation, grants | 39 | mendixcli-idioms, mendixcli-app-rules, security-is-not-a-later-script, ui-preflight-pages, design-spacing | not built |
-| 41 | BUILD | UC-19: scripts/7-penalties/21-approve.scm | Penalty_Reason, first and second approval, return, grants | 40 | mendixcli-idioms, mendixcli-app-rules, security-is-not-a-later-script, ui-preflight-pages, design-spacing | not built |
-| 42 | BUILD | UC-20: scripts/7-penalties/22-settle.scm | Penalty_Settle, ACT_Penalty_Settle, grants | 41 | mendixcli-idioms, mendixcli-app-rules, security-is-not-a-later-script, ui-preflight-pages, design-spacing | not built |
-| 43 | HARNESS | bin/mendix-gate.sh build Penalties, then LOOK per module-review.md | no FAULT; 5 of 5 pages reviewed | 42 | module-review, journey-proof, must-haves | not built |
+| 39 | BRIEF | Check architecture/modules/Penalties/module-brief.md covers rows 40 to 43; extend it | module brief | 29 | module-brief | built |
+| 40 | BUILD | UC-18: scripts/7-penalties/20-penalty.scm | Penalty_Overview, Penalty_Detail, Penalty_Edit, create, save, propose, withdraw and cancel flows, calculation, grants | 39 | mendixcli-idioms, mendixcli-app-rules, security-is-not-a-later-script, ui-preflight-pages, design-spacing | built |
+| 41 | BUILD | UC-19: scripts/7-penalties/21-approve.scm | Penalty_Reason, first and second approval, return, grants | 40 | mendixcli-idioms, mendixcli-app-rules, security-is-not-a-later-script, ui-preflight-pages, design-spacing | built |
+| 42 | BUILD | UC-20: scripts/7-penalties/22-settle.scm | Penalty_Settle, ACT_Penalty_Settle, grants | 41 | mendixcli-idioms, mendixcli-app-rules, security-is-not-a-later-script, ui-preflight-pages, design-spacing | built |
+| 43 | HARNESS | bin/mendix-gate.sh build Penalties, then LOOK per module-review.md | no FAULT; 5 of 5 pages reviewed | 42 | module-review, journey-proof, must-haves | done: 5 of 5 pages looked at |
 
 40 · UC-18
 claims:
@@ -542,12 +542,12 @@ claims:
 
 | # | Kind | Step | Produces / Proves | Depends on | Skills | State |
 |---|---|---|---|---|---|---|
-| 44 | BRIEF | Check architecture/modules/Oversight/module-brief.md covers rows 45 to 49; extend it | module brief | 38, 43 | module-brief | not built |
-| 45 | BUILD | UC-23: scripts/8-oversight/20-daily.scm | DailyRun, SUB_DailyRun, ACT_DailyRun, scheduled event at 02:00 UTC, grants | 44 | mendixcli-idioms, mendixcli-app-rules, security-is-not-a-later-script, ui-preflight-pages, design-spacing | not built |
-| 46 | BUILD | UC-01: scripts/8-oversight/21-dashboard.scm, 23-homes.scm | Dashboard, DS_Dashboard, the parts of Core.Home per role, final navigation, grants | 44 | mendixcli-idioms, mendixcli-app-rules, security-is-not-a-later-script, ui-preflight-pages, design-spacing | not built |
-| 47 | BUILD | UC-25: scripts/8-oversight/22-export.scm | Export, ACT_Export, CSV writer, grants | 44 | mendixcli-idioms, mendixcli-app-rules, security-is-not-a-later-script, ui-preflight-pages, design-spacing | not built |
-| 48 | RUN | Start on an empty database; as each of the six roles open the home page and every menu item | every list shown has its demo rows or its empty text | 45, 46, 47 | journey-proof | not built |
-| 49 | HARNESS | bin/mendix-gate.sh build Oversight, then LOOK per module-review.md | no FAULT; 3 of 3 pages reviewed | 48 | module-review, journey-proof, must-haves | not built |
+| 44 | BRIEF | Check architecture/modules/Oversight/module-brief.md covers rows 45 to 49; extend it | module brief | 38, 43 | module-brief | built |
+| 45 | BUILD | UC-23: scripts/8-oversight/20-daily.scm | DailyRun, SUB_DailyRun, ACT_DailyRun, scheduled event at 02:00 UTC, grants | 44 | mendixcli-idioms, mendixcli-app-rules, security-is-not-a-later-script, ui-preflight-pages, design-spacing | built |
+| 46 | BUILD | UC-01: scripts/8-oversight/21-dashboard.scm, 23-homes.scm | Dashboard, DS_Dashboard, the parts of Core.Home per role, final navigation, grants | 44 | mendixcli-idioms, mendixcli-app-rules, security-is-not-a-later-script, ui-preflight-pages, design-spacing | built |
+| 47 | BUILD | UC-25: scripts/8-oversight/22-export.scm | Export, ACT_Export, CSV writer, grants | 44 | mendixcli-idioms, mendixcli-app-rules, security-is-not-a-later-script, ui-preflight-pages, design-spacing | built |
+| 48 | RUN | Start on an empty database; as each of the six roles open the home page and every menu item | every list shown has its demo rows or its empty text | 45, 46, 47 | journey-proof | built |
+| 49 | HARNESS | bin/mendix-gate.sh build Oversight, then LOOK per module-review.md | no FAULT; 3 of 3 pages reviewed | 48 | module-review, journey-proof, must-haves | done: 3 of 3 pages looked at |
 
 45 · UC-23
 claims:
@@ -598,8 +598,8 @@ claims:
 
 | # | Kind | Step | Produces / Proves | Depends on | Skills | State |
 |---|---|---|---|---|---|---|
-| 50 | BRIEF | Check every module brief still matches the built module; note differences | briefs current | 20, 23, 34, 38, 43, 49 | module-brief | not built |
-| 51 | BUILD | run/start.sh, run/stop.sh, RUN.md | the run contract of sources/README.md: start with demo data, keep data, stop | 50 | mendixcli-gotchas | not built |
+| 50 | BRIEF | Check every module brief still matches the built module; note differences | briefs current | 20, 23, 34, 38, 43, 49 | module-brief | done |
+| 51 | BUILD | run/start.sh, run/stop.sh, RUN.md | the run contract of sources/README.md: start with demo data, keep data, stop | 50 | mendixcli-gotchas | built |
 | 52 | RUN | Copy app/, bin/, run/, RUN.md and sources/ to an empty folder and start, restart with kept data and stop from there | READY, 17 users sign in, data kept after the restart | 51 | journey-proof | not built |
 | 53 | HARNESS | node bin/journeys-run.js --module all, with the unhappy paths and races of TEST-PLAN.md | every planned test green on the release package | 52 | unhappy-path-testing, testing-shape | not built |
 | 54 | HARNESS | build-judge.md, The pre-judge gate | its line in STAGE6-CLOSE.md, N of N each | 53 | build-judge | not built |

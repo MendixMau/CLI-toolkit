@@ -1,6 +1,6 @@
 # Module Brief — Establishments
 
-- **Dependency order:** 2 (depends on: Core) · **Build status:** not started
+- **Dependency order:** 2 (depends on: Core) · **Build status:** built, checked against the model 2026-12-26
 - **Pointers:** BRD F002 · plan rows 08, 16–20 · access: plan "Role to access" table · screens: design/interaction-model.md (Establishment_Overview, _Detail, _Edit, ContactLink_New, Conflict_Overview, _New, _End) · tests: TEST-PLAN.md T-201..T-207
 - **Write route:** none — every element goes through `apply`
 

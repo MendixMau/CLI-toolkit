@@ -1,6 +1,6 @@
 # Module Brief — Laboratory
 
-- **Dependency order:** 5 (depends on: Inspections) · **Build status:** not started
+- **Dependency order:** 5 (depends on: Inspections) · **Build status:** built, checked against the model 2026-12-26
 - **Pointers:** BRD F006 · plan rows 11, 35–38 · access: plan "Role to access" table · screens: design/interaction-model.md (Sample_Detail, Sample_Edit, Sample_Cancel, LabLog_Overview) · tests: TEST-PLAN.md T-501, T-503..T-507
 - **Write route:** none — every element goes through `apply`
 - **Note:** the plan access table grants ACT_Lab_Synchronise to Administrator only; BR-32 and UC-10 also name Inspector and Team lead. Build to BR-32: grant all three and put the button where they can reach it (they have no laboratory log page).

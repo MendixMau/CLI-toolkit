@@ -1,6 +1,6 @@
 # Module Brief — Inspections
 
-- **Dependency order:** 4 (depends on: Core, Establishments, Checklists (sample and penalty checks arrive with Laboratory and Penalties)) · **Build status:** not started
+- **Dependency order:** 4 (depends on: Core, Establishments, Checklists (sample and penalty checks arrive with Laboratory and Penalties)) · **Build status:** built, checked against the model 2026-12-26
 - **Pointers:** BRD F004, F005, F007 · plan rows 10, 24–34 · access: plan "Role to access" table · screens: design/interaction-model.md (Inspection_*, MyEstablishments, MyInspection, Action_*, Extension_New) · tests: TEST-PLAN.md T-401, T-402, T-404..T-415, T-805..T-807, T-811
 - **Write route:** none — every element goes through `apply`
 

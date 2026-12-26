@@ -1,6 +1,6 @@
 # Module Brief — Oversight
 
-- **Dependency order:** 7 (depends on: Core, Establishments, Checklists, Inspections, Laboratory, Penalties) · **Build status:** not started
+- **Dependency order:** 7 (depends on: Core, Establishments, Checklists, Inspections, Laboratory, Penalties) · **Build status:** built, checked against the model 2026-12-26
 - **Pointers:** BRD F009 · plan rows 13, 44–49 · access: plan "Role to access" table · screens: design/interaction-model.md (Dashboard, Export, DailyRun, role homes) · tests: TEST-PLAN.md T-701, T-702, T-704, T-801
 - **Write route:** none — every element goes through `apply`
 

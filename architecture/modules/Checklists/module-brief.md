@@ -1,6 +1,6 @@
 # Module Brief — Checklists
 
-- **Dependency order:** 3 (depends on: Core) · **Build status:** not started
+- **Dependency order:** 3 (depends on: Core) · **Build status:** built, checked against the model 2026-12-26
 - **Pointers:** BRD F003 · plan rows 09, 21–23 · access: plan "Role to access" table · screens: design/interaction-model.md (Checklist_Overview, Checklist_Detail, Question_Edit) · tests: TEST-PLAN.md T-301..T-304, T-809
 - **Write route:** none — every element goes through `apply`
 - **Demo:** v1 Retired (Q1–Q6, 75 points), v2 Active (Q1–Q8, 83), v3 Draft (Q1–Q9, 93, last changed by admin.wanda). Started inspections keep their version.

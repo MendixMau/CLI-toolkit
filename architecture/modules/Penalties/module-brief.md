@@ -1,6 +1,6 @@
 # Module Brief — Penalties
 
-- **Dependency order:** 6 (depends on: Inspections, Establishments) · **Build status:** not started
+- **Dependency order:** 6 (depends on: Inspections, Establishments) · **Build status:** built, checked against the model 2026-12-26
 - **Pointers:** BRD F008 · plan rows 12, 39–43 · access: plan "Role to access" table · screens: design/interaction-model.md (Penalty_Overview, _Detail, _Edit, _Reason, _Settle) · tests: TEST-PLAN.md T-601..T-604, T-606, T-607, T-811
 - **Write route:** none — every element goes through `apply`
 - **Worked examples:** B 550, F 1.5, R 1.25, n 4 gives 1114; adjustment −10 gives 1002; demo I-0004 before daily processing gives 810.
