@@ -1,1 +1,11 @@
 time	step	fault	severity	commit-that-fixed-it
+2026-12-26T06:29:14Z	prototype look 1	overdue action drawn as Open with a passed deadline	serious	6ebb69e
+2026-12-26T06:29:14Z	prototype look 1	extension could be asked twice in the drawing	serious	6ebb69e
+2026-12-26T06:29:14Z	prototype look 1	buttons of all roles and states shown together	serious	6ebb69e
+2026-12-26T06:29:14Z	prototype look 1	prototype panel covered the page header	serious	6ebb69e
+2026-12-26T06:29:14Z	prototype look 1	submit offered on top with open questions	medium	6ebb69e
+2026-12-26T06:29:14Z	prototype look 1	grids cut on phones	medium	6ebb69e
+2026-12-26T06:29:14Z	prototype look 1	activate offered to the last editor	medium	6ebb69e
+2026-12-26T06:29:14Z	prototype look 1	penalty amount deep in the page with formula labels	medium	6ebb69e
+2026-12-26T06:29:14Z	prototype look 1	sample data states differ per screen	medium	6ebb69e
+2026-12-26T06:29:14Z	prototype look 2	long values on phone cards wrap under the label	medium	6ebb69e
