@@ -184,7 +184,7 @@
    (s13 create-variable NoAnswer String "''")
    (s14 create-variable NoRemark String "''")
    (s15 create-variable Counting Integer "0")
-   (s26 loop Answer (in Answers) (s23 decision "$Answer/Value = empty" (true s16) (false s18)) (s16 change-variable NoAnswer "$NoAnswer + (if $NoAnswer = '' then '' else ', ') + $Answer/QuestionCode" (goto s24)) (s18 decision "$Answer/Value != Inspections.AnswerValue.NotApplicable" (true s17) (false s19)) (s17 change-variable Counting "$Counting + 1" (goto s19)) (s19 merge) (s21 decision "$Answer/Value = Inspections.AnswerValue.NonCompliant and ($Answer/Remark = empty or trim($Answer/Remark) = '')" (true s20) (false s22)) (s20 change-variable NoRemark "$NoRemark + (if $NoRemark = '' then '' else ', ') + $Answer/QuestionCode" (goto s22)) (s22 merge (goto s24)) (s24 merge) (s25 continue))
+   (s26 loop Answer (in Answers) (s23 decision "$Answer/Value = empty" (true s16) (false s18)) (s16 change-variable NoAnswer "$NoAnswer + (if $NoAnswer = '' then '' else ', ') + $Answer/QuestionCode" (goto s24)) (s18 decision "$Answer/Value != Inspections.AnswerValue.NotApplicable" (true s17) (false s19)) (s17 change-variable Counting "$Counting + 1" (goto s19)) (s19 merge) (s21 decision "$Answer/Value = Inspections.AnswerValue.NonCompliant and ($Answer/Remark = empty or trim(replaceAll($Answer/Remark, '[\\u00a0\\u200b-\\u200f\\u2060\\ufeff]', ' ')) = '')" (true s20) (false s22)) (s20 change-variable NoRemark "$NoRemark + (if $NoRemark = '' then '' else ', ') + $Answer/QuestionCode" (goto s22)) (s22 merge (goto s24)) (s24 merge) (s25 continue))
    (s27 decision "$NoAnswer = ''" (true s29) (false s28))
    (s28 end "'These questions have no answer yet: ' + $NoAnswer + '.'")
    (s29 merge)

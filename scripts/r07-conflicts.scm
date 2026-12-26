@@ -75,7 +75,7 @@
    (s2 decision "$Establishment != empty" (true s4) (false s3))
    (s3 end "'Choose an establishment.'")
    (s4 merge)
-   (s5 decision "$Form/Reason != empty and trim($Form/Reason) != ''" (true s7) (false s6))
+   (s5 decision "$Form/Reason != empty and trim(replaceAll($Form/Reason, '[\\u00a0\\u200b-\\u200f\\u2060\\ufeff]', ' ')) != ''" (true s7) (false s6))
    (s6 end "'Give a reason.'")
    (s7 merge)
    (s8 decision "length(trim($Form/Reason)) <= 2000" (true s10) (false s9))
@@ -188,7 +188,7 @@
 (create-microflow! (fold-to 'Inspections "Common/Reasons") '(microflow Inspections.SUB_Reason_Confirm
    (parameter Form Inspections.ReasonForm)
    (returns String)
-   (s1 decision "$Form/Reason != empty and trim($Form/Reason) != ''" (true s3) (false s2))
+   (s1 decision "$Form/Reason != empty and trim(replaceAll($Form/Reason, '[ ​-‏⁠﻿]', ' ')) != ''" (true s3) (false s2))
    (s2 end "'Fill in the text field: it is mandatory.'")
    (s3 merge)
    (s4 decision "length(trim($Form/Reason)) <= 2000" (true s6) (false s5))

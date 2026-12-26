@@ -18,3 +18,5 @@ start	end	step	note
 2026-12-25T23:16:00Z	2026-12-25T23:43:29Z	module-close run, all	22 of 22 planned proofs ran, 21 PASS, T-09 FAIL on the test side; T-22 proves the run contract from a clean copy
 2026-12-25T23:33:00Z	2026-12-25T23:43:29Z	smoke run and T-13 alone	16 PASS, T-13 FAIL (time limit of a step), then T-13 3 PASS
 2026-12-25T23:40:00Z	2026-12-25T23:43:29Z	release build	mendix-gate build release: PASS, package starts in production mode
+2026-12-25T23:43:00Z	2026-12-26T00:22:25Z	independent testers A and B on the release package	B: 0 faults in dashboard, CSV, actions, penalties, daily processing, contact view, security; A: 1 P1, 2 P2, 5 P3 in inspections and laboratory
+2026-12-26T00:16:00Z	2026-12-26T00:22:25Z	fixes f15, f16	all of A's P1 and P2 and four P3; T-09 has a new step for the P1

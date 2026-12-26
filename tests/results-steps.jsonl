@@ -482,3 +482,11 @@
 {"t":"2026-12-26T00:21:44.907Z","row":"T-09","scenario":"SafePlate","step":"a remark typed just before Submit is kept","result":"PASS","evidence":"","defect":""}
 {"t":"2026-12-26T00:21:44.908Z","note":"journey-time","id":"T-09","ms":240470,"lane":"L1","kept":true}
 {"t":"2026-12-26T00:21:45.031Z","note":"journeys-run done","wall_ms":240655,"pass":5,"fail":0,"skipped":0,"peak_sessions":1,"budget":5}
+{"t":"2026-12-26T00:24:51.773Z","note":"journeys-run","lanes":["T-01"],"tail":[],"budget":5,"mode":"tabs"}
+{"t":"2026-12-26T00:25:01.185Z","row":"T-01","scenario":"SafePlate","step":"spaces are refused, typed text stays","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:25:19.157Z","row":"T-01","scenario":"SafePlate","step":"add: code, due date, not rated","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:25:36.726Z","row":"T-01","scenario":"SafePlate","step":"a stale save is refused","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:25:49.975Z","row":"T-01","scenario":"SafePlate","step":"another district does not see it; inspectors cannot change","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:25:55.602Z","row":"T-01","scenario":"SafePlate","step":"one line each in the audit trail","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:25:55.602Z","note":"journey-time","id":"T-01","ms":63661,"lane":"L1","kept":true}
+{"t":"2026-12-26T00:25:57.459Z","note":"journeys-run done","wall_ms":65601,"pass":5,"fail":0,"skipped":0,"peak_sessions":2,"budget":5}

@@ -291,3 +291,8 @@
 {"t":"2026-12-26T00:19:52.580Z","run":"2026-12-26T00:17:44.172Z","id":"T-09","status":"PASS","scenario":"SafePlate","step":"Q1: 75.9, C because it is Critical"}
 {"t":"2026-12-26T00:20:35.582Z","run":"2026-12-26T00:17:44.172Z","id":"T-09","status":"PASS","scenario":"SafePlate","step":"demo result 45.8 and D"}
 {"t":"2026-12-26T00:21:44.907Z","run":"2026-12-26T00:17:44.172Z","id":"T-09","status":"PASS","scenario":"SafePlate","step":"a remark typed just before Submit is kept"}
+{"t":"2026-12-26T00:25:01.185Z","run":"2026-12-26T00:24:51.670Z","id":"T-01","status":"PASS","scenario":"SafePlate","step":"spaces are refused, typed text stays"}
+{"t":"2026-12-26T00:25:19.157Z","run":"2026-12-26T00:24:51.670Z","id":"T-01","status":"PASS","scenario":"SafePlate","step":"add: code, due date, not rated"}
+{"t":"2026-12-26T00:25:36.726Z","run":"2026-12-26T00:24:51.670Z","id":"T-01","status":"PASS","scenario":"SafePlate","step":"a stale save is refused"}
+{"t":"2026-12-26T00:25:49.975Z","run":"2026-12-26T00:24:51.670Z","id":"T-01","status":"PASS","scenario":"SafePlate","step":"another district does not see it; inspectors cannot change"}
+{"t":"2026-12-26T00:25:55.602Z","run":"2026-12-26T00:24:51.670Z","id":"T-01","status":"PASS","scenario":"SafePlate","step":"one line each in the audit trail"}

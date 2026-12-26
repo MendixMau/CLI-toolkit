@@ -20,3 +20,8 @@ time	step	fault	severity	commit-that-fixed-it
 2026-12-25T23:43:29Z	module look	A settled penalty read as still to pay for the business contact	medium	5197374
 2026-12-25T23:43:29Z	look capture	A touch between two cells of a list card did nothing	medium	44f66e6
 2026-12-25T23:43:29Z	app rule 9	The call filter of the laboratory log had no index	minor	03be216
+2026-12-26T00:22:25Z	independent tester A	A remark changed just before Submit was lost with a technical error, and the inspection was submitted with the old one	serious	588c31f
+2026-12-26T00:22:25Z	independent tester A	A first remark typed just before Submit was refused as missing	medium	588c31f
+2026-12-26T00:22:25Z	independent tester A	Next step said submit while a sample was not handed in; a cancelled inspection promised a score	minor	588c31f
+2026-12-26T00:22:25Z	independent tester A	A page of another role showed the sign-in page without a word	minor	588c31f
+2026-12-26T00:22:25Z	independent tester A	A contact without establishments saw only None; one button stuck out of its card at 390	minor	588c31f

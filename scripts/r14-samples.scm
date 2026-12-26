@@ -97,7 +97,7 @@
 (create-microflow! (fold-to 'Inspections "Laboratory") '(microflow Inspections.SUB_Sample_Save
    (parameter Form Inspections.SampleForm)
    (returns String)
-   (s1 decision "$Form/ProductName != empty and trim($Form/ProductName) != ''" (true s3) (false s2))
+   (s1 decision "$Form/ProductName != empty and trim(replaceAll($Form/ProductName, '[\\u00a0\\u200b-\\u200f\\u2060\\ufeff]', ' ')) != ''" (true s3) (false s2))
    (s2 end "'Enter the product name.'")
    (s3 merge)
    (s4 decision "length(trim($Form/ProductName)) <= 100" (true s6) (false s5))

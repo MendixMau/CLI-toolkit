@@ -29,3 +29,8 @@ time	row	gate	result	seconds
 2026-12-25 23:40:18	release	package-start	PASS	22
 2026-12-26 00:17:09	f16-tester-fixes	check	PASS	5
 2026-12-26 00:22:06	layout	check	PASS	2
+2026-12-26 00:23:33	release	build	PASS	68
+2026-12-26 00:23:36	release	release-strip	PASS	0
+2026-12-26 00:23:57	release	package-start	PASS	21
+2026-12-26 00:24:06	f17-blank-text	check	PASS	3
+2026-12-26 00:24:15	f17-blank-text	check	PASS	3

@@ -72,7 +72,7 @@
 (create-microflow! (fold-to 'Core "Administration") '(microflow Core.SUB_Settings_Save
    (parameter Form Core.SettingsForm)
    (returns String)
-   (s1 decision "$Form/LabBaseUrl != empty and trim($Form/LabBaseUrl) != ''" (true s3) (false s2))
+   (s1 decision "$Form/LabBaseUrl != empty and trim(replaceAll($Form/LabBaseUrl, '[\\u00a0\\u200b-\\u200f\\u2060\\ufeff]', ' ')) != ''" (true s3) (false s2))
    (s2 end "'Enter the laboratory base URL.'")
    (s3 merge)
    (s4 decision "length(trim($Form/LabBaseUrl)) <= 200 and isMatch(trim($Form/LabBaseUrl), 'https?://[^\\s]+')" (true s6) (false s5))
@@ -117,7 +117,7 @@
    (s1 decision "$Form/HolidayDate != empty" (true s3) (false s2))
    (s2 end "'Enter the date.'")
    (s3 merge)
-   (s4 decision "$Form/Name != empty and trim($Form/Name) != ''" (true s6) (false s5))
+   (s4 decision "$Form/Name != empty and trim(replaceAll($Form/Name, '[\\u00a0\\u200b-\\u200f\\u2060\\ufeff]', ' ')) != ''" (true s6) (false s5))
    (s5 end "'Enter the name.'")
    (s6 merge)
    (s7 decision "length(trim($Form/Name)) <= 200" (true s9) (false s8))
