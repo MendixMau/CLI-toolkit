@@ -44,3 +44,6 @@ start	end	step	note
 2026-12-26T11:42:20Z	2026-12-26T11:44:33Z	note	the FAIL line of T-811 at 11:42Z is my stop of the module run, not the app
 2026-12-26T11:46:35Z	2026-12-26T11:47:03Z	gate 6	prints RELEASE CANDIDATE (auto-mode), but on an invalid module-run record for Inspections: not claimed as done
 2026-12-26T12:00:23Z	2026-12-26T12:02:09Z	fix	judge findings UI-1, AR-1, AR-2 (after the answer 'Fix and finish the run'); check gate PASS
+2026-12-26T12:06:24Z	2026-12-26T13:03:50Z	test run	all 7 module-close runs on 50c233a: 55 of 55 PASS (Inspections 19 of 19 in one run)
+2026-12-26T13:04:06Z	2026-12-26T13:05:46Z	gate release	build, strip, package start
+2026-12-26T13:06:00Z	2026-12-26T13:08:00Z	gate 6	RELEASE CANDIDATE (auto-mode) printed again, on valid module runs; 23 assumed decisions await a person
