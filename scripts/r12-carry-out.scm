@@ -246,7 +246,7 @@
    (s28 merge)
    (s31 decision "$St = Inspections.InspectionState.InProgress" (true s29) (false s32))
    (s29 retrieve Waiting (from Inspections.Sample) (where "[Inspections.Sample_Inspection = $Inspection and State = 'Taken']") (sort (Inspections.Sample.Number Ascending)) (first))
-   (s30 change-variable Step "if $Done = $Total and $Waiting != empty then 'Hand in sample ' + $Waiting/Number + ' or cancel it, then submit.' else if $Done < $Total then 'Answer ' + toString($Total - $Done) + ' more ' + (if $Total - $Done = 1 then 'question' else 'questions') + ', then submit.' else 'All questions are answered: submit.'" (goto s32))
+   (s30 change-variable Step "if $Done = $Total and $Waiting != empty then 'Hand in sample ' + $Waiting/Number + ' or cancel it, then submit.' else if not($Mine) then $Inspection/InspectorName + ' answers the questions and submits it.' else if $Done < $Total then 'Answer ' + toString($Total - $Done) + ' more ' + (if $Total - $Done = 1 then 'question' else 'questions') + ', then submit.' else 'All questions are answered: submit.'" (goto s32))
    (s32 merge)
    (s34 decision "$St = Inspections.InspectionState.Submitted" (true s33) (false s35))
    (s33 change-variable Step "'A team lead approves or returns it.'" (goto s35))

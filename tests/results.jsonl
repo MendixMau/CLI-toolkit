@@ -405,3 +405,16 @@
 {"t":"2026-12-26T01:03:38.668Z","run":"2026-12-26T01:02:42.831Z","id":"T-10","status":"PASS","scenario":"SafePlate","step":"return empties the score, answers stay"}
 {"t":"2026-12-26T01:03:49.577Z","run":"2026-12-26T01:02:42.831Z","id":"T-10","status":"PASS","scenario":"SafePlate","step":"approve: actions, deadlines, rating, due date, follow-up"}
 {"t":"2026-12-26T01:04:39.797Z","run":"2026-12-26T01:02:42.831Z","id":"T-10","status":"PASS","scenario":"SafePlate","step":"nothing found: closed at once, no follow-up"}
+{"t":"2026-12-26T01:23:01.322Z","run":"2026-12-26T01:22:21.712Z","id":"T-08","status":"PASS","scenario":"SafePlate","step":"assign, reschedule, start early is not offered"}
+{"t":"2026-12-26T01:23:07.489Z","run":"2026-12-26T01:22:21.712Z","id":"T-13","status":"PASS","scenario":"SafePlate","step":"an approved inspection with one action"}
+{"t":"2026-12-26T01:23:11.423Z","run":"2026-12-26T01:22:21.712Z","id":"T-10","status":"PASS","scenario":"SafePlate","step":"return empties the score, answers stay"}
+{"t":"2026-12-26T01:23:16.714Z","run":"2026-12-26T01:22:21.712Z","id":"T-13","status":"PASS","scenario":"SafePlate","step":"the business reports it as done"}
+{"t":"2026-12-26T01:23:22.269Z","run":"2026-12-26T01:22:21.712Z","id":"T-10","status":"PASS","scenario":"SafePlate","step":"approve: actions, deadlines, rating, due date, follow-up"}
+{"t":"2026-12-26T01:23:39.710Z","run":"2026-12-26T01:22:21.712Z","id":"T-08","status":"PASS","scenario":"SafePlate","step":"cancel cancels a new sample too"}
+{"t":"2026-12-26T01:23:45.254Z","run":"2026-12-26T01:22:21.712Z","id":"T-19","status":"PASS","scenario":"SafePlate","step":"results at phone width"}
+{"t":"2026-12-26T01:23:46.156Z","run":"2026-12-26T01:22:21.712Z","id":"T-13","status":"PASS","scenario":"SafePlate","step":"reject, report again, verify, closed"}
+{"t":"2026-12-26T01:23:50.074Z","run":"2026-12-26T01:22:21.712Z","id":"T-19","status":"PASS","scenario":"SafePlate","step":"a contact without links"}
+{"t":"2026-12-26T01:24:08.956Z","run":"2026-12-26T01:22:21.712Z","id":"T-10","status":"PASS","scenario":"SafePlate","step":"nothing found: closed at once, no follow-up"}
+{"t":"2026-12-26T01:24:56.635Z","run":"2026-12-26T01:22:21.712Z","id":"T-14","status":"PASS","scenario":"SafePlate","step":"limits of the request"}
+{"t":"2026-12-26T01:25:04.537Z","run":"2026-12-26T01:22:21.712Z","id":"T-14","status":"PASS","scenario":"SafePlate","step":"grant moves the deadline"}
+{"t":"2026-12-26T01:25:37.122Z","run":"2026-12-26T01:22:21.712Z","id":"T-14","status":"PASS","scenario":"SafePlate","step":"refuse needs a reason and keeps the deadline; two audit lines for a grant"}

@@ -249,3 +249,10 @@ body:has(.sp-at-start-legal) .region-sidebar .mx-navigationtree:not(:has(a.activ
 .mx-radiogroup .radio { margin: 0; }
 .mx-name-dateInput .mx-dateinput, .sp-page .mx-datepicker { max-width: 320px; }
 .widget-datagrid .sp-l-version { justify-content: flex-start !important; text-align: left !important; }
+
+.mx-name-actionList .mx-listview-empty label::after { content: "No open actions."; }
+.mx-name-resultList .mx-listview-empty label::after { content: "No result has been approved yet."; }
+.mx-name-penaltyList .mx-listview-empty label::after { content: "No penalties."; }
+.mx-name-requestList .mx-listview-empty label::after { content: "No extension was asked for."; }
+.mx-name-establishmentList .mx-listview-empty { text-align: left; }
+.widget-datagrid .td .btn { margin-bottom: 4px; }
