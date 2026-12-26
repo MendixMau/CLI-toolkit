@@ -40,3 +40,8 @@ time	step	fault	severity	commit-that-fixed-it
 2026-12-26T09:26:43Z	look	Settle dialog showed the amount without a thousands separator	minor	7f852e9
 2026-12-26T09:50:38Z	T-806 two tabs	stale-screen refusal named the role, not the changed record (return, cancel, reschedule, assign, edit/withdraw/settle penalty)	minor	2e48734
 2026-12-26T09:50:38Z	T-415 contact at 390	page error on a penalty without a late surcharge	serious	b6a840c
+2026-12-26T10:56:37Z	pre-judge	Audit trail Detail column 24 px wide once approval lines are listed	medium	2e8fe45
+2026-12-26T10:56:37Z	pre-judge	Refused page lands on the sign-in page without a reason	minor	2e8fe45
+2026-12-26T10:56:37Z	pre-judge	My establishments without a link shows two empty texts	minor	2e8fe45
+2026-12-26T10:56:37Z	pre-judge	Inspections list shows a Not rated badge where the cell should be blank	minor	2e8fe45
+2026-12-26T10:56:37Z	pre-judge	Draft penalty says Created and proposed by	minor	2e8fe45

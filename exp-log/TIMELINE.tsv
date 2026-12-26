@@ -28,3 +28,9 @@ start	end	step	note
 2026-12-26T10:21:00Z	2026-12-26T10:24:14Z	Stage 6: capture for the final LOOK	40 of 40 pages, 6 roles, 3 widths, own copy at d1f81c8
 2026-12-26T10:23:50Z	2026-12-26T10:29:05Z	Stage 6: final LOOK (independent)	40 of 40 pages, 6 of 6 roles, 0 P1, 0 P2, 43 P3
 2026-12-26T10:15:38Z	2026-12-26T10:38:28Z	Pre-judge gate, round 1 (independent)	works 21 of 21, ui 16 of 17 (audit trail column), testing 6 of 6, 0 P1, 1 P2, 4 P3
+2026-12-26T10:48:17Z	2026-12-26T10:56:37Z	fix batch pre-judge	5 findings fixed in 2e8fe45; model check 0 errors
+2026-12-26T10:56:40Z	2026-12-26T10:58:47Z	release build	package + production start PASS on 2e8fe45
+2026-12-26T10:53:12Z	2026-12-26T11:03:39Z	test run	T-814 PASS on the fix copy; T-103 cut off by my 10-minute limit, repeated
+2026-12-26T11:03:40Z	2026-12-26T11:07:29Z	test run	T-103, T-415, T-601 PASS on the fix copy; T-812 empty database PASS
+2026-12-26T10:57:50Z	2026-12-26T11:09:10Z	pre-judge gate round 2	0 P1, 0 P2, 1 P3; five round 1 faults seen fixed on 2e8fe45; T-103, T-410, T-415 run by me on the fix copy, PASS
+2026-12-26T09:50:00Z	2026-12-26T11:09:45Z	test run	Core and other modules on lane 2 (journeys T-101 to T-813): PASS; T-811 repeat still running
