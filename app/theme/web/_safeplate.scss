@@ -259,4 +259,4 @@ body:has(.sp-at-start-legal) .region-sidebar .mx-navigationtree:not(:has(a.activ
 // Five figures: the last one fills its row when they do not fit next to each other.
 @media (max-width: 1100px) { .sp-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .sp-kpis > :last-child { grid-column: 1 / -1; } }
 .mx-checkbox.label-after { flex-direction: row !important; justify-content: flex-start; }
-.mx-checkbox.label-after input[type="checkbox"] { width: auto; }
+.mx-checkbox.label-after input[type="checkbox"] { width: 16px; min-width: 16px; height: 16px; }

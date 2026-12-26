@@ -76,6 +76,8 @@ T['T-09'] = async () => { // F002/useCases/2/postconditions/0 and F002/useCases/
       await click(p, 'startButton'); const c = (await p.locator('.mx-name-answersEdit .sp-qcode').allInnerTexts()).map(t => t.trim()); for (const q of c) await answer(p, q, q === 'Q4' ? 'Non-compliant' : 'Compliant', q === 'Q4' ? 'first remark' : undefined);
       const area = p.locator('.mx-name-answersEdit .sp-question', { hasText: 'Work surfaces' }).locator('textarea'); await area.click(); await area.fill('second remark'); await W(p, 'submitButton').click(); await quiet(p);
       eq(await popup(p), '', 'no message'); like(await text(p, 'stateBadge'), /Submitted/, 'state'); await reload(p); like(await p.locator('.mx-name-answersRead').innerText(), /second remark/, 'the last remark'); });
+  });
+  await S('T-09', 'a first remark typed just before Submit counts', async () => {
     const y = await mk('Quick'); await insp('inspector.elke', y, async p => {
       await click(p, 'startButton'); const c = (await p.locator('.mx-name-answersEdit .sp-qcode').allInnerTexts()).map(t => t.trim()); for (const q of c) await answer(p, q, q === 'Q4' ? 'Non-compliant' : 'Compliant');
       const area = p.locator('.mx-name-answersEdit .sp-question', { hasText: 'Work surfaces' }).locator('textarea'); await area.click(); await area.pressSequentially('only remark'); await W(p, 'submitButton').click(); await quiet(p);
