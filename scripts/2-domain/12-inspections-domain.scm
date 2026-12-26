@@ -42,6 +42,7 @@
 (add-index! 'Inspections.Inspection 'PlannedDate)
 (add-index! 'Inspections.Inspection 'InspectionDate)
 (add-index! 'Inspections.Inspection 'ApprovalDate)
+(add-index! 'Inspections.Inspection 'FinalScore)
 (add-index! 'Inspections.Answer 'SortOrder)
 (add-index! 'Inspections.Answer 'AnswerValue)
 (add-index! 'Inspections.CorrectiveAction '(ActionNumber descending))

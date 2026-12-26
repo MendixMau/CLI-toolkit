@@ -188,8 +188,9 @@ MF Inspections.ACT_Inspection_Cancel(Form: ReasonForm) [TeamLead]
   Samples = all Laboratory.Sample [@Sample_Inspection = $I and (State = 'NewSample' or State = 'Retry' or State = 'Failed' or State = 'Rejected')]
   for S in Samples:
     var SampleState String = getCaption($S/State)
-    set S {State=#SampleState.Cancelled; CancellationReason='Inspection cancelled'} commit
+    set S {State=#SampleState.Cancelled; CancellationReason='Inspection cancelled'}
     call Core.SUB_Audit_Write(Kind=#RecordKind.Sample; RecordNumber=$S/SampleNumber; EventName='Cancelled'; OldState=$SampleState; NewState='Cancelled'; Detail='Inspection cancelled')
+  commit Samples
   close
 // ---------------------------------------------------------------- carrying out
 MF Inspections.ACT_Inspection_Start(Inspection: Inspection) [Inspector]

@@ -43,3 +43,4 @@ start	end	step	note
 2026-12-26T11:30:10Z	2026-12-26T11:42:24Z	test run	T-814 PASS on a copy of 2e8fe45
 2026-12-26T11:42:20Z	2026-12-26T11:44:33Z	note	the FAIL line of T-811 at 11:42Z is my stop of the module run, not the app
 2026-12-26T11:46:35Z	2026-12-26T11:47:03Z	gate 6	prints RELEASE CANDIDATE (auto-mode), but on an invalid module-run record for Inspections: not claimed as done
+2026-12-26T12:00:23Z	2026-12-26T12:02:09Z	fix	judge findings UI-1, AR-1, AR-2 (after the answer 'Fix and finish the run'); check gate PASS

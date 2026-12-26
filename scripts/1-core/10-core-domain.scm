@@ -25,6 +25,7 @@
 (add-index! 'Core.Holiday 'HolidayDate)
 (add-index! 'Core.NumberSeries 'SeriesKey)
 (add-index! 'Core.Profile 'RoleName)
+(add-index! 'Core.District 'Name)
 (add-validation-rule! 'Core.Holiday 'HolidayDate 'unique "This date is already in the list.")
 (add-validation-rule! 'Core.NumberSeries 'SeriesKey 'unique "This series exists.")
 (define office '(Core.Inspector Core.TeamLead Core.LegalOfficer Core.Auditor Core.Administrator))

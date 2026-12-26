@@ -137,8 +137,9 @@ MF Establishments.ACT_Conflict_Save(Form: ConflictForm) [Inspector TeamLead Lega
   call Core.SUB_Audit_Write(Kind=#RecordKind.Conflict; RecordNumber=$E/Code; EventName='Declared'; OldState=''; NewState=''; Detail=$P/FullName + ': ' + $N/Reason)
   Mine = all Inspections.Inspection [@Inspection_Establishment = $E and @Inspection_Inspector = $P and State = 'Planned']
   for Insp in Mine:
-    set Insp {Inspection_Inspector=empty} commit
+    set Insp {Inspection_Inspector=empty}
     call Core.SUB_Audit_Write(Kind=#RecordKind.Inspection; RecordNumber=$Insp/InspectionNumber; EventName='Assigned'; OldState='Planned'; NewState='Planned'; Detail='No inspector: ' + $P/FullName + ' declared a conflict of interest')
+  commit Mine
   set E {} refresh
   close
 MF Establishments.ACT_Conflict_EndOpen(Conflict: Conflict) [Administrator]

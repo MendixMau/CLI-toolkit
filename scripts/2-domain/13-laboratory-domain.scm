@@ -22,6 +22,8 @@
 (add-index! 'Laboratory.Sample '(SampleNumber descending))
 (add-index! 'Laboratory.Sample 'State)
 (add-index! 'Laboratory.Sample 'RequestId)
+(add-index! 'Laboratory.Sample 'HandedInAt)
+(add-index! 'Laboratory.Sample 'CallStartedAt)
 (add-index! 'Laboratory.LabLogLine '(LoggedAt descending))
 (add-index! 'Laboratory.LabLogLine 'SampleNumber)
 (add-index! 'Laboratory.LabLogLine 'Outcome)
