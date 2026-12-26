@@ -127,4 +127,47 @@
   .sp-grid .mx-name-gridMyPenalties .td:nth-child(4)::before { content: "Amount (EUR)"; }
   .sp-grid .mx-name-gridMyPenalties .td:nth-child(5)::before { content: "Late surcharge (EUR)"; }
   .sp-grid .mx-name-gridMyPenalties .td:nth-child(6)::before { content: "Amount due (EUR)"; }
+  .sp-grid .mx-name-gridMyInspections .td:nth-child(1)::before { content: "Number"; }
+  .sp-grid .mx-name-gridMyInspections .td:nth-child(2)::before { content: "Establishment"; }
+  .sp-grid .mx-name-gridMyInspections .td:nth-child(3)::before { content: "Type"; }
+  .sp-grid .mx-name-gridMyInspections .td:nth-child(4)::before { content: "State"; }
+  .sp-grid .mx-name-gridMyInspections .td:nth-child(5)::before { content: "Planned date"; }
+  .sp-grid .mx-name-gridMyReported .td:nth-child(1)::before { content: "Number"; }
+  .sp-grid .mx-name-gridMyReported .td:nth-child(2)::before { content: "Establishment"; }
+  .sp-grid .mx-name-gridMyReported .td:nth-child(3)::before { content: "Action"; }
+  .sp-grid .mx-name-gridMyReported .td:nth-child(4)::before { content: "Severity"; }
+  .sp-grid .mx-name-gridMyReported .td:nth-child(5)::before { content: "Deadline"; }
+  .sp-grid .mx-name-gridMySamples .td:nth-child(1)::before { content: "Number"; }
+  .sp-grid .mx-name-gridMySamples .td:nth-child(2)::before { content: "Product"; }
+  .sp-grid .mx-name-gridMySamples .td:nth-child(3)::before { content: "Establishment"; }
+  .sp-grid .mx-name-gridMySamples .td:nth-child(4)::before { content: "State"; }
+  .sp-grid .mx-name-gridMySamples .td:nth-child(5)::before { content: "Last error"; }
+  .sp-grid .mx-name-gridSubmitted .td:nth-child(1)::before { content: "Number"; }
+  .sp-grid .mx-name-gridSubmitted .td:nth-child(2)::before { content: "Establishment"; }
+  .sp-grid .mx-name-gridSubmitted .td:nth-child(3)::before { content: "Type"; }
+  .sp-grid .mx-name-gridSubmitted .td:nth-child(4)::before { content: "State"; }
+  .sp-grid .mx-name-gridSubmitted .td:nth-child(5)::before { content: "Planned date"; }
+  .sp-grid .mx-name-gridSubmitted .td:nth-child(6)::before { content: "Rating"; }
+  .sp-grid .mx-name-gridNoInspector .td:nth-child(1)::before { content: "Number"; }
+  .sp-grid .mx-name-gridNoInspector .td:nth-child(2)::before { content: "Establishment"; }
+  .sp-grid .mx-name-gridNoInspector .td:nth-child(3)::before { content: "Type"; }
+  .sp-grid .mx-name-gridNoInspector .td:nth-child(4)::before { content: "Planned date"; }
+  .sp-grid .mx-name-gridRequests .td:nth-child(1)::before { content: "Number"; }
+  .sp-grid .mx-name-gridRequests .td:nth-child(2)::before { content: "Establishment"; }
+  .sp-grid .mx-name-gridRequests .td:nth-child(3)::before { content: "Action"; }
+  .sp-grid .mx-name-gridRequests .td:nth-child(4)::before { content: "Severity"; }
+  .sp-grid .mx-name-gridRequests .td:nth-child(5)::before { content: "Deadline"; }
+  .sp-grid .mx-name-gridRequests .td:nth-child(6)::before { content: "State"; }
+  .sp-grid .mx-name-gridSecond .td:nth-child(1)::before { content: "Number"; }
+  .sp-grid .mx-name-gridSecond .td:nth-child(2)::before { content: "Establishment"; }
+  .sp-grid .mx-name-gridSecond .td:nth-child(3)::before { content: "State"; }
+  .sp-grid .mx-name-gridSecond .td:nth-child(4)::before { content: "Amount (EUR)"; }
+  .sp-grid .mx-name-gridMyDrafts .td:nth-child(1)::before { content: "Number"; }
+  .sp-grid .mx-name-gridMyDrafts .td:nth-child(2)::before { content: "Establishment"; }
+  .sp-grid .mx-name-gridMyDrafts .td:nth-child(3)::before { content: "State"; }
+  .sp-grid .mx-name-gridMyDrafts .td:nth-child(4)::before { content: "Amount (EUR)"; }
+  .sp-grid .mx-name-gridProposed .td:nth-child(1)::before { content: "Number"; }
+  .sp-grid .mx-name-gridProposed .td:nth-child(2)::before { content: "Establishment"; }
+  .sp-grid .mx-name-gridProposed .td:nth-child(3)::before { content: "State"; }
+  .sp-grid .mx-name-gridProposed .td:nth-child(4)::before { content: "Amount (EUR)"; }
 }

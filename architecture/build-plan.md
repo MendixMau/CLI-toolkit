@@ -475,7 +475,7 @@ acceptance: 0 errors in `bin/warm-app.sh check 25`, and the journeys that name i
 
 | # | Kind | Step | Produces / Proves | Depends on | Skills | State |
 |---|---|---|---|---|---|---|
-| 26 | BUILD | `scripts/17-start-run.scm` — shared foundation, app scaffold | home per role, `run/start.sh`, `run/stop.sh`, `RUN.md`; Start | 25 | `build-judge` (run contract), server `mendix-app-run` | not built |
+| 26 | BUILD | `scripts/17-start-run.scm` — shared foundation, app scaffold | home per role, `run/start.sh`, `run/stop.sh`, `RUN.md`; Start | 25 | `build-judge` (run contract), server `mendix-app-run` | built |
 claims:
   F001/pages/16/* (4)
 

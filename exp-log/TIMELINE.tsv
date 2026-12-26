@@ -27,3 +27,5 @@ start	end	step	note
 2026-12-26T22:25:40Z	2026-12-26T22:25:45Z	stage-5 row 15-daily	UC-23; see GATE-LOG
 2026-12-26T22:25:45Z	2026-12-26T22:25:45Z	stage-5 row 16-dashboard-export	UC-01, UC-25; first try
 2026-12-26T22:25:45Z	2026-12-26T22:28:38Z	stage-5 rows 24, 25 journeys	T-01, T-23, T-25: 13 of 13 steps
+2026-12-26T22:29:06Z	2026-12-26T22:32:35Z	module	row 26 Start page, homes, menu; run scripts and RUN.md written
+2026-12-26T22:33:51Z	2026-12-26T22:38:31Z	proof	T-37 run contract from a clean copy: PASS (12 checks)

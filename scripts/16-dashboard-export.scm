@@ -192,6 +192,7 @@
 (transform! 'FoodSafety.Dashboard (lambda (p) (with p 'url "dashboard")))
 (set-widget-value! (widget 'FoodSafety.Dashboard 'fldDistrict) "optionsSourceAssociationDataSource" (database-source 'FoodSafety.District "" '(sort FoodSafety.District.Name)))
 (set-widget-value! (widget 'FoodSafety.Dashboard 'fldDistrict) "onChangeEvent" (microflow-action 'FoodSafety.ACT_Dashboard_Refresh))
+(set-widget-value! (widget 'FoodSafety.Dashboard 'fldDistrict) "emptyOptionText" "All districts")
 (allow! 'FoodSafety.Dashboard '(FoodSafety.TeamLead FoodSafety.Auditor))
 (put-page! 'FoodSafety.Export_Csv (folder 'FoodSafety "Operations") '(page FoodSafety.Export_Csv (layout Atlas_Core.PopupLayout) (parameter Form FoodSafety.ExportForm) (title "Export inspections") (placeholder Main (container pageBoxOld)))
  '(page FoodSafety.Export_Csv (layout Atlas_Core.PopupLayout) (parameter Form FoodSafety.ExportForm) (title "Export inspections")
