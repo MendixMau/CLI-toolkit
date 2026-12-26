@@ -483,7 +483,7 @@ acceptance: 0 errors in `bin/warm-app.sh check 26`, and the journeys that name i
 
 | # | Kind | Step | Produces / Proves | Depends on | Skills | State |
 |---|---|---|---|---|---|---|
-| 27 | RUN | Copy `app/`, `bin/`, `run/`, `RUN.md`, the mock; `run/start.sh`, sign in, `run/stop.sh`, `run/start.sh --keep-data` | the run contract holds from a clean copy | 26 | none | not built |
+| 27 | RUN | Copy `app/`, `bin/`, `run/`, `RUN.md`, the mock; `run/start.sh`, sign in, `run/stop.sh`, `run/start.sh --keep-data` | the run contract holds from a clean copy | 26 | none | built |
 
 | # | Kind | Step | Produces / Proves | Depends on | Skills | State |
 |---|---|---|---|---|---|---|
