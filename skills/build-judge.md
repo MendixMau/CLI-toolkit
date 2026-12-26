@@ -80,12 +80,14 @@ rubric the project was given, with the BRDs and the spec. A line on which they d
 `PROJECT.md`, asked like any other. End with the line `Rubric vs spec: 6 of 6 aspects compared, <k> conflicts` in `PROJECT.md`.
 Failure: the spec named the identity provider's own sign-in page, UI check 3 calls a stock page P1, and nobody saw it.
 
-**After the full test run and the final LOOK**, agents that did not build the app (test-agent, review-agent) do this, in this order:
+**Beside the full test run and the final LOOK** (same commit, own runtime), agents that did not build the app (test-agent, review-agent)
+do this, in this order. They are the independent testers: split the roles between them, no tester round before or after.
 1. Start the release package with the command the README documents, on an **empty** database.
-2. Before any test: as each role, open the home page and every list its menu shows. An empty one without a reason is a P1
+2. Before any test: as each role, open the home page and every list its menu shows. An empty one is a P1 until it is seeded or
+   has its line in `tests/demo-coverage-skip.tsv`; a decision row elsewhere is not that line (field: this gate let such lists pass, the judge did not)
    (many roles or lists: `node bin/demo-coverage.js --started <run-dir>` counts them). Tests fill lists, so a count after them proves nothing.
 3. **works** (aspect 3): main-process steps done as the real role, of steps.
-4. **ui** (aspect 1, checks 1 to 3): pages without a P1, of pages built.
+4. **ui** (aspect 1, checks 1 to 3): pages without a P1, of pages built: the final LOOK's count, not a second look.
 5. **testing** (aspect 4, checks 1 to 3): the tests of the code that changed since they last ran, by id
    (`node bin/journeys-run.js T-12 T-31`), then the role probes and the race: checks passed, of checks.
 
@@ -100,14 +102,23 @@ The judge treats the line as a claim (rule 1) and repeats the work.
 
 The chain: release build, start on empty data, every planned test (`node bin/journeys-run.js --module all`), one independent
 final LOOK (`module-review.md`), pre-judge.
-1. **Each item runs in full once**, on the commit meant to ship; finish the known fixes first.
+1. **Each item runs in full once**, on the commit meant to ship; finish the known fixes first, `mendix-gate.sh layout` included.
+   Tests, final LOOK and pre-judge run **side by side on that one commit**, each on its own runtime, database and mock service.
+   Wait for all three, then fix everything in **one batch: one commit, one release build, one `re-run:` line**.
+   *Failure: testers, final look, pre-judge and judge ran one after the other; each found a few small things, so small
+   fixes made 6 release builds and 3 full runs.*
    **The planned tests run in parallel**: keep `--lanes auto`, the runner's default (at most 5 lanes: the trial licence has 6 sessions,
    one stays spare). One lane is allowed only with its reason in `STAGE6-CLOSE.md`: `one lane: <reason>`; the runner prints the line.
 2. **After a fix, run again only what failed and what covers the changed code** (`testing-shape.md` §3 "The subject set"), with the
-   smoke set (`node bin/journeys-run.js --smoke T-12 T-31`): the tests that touch the changed microflow or page, and the LOOK of the changed pages. Never the whole chain for a local fix.
+   smoke set (`node bin/journeys-run.js --smoke T-12 T-31`): the tests that touch the changed microflow or page, and the LOOK of the changed pages. Never the whole chain for a local fix:
+   **a new release commit does not owe a full run.** *Failure: the tests a small fix touched were green on the new release commit; the
+   full run was started anyway, 17 minutes, and its one red came from a mock the judge was using.*
+   **A red the test caused** (a step's time limit, a user, day or mock shared with another run, pages rebuilt under the app) changes no
+   app file: fix the test, run that id alone (`node bin/journeys-run.js T-09`); it needs no line and the other greens stand.
 3. **A fix in shared code** (domain model, access rules, a shared snippet or layout, the theme): run again the parts that
    depend on it, and write which ones and why on the line.
-4. **At most one more pre-judge round and one more LOOK round** after the first full pass. Another needs a P1 from the round before.
+4. **At most one more pre-judge round and one more LOOK round** after the first full pass, of the items that fell short and the pages that
+   changed. Another needs a P1 from the round before; a later fix needs its `re-run:` line, not a new round.
 5. **Every line keeps its N of N and names the commit it ran on.** One line per fix round in `STAGE6-CLOSE.md`, ids one by one:
 
 `re-run: full 1a2b3c4, fix 5d6e7f8 (local: words of two empty lists), ran T-134, T-138, LOOK Portal_Home, commit 5d6e7f8`
@@ -120,8 +131,8 @@ its fix, and a shared fix without its reason. It cannot see that a fix called lo
 *Failure: a build ran its whole chain 5 times, about 5 of its 11 hours, once after a change of two sentences on empty lists. The
 repeats found no serious or medium fault that the first pass and the judge had not named.*
 
-**"All green" needs its counts.** A status claim quotes N/N per test-plan suite (the `Kind` column) from the run on the
-release commit. Wrong: `Tests: all green`. Right: `Tests: all green: journey 29/29, restart 1/1, lock 2/2 (1a2b3c4)`.
+**"All green" needs its counts.** A status claim quotes N/N per test-plan suite (the `Kind` column): the newest run of each id, from the
+full run and the `re-run:` lines after it. Wrong: `Tests: all green`. Right: `Tests: all green: journey 29/29, restart 1/1, lock 2/2 (1a2b3c4)`.
 
 ## Small-app mode (`Build type: poc`)
 
@@ -210,7 +221,9 @@ UI check 1 read PASS at "1280/900/390" while the 900 px compare sat in `notRun`.
 **Demo data first**: as each role on the seeded runtime, every inbox, list and dashboard panel its menu opens has
 items (`project-bin/demo-coverage.js --started <run-dir>`, installed as `bin/demo-coverage.js`, where the project has it; else count by hand, N of M pages). Count right after the start, before any journey runs. Each empty
 list = P1 in `works` unless `tests/demo-coverage-skip.tsv` gives a reason; the report or counts are the evidence.
-Failure: the CFO's empty inbox graded the UI poor (pr-lean2 judge 4).
+Failure: the CFO's empty inbox graded the UI poor (pr-lean2 judge 4). When the spec or the supplied demo data itself leaves the list empty (quote
+the line; the builder's own ASSUMED row is not enough) and the page says so, only the record is missing: P3. Failure: a whole round was lost on
+such lists, filed as P1 with the note "no fault in the app".
 Pick the **main business process** from the BRDs/use cases (write which and why). Run it start to finish on the
 running app, every handoff as the real role, from each role's home page, reading each result back as the next role.
 Then one unhappy variant of the main step (reject, wrong state, over-limit). A step that cannot be done as the role
@@ -302,6 +315,15 @@ All under `docs/judge/` in the judged copy:
 Small-app mode has its own bar ("Small-app mode" above). In normal mode, on NOT DEMO-READY, the lead routes each
 P1 and P2 back into the build loop as findings (the judge never fixes anything), rebuilds the release, and starts a **new**
 fresh judge: a judge that saw its own earlier report grades the fix it hoped for.
+
+**The next round judges what changed.** The new judge gets the new release commit, the earlier `judge.json` and the `re-run:` lines: claims
+to check. It runs `git diff <earlier judged commit>..<new commit>` itself. **An aspect carries over only when no fix commit touched its code**, and
+that diff shows it: the one exception to rule 2. Everything a fix touched is checked again in full: theme, page or wording -> `ui`; flow, entity,
+access rule, setting or Java -> `architecture` and `security`; a test, or anything a test covers -> `testing`;
+a page or flow a take shows -> `video`. In doubt it is touched. On the new
+package always: demo data and the main process (`works`), every earlier P1 and P2, security checks 3 and 4. A carried check keeps its evidence, its
+`denominator` ending `(carried from <commit>)`. *Failure: the second round after three
+small fixes repeated all six aspects, about 40 minutes. Its one new fault was in `ui`, which the change to the theme touches.*
 
 **A serious finding blocks, whatever the verdict line says**, in auto mode too. Serious = a P1, or a P1 or P2 under `security`.
 Commit `docs/judge/judge.json` to the build: `gate-check.sh <project> 6` FAILs while its newest report has one open. It closes with

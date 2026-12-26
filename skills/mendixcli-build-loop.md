@@ -106,10 +106,13 @@ module, the ones outside `tests/journeys.js` too (its `Run` column), and ends on
 `module-close <M>: N of N planned proofs ran (journey 7 of 7, restart 1 of 1)`; `N < M` or a red is not closed. After a red
 or a fix: `node bin/journeys-run.js --smoke T-12`, the red and affected ids (a `Run` command too) plus the plan's line `Smoke set: T-01, T-12` (3 or 4
 journeys, about 3 minutes, written with the plan); `--module` again only after a fix in shared code (layout, security, shared Java). `--module all`
-once before release. A second green run of an unchanged model proves nothing. Field: one row was built in 35 minutes and tested for 90
+once: the last module closes with it, after its LOOK and lint fixes, and it is the release's full run too. A second green run of an unchanged model proves nothing. Field: one row was built in 35 minutes and tested for 90
 (six full runs started), while the "full" run left out the restart, row-lock and health proofs.
 `SKIPPED (cascade of T-12/save)` is not a finding and not a pass: fix T-12, run both again.
 
+- **New tests**: run each id alone until it has passed once, then the full run. Field: 4 near-full runs before the first close.
+- **A red the test caused** (time limit, shared user, day or mock): fix the test, run that id alone; the other greens stand.
+- **No check, build or layout on an app a test run is using.** Field: it rebuilt the pages, 404 on a page file.
 - **A rule that says never, only, once, final or per user**: the row that builds it also builds what stops the breach (a check on
   the fresh object, an access rule, a unique index) and its check (a view read or a named test), and says so on its claim line:
   `(guard: <flow, rule or index>)`. Failure: only the button was hidden; a second tab did it again.
@@ -187,11 +190,9 @@ started in demo mode, with `--started <run-dir or ISO time>` and before any test
 `docs/progress/demo-coverage.txt`. On demand (Stage 6, below). Empty on purpose: a `role<TAB>page<TAB>reason` line in
 `tests/demo-coverage-skip.tsv`.
 
-**Browser passes are the slow part, not builds** (pilot fix round: builds 3 to 6 s, browser tests 31 to 56 min per
-arm). On a running 0.x app `start-app!` reloads (7 s page, 20 s domain, 0.4 s SCSS); 11.16 packages and restarts. So:
+**Browser passes are the slow part, not builds** (`learned-ham-runs.md` §9). So:
 - `mendix app check` after every apply; it catches model errors without a restart.
 - Batch fixes: apply and check all rows of one flow, then one restart and one test pass, never restart per fix.
-- Run only the tests for the flows you touched between restarts ("Test cadence" above).
 
 **Pipeline mode** (PROJECT.md `Pipeline mode:`, intake Q15; no line or an unknown value = `balanced`; env
 `MXTK_PIPELINE_MODE` wins; `bin/status.sh` prints the active mode). It sets how much runs between restarts:
@@ -227,9 +228,9 @@ the LOOK is written (`module-review.md`), never a number alone. The full table w
   `docs/progress/STAGE6-CLOSE.md` has one line each, `journey-proof: <result and evidence path>`,
   `security-is-not-a-later-script: ...` (the review-agent's S-check counts); an older `unhappy-path-testing:` line is ignored. A line that
   only cites the file name is not a read: open the file in this session and report counts with the denominator.
-  The proof must be a run of the final build. Name each test by TEST-PLAN id (`T-01, T-02`, no ranges);
+  Name each test by TEST-PLAN id (`T-01, T-02`, no ranges);
   `gate-check 6` fails when a named test's newest run in `tests/results.jsonl` is not all PASS or is older than the last
-  row of `docs/progress/GATE-LOG.tsv` (after a fix: `re-run:` line, below). Order: last `mendix-gate.sh build`, restart, run the tests, then the gate.
+  row of `docs/progress/GATE-LOG.tsv` (after a fix: `re-run:` line, below). Order: build, restart, tests, gate.
   Rows `app-rule 1`, `app-rule 8`, `app-rule 9` (lock, committed config, indexes) are gate rows in the same file;
   `partial` fails unless DECISIONS.md has a dated `ACCEPTED-RISK:` line. Journeys open from the tap a user makes.
   An unattended run (`Interview mode: auto`) finishes at the gate's `Stage 6: RELEASE CANDIDATE (auto-mode)` line, with
@@ -260,17 +261,16 @@ the LOOK is written (`module-review.md`), never a number alone. The full table w
   `Required obligation <id>: <reason>`, which makes it owed again.
   `sweep` (`wiring-sweep.md`): a click did nothing, or pages no journey opens. `integrity` (`data-integrity-pack.md`): stock, money
   or another shared balance. `demo-coverage`: a demo with many roles or lists. `coherence` (`process-coherence-pass.md`): the pieces
-  pass and the process does not chain. Monkey run and a separate unhappy pass (`unhappy-path-testing.md`): before a public demo.
-  In four build studies (one build per cell) these found nothing the first run of each journey, the access probes or the judge had not.
-- **Pre-judge gate** (after the full test run and the final LOOK; before any release, demo video or polish row): the judge's works, UI and
+  pass and the process does not chain. Monkey run and a separate unhappy pass (`unhappy-path-testing.md`): before a public demo. Why: `learned-ham-runs.md` §9.
+- **Pre-judge gate** (beside the full test run and the final LOOK, on one commit; then one fix batch; before any release, demo video or polish row): the judge's works, UI and
   testing questions on a fresh documented start, by agents that did not build it: `build-judge.md` § "The pre-judge gate".
   gate-check 6 is PENDING without its `pre-judge:` line in STAGE6-CLOSE.md. Never write "all green" without N/N per
-  TEST-PLAN suite from the run on the release commit (field: "all green" over 3 failing checks).
+  TEST-PLAN suite (field: "all green" over 3 failing checks).
 - **The judge.** After the release build (RELEASE CANDIDATE or package start PASS), start a fresh `judge-agent`
   (`skills/build-judge.md`) with only the repository and release commit, the role users and the password source, and
   the reference build when there is one (`JUDGE_REFERENCE=<repo@commit>`, its UI check 5).
-  The build is not done until its verdict line reads DEMO-READY; route its P1 and P2 back as findings, then judge
-  again with a new agent. An open P1, or P2 under security, FAILs gate-check 6.
+  The build is not done until its verdict line reads DEMO-READY; route its P1 and P2 back as findings, then a new
+  agent judges what changed. An open P1, or P2 under security, FAILs gate-check 6.
   Then, for the hand-over, write `docs/trace.md` (`close-the-loop.md` → "The trace table").
 
 ## Not on this path (cut from the fork, do not look for them)
