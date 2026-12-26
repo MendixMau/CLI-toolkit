@@ -10,7 +10,7 @@
 
 ## Step 1: Ask what the sources cannot tell you
 
-Four questions, asked per `interview-protocol.md`: who owns which part (team), what will be reused in another app, what must release on its own, what must be kept apart for security or regulation. No answer or unattended: record `no driver known` in `PROJECT.md`. Do not invent a driver.
+Four questions, asked per `interview-protocol.md`: who owns which part (team), what will be reused in another app, what must release on its own, what must be kept apart for security or regulation. The user does not know: record `no driver known` in `PROJECT.md`; do not invent a driver. Under `Interview mode: auto`: record per `interview-protocol.md`.
 
 ## Step 2: The five criteria
 
@@ -39,6 +39,6 @@ No criterion cleared means a folder in an existing module, laid out per `module-
 
 ## Step 4: Record it and get it confirmed
 
-Write `architecture/module-design.html`: per module its name and one-line mission, the roles and journeys it serves, the entities it owns, the modules it depends on, **the number of the criterion it cleared**, and the split you rejected with the reason. Ask for confirmation at the Stage 3 gate and record the answer in `PROJECT.md`.
+Write `architecture/module-design.html` (small tier: waived, a Decisions row instead, `small-project-tier.md`): per module its name and one-line mission, the roles and journeys it serves, the entities it owns, the modules it depends on, **the number of the criterion it cleared**, and the split you rejected with the reason. **Ask for confirmation now, end your turn and wait**, before `.mx-brd.json`, the blueprint or any new module (`auto`: record and go on). Record the answer in `PROJECT.md`.
 
 **Done when** N of N modules name a criterion (or the design is the one default module), no over-split signal is left without a written reason, and the decision is in `PROJECT.md`. Next: `architecture-blueprint.md`.
