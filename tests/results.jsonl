@@ -171,3 +171,16 @@
 {"t":"2026-12-26T22:23:34.914Z","run":"2026-12-26T22:23:13.481Z","id":"T-14","status":"PASS","scenario":"report","step":"an Overdue action can be reported too"}
 {"t":"2026-12-26T22:23:41.237Z","run":"2026-12-26T22:23:13.481Z","id":"T-14","status":"PASS","scenario":"read back","step":"the lead sees Reported with the note"}
 {"t":"2026-12-26T22:23:46.765Z","run":"2026-12-26T22:23:13.481Z","id":"T-14","status":"PASS","scenario":"audit","step":"one line for the action and one for the request"}
+{"t":"2026-12-26T22:27:05.226Z","run":"2026-12-26T22:27:00.417Z","id":"T-01","status":"PASS","scenario":"all","step":"all districts"}
+{"t":"2026-12-26T22:27:07.357Z","run":"2026-12-26T22:27:00.417Z","id":"T-01","status":"PASS","scenario":"filter","step":"the auditor chooses South, then all again"}
+{"t":"2026-12-26T22:27:11.641Z","run":"2026-12-26T22:27:00.417Z","id":"T-01","status":"PASS","scenario":"own","step":"a lead sees the own district and has no filter"}
+{"t":"2026-12-26T22:27:15.873Z","run":"2026-12-26T22:27:00.417Z","id":"T-01","status":"PASS","scenario":"conflict","step":"the establishment of an active conflict does not count"}
+{"t":"2026-12-26T22:27:35.193Z","run":"2026-12-26T22:27:26.285Z","id":"T-23","status":"PASS","scenario":"refuse","step":"yesterday and day 61 are refused"}
+{"t":"2026-12-26T22:27:37.026Z","run":"2026-12-26T22:27:26.285Z","id":"T-23","status":"PASS","scenario":"run","step":"today: 1 overdue, 1 lapsed, 1 late, 1 planned"}
+{"t":"2026-12-26T22:27:38.610Z","run":"2026-12-26T22:27:26.285Z","id":"T-23","status":"PASS","scenario":"run","step":"the same date again changes nothing"}
+{"t":"2026-12-26T22:27:40.442Z","run":"2026-12-26T22:27:26.285Z","id":"T-23","status":"PASS","scenario":"run","step":"ten days ahead: A-0005 is overdue then, A-0004 is Reported and is not"}
+{"t":"2026-12-26T22:27:49.072Z","run":"2026-12-26T22:27:26.285Z","id":"T-23","status":"PASS","scenario":"read back","step":"late penalty: 10% surcharge, 244 and 2,681; planned inspection for E-007 on the due date moved to a working day"}
+{"t":"2026-12-26T22:27:50.159Z","run":"2026-12-26T22:27:26.285Z","id":"T-23","status":"PASS","scenario":"audit","step":"one line per change and one per run"}
+{"t":"2026-12-26T22:28:07.410Z","run":"2026-12-26T22:28:01.016Z","id":"T-25","status":"PASS","scenario":"all","step":"ten lines, exact columns and values"}
+{"t":"2026-12-26T22:28:12.861Z","run":"2026-12-26T22:28:01.016Z","id":"T-25","status":"PASS","scenario":"range","step":"both days of the range count; a turned range is refused"}
+{"t":"2026-12-26T22:28:23.137Z","run":"2026-12-26T22:28:01.016Z","id":"T-25","status":"PASS","scenario":"rights","step":"a lead gets the own district without the establishment of a conflict; commas, quotes and formulas are safe"}

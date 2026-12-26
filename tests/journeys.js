@@ -297,5 +297,46 @@ T['T-20'] = async () => {
 TAGS['T-15'] = { lane: 'south' }; TAGS['T-20'] = { lane: 'south', after: 'T-15' }; TAGS['T-16'] = { lane: 'extension' }; TAGS['T-17'] = { lane: 'extension', after: 'T-16' }; TAGS['T-18'] = { lane: 'penalty' }; TAGS['T-19'] = { lane: 'penalty', after: 'T-18' };
 TAGS['T-14'] = { serial: true, fresh: true };
 
+
+// ---- operations: these three count the whole database, so tests/fresh.sh restores the demo data before each ----
+const fig = async (p, n) => (await p.locator('.mx-name-fig' + n).first().innerText()).trim();
+const figures = async p => { const o = {}; for (const n of ['Planned', 'InProgress', 'Submitted', 'Approved', 'Closed', 'Cancelled', 'Overdue', 'Average', 'RatingA', 'RatingB', 'RatingC', 'RatingD', 'NotRated', 'PastDue', 'Waiting', 'AmountDue']) o[n] = await fig(p, n); return Object.values(o).join(' '); };
+T['T-01'] = async () => {
+  const s = await login(U.auditor), p = s.page;
+  // counted by hand from the tables in sources/README.md; average = (45.8 + 81.9 + 39.8) / 3
+  await step('T-01', 'all', 'all districts', p, async () => { await menu(p, 'Dashboard'); const f = await figures(p); return f === '2 1 1 3 3 0 6 55.8 1 1 0 2 3 2 1 EUR 2,437' || f; });
+  await step('T-01', 'filter', 'the auditor chooses South, then all again', p, async () => { await pickCombo(p, 'fldDistrict', 'South'); await H.settle(p, 900); const f = await figures(p); return f === '0 1 1 2 0 0 5 60.9 0 1 0 1 1 1 1 EUR 2,437' || f; });
+  await logout(s);
+  const a = await login(U.lead); await step('T-01', 'own', 'a lead sees the own district and has no filter', a.page, async () => { await menu(a.page, 'Dashboard'); const f = await figures(a.page); return (f === '2 0 0 1 3 0 1 45.8 1 0 0 1 2 1 0 EUR 0' && !await seen(a.page, 'fldDistrict')) || f; }); await logout(a);
+  const b = await login(U.leadConflict); await step('T-01', 'conflict', 'the establishment of an active conflict does not count', b.page, async () => { await menu(b.page, 'Dashboard'); const f = await figures(b.page); return f === '2 0 0 1 1 0 1 45.8 0 0 0 1 2 1 0 EUR 0' || f; }); await logout(b);
+};
+T['T-23'] = async () => {
+  const s = await login(U.admin), p = s.page; const run = async d => { if (!await seen(p, 'fldProcessingDate')) { await menu(p, 'Administration'); await H.click(p, 'btnOpenRunDailyProcessing'); } if (d) await H.fill(p, 'fldProcessingDate', show(d)); await H.click(p, 'btnSave'); await H.settle(p, 900); return (await H.field(p)) || ['OverdueCount', 'x'].length && flat(await H.text(p, 'resultBox')); };
+  await step('T-23', 'refuse', 'yesterday and day 61 are refused', p, async () => { const a = await run(day(-1)), b = await run(day(61)); return (/past/.test(a) && /60 days/.test(b)) || a + b; });
+  await step('T-23', 'run', 'today: 1 overdue, 1 lapsed, 1 late, 1 planned', p, async () => { const t = await run(day(0)); return has(t, 'overdue 1', 'lapsed 1', 'late 1', 'planned 1'); });
+  await step('T-23', 'run', 'the same date again changes nothing', p, async () => has(await run(), 'overdue 0', 'lapsed 0', 'late 0', 'planned 0'));
+  await step('T-23', 'run', 'ten days ahead: A-0005 is overdue then, A-0004 is Reported and is not', p, async () => has(await run(addWork(day(0), 8)), 'overdue 1', 'lapsed 0', 'late 0'));
+  await logout(s);
+  const a = await login(U.auditor), q = a.page; await step('T-23', 'read back', 'late penalty: 10% surcharge, 244 and 2,681; planned inspection for E-007 on the due date moved to a working day', q, async () => { await penalty(q, 'P-0003'); const t = await body(q); await menu(q, 'Inspections'); await H.fill(q, 'gridInspectionsFilter1', 'Corner'); await H.settle(q, 900); const r = flat(await H.row(q, 'gridInspections', 'Corner Deli').first().innerText()); return has(t, 'Late', '244', '2,681') === true && has(r, 'Routine', 'Planned', show(toWork(day(10))), 'No inspector'); });
+  await step('T-23', 'audit', 'one line per change and one per run', q, async () => { await menu(q, 'Audit trail'); const l = (await H.rows(q, 'gridAudit').allInnerTexts()).map(flat); const n = w => l.filter(x => x.includes(w)).length; return (n('Became overdue') === 2 && n('Became late') === 1 && n('Lapsed') === 1 && n('Daily processing run') === 3) || l.join('#'); }); await logout(a);
+};
+T['T-25'] = async () => {
+  const fs = require('fs'); const get = async (p, a, b) => { await menu(p, 'Inspections'); await H.click(p, 'btnExportInspections'); if (a) await H.fill(p, 'fldFromDate', show(a)); if (b) await H.fill(p, 'fldToDate', show(b)); const [d] = await Promise.all([p.waitForEvent('download', { timeout: 20000 }), H.w(p, 'btnSave').click()]); const f = await d.path(); const t = fs.readFileSync(f, 'utf8'); await H.click(p, 'btnCancel'); return t; };
+  const iso = d => d.toISOString().slice(0, 10); const head = 'inspection_number,establishment_code,establishment_name,district,type,state,planned_date,inspection_date,inspector,final_score,rating,critical_count,overdue_actions';
+  const s = await login(U.auditor), p = s.page;
+  await step('T-25', 'all', 'ten lines, exact columns and values', p, async () => {
+    const l = (await get(p)).trim().split(/\r?\n/); const d = n => iso(day(n));
+    const want = [head, `I-0001,E-002,Harbour Fish Market,North,Routine,Closed,${d(-400)},${d(-400)},inspector.ravi,73.3,C,1,0`, `I-0002,E-003,Mill Lane Bakery,North,Routine,Closed,${d(-300)},${d(-300)},inspector.elke,100.0,A,0,0`, `I-0003,E-003,Mill Lane Bakery,North,Routine,Closed,${d(-120)},${d(-120)},inspector.elke,100.0,A,0,0`,
+      `I-0004,E-002,Harbour Fish Market,North,Routine,Approved,${d(-20)},${d(-20)},inspector.ravi,45.8,D,1,1`, `I-0005,E-002,Harbour Fish Market,North,Follow-up,Planned,${iso(addWork(W0(), 3))},,,,,0,0`, `I-0006,E-001,Golden Ladle Bistro,North,Routine,Planned,${iso(W0())},,inspector.ravi,,,0,0`,
+      `I-0007,E-004,Sunny Days Nursery Kitchen,South,Routine,Submitted,${d(-1)},${d(-1)},inspector.tomas,88.0,B,0,0`, `I-0008,E-006,Grand Regent Hotel,South,Follow-up,In progress,${d(-7)},${d(-7)},inspector.tomas,,,0,0`, `I-0009,E-005,Station Kiosk,South,Routine,Approved,${d(-30)},${d(-30)},inspector.tomas,81.9,B,0,2`, `I-0010,E-006,Grand Regent Hotel,South,Routine,Approved,${d(-60)},${d(-60)},inspector.tomas,39.8,D,2,3`];
+    const bad = want.map((x, i) => x === l[i] ? '' : `\n${l[i]} <> ${x}`).join(''); return (!bad && l.length === 11) || l.length + bad; });
+  await step('T-25', 'range', 'both days of the range count; a turned range is refused', p, async () => { const l = (await get(p, day(-30), day(-20))).trim().split(/\r?\n/).slice(1).map(x => x.slice(0, 6)); await H.click(p, 'btnExportInspections'); await H.fill(p, 'fldFromDate', show(day(2))); await H.fill(p, 'fldToDate', show(day(1))); await H.click(p, 'btnSave'); const f = await H.field(p); await H.click(p, 'btnCancel'); return (l.join() === 'I-0004,I-0009' && /before the start/.test(f)) || l.join() + f; });
+  await logout(s);
+  const b = await login(U.leadConflict), q = b.page; await step('T-25', 'rights', 'a lead gets the own district without the establishment of a conflict; commas, quotes and formulas are safe', q, async () => {
+    await menu(q, 'Establishments'); await H.fill(q, 'gridEstablishmentsFilter1', 'E-001'); await H.settle(q, 900); await H.open(q, 'gridEstablishments', 'E-001'); await H.click(q, 'btnChange'); await H.fill(q, 'fldName', '=1+1, "Golden" Ladle'); await H.click(q, 'btnSave');
+    const t = await get(q); const l = t.trim().split(/\r?\n/).slice(1); return (l.map(x => x.slice(0, 6)).join() === 'I-0001,I-0004,I-0005,I-0006' && l[3].includes(`"'=1+1, ""Golden"" Ladle"`)) || t; }); await logout(b);
+};
+for (const id of ['T-01', 'T-23', 'T-25']) TAGS[id] = { serial: true };
+
 module.exports = { T, TAGS };
 if (require.main === module) (async () => { await H.start(); for (const id of process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(T)) await T[id](); await H.stop(); })();

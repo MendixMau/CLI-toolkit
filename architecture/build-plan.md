@@ -430,7 +430,7 @@ acceptance: 0 errors in `bin/warm-app.sh check 21`, and the journeys that name i
 
 | # | Kind | Step | Produces / Proves | Depends on | Skills | State |
 |---|---|---|---|---|---|---|
-| 24 | BUILD | `scripts/15-daily.scm` — UC-23 | ACT_Daily_Run, SE_Daily_Process, SUB_Daily_Process; Daily_Run | 23 | none | not built |
+| 24 | BUILD | `scripts/15-daily.scm` — UC-23 | ACT_Daily_Run, SE_Daily_Process, SUB_Daily_Process; Daily_Run | 23 | none | built |
 claims:
   F004/useCases/1/* (13)
   F004/useCases/1/acceptanceCriteria/0

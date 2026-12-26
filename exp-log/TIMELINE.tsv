@@ -24,3 +24,6 @@ start	end	step	note
 2026-12-26T22:18:33Z	2026-12-26T22:19:00Z	stage-5 rows 13-penalties, 14-contact	UC-18 to UC-20, UC-13; see GATE-LOG
 2026-12-26T22:19:14Z	2026-12-26T22:19:29Z	stage-5 row 14-contact	UC-13; see GATE-LOG
 2026-12-26T22:19:29Z	2026-12-26T22:23:48Z	stage-5 row 22 journeys	T-03, T-13 to T-20: see results
+2026-12-26T22:25:40Z	2026-12-26T22:25:45Z	stage-5 row 15-daily	UC-23; see GATE-LOG
+2026-12-26T22:25:45Z	2026-12-26T22:25:45Z	stage-5 row 16-dashboard-export	UC-01, UC-25; first try
+2026-12-26T22:25:45Z	2026-12-26T22:28:38Z	stage-5 rows 24, 25 journeys	T-01, T-23, T-25: 13 of 13 steps

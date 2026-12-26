@@ -222,6 +222,9 @@ body { font-family: var(--font-family); font-size: var(--font-size-2); color: va
 .sp-est { border-left: 4px solid var(--sp-brand); padding-left: 16px; margin-bottom: 32px; .sp-head { margin-bottom: 12px; } h2 { font-size: var(--font-size-4); margin: 0; font-weight: 650; } }
 .sp-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
 .sp-tile { display: flex; flex-direction: column; align-items: flex-start; margin: 0; .sp-tile-t { color: var(--sp-ink-2); flex: 1; margin: 0 0 16px; } }
+.sp-figrow { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; border-top: 1px solid var(--sp-line); &:first-of-type { border-top: 0; } .sp-fignum { font-weight: 700; font-variant-numeric: tabular-nums; } }
+.sp-two--even { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.sp-filterbar .sp-fieldbox { max-width: 320px; .form-group { margin: 0; } }
 /* sign-in page */
 .sp-login { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; background: var(--sp-bg); }
 .sp-login-card { width: 100%; max-width: 400px; background: var(--sp-surface); border: 1px solid var(--sp-line); border-radius: var(--radius-2); padding: 32px; box-shadow: var(--shadow-1); }
