@@ -569,3 +569,26 @@
 {"t":"2026-12-26T02:28:20.863Z","run":"2026-12-26T02:28:20.863Z","id":"T-22","status":"PASS","scenario":"restart","step":"run contract"}
 {"t":"2026-12-26T02:28:20.958Z","run":"2026-12-26T02:10:57.195Z","id":"T-22","status":"PASS","scenario":"restart","step":"bash tests/restart.sh"}
 {"t":"2026-12-26T02:28:20.967Z","run":"2026-12-26T02:10:57.195Z","module_run":"all","planned":22,"ran":22,"not_run":[]}
+{"t":"2026-12-26T02:32:05.861Z","run":"2026-12-26T02:31:55.524Z","id":"T-01","status":"PASS","scenario":"SafePlate","step":"spaces are refused, typed text stays"}
+{"t":"2026-12-26T02:32:19.978Z","run":"2026-12-26T02:31:55.524Z","id":"T-01","status":"PASS","scenario":"SafePlate","step":"add: code, due date, not rated"}
+{"t":"2026-12-26T02:32:33.814Z","run":"2026-12-26T02:31:55.524Z","id":"T-09","status":"PASS","scenario":"SafePlate","step":"submit says what is missing"}
+{"t":"2026-12-26T02:32:36.299Z","run":"2026-12-26T02:31:55.524Z","id":"T-01","status":"PASS","scenario":"SafePlate","step":"a stale save is refused"}
+{"t":"2026-12-26T02:32:44.092Z","run":"2026-12-26T02:31:55.524Z","id":"T-10","status":"PASS","scenario":"SafePlate","step":"return empties the score, answers stay"}
+{"t":"2026-12-26T02:32:48.640Z","run":"2026-12-26T02:31:55.524Z","id":"T-01","status":"PASS","scenario":"SafePlate","step":"another district does not see it; inspectors cannot change"}
+{"t":"2026-12-26T02:32:54.148Z","run":"2026-12-26T02:31:55.524Z","id":"T-01","status":"PASS","scenario":"SafePlate","step":"one line each in the audit trail"}
+{"t":"2026-12-26T02:32:56.148Z","run":"2026-12-26T02:31:55.524Z","id":"T-10","status":"PASS","scenario":"SafePlate","step":"approve: actions, deadlines, rating, due date, follow-up"}
+{"t":"2026-12-26T02:33:07.837Z","run":"2026-12-26T02:31:55.524Z","id":"T-15","status":"PASS","scenario":"SafePlate","step":"create, adjust, propose: the formula"}
+{"t":"2026-12-26T02:33:14.901Z","run":"2026-12-26T02:31:55.524Z","id":"T-09","status":"PASS","scenario":"SafePlate","step":"Q3 and Q4: 75.9, B"}
+{"t":"2026-12-26T02:33:44.280Z","run":"2026-12-26T02:31:55.524Z","id":"T-10","status":"PASS","scenario":"SafePlate","step":"nothing found: closed at once, no follow-up"}
+{"t":"2026-12-26T02:33:54.531Z","run":"2026-12-26T02:31:55.524Z","id":"T-09","status":"PASS","scenario":"SafePlate","step":"Q1: 75.9, C because it is Critical"}
+{"t":"2026-12-26T02:33:56.328Z","run":"2026-12-26T02:31:55.524Z","id":"T-15","status":"PASS","scenario":"SafePlate","step":"returned, proposed again, high amount needs a second approval"}
+{"t":"2026-12-26T02:34:06.451Z","run":"2026-12-26T02:31:55.524Z","id":"T-15","status":"PASS","scenario":"SafePlate","step":"settle: dates"}
+{"t":"2026-12-26T02:34:22.069Z","run":"2026-12-26T02:31:55.524Z","id":"T-15","status":"PASS","scenario":"SafePlate","step":"low amount: one approval; the draft of another cannot be cancelled"}
+{"t":"2026-12-26T02:34:32.247Z","run":"2026-12-26T02:31:55.524Z","id":"T-04","status":"PASS","scenario":"SafePlate","step":"holiday: add, no duplicate, remove"}
+{"t":"2026-12-26T02:34:38.457Z","run":"2026-12-26T02:31:55.524Z","id":"T-09","status":"PASS","scenario":"SafePlate","step":"demo result 45.8 and D"}
+{"t":"2026-12-26T02:34:47.847Z","run":"2026-12-26T02:31:55.524Z","id":"T-04","status":"PASS","scenario":"SafePlate","step":"settings: bounds, stale save"}
+{"t":"2026-12-26T02:35:13.920Z","run":"2026-12-26T02:31:55.524Z","id":"T-09","status":"PASS","scenario":"SafePlate","step":"a remark typed just before Submit is kept"}
+{"t":"2026-12-26T02:35:19.409Z","run":"2026-12-26T02:31:55.524Z","id":"T-11","status":"PASS","scenario":"SafePlate","step":"accepted: Sent, with reference and one log line"}
+{"t":"2026-12-26T02:35:28.184Z","run":"2026-12-26T02:31:55.524Z","id":"T-11","status":"PASS","scenario":"SafePlate","step":"rejected: message, correct, new request id"}
+{"t":"2026-12-26T02:35:47.330Z","run":"2026-12-26T02:31:55.524Z","id":"T-11","status":"PASS","scenario":"SafePlate","step":"unavailable and slow: Retry, outcome within 10 seconds"}
+{"t":"2026-12-26T02:35:48.041Z","run":"2026-12-26T02:31:55.524Z","id":"T-09","status":"PASS","scenario":"SafePlate","step":"a first remark typed just before Submit counts"}

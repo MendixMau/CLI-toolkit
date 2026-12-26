@@ -1,0 +1,585 @@
+{
+ "app": "SafePlate",
+ "commit": "4efb9799db2bf4fd2a6b415643608e66bba294dc",
+ "packageSha256": "2a1099c0f2340d353d01a8e811454974522c5742790196cf7f6f252bf8a76721",
+ "judged": "2026-12-26",
+ "judge": "judge-agent",
+ "base": "http://localhost:38001",
+ "aspects": [
+  {
+   "id": "ui",
+   "name": "UI",
+   "grade": "good",
+   "summary": "40 of 40 pages match their wireframes at 1280, 900 and 390 px; own sign-in page; one orphan tile.",
+   "checks": [
+    {
+     "name": "Wireframe match at 1280, 900, 390",
+     "result": "PASS",
+     "denominator": "40 of 40 pages, 120 of 120 page widths; 0 wireframes without a page",
+     "evidence": [
+      "shots/ui-390-contact-landing.png",
+      "shots/ui-390-menu-after-outside.png",
+      "shots/ui-390-menu-after-pick.png",
+      "shots/ui-390-toggle1.png",
+      "shots/ui-390-touch-after-pick.png",
+      "shots/ui-administration-390.png",
+      "shots/ui-compare-M0.png",
+      "shots/ui-compare-M1.png",
+      "shots/ui-compare-M2.png",
+      "shots/ui-compare-M3.png",
+      "shots/ui-compare-M4.png",
+      "shots/ui-compare-T0.png",
+      "shots/ui-compare-T1.png",
+      "shots/ui-compare-T2.png",
+      "shots/ui-compare-T3.png",
+      "shots/ui-compare-T4.png",
+      "shots/ui-compare-d-00.png",
+      "shots/ui-compare-d-01.png",
+      "shots/ui-compare-d-02.png",
+      "shots/ui-compare-d-03.png",
+      "shots/ui-compare-d-04.png",
+      "shots/ui-compare-d-05.png",
+      "shots/ui-compare-d-06.png",
+      "shots/ui-compare-d-07.png",
+      "shots/ui-compare-d-08.png",
+      "shots/ui-compare-d-09.png",
+      "shots/ui-compare-d-10.png",
+      "shots/ui-compare-d-11.png",
+      "shots/ui-compare-d-12.png",
+      "shots/ui-compare-d-13.png",
+      "shots/ui-dashboard-390.png",
+      "shots/ui-dashboard-900.png",
+      "shots/ui-establishment-lead-1280.png",
+      "shots/ui-login-1280.png",
+      "shots/ui-login-390.png",
+      "shots/ui-penalty-contact-1280.png"
+     ]
+    },
+    {
+     "name": "Craft checklist",
+     "result": "FAIL",
+     "denominator": "40 of 40 pages; 1 P2 (J-02), 4 P3",
+     "evidence": [
+      "shots/ui-dashboard-390.png",
+      "shots/ui-dashboard-900.png"
+     ]
+    },
+    {
+     "name": "Sign-in page 1280 and 390",
+     "result": "PASS",
+     "denominator": "2 of 2",
+     "evidence": [
+      "shots/ui-login-1280.png",
+      "shots/ui-login-390.png"
+     ]
+    },
+    {
+     "name": "Reference comparison",
+     "result": "N/A: no reference",
+     "denominator": "0 of 0",
+     "evidence": [
+      "evidence.log"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "architecture",
+   "name": "Architecture",
+   "grade": "good",
+   "summary": "3 of 3 modules, no cycles, no commit or retrieve in a loop, every state member read-only for clients; two indexes missing.",
+   "checks": [
+    {
+     "name": "Module split and briefs",
+     "result": "PASS",
+     "denominator": "3 of 3 modules, 3 of 3 briefs, 0 orphan modules",
+     "evidence": [
+      "model-diagnostics.txt"
+     ]
+    },
+    {
+     "name": "Domain model",
+     "result": "FAIL",
+     "denominator": "21 of 21 persistent entities; 0 calculated attributes; 2 unindexed filter attributes (J-03)",
+     "evidence": [
+      "model-diagnostics.txt"
+     ]
+    },
+    {
+     "name": "Microflows",
+     "result": "PASS",
+     "denominator": "180 of 180 microflows by diagnostics: 0 loop findings; 2 of 2 REST calls with error handling and 5 s time-out",
+     "evidence": [
+      "model-diagnostics.txt"
+     ]
+    },
+    {
+     "name": "Security model",
+     "result": "PASS",
+     "denominator": "18 of 21 persistent entities have rules, 3 are server-only by design; 40 of 40 pages have roles; four-eyes checked in microflows",
+     "evidence": [
+      "model-diagnostics.txt"
+     ]
+    },
+    {
+     "name": "Integrations",
+     "result": "PASS",
+     "denominator": "2 of 2 calls: time-out 5 s, retry with the same request id; no authentication because the laboratory contract has none",
+     "evidence": [
+      "model-diagnostics.txt"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "works",
+   "name": "Does it work",
+   "grade": "poor",
+   "summary": "The whole chain works as the real roles, from establishment to Closed and Settled. Grade capped only by J-01.",
+   "checks": [
+    {
+     "name": "Demo data on a fresh start",
+     "result": "FAIL",
+     "denominator": "153 of 182 lists have items, 84 of 84 menu pages opened as 15 of 15 roles (J-01)",
+     "evidence": [
+      "demo-coverage.txt"
+     ]
+    },
+    {
+     "name": "Main process: plan, inspect, sample, approve, actions, penalty, close",
+     "result": "PASS",
+     "denominator": "18 of 18 steps as the real role",
+     "evidence": [
+      "shots/works-01-lead-home.png",
+      "shots/works-02-lead-add-establishment.png",
+      "shots/works-03-admin-contact-linked.png",
+      "shots/works-04-lead-planned.png",
+      "shots/works-05-inspector-home.png",
+      "shots/works-06-inspector-started.png",
+      "shots/works-07-inspector-answered.png",
+      "shots/works-08-inspector-sample-form.png",
+      "shots/works-09-inspector-submit-refused-new-sample.png",
+      "shots/works-10-inspector-sample-sent.png",
+      "shots/works-11-inspector-submitted.png",
+      "shots/works-12-lead-home-submitted.png",
+      "shots/works-13-lead-approve-refused.png",
+      "shots/works-14-lead-after-result.png",
+      "shots/works-15-lead-approved.png",
+      "shots/works-16-contact-home.png",
+      "shots/works-17-inspector-home-reported.png",
+      "shots/works-18-admin-daily.png",
+      "shots/works-19-legal-change.png",
+      "shots/works-20-legal-proposed.png",
+      "shots/works-21-legal2-home.png",
+      "shots/works-22-legal2-approved-first.png",
+      "shots/works-23-lead2-home.png",
+      "shots/works-24-lead2-approved.png",
+      "shots/works-25-contact-penalty.png",
+      "shots/works-26-legal-settled.png",
+      "shots/works-27-lead-closed.png",
+      "shots/works-28-auditor-dashboard.png",
+      "shots/works-29-auditor-trail.png",
+      "shots/works-30-contact-home-full.png",
+      "shots/works-30-contact-phone-home.png",
+      "shots/works-31-contact-phone-report.png",
+      "shots/works-32-contact-phone-reported.png",
+      "shots/works-33-inspector-home.png",
+      "shots/works-34-inspection-closed.png",
+      "shots/works-34-inspector-home.png",
+      "shots/works-36-auditor-closed.png"
+     ]
+    },
+    {
+     "name": "Unhappy variant: submit with an unsent sample, approve with an unfinished sample",
+     "result": "PASS",
+     "denominator": "2 of 2 refused with a clear reason",
+     "evidence": [
+      "shots/works-09-inspector-submit-refused-new-sample.png",
+      "shots/works-13-lead-approve-refused.png"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "testing",
+   "name": "Testing",
+   "grade": "good",
+   "summary": "22 of 22 ids pass. One step of T-09 ran over 120 s in the parallel run and passed alone on a fresh start.",
+   "checks": [
+    {
+     "name": "Re-run of the journeys",
+     "result": "PASS",
+     "denominator": "22 of 22 TEST-PLAN ids run, 22 PASS (T-09 on its second clean run; T-22 as its own steps on port 8397)",
+     "evidence": [
+      "journeys.log",
+      "run-contract.log"
+     ]
+    },
+    {
+     "name": "Role probes",
+     "result": "PASS",
+     "denominator": "11 records read by id as 6 roles, 18 addresses, 4 replayed approvals, 1 self-approval, 3 tampered members: 0 breaches, each with a positive control",
+     "evidence": [
+      "evidence.log"
+     ]
+    },
+    {
+     "name": "Race",
+     "result": "PASS",
+     "denominator": "6 of 6 steps, 0 double effects",
+     "evidence": [
+      "journeys.log"
+     ]
+    },
+    {
+     "name": "Parity with the mxcli route",
+     "result": "PASS",
+     "denominator": "17 of 17 instruments listed, 0 missing equivalents",
+     "evidence": [
+      "evidence.log"
+     ]
+    },
+    {
+     "name": "Fault classes",
+     "result": "PASS",
+     "denominator": "9 of 9 classes",
+     "evidence": [
+      "evidence.log",
+      "journeys.log"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "video",
+   "name": "Demo video",
+   "grade": "excellent",
+   "summary": "6 of 6 takes finished, one unhappy; no error dialog other than the intended refusal.",
+   "checks": [
+    {
+     "name": "Takes recorded and finished",
+     "result": "PASS",
+     "denominator": "6 of 6 takes, 86 of 86 steps",
+     "evidence": [
+      "video/video.json"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "security",
+   "name": "Security and secrets",
+   "grade": "good",
+   "summary": "No data without a session, no published service, clean package, demo users off by default.",
+   "checks": [
+    {
+     "name": "Anonymous",
+     "result": "PASS",
+     "denominator": "10 of 10 addresses refuse or hold no data; the same session call answers after sign-in",
+     "evidence": [
+      "evidence.log"
+     ]
+    },
+    {
+     "name": "Published services",
+     "result": "N/A: none in the model",
+     "denominator": "0 of 0",
+     "evidence": [
+      "model-diagnostics.txt"
+     ]
+    },
+    {
+     "name": "Secrets",
+     "result": "PASS",
+     "denominator": "repository and last 50 commits scanned; 0 live secrets, 1 P3 (J-08)",
+     "evidence": [
+      "evidence.log"
+     ]
+    },
+    {
+     "name": "Release package",
+     "result": "PASS",
+     "denominator": "DTAPMode P, 0 constant overrides, 0 passwords; 5 of 5 sign-ins refused without the env file",
+     "evidence": [
+      "evidence.log"
+     ]
+    },
+    {
+     "name": "Security level",
+     "result": "PASS",
+     "denominator": "production; 18 of 21 persistent entities with rules, 3 unreachable for every role",
+     "evidence": [
+      "model-diagnostics.txt"
+     ]
+    }
+   ]
+  }
+ ],
+ "findings": [
+  {
+   "id": "J-01",
+   "aspect": "works",
+   "severity": "P1",
+   "title": "29 of 182 lists are empty on the fresh demo start and no reason is recorded (undecided conflict rubric vs spec; no fault in the app)",
+   "where": "Start pages of inspector, lead, legal; Conflicts of interest; Laboratory log; Corrective actions of contact.oliver and contact.quinn; My establishments of contact.quinn",
+   "expected": "build-judge.md works: an empty list is P1 unless tests/demo-coverage-skip.tsv gives a reason. sources/README.md prescribes exactly this data (\"and nothing else\"). PROJECT.md records the choice only as ASSUMED",
+   "evidence": [
+    "demo-coverage.txt"
+   ],
+   "rerun": "node bin/demo-coverage.js --started <run-dir> with a reasoned tests/demo-coverage-skip.tsv, or a CONFIRMED decision by a person"
+  },
+  {
+   "id": "J-02",
+   "aspect": "ui",
+   "severity": "P2",
+   "title": "The fifth dashboard figure stands alone on its row at 900 and 390 px",
+   "where": "Oversight.Dashboard, auditor.selma and lead.celia",
+   "expected": "Craft checklist: tile rows with no orphan tile",
+   "evidence": [
+    "shots/ui-dashboard-900.png",
+    "shots/ui-dashboard-390.png"
+   ],
+   "rerun": "Open Dashboard at 900 and 390 px"
+  },
+  {
+   "id": "J-03",
+   "aspect": "architecture",
+   "severity": "P2",
+   "title": "Two filtered attributes of Sample have no index: HandedInAt (dashboard figure f) and BusySince (cancel inspection)",
+   "where": "Oversight.SUB_Dashboard_Work step 4; Inspections.SUB_Inspection_Cancel step 9",
+   "expected": "Rubric: index on every filtered attribute (CI8517)",
+   "evidence": [
+    "model-diagnostics.txt",
+    "evidence.log"
+   ],
+   "rerun": "(diagnostics 'Inspections '(warning info)) has no CI8517"
+  },
+  {
+   "id": "J-04",
+   "aspect": "ui",
+   "severity": "P3",
+   "title": "An unpaid penalty still says \"Pay it on or before 2026-12-25\" one day after that date, until daily processing makes it Late",
+   "where": "Penalty_Contact and Penalty_Detail, P-0003",
+   "expected": "Next step is clear (design answer)",
+   "evidence": [
+    "shots/ui-penalty-contact-1280.png"
+   ],
+   "rerun": "Open P-0003 as contact.petra"
+  },
+  {
+   "id": "J-05",
+   "aspect": "ui",
+   "severity": "P3",
+   "title": "Column \"Action\" on business contacts and conflicts is empty for every role except the administrator",
+   "where": "Establishment_Detail, Conflict_Overview",
+   "expected": "No empty columns",
+   "evidence": [
+    "shots/ui-establishment-lead-1280.png"
+   ],
+   "rerun": "Open E-006 as lead.celia"
+  },
+  {
+   "id": "J-06",
+   "aspect": "ui",
+   "severity": "P3",
+   "title": "At 390 px the check box of automatic synchronisation stands centred above its label; at 900 px and below Change and Remove stack without a gap",
+   "where": "Administration, Checklist_Detail",
+   "expected": "Spacing as in the wireframe",
+   "evidence": [
+    "shots/ui-administration-390.png"
+   ],
+   "rerun": "Open as admin.wanda at 390 px"
+  },
+  {
+   "id": "J-07",
+   "aspect": "ui",
+   "severity": "P3",
+   "title": "Empty facts show a label with nothing under it (Settled on, Result, What was done)",
+   "where": "detail pages",
+   "expected": "A dash or a word for an empty value",
+   "evidence": [
+    "shots/ui-penalty-contact-1280.png"
+   ],
+   "rerun": "Open S-0002"
+  },
+  {
+   "id": "J-08",
+   "aspect": "security",
+   "severity": "P3",
+   "title": "tests/restart.sh line 8 holds a fallback demo password; it opens only the throw-away app that the test itself starts",
+   "where": "tests/restart.sh:8",
+   "expected": "sources/README.md: no password in any committed file",
+   "evidence": [
+    "evidence.log"
+   ],
+   "rerun": "git grep"
+  },
+  {
+   "id": "J-09",
+   "aspect": "ui",
+   "severity": "P3",
+   "title": "Laboratory log says \"No calls to the laboratory yet.\" when a filter matches nothing although calls exist",
+   "where": "Inspections.LabLog_Overview",
+   "expected": "\"No calls match.\", as the other lists do",
+   "evidence": [
+    "journeys.log"
+   ],
+   "rerun": "node tests/empty-states.js"
+  },
+  {
+   "id": "J-10",
+   "aspect": "testing",
+   "severity": "P3",
+   "title": "T-09 step \"Q3 and Q4: 75.9, B\" exceeded its 120 s limit in the parallel run and passed on a fresh start; T-09 also fails after T-06 because it expects 8 questions",
+   "where": "tests/journeys.js T-09",
+   "expected": "A journey gives the same result in every order",
+   "evidence": [
+    "journeys.log"
+   ],
+   "rerun": "node bin/journeys-run.js --no-restore --lanes auto"
+  }
+ ],
+ "parity": [
+  {
+   "upstream": "journey-runner.js rungs 1, 4, 5 + named-controls.js",
+   "ham": "tests/lib.js step() journeys, tests/control.js",
+   "ran": "22 of 22 TEST-PLAN ids run, 22 PASS (T-09 on its second clean run; T-22 as its own steps on port 8397); control went red 2 of 2",
+   "evidence": "journeys.log"
+  },
+  {
+   "upstream": "DB assertions",
+   "ham": "read back as a second role",
+   "ran": "yes, main process and journeys",
+   "evidence": "evidence.log"
+  },
+  {
+   "upstream": "OTel trace",
+   "ham": "none",
+   "ran": "NOT AVAILABLE",
+   "evidence": "evidence.log"
+  },
+  {
+   "upstream": "unhappy-path-testing.md cases",
+   "ham": "fault-class rows of TEST-PLAN.md",
+   "ran": "yes",
+   "evidence": "journeys.log"
+  },
+  {
+   "upstream": "exactly-once.js",
+   "ham": "tests/race.js (T-16)",
+   "ran": "6 of 6 steps, 0 double effects",
+   "evidence": "journeys.log"
+  },
+  {
+   "upstream": "link-proxy.js",
+   "ham": "T-11 and T-12 with the mock slow and failing",
+   "ran": "yes",
+   "evidence": "journeys.log"
+  },
+  {
+   "upstream": "monkey.js",
+   "ham": "on demand",
+   "ran": "N/A: on demand",
+   "evidence": "evidence.log"
+  },
+  {
+   "upstream": "page-audit.js",
+   "ham": "the LOOK",
+   "ran": "NOT AVAILABLE; 40 pages looked at",
+   "evidence": "shots/"
+  },
+  {
+   "upstream": "full-app-walkthrough.js",
+   "ham": "judge aspect 3",
+   "ran": "yes",
+   "evidence": "evidence.log"
+  },
+  {
+   "upstream": "module-review app-wide",
+   "ham": "review-agent",
+   "ran": "judge LOOK, 40 of 40 pages",
+   "evidence": "shots/"
+  },
+  {
+   "upstream": "wiring sweep",
+   "ham": "diagnostics",
+   "ran": "0 errors, 0 unused documents",
+   "evidence": "model-diagnostics.txt"
+  },
+  {
+   "upstream": "verify-module.sh / review-module.sh",
+   "ham": "mendix-gate.sh build + review-view + role-matrix",
+   "ran": "yes",
+   "evidence": "build.log"
+  },
+  {
+   "upstream": "mxcli test unit tests",
+   "ham": "none",
+   "ran": "NOT AVAILABLE",
+   "evidence": "evidence.log"
+  },
+  {
+   "upstream": "mxcli-reports.sh pre-release block",
+   "ham": "mendix-gate.sh build release",
+   "ran": "yes",
+   "evidence": "build.log"
+  },
+  {
+   "upstream": "security S-check",
+   "ham": "role-matrix, access-view",
+   "ran": "yes",
+   "evidence": "model-diagnostics.txt"
+  },
+  {
+   "upstream": "report.json",
+   "ham": "tests/results.jsonl",
+   "ran": "yes",
+   "evidence": "journeys.log"
+  },
+  {
+   "upstream": "demo-polish.js",
+   "ham": "bin/judge-video.js",
+   "ran": "6 of 6 takes, 86 of 86 steps",
+   "evidence": "video/"
+  }
+ ],
+ "videos": [
+  {
+   "file": "video/1-inspector-inspects.webm",
+   "bytes": 1967751,
+   "mp4": "video/1-inspector-inspects.mp4"
+  },
+  {
+   "file": "video/2-lead-approves.webm",
+   "bytes": 1042053,
+   "mp4": "video/2-lead-approves.mp4"
+  },
+  {
+   "file": "video/3-business-reports.webm",
+   "bytes": 1330619,
+   "mp4": "video/3-business-reports.mp4"
+  },
+  {
+   "file": "video/4-legal-settles.webm",
+   "bytes": 1302235,
+   "mp4": "video/4-legal-settles.mp4"
+  },
+  {
+   "file": "video/5-auditor-oversight.webm",
+   "bytes": 972923,
+   "mp4": "video/5-auditor-oversight.mp4"
+  },
+  {
+   "file": "video/6-unhappy-submit.webm",
+   "bytes": 1031406,
+   "mp4": "video/6-unhappy-submit.mp4"
+  }
+ ],
+ "notRun": [
+  "tests/restart.sh as written: it needs port 8080, which belongs to others; its steps ran by hand on port 8397 and passed",
+  "Fault class empty database with a signed-in user: a package without demo data has no users; done as sign-in on the empty app, contact.quinn without data and 8 of 8 empty lists",
+  "UI reference comparison: no reference named",
+  "OpenTelemetry trace: not available on this route",
+  "Positive control for mx.data.commit: strict mode refuses it for every role; replaced by a replayed operation with a passing control"
+ ]
+}

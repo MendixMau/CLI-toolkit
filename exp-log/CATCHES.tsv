@@ -30,3 +30,8 @@ time	step	fault	severity	commit-that-fixed-it
 2026-12-26T00:47:36Z	final look	Checklist versions gave no sign that they open	medium	4efb979
 2026-12-26T01:22:21Z	pre-judge	Two lists of the business contact said only None	minor	259e69c
 2026-12-26T01:22:21Z	pre-judge	A lead read a next step that only the inspector can take	minor	259e69c
+2026-12-26T01:55:36Z	judge	The fifth dashboard figure stood alone on narrow screens	minor	34bdef6
+2026-12-26T01:55:36Z	judge	Two filtered attributes of a sample had no index	medium	34bdef6
+2026-12-26T01:55:36Z	judge	Next step of a penalty past its due date still said to pay on or before that date	minor	34bdef6
+2026-12-26T01:55:36Z	judge	A test script held a fallback password for its throw-away app	minor	34bdef6
+2026-12-26T02:29:21Z	final look	My last styling fix made the check box of automatic synchronisation a thin line (34bdef6)	serious	7b82e33

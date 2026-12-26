@@ -20,3 +20,12 @@ One row per finding of a review, look or lint pass; the detail is in the source 
 | 2026-12-26 | Inspections | final-look-2026-12-26.html | other | P2 | Checklist versions did not look like links | fixed 4efb979 |
 | 2026-12-26 | Oversight | pre-judge | missing-empty-state | P3 | Two lists of the business contact said only "None." | fixed with f18 |
 | 2026-12-26 | all | final-look-2026-12-26.html | other | P3 | 26 polish remarks: two headings in some popups, labels without a value, an empty Action column for roles without the action, holidays oldest first, labels beside the fields on the sign-in page, others in the report | open, no task is harder for them |
+| 2026-12-26 | tests | judge 1 (4efb979) | missing-empty-state | P1 | Lists that the supplied demo data leaves empty had no recorded reason | fixed 34bdef6: tests/demo-coverage-skip.tsv gives the reason per list; no change of the app |
+| 2026-12-26 | Oversight | judge 1 (4efb979) | other | P2 | Fifth dashboard figure alone on its row below 1100 px | fixed 34bdef6 |
+| 2026-12-26 | Inspections | judge 1 (4efb979) | other | P2 | Sample.HandedInAt and Sample.BusySince had no index | fixed 34bdef6 |
+| 2026-12-26 | all | judge 1 (4efb979) | other | P3 | Next step of a penalty after its due date; a password in a test script | fixed 34bdef6 |
+| 2026-12-26 | all | judge 1 (4efb979) | other | P3 | Empty Action column for other roles, label without a value, laboratory log says "No calls yet" when a filter matches nothing, T-09 needs checklist version 2 | open, except T-09 (counts the questions itself now) |
+| 2026-12-26 | Core | final look and judge 2 (34bdef6) | other | P1 | A styling fix made the check box of automatic synchronisation a thin line | fixed 7b82e33 |
+| 2026-12-26 | Oversight | judge 2 (34bdef6) | other | P2 | The seventh task tile of the administrator stands alone on its row at 1280 | open |
+| 2026-12-26 | Inspections | judge 2 (34bdef6) | other | P2 | Entity Inspection has 10 associations, the rubric allows 8 (3 of them to form objects) | open: splitting it helps no user |
+| 2026-12-26 | all | judge 2 (34bdef6) | other | P3 | Resize strip over Cancel in two phone dialogs, filters without a label, page stays at the bottom after Submit, two sortable columns without an index, empty Action column, tests depend on their order and port | open |

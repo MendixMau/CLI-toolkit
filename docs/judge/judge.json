@@ -1,0 +1,544 @@
+{
+ "app": "SafePlate",
+ "commit": "34bdef6",
+ "packageSha256": "f00b08c134e35513328ebdaaac537ff3c517dd0f1d918a7ef2a80724168a383b",
+ "judged": "2026-12-26",
+ "judge": "judge-agent (fresh)",
+ "base": "own runtimes on free ports (bin/judge-app.sh)",
+ "aspects": [
+  {
+   "id": "ui",
+   "name": "UI",
+   "grade": "good",
+   "summary": "Every page follows its wireframe in one calm design; one control is broken by styling.",
+   "checks": [
+    {
+     "name": "Wireframe match at 1280, 900 and 390",
+     "result": "PASS",
+     "denominator": "40 of 40 pages, 3 widths",
+     "evidence": [
+      "shots/ui-Inspection_Detail-1280.png",
+      "shots/ui-Inspection_Detail-900.png",
+      "shots/ui-Inspection_Detail-390.png"
+     ]
+    },
+    {
+     "name": "Craft checklist",
+     "result": "FAIL",
+     "denominator": "40 of 40 pages looked at, 2 P2",
+     "evidence": [
+      "shots/edge-checkbox-on.png",
+      "shots/ui-Home_Admin-1280.png"
+     ]
+    },
+    {
+     "name": "Sign-in page",
+     "result": "PASS",
+     "denominator": "2 of 2 widths",
+     "evidence": [
+      "shots/ui-SignIn-1280.png",
+      "shots/ui-SignIn-390.png"
+     ]
+    },
+    {
+     "name": "Reference comparison",
+     "result": "N/A: no reference named",
+     "denominator": "",
+     "evidence": []
+    }
+   ]
+  },
+  {
+   "id": "architecture",
+   "name": "Architecture",
+   "grade": "good",
+   "summary": "Three modules without cycles, a lock and fresh read before each change, timeouts and error paths on both REST calls.",
+   "checks": [
+    {
+     "name": "Module split and briefs",
+     "result": "PASS",
+     "denominator": "3 of 3 modules, 3 of 3 briefs, 0 cycles",
+     "evidence": [
+      "model-reads.txt"
+     ]
+    },
+    {
+     "name": "Domain model",
+     "result": "FAIL",
+     "denominator": "21 stored entities; 1 over 8 associations",
+     "evidence": [
+      "model-reads.txt",
+      "evidence.log"
+     ]
+    },
+    {
+     "name": "Microflows",
+     "result": "PASS",
+     "denominator": "180 microflows: 0 loop findings, 0 errors",
+     "evidence": [
+      "model-reads.txt"
+     ]
+    },
+    {
+     "name": "Security model",
+     "result": "PASS",
+     "denominator": "21 of 21 stored entities: 18 with rules, 3 closed to every role",
+     "evidence": [
+      "model-reads.txt"
+     ]
+    },
+    {
+     "name": "Integrations",
+     "result": "PASS",
+     "denominator": "2 of 2 calls: timeout 5 s, error path, fixed request id",
+     "evidence": [
+      "model-reads.txt"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "works",
+   "name": "Does it work",
+   "grade": "excellent",
+   "summary": "The whole chain from inspection to settled penalty ran as the real roles, from their Start pages.",
+   "checks": [
+    {
+     "name": "Demo data",
+     "result": "PASS",
+     "denominator": "102 of 102 menu pages, 17 of 17 users, 0 unexplained empty lists",
+     "evidence": [
+      "demo-coverage.txt"
+     ]
+    },
+    {
+     "name": "Main process",
+     "result": "PASS",
+     "denominator": "16 of 16 handoffs",
+     "evidence": [
+      "works-run.log",
+      "run-phone.log",
+      "shots/works-06-lead-approved.png",
+      "shots/works-23-phone-contact-asked.png",
+      "shots/works-27-lead-granted.png"
+     ]
+    },
+    {
+     "name": "Unhappy variants",
+     "result": "PASS",
+     "denominator": "6 of 6",
+     "evidence": [
+      "works-run.log",
+      "run-edge.log"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "testing",
+   "name": "Testing",
+   "grade": "good",
+   "summary": "All planned tests pass once each has the starting data and mock it needs.",
+   "checks": [
+    {
+     "name": "Re-run of the test plan",
+     "result": "PASS",
+     "denominator": "22 of 22 ids run, 22 PASS (T-22 as the same steps with only the port changed)",
+     "evidence": [
+      "run-journeys.log",
+      "run-j2.log",
+      "run-j3.log",
+      "run-j4.log",
+      "run-race.log",
+      "run-race2.log",
+      "run-rc.log"
+     ]
+    },
+    {
+     "name": "Role probes, reads by id included",
+     "result": "PASS",
+     "denominator": "2 approvals replayed by 8 wrong users refused, controls accepted; 2 forged writes refused; reads as 5 other users gave no forbidden row",
+     "evidence": [
+      "run-probe.log",
+      "run-probe2.log",
+      "run-probe3.log",
+      "run-probe4.log",
+      "run-probe5.log"
+     ]
+    },
+    {
+     "name": "Race",
+     "result": "PASS",
+     "denominator": "6 of 6 steps",
+     "evidence": [
+      "run-race.log",
+      "run-race2.log"
+     ]
+    },
+    {
+     "name": "Parity",
+     "result": "PASS",
+     "denominator": "17 of 17 rows filled",
+     "evidence": [
+      "judge.json"
+     ]
+    },
+    {
+     "name": "Fault classes",
+     "result": "PASS",
+     "denominator": "9 of 9",
+     "evidence": [
+      "run-edge.log",
+      "run-race.log",
+      "run-race2.log",
+      "run-rc.log",
+      "run-probe5.log"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "video",
+   "name": "Demo video",
+   "grade": "excellent",
+   "summary": "Eight takes, all finished.",
+   "checks": [
+    {
+     "name": "Takes",
+     "result": "PASS",
+     "denominator": "8 of 8 takes, 140 of 140 steps",
+     "evidence": [
+      "video/video.json"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "security",
+   "name": "Security and secrets",
+   "grade": "excellent",
+   "summary": "No anonymous data, no published service, no secret, clean package.",
+   "checks": [
+    {
+     "name": "Anonymous",
+     "result": "PASS",
+     "denominator": "12 of 12 requests gave no data",
+     "evidence": [
+      "evidence.log"
+     ]
+    },
+    {
+     "name": "Published services",
+     "result": "PASS",
+     "denominator": "0 published",
+     "evidence": [
+      "model-reads.txt"
+     ]
+    },
+    {
+     "name": "Secrets",
+     "result": "PASS",
+     "denominator": "tree and all 25 commits, 0 live secrets",
+     "evidence": [
+      "evidence.log"
+     ]
+    },
+    {
+     "name": "Release package",
+     "result": "PASS",
+     "denominator": "DTAPMode P, no constants; demo user 401 and MxAdmin default 401 without env, control 200",
+     "evidence": [
+      "evidence.log"
+     ]
+    },
+    {
+     "name": "Security level",
+     "result": "PASS",
+     "denominator": "production, 21 of 21 stored entities",
+     "evidence": [
+      "model-reads.txt"
+     ]
+    }
+   ]
+  }
+ ],
+ "findings": [
+  {
+   "id": "J-01",
+   "aspect": "ui",
+   "severity": "P2",
+   "title": "The checkbox for automatic synchronisation is 0 pixels wide: only a thin line shows, so on and off cannot be told apart",
+   "where": "admin.wanda > Administration > 'Synchronise by itself every 10 minutes', all widths; app/theme/web/_safeplate.scss line 262 (width: auto)",
+   "expected": "SC-14, BR-32: a readable on/off setting",
+   "evidence": [
+    "shots/edge-checkbox-off.png",
+    "shots/edge-checkbox-on.png",
+    "shots/ui-Administration-390.png"
+   ],
+   "rerun": "Sign in as admin.wanda, open Administration, look left of the label, click the label"
+  },
+  {
+   "id": "J-02",
+   "aspect": "ui",
+   "severity": "P2",
+   "title": "Administrator Start: seven task tiles leave 'Audit trail' alone on the last row",
+   "where": "admin.wanda > Start, 1280",
+   "expected": "Craft checklist: no orphan tile",
+   "evidence": [
+    "shots/ui-Home_Admin-1280.png"
+   ],
+   "rerun": ""
+  },
+  {
+   "id": "J-03",
+   "aspect": "architecture",
+   "severity": "P2",
+   "title": "Entity Inspection has 10 associations (7 to stored entities, 3 to form objects); the limit is 8",
+   "where": "Inspections.Inspection",
+   "expected": "Rubric: no entity with more than 8 associations",
+   "evidence": [
+    "model-reads.txt"
+   ],
+   "rerun": "(entity-view 'Inspections.Inspection)"
+  },
+  {
+   "id": "J-04",
+   "aspect": "ui",
+   "severity": "P3",
+   "title": "At phone width a resize strip covers about 10 px in the middle of Cancel (and the button row) in two dialogs",
+   "where": "Establishment_Edit and Sample_Edit opened at 390 px",
+   "expected": "Buttons tappable over their whole height",
+   "evidence": [
+    "shots/ui-Sample_Edit-390.png",
+    "shots/ui-Establishment_Edit-390.png"
+   ],
+   "rerun": ""
+  },
+  {
+   "id": "J-05",
+   "aspect": "ui",
+   "severity": "P3",
+   "title": "List filters wrap to a second line at 900 px, and have no labels above them as the wireframes draw",
+   "where": "Establishments, Inspections, Audit trail",
+   "expected": "Filters on one line",
+   "evidence": [
+    "shots/ui-Inspection_Overview-900.png"
+   ],
+   "rerun": ""
+  },
+  {
+   "id": "J-06",
+   "aspect": "ui",
+   "severity": "P3",
+   "title": "An empty 'Action' column is shown to roles that have no action there",
+   "where": "Conflicts of interest; Business contacts on an establishment",
+   "expected": "Only columns with content for the role",
+   "evidence": [
+    "shots/ui-Conflict_Overview-1280.png",
+    "shots/ui-Establishment_Detail-1280.png"
+   ],
+   "rerun": ""
+  },
+  {
+   "id": "J-07",
+   "aspect": "ui",
+   "severity": "P3",
+   "title": "On the phone the Show button stands beside the state on some rows and below it on others",
+   "where": "My establishments, 390 px",
+   "expected": "One place for the button",
+   "evidence": [
+    "shots/works-21-phone-contact-home.png"
+   ],
+   "rerun": ""
+  },
+  {
+   "id": "J-08",
+   "aspect": "ui",
+   "severity": "P3",
+   "title": "After Submit the page stays at the bottom, so the new state, score and rating at the top are out of view",
+   "where": "Inspection, 1024x768",
+   "expected": "README: state and next step clear before anything else",
+   "evidence": [
+    "video/1-inspector-last.png"
+   ],
+   "rerun": ""
+  },
+  {
+   "id": "J-09",
+   "aspect": "architecture",
+   "severity": "P3",
+   "title": "Sortable columns without an index: risk class of establishments, amount due of penalties",
+   "where": "Core.Establishment.RiskClass, Inspections.Penalty.AmountDue",
+   "expected": "Index on every attribute a list sorts on",
+   "evidence": [
+    "evidence.log"
+   ],
+   "rerun": ""
+  },
+  {
+   "id": "J-10",
+   "aspect": "testing",
+   "severity": "P3",
+   "title": "The tests depend on order and on port 9090: T-04 writes that address back, T-12 fails after T-06, T-18 with FRESH=1 only passes first",
+   "where": "tests/journeys.js",
+   "expected": "A test sets up what it needs",
+   "evidence": [
+    "run-journeys.log",
+    "run-j2.log"
+   ],
+   "rerun": ""
+  }
+ ],
+ "parity": [
+  {
+   "upstream": "journey-runner.js + named-controls.js",
+   "ham": "tests/lib.js journeys",
+   "ran": "22 of 22 ids",
+   "evidence": "run-journeys.log"
+  },
+  {
+   "upstream": "DB assertions (OQL)",
+   "ham": "read back as a second role",
+   "ran": "yes, in T-08, T-10, T-16",
+   "evidence": "run-journeys.log"
+  },
+  {
+   "upstream": "OTel trace",
+   "ham": "none",
+   "ran": "NOT AVAILABLE",
+   "evidence": ""
+  },
+  {
+   "upstream": "unhappy-path-testing.md",
+   "ham": "fault-class rows",
+   "ran": "9 of 9",
+   "evidence": "run-edge.log"
+  },
+  {
+   "upstream": "exactly-once.js",
+   "ham": "tests/race.js",
+   "ran": "6 of 6 steps",
+   "evidence": "run-race2.log"
+  },
+  {
+   "upstream": "link-proxy.js",
+   "ham": "mock modes failing and slow, T-11, T-12",
+   "ran": "PASS",
+   "evidence": "run-j2.log"
+  },
+  {
+   "upstream": "monkey.js",
+   "ham": "on demand",
+   "ran": "N/A: on demand",
+   "evidence": ""
+  },
+  {
+   "upstream": "page-audit.js",
+   "ham": "the LOOK",
+   "ran": "NOT AVAILABLE; 40 pages looked at",
+   "evidence": "shots/"
+  },
+  {
+   "upstream": "full-app-walkthrough.js",
+   "ham": "aspect 3",
+   "ran": "16 of 16 handoffs",
+   "evidence": "works-run.log"
+  },
+  {
+   "upstream": "module-review app-wide",
+   "ham": "the LOOK by this judge",
+   "ran": "0 P1",
+   "evidence": "shots/"
+  },
+  {
+   "upstream": "wiring sweep",
+   "ham": "unused documents in the model",
+   "ran": "0 unused in 3 of 3 modules",
+   "evidence": "model-reads.txt"
+  },
+  {
+   "upstream": "verify-module.sh / review-module.sh",
+   "ham": "gate build + review-view, role-matrix",
+   "ran": "3 of 3 modules",
+   "evidence": "model-reads.txt"
+  },
+  {
+   "upstream": "mxcli test unit tests",
+   "ham": "none",
+   "ran": "NOT AVAILABLE",
+   "evidence": ""
+  },
+  {
+   "upstream": "mxcli-reports.sh",
+   "ham": "gate build + diagnostics",
+   "ran": "0 errors",
+   "evidence": "model-reads.txt"
+  },
+  {
+   "upstream": "security S-check",
+   "ham": "role-matrix, access-view",
+   "ran": "3 of 3 modules",
+   "evidence": "model-reads.txt"
+  },
+  {
+   "upstream": "report.json / test-report.html",
+   "ham": "tests/results.jsonl",
+   "ran": "this run's lines; gate 6 not re-run",
+   "evidence": "run-journeys.log"
+  },
+  {
+   "upstream": "demo-polish.js",
+   "ham": "bin/judge-video.js",
+   "ran": "8 of 8 takes",
+   "evidence": "video/video.json"
+  }
+ ],
+ "videos": [
+  {
+   "file": "video/1-inspector.webm",
+   "bytes": 2596976,
+   "mp4": "video/1-inspector.mp4"
+  },
+  {
+   "file": "video/2-lead.webm",
+   "bytes": 1293706,
+   "mp4": "video/2-lead.mp4"
+  },
+  {
+   "file": "video/3-contact.webm",
+   "bytes": 1138774,
+   "mp4": "video/3-contact.mp4"
+  },
+  {
+   "file": "video/4-inspector-verifies.webm",
+   "bytes": 784039,
+   "mp4": "video/4-inspector-verifies.mp4"
+  },
+  {
+   "file": "video/5-legal.webm",
+   "bytes": 1571580,
+   "mp4": "video/5-legal.mp4"
+  },
+  {
+   "file": "video/6-legal-second-person.webm",
+   "bytes": 844707,
+   "mp4": "video/6-legal-second-person.mp4"
+  },
+  {
+   "file": "video/7-admin-daily.webm",
+   "bytes": 648373,
+   "mp4": "video/7-admin-daily.mp4"
+  },
+  {
+   "file": "video/8-unhappy-submit.webm",
+   "bytes": 880079,
+   "mp4": "video/8-unhappy-submit.mp4"
+  }
+ ],
+ "notRun": [
+  "tests/restart.sh as written: it needs port 8080, which belongs to others; the same steps ran on a free port in a copy",
+  "Accessibility tool, load, a real tablet or phone (browser sizes only)",
+  "OTel trace, unit tests: no instrument on this route",
+  "gate-check.sh stage 6"
+ ]
+}

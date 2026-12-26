@@ -24,3 +24,5 @@ start	end	step	note
 2026-12-26T00:28:36Z	2026-12-26T00:47:36Z	final look, whole app on aaf92b7	2 new independent reviewers, 40 of 40 pages, 6 roles: 0 P1, 2 P2 (fixed in 4efb979), 26 P3
 2026-12-26T00:46:00Z	2026-12-26T01:05:05Z	release build 4efb979, smoke and affected tests	build PASS; on a used database 4 FAIL (test side, fixed), on fresh data 18 PASS and T-10 over its step time limit, T-10 alone 3 PASS
 2026-12-26T00:57:00Z	2026-12-26T01:22:21Z	pre-judge gate on package 4efb979	independent agent: works 10 of 10, testing 3 of 3, lists 41 of 43 (two lists said only None, fixed), 3 P3 (fixed)
+2026-12-26T01:12:00Z	2026-12-26T02:02:01Z	judge 1 on 4efb979	NOT DEMO-READY: 1 P1 (empty lists of the supplied demo data had no recorded reason), 2 P2, 7 P3; ui good, architecture good, works poor, testing good, video excellent, security good; saw the 02:00 daily run fire by itself with 1,1,1,1
+2026-12-26T02:11:20Z	2026-12-26T02:19:28Z	pre-judge gate on the final release 34bdef6	independent agent: works 10 of 10, testing 3 of 3, lists 43 of 43, 0 P1, 0 P2, 1 P3

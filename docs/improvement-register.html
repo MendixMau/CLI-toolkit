@@ -31,35 +31,34 @@
 <body>
 <h1>ham-toolkit — Improvement Register</h1>
 <div class="subtitle">The across-runs findings view (skills/improvement-register.md). This page counts and displays; the judgement — what counts as a finding, when one may close, what a recurring class means — stays in the skill.</div>
-<div class="banner"><b>Generated from docs/improvement-register.md — do not edit; regenerate after the register changes.</b> Generated 2026-12-26 01:25 UTC by bin/render-improvement-register.sh.</div>
-<h2>Counts — 16 finding(s) parsed</h2>
+<div class="banner"><b>Generated from docs/improvement-register.md — do not edit; regenerate after the register changes.</b> Generated 2026-12-26 02:39 UTC by bin/render-improvement-register.sh.</div>
+<h2>Counts — 25 finding(s) parsed</h2>
 <div class="counts">
 <table><tr><th>Disposition read</th><th>Count</th></tr>
-<tr><td><span class="status open">OPEN</span></td><td>2</td></tr>
-<tr><td><span class="status closed">CLOSED</span></td><td>14</td></tr>
+<tr><td><span class="status open">OPEN</span></td><td>6</td></tr>
+<tr><td><span class="status closed">CLOSED</span></td><td>19</td></tr>
 </table>
 <table><tr><th>Severity</th><th>Count</th></tr>
-<tr><td>P2</td><td>10</td></tr>
-<tr><td>P1</td><td>3</td></tr>
-<tr><td>P3</td><td>2</td></tr>
-<tr><td>P1 by the gate&#x27;s rule, P3 by its reviewer</td><td>1</td></tr>
+<tr><td>P2</td><td>14</td></tr>
+<tr><td>P3</td><td>6</td></tr>
+<tr><td>P1</td><td>5</td></tr>
 </table>
 <table><tr><th>Defect class</th><th>Count</th></tr>
-<tr><td>other</td><td>10</td></tr>
+<tr><td>other</td><td>18</td></tr>
 <tr><td>access-rule-gap</td><td>2</td></tr>
 <tr><td>swallowed-error</td><td>2</td></tr>
+<tr><td>missing-empty-state</td><td>2</td></tr>
 <tr><td>dead-wiring</td><td>1</td></tr>
-<tr><td>missing-empty-state</td><td>1</td></tr>
 </table>
 </div>
 <div class="muted" style="margin-top:8px;max-width:1200px;">“Closed” here is the skill's own trend grep — a disposition containing <i>fixed</i> or <i>resolved</i> — not a verdict; the raw disposition text is in the table below. The trend read itself (3+ rows in one defect class is a process finding) is performed per the skill, not by this page.</div>
 <h2>Trend — opened vs closed over time</h2>
 <table><tr><th>Date</th><th>Opened</th><th>Closed (read)</th><th>Cumulative open</th><th></th></tr>
-<tr><td>2026-12-25</td><td>10</td><td>9</td><td>1</td><td><span class="bar" style="width:140px"></span> <span class="bar c" style="width:126px"></span></td></tr>
-<tr><td>2026-12-26</td><td>6</td><td>5</td><td>2</td><td><span class="bar" style="width:84px"></span> <span class="bar c" style="width:70px"></span></td></tr>
+<tr><td>2026-12-25</td><td>10</td><td>9</td><td>1</td><td><span class="bar" style="width:93px"></span> <span class="bar c" style="width:84px"></span></td></tr>
+<tr><td>2026-12-26</td><td>15</td><td>10</td><td>6</td><td><span class="bar" style="width:140px"></span> <span class="bar c" style="width:93px"></span></td></tr>
 </table>
 <div class="muted" style="margin-top:6px;">A row is counted “closed” on its own (opening) date when its disposition already reads fixed/resolved — the register is append-only, so a later fix arrives as a new row, which is when the close shows up here.</div>
-<h2>Findings — all 16 row(s)</h2>
+<h2>Findings — all 25 row(s)</h2>
 <table><tr><th>Id</th><th>Date</th><th>Module/Cluster</th><th>Source pass</th><th>Defect class</th><th>Severity</th><th>Finding</th><th>Disposition</th></tr>
 <tr><td>1</td><td>2026-12-25</td><td>Inspections</td><td>spec review</td><td>other</td><td>P1</td><td>Cancelling an inspection cancelled a sample that was being handed in</td><td><span class="status closed">CLOSED</span> <span class="muted">fixed b542db4</span></td></tr>
 <tr><td>2</td><td>2026-12-25</td><td>Inspections</td><td>spec review</td><td>other</td><td>P2</td><td>Second request id for one sample after a stop during the first hand-in</td><td><span class="status closed">CLOSED</span> <span class="muted">fixed b542db4</span></td></tr>
@@ -75,8 +74,17 @@
 <tr><td>12</td><td>2026-12-26</td><td>Inspections, Oversight</td><td>independent tester A</td><td>other</td><td>P2</td><td>Own proposal listed as &quot;to approve&quot;; next step ignored a waiting sample</td><td><span class="status closed">CLOSED</span> <span class="muted">fixed 588c31f</span></td></tr>
 <tr><td>13</td><td>2026-12-26</td><td>Core</td><td>final-look-2026-12-26.html</td><td>other</td><td>P2</td><td>Establishment type choices ran off a phone screen</td><td><span class="status closed">CLOSED</span> <span class="muted">fixed 4efb979</span></td></tr>
 <tr><td>14</td><td>2026-12-26</td><td>Inspections</td><td>final-look-2026-12-26.html</td><td>other</td><td>P2</td><td>Checklist versions did not look like links</td><td><span class="status closed">CLOSED</span> <span class="muted">fixed 4efb979</span></td></tr>
-<tr><td>15</td><td>2026-12-26</td><td>Oversight</td><td>pre-judge</td><td>missing-empty-state</td><td>P1 by the gate&#x27;s rule, P3 by its reviewer</td><td>Two lists of the business contact said only &quot;None.&quot;</td><td><span class="status closed">CLOSED</span> <span class="muted">fixed with f18</span></td></tr>
+<tr><td>15</td><td>2026-12-26</td><td>Oversight</td><td>pre-judge</td><td>missing-empty-state</td><td>P3</td><td>Two lists of the business contact said only &quot;None.&quot;</td><td><span class="status closed">CLOSED</span> <span class="muted">fixed with f18</span></td></tr>
 <tr><td>16</td><td>2026-12-26</td><td>all</td><td>final-look-2026-12-26.html</td><td>other</td><td>P3</td><td>26 polish remarks: two headings in some popups, labels without a value, an empty Action column for roles without the action, holidays oldest first, labels beside the fields on the sign-in page, others in the report</td><td><span class="status open">OPEN</span> <span class="muted">open, no task is harder for them</span></td></tr>
+<tr><td>17</td><td>2026-12-26</td><td>tests</td><td>judge 1 (4efb979)</td><td>missing-empty-state</td><td>P1</td><td>Lists that the supplied demo data leaves empty had no recorded reason</td><td><span class="status closed">CLOSED</span> <span class="muted">fixed 34bdef6: tests/demo-coverage-skip.tsv gives the reason per list; no change of the app</span></td></tr>
+<tr><td>18</td><td>2026-12-26</td><td>Oversight</td><td>judge 1 (4efb979)</td><td>other</td><td>P2</td><td>Fifth dashboard figure alone on its row below 1100 px</td><td><span class="status closed">CLOSED</span> <span class="muted">fixed 34bdef6</span></td></tr>
+<tr><td>19</td><td>2026-12-26</td><td>Inspections</td><td>judge 1 (4efb979)</td><td>other</td><td>P2</td><td>Sample.HandedInAt and Sample.BusySince had no index</td><td><span class="status closed">CLOSED</span> <span class="muted">fixed 34bdef6</span></td></tr>
+<tr><td>20</td><td>2026-12-26</td><td>all</td><td>judge 1 (4efb979)</td><td>other</td><td>P3</td><td>Next step of a penalty after its due date; a password in a test script</td><td><span class="status closed">CLOSED</span> <span class="muted">fixed 34bdef6</span></td></tr>
+<tr><td>21</td><td>2026-12-26</td><td>all</td><td>judge 1 (4efb979)</td><td>other</td><td>P3</td><td>Empty Action column for other roles, label without a value, laboratory log says &quot;No calls yet&quot; when a filter matches nothing, T-09 needs checklist version 2</td><td><span class="status open">OPEN</span> <span class="muted">open, except T-09 (counts the questions itself now)</span></td></tr>
+<tr><td>22</td><td>2026-12-26</td><td>Core</td><td>final look and judge 2 (34bdef6)</td><td>other</td><td>P1</td><td>A styling fix made the check box of automatic synchronisation a thin line</td><td><span class="status closed">CLOSED</span> <span class="muted">fixed 7b82e33</span></td></tr>
+<tr><td>23</td><td>2026-12-26</td><td>Oversight</td><td>judge 2 (34bdef6)</td><td>other</td><td>P2</td><td>The seventh task tile of the administrator stands alone on its row at 1280</td><td><span class="status open">OPEN</span> <span class="muted">open</span></td></tr>
+<tr><td>24</td><td>2026-12-26</td><td>Inspections</td><td>judge 2 (34bdef6)</td><td>other</td><td>P2</td><td>Entity Inspection has 10 associations, the rubric allows 8 (3 of them to form objects)</td><td><span class="status open">OPEN</span> <span class="muted">open: splitting it helps no user</span></td></tr>
+<tr><td>25</td><td>2026-12-26</td><td>all</td><td>judge 2 (34bdef6)</td><td>other</td><td>P3</td><td>Resize strip over Cancel in two phone dialogs, filters without a label, page stays at the bottom after Submit, two sortable columns without an index, empty Action column, tests depend on their order and port</td><td><span class="status open">OPEN</span> <span class="muted">open</span></td></tr>
 </table>
 <div class="footer">
 Rendered from <code>docs/improvement-register.md</code>. The register is append-only and stays the authority —

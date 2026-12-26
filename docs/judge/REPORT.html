@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Build judge — SafePlate</title>
+<!-- Template for bin/judge-report.js (skills/build-judge.md). The renderer replaces {{APP}} and the JUDGE:BODY
+     comment; everything else is the shared shell. Tokens: the toolkit's stage-surface set (as in bin/brd-report.sh);
+     a project with design/design-system.html may restyle, never drop, the verdict colours. -->
+<style>
+  :root {
+    --bg: #f8fafc; --surface: #ffffff; --ink: #1e293b; --ink-soft: #64748b; --ink-faint: #94a3b8;
+    --line: #e2e8f0; --accent: #0f4c81;
+    --pass-bg: #dcfce7; --pass-ink: #166534; --fail-bg: #fee2e2; --fail-ink: #991b1b;
+    --warn-bg: #fef3c7; --warn-ink: #92400e;
+    --radius: 10px;
+    --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --mono: ui-monospace, 'SF Mono', Menlo, monospace;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font); background: var(--bg); color: var(--ink); line-height: 1.55; padding: 40px 16px 80px; }
+  .wrap { max-width: 1040px; margin: 0 auto; }
+  h1 { font-size: 28px; letter-spacing: -0.02em; }
+  h2 { font-size: 19px; margin: 40px 0 12px; letter-spacing: -0.01em; }
+  p { margin: 8px 0; }
+  .lede { color: var(--ink-soft); font-size: 15px; margin-top: 8px; }
+  code, .mono { font-family: var(--mono); font-size: 12.5px; }
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; background: var(--surface); border: 1px solid var(--line);
+          border-radius: var(--radius); overflow: hidden; font-size: 13.5px; }
+  th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { background: var(--ink); color: #e2e8f0; font-weight: 600; font-size: 12px; }
+  tr:last-child td { border-bottom: none; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .verdict { margin: 24px 0; padding: 18px 22px; border-radius: var(--radius); font-size: 20px; font-weight: 700; }
+  .verdict small { display: block; font-size: 13px; font-weight: 400; margin-top: 4px; }
+  .verdict-pass { background: var(--pass-bg); color: var(--pass-ink); border: 1px solid var(--pass-ink); }
+  .verdict-fail { background: var(--fail-bg); color: var(--fail-ink); border: 1px solid var(--fail-ink); }
+  .v { display: inline-block; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em;
+       padding: 1px 8px; border-radius: 999px; white-space: nowrap; }
+  .g-excellent, .g-good, .r-pass, .r-yes { background: var(--pass-bg); color: var(--pass-ink); }
+  .g-fair, .s-P2, .r-not-run, .r-n-a, .r-partial { background: var(--warn-bg); color: var(--warn-ink); }
+  .g-poor, .s-P1, .r-fail, .r-no { background: var(--fail-bg); color: var(--fail-ink); }
+  .s-P3, .g-unmeasured { background: #eef2f7; color: var(--ink-soft); }
+  .note { font-size: 12.5px; color: var(--warn-ink); }
+  .ev a { display: inline-block; margin-right: 8px; font-family: var(--mono); font-size: 12px; }
+  .shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+  .shots figure { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px; }
+  .shots img { width: 100%; height: auto; display: block; border-radius: 6px; }
+  .shots figcaption { font-family: var(--mono); font-size: 11px; color: var(--ink-soft); margin-top: 6px; word-break: break-all; }
+  video { width: 100%; max-width: 640px; border-radius: var(--radius); border: 1px solid var(--line); background: #000; }
+  .videos { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Build judge — SafePlate</h1>
+<p class="lede">Judged 2026-12-26 at commit <code>34bdef6</code>, package sha256 <code>f00b08c134e35513…</code> on own runtimes on free ports (bin/judge-app.sh) by judge-agent (fresh). Rubric: skills/build-judge.md. Bar: every aspect at least good and 0 P1.</p>
+<div class="verdict verdict-pass">DEMO-READY<small>JUDGE VERDICT: DEMO-READY — 0 P1, 3 P2 · ui good, architecture good, works excellent, testing good, video excellent, security excellent</small></div>
+<h2>Aspects</h2><div class="scroll"><table><tr><th>Aspect</th><th>Grade</th><th class="num">P1</th><th class="num">P2</th><th class="num">P3</th><th>Checks</th><th>Summary</th></tr>
+<tr><td>UI</td><td><span class="v g-good">good</span></td><td class="num">0</td><td class="num">2</td><td class="num">5</td><td><div><span class="v r-pass">PASS</span> Wireframe match at 1280, 900 and 390 — <b>40 of 40 pages, 3 widths</b></div><div><span class="v r-fail">FAIL</span> Craft checklist — <b>40 of 40 pages looked at, 2 P2</b></div><div><span class="v r-pass">PASS</span> Sign-in page — <b>2 of 2 widths</b></div><div><span class="v r-n-a-no-reference-named">N/A: no reference named</span> Reference comparison</div></td><td>Every page follows its wireframe in one calm design; one control is broken by styling.</td></tr>
+<tr><td>Architecture</td><td><span class="v g-good">good</span></td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td><div><span class="v r-pass">PASS</span> Module split and briefs — <b>3 of 3 modules, 3 of 3 briefs, 0 cycles</b></div><div><span class="v r-fail">FAIL</span> Domain model — <b>21 stored entities; 1 over 8 associations</b></div><div><span class="v r-pass">PASS</span> Microflows — <b>180 microflows: 0 loop findings, 0 errors</b></div><div><span class="v r-pass">PASS</span> Security model — <b>21 of 21 stored entities: 18 with rules, 3 closed to every role</b></div><div><span class="v r-pass">PASS</span> Integrations — <b>2 of 2 calls: timeout 5 s, error path, fixed request id</b></div></td><td>Three modules without cycles, a lock and fresh read before each change, timeouts and error paths on both REST calls.</td></tr>
+<tr><td>Does it work</td><td><span class="v g-excellent">excellent</span></td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td><div><span class="v r-pass">PASS</span> Demo data — <b>102 of 102 menu pages, 17 of 17 users, 0 unexplained empty lists</b></div><div><span class="v r-pass">PASS</span> Main process — <b>16 of 16 handoffs</b></div><div><span class="v r-pass">PASS</span> Unhappy variants — <b>6 of 6</b></div></td><td>The whole chain from inspection to settled penalty ran as the real roles, from their Start pages.</td></tr>
+<tr><td>Testing</td><td><span class="v g-good">good</span></td><td class="num">0</td><td class="num">0</td><td class="num">1</td><td><div><span class="v r-pass">PASS</span> Re-run of the test plan — <b>22 of 22 ids run, 22 PASS (T-22 as the same steps with only the port changed)</b></div><div><span class="v r-pass">PASS</span> Role probes, reads by id included — <b>2 approvals replayed by 8 wrong users refused, controls accepted; 2 forged writes refused; reads as 5 other users gave no forbidden row</b></div><div><span class="v r-pass">PASS</span> Race — <b>6 of 6 steps</b></div><div><span class="v r-pass">PASS</span> Parity — <b>17 of 17 rows filled</b></div><div><span class="v r-pass">PASS</span> Fault classes — <b>9 of 9</b></div></td><td>All planned tests pass once each has the starting data and mock it needs.</td></tr>
+<tr><td>Demo video</td><td><span class="v g-excellent">excellent</span></td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td><div><span class="v r-pass">PASS</span> Takes — <b>8 of 8 takes, 140 of 140 steps</b></div></td><td>Eight takes, all finished.</td></tr>
+<tr><td>Security and secrets</td><td><span class="v g-excellent">excellent</span></td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td><div><span class="v r-pass">PASS</span> Anonymous — <b>12 of 12 requests gave no data</b></div><div><span class="v r-pass">PASS</span> Published services — <b>0 published</b></div><div><span class="v r-pass">PASS</span> Secrets — <b>tree and all 25 commits, 0 live secrets</b></div><div><span class="v r-pass">PASS</span> Release package — <b>DTAPMode P, no constants; demo user 401 and MxAdmin default 401 without env, control 200</b></div><div><span class="v r-pass">PASS</span> Security level — <b>production, 21 of 21 stored entities</b></div></td><td>No anonymous data, no published service, no secret, clean package.</td></tr>
+</table></div>
+<h2>Findings (10)</h2>
+<div class="scroll"><table><tr><th>Id</th><th>Sev</th><th>Aspect</th><th>Finding</th><th>Expected</th><th>Evidence</th><th>Re-run</th></tr>
+<tr><td class="mono">J-01</td><td><span class="v s-P2">P2</span></td><td>ui</td><td><b>The checkbox for automatic synchronisation is 0 pixels wide: only a thin line shows, so on and off cannot be told apart</b><br><span class="mono">admin.wanda &gt; Administration &gt; &#39;Synchronise by itself every 10 minutes&#39;, all widths; app/theme/web/_safeplate.scss line 262 (width: auto)</span></td><td>SC-14, BR-32: a readable on/off setting</td><td class="ev"><a href="shots/edge-checkbox-off.png">shots/edge-checkbox-off.png</a><a href="shots/edge-checkbox-on.png">shots/edge-checkbox-on.png</a><a href="shots/ui-Administration-390.png">shots/ui-Administration-390.png</a></td><td class="mono">Sign in as admin.wanda, open Administration, look left of the label, click the label</td></tr>
+<tr><td class="mono">J-02</td><td><span class="v s-P2">P2</span></td><td>ui</td><td><b>Administrator Start: seven task tiles leave &#39;Audit trail&#39; alone on the last row</b><br><span class="mono">admin.wanda &gt; Start, 1280</span></td><td>Craft checklist: no orphan tile</td><td class="ev"><a href="shots/ui-Home_Admin-1280.png">shots/ui-Home_Admin-1280.png</a></td><td class="mono"></td></tr>
+<tr><td class="mono">J-03</td><td><span class="v s-P2">P2</span></td><td>architecture</td><td><b>Entity Inspection has 10 associations (7 to stored entities, 3 to form objects); the limit is 8</b><br><span class="mono">Inspections.Inspection</span></td><td>Rubric: no entity with more than 8 associations</td><td class="ev"><a href="model-reads.txt">model-reads.txt</a></td><td class="mono">(entity-view &#39;Inspections.Inspection)</td></tr>
+<tr><td class="mono">J-04</td><td><span class="v s-P3">P3</span></td><td>ui</td><td><b>At phone width a resize strip covers about 10 px in the middle of Cancel (and the button row) in two dialogs</b><br><span class="mono">Establishment_Edit and Sample_Edit opened at 390 px</span></td><td>Buttons tappable over their whole height</td><td class="ev"><a href="shots/ui-Sample_Edit-390.png">shots/ui-Sample_Edit-390.png</a><a href="shots/ui-Establishment_Edit-390.png">shots/ui-Establishment_Edit-390.png</a></td><td class="mono"></td></tr>
+<tr><td class="mono">J-05</td><td><span class="v s-P3">P3</span></td><td>ui</td><td><b>List filters wrap to a second line at 900 px, and have no labels above them as the wireframes draw</b><br><span class="mono">Establishments, Inspections, Audit trail</span></td><td>Filters on one line</td><td class="ev"><a href="shots/ui-Inspection_Overview-900.png">shots/ui-Inspection_Overview-900.png</a></td><td class="mono"></td></tr>
+<tr><td class="mono">J-06</td><td><span class="v s-P3">P3</span></td><td>ui</td><td><b>An empty &#39;Action&#39; column is shown to roles that have no action there</b><br><span class="mono">Conflicts of interest; Business contacts on an establishment</span></td><td>Only columns with content for the role</td><td class="ev"><a href="shots/ui-Conflict_Overview-1280.png">shots/ui-Conflict_Overview-1280.png</a><a href="shots/ui-Establishment_Detail-1280.png">shots/ui-Establishment_Detail-1280.png</a></td><td class="mono"></td></tr>
+<tr><td class="mono">J-07</td><td><span class="v s-P3">P3</span></td><td>ui</td><td><b>On the phone the Show button stands beside the state on some rows and below it on others</b><br><span class="mono">My establishments, 390 px</span></td><td>One place for the button</td><td class="ev"><a href="shots/works-21-phone-contact-home.png">shots/works-21-phone-contact-home.png</a></td><td class="mono"></td></tr>
+<tr><td class="mono">J-08</td><td><span class="v s-P3">P3</span></td><td>ui</td><td><b>After Submit the page stays at the bottom, so the new state, score and rating at the top are out of view</b><br><span class="mono">Inspection, 1024x768</span></td><td>README: state and next step clear before anything else</td><td class="ev"><a href="video/1-inspector-last.png">video/1-inspector-last.png</a></td><td class="mono"></td></tr>
+<tr><td class="mono">J-09</td><td><span class="v s-P3">P3</span></td><td>architecture</td><td><b>Sortable columns without an index: risk class of establishments, amount due of penalties</b><br><span class="mono">Core.Establishment.RiskClass, Inspections.Penalty.AmountDue</span></td><td>Index on every attribute a list sorts on</td><td class="ev"><a href="evidence.log">evidence.log</a></td><td class="mono"></td></tr>
+<tr><td class="mono">J-10</td><td><span class="v s-P3">P3</span></td><td>testing</td><td><b>The tests depend on order and on port 9090: T-04 writes that address back, T-12 fails after T-06, T-18 with FRESH=1 only passes first</b><br><span class="mono">tests/journeys.js</span></td><td>A test sets up what it needs</td><td class="ev"><a href="run-journeys.log">run-journeys.log</a><a href="run-j2.log">run-j2.log</a></td><td class="mono"></td></tr>
+</table></div>
+<h2>Not run</h2><ul><li>tests/restart.sh as written: it needs port 8080, which belongs to others; the same steps ran on a free port in a copy</li><li>Accessibility tool, load, a real tablet or phone (browser sizes only)</li><li>OTel trace, unit tests: no instrument on this route</li><li>gate-check.sh stage 6</li></ul>
+<h2>Parity with the mxcli route (17 instruments)</h2>
+<div class="scroll"><table><tr><th>Upstream Stage 6 instrument</th><th>Mendix CLI equivalent</th><th>Ran in this build</th><th>Evidence</th></tr>
+<tr><td>journey-runner.js + named-controls.js</td><td>tests/lib.js journeys</td><td><span class="v r-22-of-22-ids">22 of 22 ids</span></td><td class="ev"><a href="run-journeys.log">run-journeys.log</a></td></tr>
+<tr><td>DB assertions (OQL)</td><td>read back as a second role</td><td><span class="v r-yes-in-t-08-t-10-t-16">yes, in T-08, T-10, T-16</span></td><td class="ev"><a href="run-journeys.log">run-journeys.log</a></td></tr>
+<tr><td>OTel trace</td><td>none</td><td><span class="v r-not-available">NOT AVAILABLE</span></td><td class="ev"></td></tr>
+<tr><td>unhappy-path-testing.md</td><td>fault-class rows</td><td><span class="v r-9-of-9">9 of 9</span></td><td class="ev"><a href="run-edge.log">run-edge.log</a></td></tr>
+<tr><td>exactly-once.js</td><td>tests/race.js</td><td><span class="v r-6-of-6-steps">6 of 6 steps</span></td><td class="ev"><a href="run-race2.log">run-race2.log</a></td></tr>
+<tr><td>link-proxy.js</td><td>mock modes failing and slow, T-11, T-12</td><td><span class="v r-pass">PASS</span></td><td class="ev"><a href="run-j2.log">run-j2.log</a></td></tr>
+<tr><td>monkey.js</td><td>on demand</td><td><span class="v r-n-a-on-demand">N/A: on demand</span></td><td class="ev"></td></tr>
+<tr><td>page-audit.js</td><td>the LOOK</td><td><span class="v r-not-available-40-pages-looked-at">NOT AVAILABLE; 40 pages looked at</span></td><td class="ev"><a href="shots/">shots/</a></td></tr>
+<tr><td>full-app-walkthrough.js</td><td>aspect 3</td><td><span class="v r-16-of-16-handoffs">16 of 16 handoffs</span></td><td class="ev"><a href="works-run.log">works-run.log</a></td></tr>
+<tr><td>module-review app-wide</td><td>the LOOK by this judge</td><td><span class="v r-0-p1">0 P1</span></td><td class="ev"><a href="shots/">shots/</a></td></tr>
+<tr><td>wiring sweep</td><td>unused documents in the model</td><td><span class="v r-0-unused-in-3-of-3-modules">0 unused in 3 of 3 modules</span></td><td class="ev"><a href="model-reads.txt">model-reads.txt</a></td></tr>
+<tr><td>verify-module.sh / review-module.sh</td><td>gate build + review-view, role-matrix</td><td><span class="v r-3-of-3-modules">3 of 3 modules</span></td><td class="ev"><a href="model-reads.txt">model-reads.txt</a></td></tr>
+<tr><td>mxcli test unit tests</td><td>none</td><td><span class="v r-not-available">NOT AVAILABLE</span></td><td class="ev"></td></tr>
+<tr><td>mxcli-reports.sh</td><td>gate build + diagnostics</td><td><span class="v r-0-errors">0 errors</span></td><td class="ev"><a href="model-reads.txt">model-reads.txt</a></td></tr>
+<tr><td>security S-check</td><td>role-matrix, access-view</td><td><span class="v r-3-of-3-modules">3 of 3 modules</span></td><td class="ev"><a href="model-reads.txt">model-reads.txt</a></td></tr>
+<tr><td>report.json / test-report.html</td><td>tests/results.jsonl</td><td><span class="v r-this-run-s-lines-gate-6-not-re-run">this run&#39;s lines; gate 6 not re-run</span></td><td class="ev"><a href="run-journeys.log">run-journeys.log</a></td></tr>
+<tr><td>demo-polish.js</td><td>bin/judge-video.js</td><td><span class="v r-8-of-8-takes">8 of 8 takes</span></td><td class="ev"><a href="video/video.json">video/video.json</a></td></tr>
+</table></div>
+<h2>Demo videos (8)</h2>
+<div class="videos">
+<figure><video controls preload="metadata" src="video/1-inspector.webm"></video><figcaption class="mono"><a href="video/1-inspector.webm">video/1-inspector.webm</a> 2,596,976 bytes · <a href="video/1-inspector.mp4">video/1-inspector.mp4</a></figcaption></figure>
+<figure><video controls preload="metadata" src="video/2-lead.webm"></video><figcaption class="mono"><a href="video/2-lead.webm">video/2-lead.webm</a> 1,293,706 bytes · <a href="video/2-lead.mp4">video/2-lead.mp4</a></figcaption></figure>
+<figure><video controls preload="metadata" src="video/3-contact.webm"></video><figcaption class="mono"><a href="video/3-contact.webm">video/3-contact.webm</a> 1,138,774 bytes · <a href="video/3-contact.mp4">video/3-contact.mp4</a></figcaption></figure>
+<figure><video controls preload="metadata" src="video/4-inspector-verifies.webm"></video><figcaption class="mono"><a href="video/4-inspector-verifies.webm">video/4-inspector-verifies.webm</a> 784,039 bytes · <a href="video/4-inspector-verifies.mp4">video/4-inspector-verifies.mp4</a></figcaption></figure>
+<figure><video controls preload="metadata" src="video/5-legal.webm"></video><figcaption class="mono"><a href="video/5-legal.webm">video/5-legal.webm</a> 1,571,580 bytes · <a href="video/5-legal.mp4">video/5-legal.mp4</a></figcaption></figure>
+<figure><video controls preload="metadata" src="video/6-legal-second-person.webm"></video><figcaption class="mono"><a href="video/6-legal-second-person.webm">video/6-legal-second-person.webm</a> 844,707 bytes · <a href="video/6-legal-second-person.mp4">video/6-legal-second-person.mp4</a></figcaption></figure>
+<figure><video controls preload="metadata" src="video/7-admin-daily.webm"></video><figcaption class="mono"><a href="video/7-admin-daily.webm">video/7-admin-daily.webm</a> 648,373 bytes · <a href="video/7-admin-daily.mp4">video/7-admin-daily.mp4</a></figcaption></figure>
+<figure><video controls preload="metadata" src="video/8-unhappy-submit.webm"></video><figcaption class="mono"><a href="video/8-unhappy-submit.webm">video/8-unhappy-submit.webm</a> 880,079 bytes · <a href="video/8-unhappy-submit.mp4">video/8-unhappy-submit.mp4</a></figcaption></figure>
+</div>
+<h2>Screenshots (11)</h2><div class="shots"><figure><a href="shots/edge-checkbox-off.png"><img loading="lazy" src="shots/edge-checkbox-off.png" alt=""></a><figcaption>shots/edge-checkbox-off.png</figcaption></figure><figure><a href="shots/edge-checkbox-on.png"><img loading="lazy" src="shots/edge-checkbox-on.png" alt=""></a><figcaption>shots/edge-checkbox-on.png</figcaption></figure><figure><a href="shots/ui-Administration-390.png"><img loading="lazy" src="shots/ui-Administration-390.png" alt=""></a><figcaption>shots/ui-Administration-390.png</figcaption></figure><figure><a href="shots/ui-Home_Admin-1280.png"><img loading="lazy" src="shots/ui-Home_Admin-1280.png" alt=""></a><figcaption>shots/ui-Home_Admin-1280.png</figcaption></figure><figure><a href="shots/ui-Sample_Edit-390.png"><img loading="lazy" src="shots/ui-Sample_Edit-390.png" alt=""></a><figcaption>shots/ui-Sample_Edit-390.png</figcaption></figure><figure><a href="shots/ui-Establishment_Edit-390.png"><img loading="lazy" src="shots/ui-Establishment_Edit-390.png" alt=""></a><figcaption>shots/ui-Establishment_Edit-390.png</figcaption></figure><figure><a href="shots/ui-Inspection_Overview-900.png"><img loading="lazy" src="shots/ui-Inspection_Overview-900.png" alt=""></a><figcaption>shots/ui-Inspection_Overview-900.png</figcaption></figure><figure><a href="shots/ui-Conflict_Overview-1280.png"><img loading="lazy" src="shots/ui-Conflict_Overview-1280.png" alt=""></a><figcaption>shots/ui-Conflict_Overview-1280.png</figcaption></figure><figure><a href="shots/ui-Establishment_Detail-1280.png"><img loading="lazy" src="shots/ui-Establishment_Detail-1280.png" alt=""></a><figcaption>shots/ui-Establishment_Detail-1280.png</figcaption></figure><figure><a href="shots/works-21-phone-contact-home.png"><img loading="lazy" src="shots/works-21-phone-contact-home.png" alt=""></a><figcaption>shots/works-21-phone-contact-home.png</figcaption></figure><figure><a href="video/1-inspector-last.png"><img loading="lazy" src="video/1-inspector-last.png" alt=""></a><figcaption>video/1-inspector-last.png</figcaption></figure></div>
+</div>
+</body>
+</html>
