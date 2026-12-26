@@ -175,7 +175,7 @@ acceptance: 0 errors in `bin/warm-app.sh check 9`, and the journeys that name it
 
 | # | Kind | Step | Produces / Proves | Depends on | Skills | State |
 |---|---|---|---|---|---|---|
-| 10 | BUILD | `scripts/07-administration.scm` — UC-22, UC-24 | ACT_Holiday_Delete, ACT_Holiday_Save, ACT_Settings_Save; Admin_Home, Audit_Overview, Holiday_New, Holiday_Overview, Settings_Edit | 6 | none | not built |
+| 10 | BUILD | `scripts/07-administration.scm` — UC-22, UC-24 | ACT_Holiday_Delete, ACT_Holiday_Save, ACT_Settings_Save; Admin_Home, Audit_Overview, Holiday_New, Holiday_Overview, Settings_Edit | 6 | none | built |
 claims:
   F001/useCases/5/* (18)
   F001/useCases/5/acceptanceCriteria/0 (guard: FoodSafety.ACT_Holiday_Delete and FoodSafety.ACT_Settings_Save checks it on the fresh record under SUB_Lock)
