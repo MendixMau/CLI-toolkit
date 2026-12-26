@@ -105,7 +105,7 @@ acceptance: 0 errors in `bin/warm-app.sh check 4`, and the journeys that name it
 
 | # | Kind | Step | Produces / Proves | Depends on | Skills | State |
 |---|---|---|---|---|---|---|
-| 7 | BUILD | `scripts/04-establishments.scm` — UC-02 | ACT_Establishment_Edit, ACT_Establishment_New, ACT_Establishment_Save; Establishment_Detail, Establishment_Edit, Establishment_Overview | 6 | `design-spacing`, `ui-loop` | not built |
+| 7 | BUILD | `scripts/04-establishments.scm` — UC-02 | ACT_Establishment_Edit, ACT_Establishment_New, ACT_Establishment_Save; Establishment_Detail, Establishment_Edit, Establishment_Overview | 6 | `design-spacing`, `ui-loop` | built |
 claims:
   F001/useCases/0/* (20)
   F001/useCases/0/acceptanceCriteria/0

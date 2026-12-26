@@ -1,3 +1,67 @@
 /* Generated: the column captions, shown as labels when a table row becomes a stacked block on a phone. */
 @media (max-width: 767.98px) {
+  .sp-grid .mx-name-gridContacts .td:nth-child(1)::before { content: "Name"; }
+  .sp-grid .mx-name-gridInspections .td:nth-child(1)::before { content: "Number"; }
+  .sp-grid .mx-name-gridInspections .td:nth-child(2)::before { content: "Type"; }
+  .sp-grid .mx-name-gridInspections .td:nth-child(3)::before { content: "State"; }
+  .sp-grid .mx-name-gridInspections .td:nth-child(4)::before { content: "Planned date"; }
+  .sp-grid .mx-name-gridInspections .td:nth-child(5)::before { content: "Final score"; }
+  .sp-grid .mx-name-gridInspections .td:nth-child(6)::before { content: "Rating"; }
+  .sp-grid .mx-name-gridEstablishments .td:nth-child(1)::before { content: "Code"; }
+  .sp-grid .mx-name-gridEstablishments .td:nth-child(2)::before { content: "Name"; }
+  .sp-grid .mx-name-gridEstablishments .td:nth-child(3)::before { content: "District"; }
+  .sp-grid .mx-name-gridEstablishments .td:nth-child(4)::before { content: "Risk class"; }
+  .sp-grid .mx-name-gridEstablishments .td:nth-child(5)::before { content: "Rating"; }
+  .sp-grid .mx-name-gridEstablishments .td:nth-child(6)::before { content: "Next due date"; }
+  .sp-grid .mx-name-gridOwnConflicts .td:nth-child(1)::before { content: "Establishment"; }
+  .sp-grid .mx-name-gridOwnConflicts .td:nth-child(2)::before { content: "Since"; }
+  .sp-grid .mx-name-gridOwnConflicts .td:nth-child(3)::before { content: "Reason"; }
+  .sp-grid .mx-name-gridOwnConflicts .td:nth-child(4)::before { content: "Ended"; }
+  .sp-grid .mx-name-gridOwnConflicts .td:nth-child(5)::before { content: "Why it ended"; }
+  .sp-grid .mx-name-gridConflicts .td:nth-child(1)::before { content: "Establishment"; }
+  .sp-grid .mx-name-gridConflicts .td:nth-child(2)::before { content: "Since"; }
+  .sp-grid .mx-name-gridConflicts .td:nth-child(3)::before { content: "User"; }
+  .sp-grid .mx-name-gridConflicts .td:nth-child(4)::before { content: "Reason"; }
+  .sp-grid .mx-name-gridConflicts .td:nth-child(5)::before { content: "Ended"; }
+  .sp-grid .mx-name-gridConflicts .td:nth-child(6)::before { content: "Why it ended"; }
+  .sp-grid .mx-name-gridAdminConflicts .td:nth-child(1)::before { content: "Establishment"; }
+  .sp-grid .mx-name-gridAdminConflicts .td:nth-child(2)::before { content: "Since"; }
+  .sp-grid .mx-name-gridAdminConflicts .td:nth-child(3)::before { content: "User"; }
+  .sp-grid .mx-name-gridAdminConflicts .td:nth-child(4)::before { content: "Reason"; }
+  .sp-grid .mx-name-gridAdminConflicts .td:nth-child(5)::before { content: "Ended"; }
+  .sp-grid .mx-name-gridAdminConflicts .td:nth-child(6)::before { content: "Why it ended"; }
+  .sp-grid .mx-name-gridAdminConflicts .td:nth-child(7)::before { content: ""; }
+  .sp-grid .mx-name-gridLinks .td:nth-child(1)::before { content: "Contact"; }
+  .sp-grid .mx-name-gridLinks .td:nth-child(2)::before { content: "Establishment"; }
+  .sp-grid .mx-name-gridLinks .td:nth-child(3)::before { content: ""; }
+  .sp-grid .mx-name-gridVersions .td:nth-child(1)::before { content: "Version"; }
+  .sp-grid .mx-name-gridVersions .td:nth-child(2)::before { content: "State"; }
+  .sp-grid .mx-name-gridVersions .td:nth-child(3)::before { content: "Questions"; }
+  .sp-grid .mx-name-gridVersions .td:nth-child(4)::before { content: "Last changed by"; }
+  .sp-grid .mx-name-gridVersions .td:nth-child(5)::before { content: "Activated by"; }
+  .sp-grid .mx-name-gridVersions .td:nth-child(6)::before { content: "Activated on"; }
+  .sp-grid .mx-name-gridDraftQuestions .td:nth-child(1)::before { content: "Code"; }
+  .sp-grid .mx-name-gridDraftQuestions .td:nth-child(2)::before { content: "Text"; }
+  .sp-grid .mx-name-gridDraftQuestions .td:nth-child(3)::before { content: "Severity"; }
+  .sp-grid .mx-name-gridDraftQuestions .td:nth-child(4)::before { content: "Points"; }
+  .sp-grid .mx-name-gridDraftQuestions .td:nth-child(5)::before { content: ""; }
+  .sp-grid .mx-name-gridQuestions .td:nth-child(1)::before { content: "Code"; }
+  .sp-grid .mx-name-gridQuestions .td:nth-child(2)::before { content: "Text"; }
+  .sp-grid .mx-name-gridQuestions .td:nth-child(3)::before { content: "Severity"; }
+  .sp-grid .mx-name-gridQuestions .td:nth-child(4)::before { content: "Points"; }
+  .sp-grid .mx-name-gridAuditorQuestions .td:nth-child(1)::before { content: "Code"; }
+  .sp-grid .mx-name-gridAuditorQuestions .td:nth-child(2)::before { content: "Text"; }
+  .sp-grid .mx-name-gridAuditorQuestions .td:nth-child(3)::before { content: "Severity"; }
+  .sp-grid .mx-name-gridAuditorQuestions .td:nth-child(4)::before { content: "Points"; }
+  .sp-grid .mx-name-gridHolidays .td:nth-child(1)::before { content: "Date"; }
+  .sp-grid .mx-name-gridHolidays .td:nth-child(2)::before { content: "Name"; }
+  .sp-grid .mx-name-gridHolidays .td:nth-child(3)::before { content: ""; }
+  .sp-grid .mx-name-gridAudit .td:nth-child(1)::before { content: "Time (UTC)"; }
+  .sp-grid .mx-name-gridAudit .td:nth-child(2)::before { content: "User"; }
+  .sp-grid .mx-name-gridAudit .td:nth-child(3)::before { content: "Record"; }
+  .sp-grid .mx-name-gridAudit .td:nth-child(4)::before { content: "Number"; }
+  .sp-grid .mx-name-gridAudit .td:nth-child(5)::before { content: "Event"; }
+  .sp-grid .mx-name-gridAudit .td:nth-child(6)::before { content: "Old state"; }
+  .sp-grid .mx-name-gridAudit .td:nth-child(7)::before { content: "New state"; }
+  .sp-grid .mx-name-gridAudit .td:nth-child(8)::before { content: "Detail"; }
 }

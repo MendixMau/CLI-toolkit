@@ -1,0 +1,4 @@
+{"t":"2026-12-26T21:43:11.715Z","run":"2026-12-26T21:43:05.676Z","id":"T-02","status":"PASS","scenario":"add","step":"empty form is refused with field marks, window stays"}
+{"t":"2026-12-26T21:43:16.397Z","run":"2026-12-26T21:43:05.676Z","id":"T-02","status":"PASS","scenario":"add","step":"saved with next code, own district, due date 30 days on a working day"}
+{"t":"2026-12-26T21:43:17.947Z","run":"2026-12-26T21:43:05.676Z","id":"T-02","status":"PASS","scenario":"change","step":"change is saved"}
+{"t":"2026-12-26T21:43:21.360Z","run":"2026-12-26T21:43:05.676Z","id":"T-02","status":"PASS","scenario":"search","step":"search part of name, other case; a South establishment is not found"}

@@ -100,3 +100,5 @@ Surfaces: [triage](analysis/triage.html), [source ledger](analysis/source-ledger
 Ruling: one database lock row for all changes — simplest way to make BR-51 true everywhere — cost if wrong: throughput, one shared flow to change
 Ruling: a sample is marked busy for up to 15 seconds while its call runs — no lock is held during HTTP — cost if wrong: one attribute and one flow
 Ruling: popup forms on form objects instead of editing stored records — BR-50 and BR-52 — cost if wrong: page rework
+
+Skeleton proven 2026-12-26: exec pass, journey pass/fail-control, look done

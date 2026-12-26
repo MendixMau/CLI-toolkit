@@ -20,3 +20,11 @@ sources/
 *.bak-autoapprove-install
 .mxtk/
 /.mpr-snapshots/
+
+tests/state*.json
+tests/results-steps*.jsonl
+docs/progress/snapshots/
+/index.html
+.claude/progress-report-sessions.txt
+run/work/
+run/logs/

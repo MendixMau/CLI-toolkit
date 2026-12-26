@@ -4,6 +4,11 @@ start	end	step	note
 2026-12-26T21:09:00Z	2026-12-26T21:18:50Z	stage 3	blueprint, fit-gap, 37 wireframes, clickable prototype, interaction model, process map
 2026-12-26T21:12:50Z	2026-12-26T21:18:50Z	stage 3 prototype look	independent look twice: 5 P1 8 P2 5 P3, after fixes 0 P1 2 P2 9 P3; rest carried to build rows
 2026-12-26T21:15:20Z	2026-12-26T21:20:44Z	stage 4	build plan 32 rows, claims 306, ledger 0 unclaimed, test plan T-01 to T-39, module brief; gates 4 and build-ready
-2026-12-26T21:20:30Z	2026-12-26T21:26:49Z	stage-5 row 01-domain	20 entities, 12 forms, access rules; gate PASS 0 errors
-2026-12-26T21:26:33Z	2026-12-26T21:34:06Z	stage-5 row 02-shared	shared flows, Java lab link, layout, settings; gate PASS
-2026-12-26T21:34:00Z	2026-12-26T21:34:06Z	stage-5 row 03-demo-data	17 users, demo data, startup; gate PASS; app starts
+2026-12-26T21:20:44Z	2026-12-26T21:24:12Z	stage-5 row 01-domain	20 entities, 12 forms, access rules; gate PASS 0 errors
+2026-12-26T21:26:33Z	2026-12-26T21:28:24Z	stage-5 row 02-shared	shared flows, Java lab link, layout, settings; gate PASS
+2026-12-26T21:28:24Z	2026-12-26T21:34:06Z	stage-5 row 03-demo-data	17 users, demo data, startup; gate PASS; app starts
+2026-12-26T21:34:06Z	2026-12-26T21:38:02Z	stage-5 row 04-establishments	UC-02 pages and flows; gate PASS
+2026-12-26T21:38:02Z	2026-12-26T21:39:17Z	stage-5 row 05-links-conflicts	gate PASS
+2026-12-26T21:39:17Z	2026-12-26T21:41:43Z	stage-5 row 06-checklist	gate PASS
+2026-12-26T21:41:43Z	2026-12-26T21:42:22Z	stage-5 row 07-administration	gate PASS
+2026-12-26T21:42:22Z	2026-12-26T21:44:22Z	stage-5 row 5 walking skeleton	7 of 7, journey T-02 PASS, control FAIL as wanted
