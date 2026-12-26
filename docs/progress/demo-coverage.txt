@@ -1,0 +1,52 @@
+demo-coverage: 38 of 38 menu pages checked as 6 of 6 roles on a start NOT proven fresh; 0 empty of 79 lists. VALID AT 4efb979
+base: http://localhost:35341 · run: 2026-12-26T00:57:39.488Z
+fresh start: NOT PROVEN — 3 test step(s) ran since the start at 2026-12-26T00:57:09Z: restart on an empty database and count first
+allowed-empty: inspector (inspector.tomas) Start (home) (verifyGrid) — sources/README.md fixes the demo data ("exists after a fresh start, and nothing else"): no Reported action of an inspection of inspector.tomas
+allowed-empty: inspector (inspector.tomas) Conflicts of interest (conflictGrid) — sources/README.md fixes the demo data ("exists after a fresh start, and nothing else"): inspector.tomas has no conflict
+allowed-empty: lead (lead.celia) Start (home) (assignGrid) — sources/README.md fixes the demo data ("exists after a fresh start, and nothing else"): no Planned inspection without inspector in the South
+allowed-empty: lead (lead.celia) Start (home) (extensionGrid) — sources/README.md fixes the demo data ("exists after a fresh start, and nothing else"): no Pending request in the South
+allowed-empty: lead (lead.celia) Start (home) (penaltyGrid) — sources/README.md fixes the demo data ("exists after a fresh start, and nothing else"): no penalty awaits a second approval
+allowed-empty: lead (lead.celia) Conflicts of interest (conflictGrid) — sources/README.md fixes the demo data ("exists after a fresh start, and nothing else"): lead.celia has no conflict
+allowed-empty: legal (legal.fenna) Start (home) (draftGrid) — sources/README.md fixes the demo data ("exists after a fresh start, and nothing else"): no penalty in Draft
+allowed-empty: legal (legal.fenna) Conflicts of interest (conflictGrid) — sources/README.md fixes the demo data ("exists after a fresh start, and nothing else"): legal.fenna has no conflict
+allowed-empty: auditor (auditor.selma) Laboratory log (logGrid) — sources/README.md fixes the demo data ("exists after a fresh start, and nothing else"): no laboratory log lines
+allowed-empty: admin (admin.wanda) Laboratory log (logGrid) — sources/README.md fixes the demo data ("exists after a fresh start, and nothing else"): no laboratory log lines
+items: inspector (inspector.tomas) Start (home) mineGrid=1 verifyGrid=0 currentUserList=1
+items: inspector (inspector.tomas) Inspections inspectionGrid=4 currentUserList=1
+items: inspector (inspector.tomas) Establishments establishmentGrid=3 currentUserList=1
+items: inspector (inspector.tomas) Corrective actions actionGrid=5 currentUserList=1
+items: inspector (inspector.tomas) Conflicts of interest conflictGrid=0 currentUserList=1
+items: lead (lead.celia) Start (home) approveGrid=1 assignGrid=0 extensionGrid=0 penaltyGrid=0 currentUserList=1
+items: lead (lead.celia) Dashboard currentUserList=1
+items: lead (lead.celia) Inspections inspectionGrid=4 currentUserList=1
+items: lead (lead.celia) Establishments establishmentGrid=3 currentUserList=1
+items: lead (lead.celia) Corrective actions actionGrid=5 currentUserList=1
+items: lead (lead.celia) Penalties penaltyGrid=2 currentUserList=1
+items: lead (lead.celia) Conflicts of interest conflictGrid=0 currentUserList=1
+items: legal (legal.fenna) Start (home) draftGrid=0 proposedGrid=1 groundsGrid=1 currentUserList=1
+items: legal (legal.fenna) Inspections inspectionGrid=6 currentUserList=1
+items: legal (legal.fenna) Establishments establishmentGrid=7 currentUserList=1
+items: legal (legal.fenna) Corrective actions actionGrid=10 currentUserList=1
+items: legal (legal.fenna) Penalties penaltyGrid=3 currentUserList=1
+items: legal (legal.fenna) Conflicts of interest conflictGrid=0 currentUserList=1
+items: contact (contact.petra) My establishments (home) currentUserList=1 establishmentList=3
+items: contact (contact.petra) Corrective actions contactActionGrid=8 currentUserList=1
+items: auditor (auditor.selma) Dashboard (home) currentUserList=1
+items: auditor (auditor.selma) Inspections inspectionGrid=10 currentUserList=1
+items: auditor (auditor.selma) Establishments establishmentGrid=7 currentUserList=1
+items: auditor (auditor.selma) Corrective actions actionGrid=10 currentUserList=1
+items: auditor (auditor.selma) Penalties penaltyGrid=3 currentUserList=1
+items: auditor (auditor.selma) Conflicts of interest conflictGrid=3 currentUserList=1
+items: auditor (auditor.selma) Checklists versionGrid=3 currentUserList=1
+items: auditor (auditor.selma) Laboratory log logGrid=0 currentUserList=1
+items: auditor (auditor.selma) Audit trail auditGrid=1 currentUserList=1
+items: auditor (auditor.selma) Settings and holidays holidayGrid=2 currentUserList=1 settingsList=1
+items: admin (admin.wanda) Start (home) currentUserList=1
+items: admin (admin.wanda) Establishments establishmentGrid=7 currentUserList=1
+items: admin (admin.wanda) Conflicts of interest conflictGrid=3 currentUserList=1
+items: admin (admin.wanda) Checklists versionGrid=3 currentUserList=1
+items: admin (admin.wanda) Laboratory log logGrid=0 currentUserList=1
+items: admin (admin.wanda) Daily processing currentUserList=1
+items: admin (admin.wanda) Administration holidayGrid=2 currentUserList=1
+items: admin (admin.wanda) Audit trail auditGrid=1 currentUserList=1
+RESULT: FAIL

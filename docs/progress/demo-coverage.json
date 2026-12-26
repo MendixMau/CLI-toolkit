@@ -1,0 +1,678 @@
+{
+  "base": "http://localhost:35341",
+  "at": "2026-12-26T00:57:39.488Z",
+  "roles": [
+    {
+      "role": "inspector",
+      "login": "inspector.tomas",
+      "signedIn": true,
+      "pages": [
+        {
+          "page": "Start (home)",
+          "url": "http://localhost:35341/p/start-inspector",
+          "lists": [
+            {
+              "name": "mineGrid",
+              "kind": "datagrid",
+              "items": 1
+            },
+            {
+              "name": "verifyGrid",
+              "kind": "datagrid",
+              "items": 0
+            },
+            {
+              "name": "currentUserList",
+              "kind": "listview",
+              "items": 1
+            }
+          ]
+        },
+        {
+          "page": "Inspections",
+          "url": "http://localhost:35341/p/inspections",
+          "lists": [
+            {
+              "name": "inspectionGrid",
+              "kind": "datagrid",
+              "items": 4
+            },
+            {
+              "name": "currentUserList",
+              "kind": "listview",
+              "items": 1
+            }
+          ]
+        },
+        {
+          "page": "Establishments",
+          "url": "http://localhost:35341/p/establishments",
+          "lists": [
+            {
+              "name": "establishmentGrid",
+              "kind": "datagrid",
+              "items": 3
+            },
+            {
+              "name": "currentUserList",
+              "kind": "listview",
+              "items": 1
+            }
+          ]
+        },
+        {
+          "page": "Corrective actions",
+          "url": "http://localhost:35341/p/corrective-actions",
+          "lists": [
+            {
+              "name": "actionGrid",
+              "kind": "datagrid",
+              "items": 5
+            },
+            {
+              "name": "currentUserList",
+              "kind": "listview",
+              "items": 1
+            }
+          ]
+        },
+        {
+          "page": "Conflicts of interest",
+          "url": "http://localhost:35341/p/conflicts",
+          "lists": [
+            {
+              "name": "conflictGrid",
+              "kind": "datagrid",
+              "items": 0
+            },
+            {
+              "name": "currentUserList",
+              "kind": "listview",
+              "items": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "role": "lead",
+      "login": "lead.celia",
+      "signedIn": true,
+      "pages": [
+        {
+          "page": "Start (home)",
+          "url": "http://localhost:35341/p/start-lead",
+          "lists": [
+            {
+              "name": "approveGrid",
+              "kind": "datagrid",
+              "items": 1
+            },
+            {
+              "name": "assignGrid",
+              "kind": "datagrid",
+              "items": 0
+            },
+            {
+              "name": "extensionGrid",
+              "kind": "datagrid",
+              "items": 0
+            },
+            {
+              "name": "penaltyGrid",
+              "kind": "datagrid",
+              "items": 0
+            },
+            {
+              "name": "currentUserList",
+              "kind": "listview",
+              "items": 1
+            }
+          ]
+        },
+        {
+          "page": "Dashboard",
+          "url": "http://localhost:35341/p/dashboard",
+          "lists": [
+            {
+              "name": "currentUserList",
+              "kind": "listview",
+              "items": 1
+            }
+          ]
+        },
+        {
+          "page": "Inspections",
+          "url": "http://localhost:35341/p/inspections",
+          "lists": [
+            {
+              "name": "inspectionGrid",
+              "kind": "datagrid",
+              "items": 4
+            },
+            {
+              "name": "currentUserList",
+              "kind": "listview",
+              "items": 1
+            }
+          ]
+        },
+        {
+          "page": "Establishments",
+          "url": "http://localhost:35341/p/establishments",
+          "lists": [
+            {
+              "name": "establishmentGrid",
+              "kind": "datagrid",
+              "items": 3
+            },
+            {
+              "name": "currentUserList",
+              "kind": "listview",
+              "items": 1
+            }
+          ]
+        },
+        {
+          "page": "Corrective actions",
+          "url": "http://localhost:35341/p/corrective-actions",
+          "lists": [
+            {
+              "name": "actionGrid",
+              "kind": "datagrid",
+              "items": 5
+            },
+            {
+              "name": "currentUserList",
+              "kind": "listview",
+              "items": 1
+            }
+          ]
+        },
+        {
+          "page": "Penalties",
+          "url": "http://localhost:35341/p/penalties",
+          "lists": [
+            {
+              "name": "penaltyGrid",
+              "kind": "datagrid",
+              "items": 2
+            },
+            {
+              "name": "currentUserList",
+              "kind": "listview",
+              "items": 1
+            }
+          ]
+        },
+        {
+          "page": "Conflicts of interest",
+          "url": "http://localhost:35341/p/conflicts",
+          "lists": [
+            {
+              "name": "conflictGrid",
+              "kind": "datagrid",
+              "items": 0
+            },
+            {
+              "name": "currentUserList",
+              "kind": "listview",
+              "items": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "role": "legal",
+      "login": "legal.fenna",
+      "signedIn": true,
+      "pages": [
+        {
+          "page": "Start (home)",
+          "url": "http://localhost:35341/p/start-legal",
+          "lists": [
+            {
+              "name": "draftGrid",
+              "kind": "datagrid",
+              "items": 0
+            },
+            {
+              "name": "proposedGrid",
+              "kind": "datagrid",
+              "items": 1
+            },
+            {
+              "name": "groundsGrid",
+              "kind": "datagrid",
+              "items": 1
+            },
+            {
+              "name": "currentUserList",
+              "kind": "listview",
+              "items": 1
+            }
+          ]
+        },
+        {
+          "page": "Inspections",
+          "url": "http://localhost:35341/p/inspections",
+          "lists": [
+            {
+              "name": "inspectionGrid",
+              "kind": "datagrid",
+              "items": 6
+            },
+            {
+              "name": "currentUserList",
+              "kind": "listview",
+              "items": 1
+            }
+          ]
+        },
+        {
+          "page": "Establishments",
+          "url": "http://localhost:35341/p/establishments",
+          "lists": [
+            {
+              "name": "establishmentGrid",
+              "kind": "datagrid",
+              "items": 7
+            },
+            {
+              "name": "currentUserList",
+              "kind": "listview",
+              "items": 1
+            }
+          ]
+        },
+        {
+          "page": "Corrective actions",
+          "url": "http://localhost:35341/p/corrective-actions",
+          "lists": [
+            {
+              "name": "actionGrid",
+              "kind": "datagrid",
+              "items": 10
+            },
+            {
+              "name": "currentUserList",
+              "kind": "listview",
+              "items": 1
+            }
+          ]
+        },
+        {
+          "page": "Penalties",
+          "url": "http://localhost:35341/p/penalties",
+          "lists": [
+            {
+              "name": "penaltyGrid",
+              "kind": "datagrid",
+              "items": 3
+            },
+            {
+              "name": "currentUserList",
+              "kind": "listview",
+              "items": 1
+            }
+          ]
+        },
+        {
+          "page": "Conflicts of interest",
+          "url": "http://localhost:35341/p/conflicts",
+          "lists": [
+            {
+              "name": "conflictGrid",
+              "kind": "datagrid",
+              "items": 0
+            },
+            {
+              "name": "currentUserList",
+              "kind": "listview",
+              "items": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "role": "contact",
+      "login": "contact.petra",
+      "signedIn": true,
+      "pages": [
+        {
+          "page": "My establishments (home)",
+          "url": "http://localhost:35341/p/my-establishments",
+          "lists": [
+            {
+              "name": "currentUserList",
+              "kind": "listview",
+              "items": 1
+            },
+            {
+              "name": "establishmentList",
+              "kind": "listview",
+              "items": 3
+            }
+          ]
+        },
+        {
+          "page": "Corrective actions",
+          "url": "http://localhost:35341/p/corrective-actions",
+          "lists": [
+            {
+              "name": "contactActionGrid",
+              "kind": "datagrid",
+              "items": 8
+            },
+            {
+              "name": "currentUserList",
+              "kind": "listview",
+              "items": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "role": "auditor",
+      "login": "auditor.selma",
+      "signedIn": true,
+      "pages": [
+        {
+          "page": "Dashboard (home)",
+          "url": "http://localhost:35341/p/dashboard",
+          "lists": [
+            {
+              "name": "currentUserList",
+              "kind": "listview",
+              "items": 1
+            }
+          ]
+        },
+        {
+          "page": "Inspections",
+          "url": "http://localhost:35341/p/inspections",
+          "lists": [
+            {
+              "name": "inspectionGrid",
+              "kind": "datagrid",
+              "items": 10
+            },
+            {
+              "name": "currentUserList",
+              "kind": "listview",
+              "items": 1
+            }
+          ]
+        },
+        {
+          "page": "Establishments",
+          "url": "http://localhost:35341/p/establishments",
+          "lists": [
+            {
+              "name": "establishmentGrid",
+              "kind": "datagrid",
+              "items": 7
+            },
+            {
+              "name": "currentUserList",
+              "kind": "listview",
+              "items": 1
+            }
+          ]
+        },
+        {
+          "page": "Corrective actions",
+          "url": "http://localhost:35341/p/corrective-actions",
+          "lists": [
+            {
+              "name": "actionGrid",
+              "kind": "datagrid",
+              "items": 10
+            },
+            {
+              "name": "currentUserList",
+              "kind": "listview",
+              "items": 1
+            }
+          ]
+        },
+        {
+          "page": "Penalties",
+          "url": "http://localhost:35341/p/penalties",
+          "lists": [
+            {
+              "name": "penaltyGrid",
+              "kind": "datagrid",
+              "items": 3
+            },
+            {
+              "name": "currentUserList",
+              "kind": "listview",
+              "items": 1
+            }
+          ]
+        },
+        {
+          "page": "Conflicts of interest",
+          "url": "http://localhost:35341/p/conflicts",
+          "lists": [
+            {
+              "name": "conflictGrid",
+              "kind": "datagrid",
+              "items": 3
+            },
+            {
+              "name": "currentUserList",
+              "kind": "listview",
+              "items": 1
+            }
+          ]
+        },
+        {
+          "page": "Checklists",
+          "url": "http://localhost:35341/p/checklists",
+          "lists": [
+            {
+              "name": "versionGrid",
+              "kind": "datagrid",
+              "items": 3
+            },
+            {
+              "name": "currentUserList",
+              "kind": "listview",
+              "items": 1
+            }
+          ]
+        },
+        {
+          "page": "Laboratory log",
+          "url": "http://localhost:35341/p/laboratory-log",
+          "lists": [
+            {
+              "name": "logGrid",
+              "kind": "datagrid",
+              "items": 0
+            },
+            {
+              "name": "currentUserList",
+              "kind": "listview",
+              "items": 1
+            }
+          ]
+        },
+        {
+          "page": "Audit trail",
+          "url": "http://localhost:35341/p/audit-trail",
+          "lists": [
+            {
+              "name": "auditGrid",
+              "kind": "datagrid",
+              "items": 1
+            },
+            {
+              "name": "currentUserList",
+              "kind": "listview",
+              "items": 1
+            }
+          ]
+        },
+        {
+          "page": "Settings and holidays",
+          "url": "http://localhost:35341/p/settings",
+          "lists": [
+            {
+              "name": "holidayGrid",
+              "kind": "datagrid",
+              "items": 2
+            },
+            {
+              "name": "currentUserList",
+              "kind": "listview",
+              "items": 1
+            },
+            {
+              "name": "settingsList",
+              "kind": "listview",
+              "items": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "role": "admin",
+      "login": "admin.wanda",
+      "signedIn": true,
+      "pages": [
+        {
+          "page": "Start (home)",
+          "url": "http://localhost:35341/p/start-admin",
+          "lists": [
+            {
+              "name": "currentUserList",
+              "kind": "listview",
+              "items": 1
+            }
+          ]
+        },
+        {
+          "page": "Establishments",
+          "url": "http://localhost:35341/p/establishments",
+          "lists": [
+            {
+              "name": "establishmentGrid",
+              "kind": "datagrid",
+              "items": 7
+            },
+            {
+              "name": "currentUserList",
+              "kind": "listview",
+              "items": 1
+            }
+          ]
+        },
+        {
+          "page": "Conflicts of interest",
+          "url": "http://localhost:35341/p/conflicts",
+          "lists": [
+            {
+              "name": "conflictGrid",
+              "kind": "datagrid",
+              "items": 3
+            },
+            {
+              "name": "currentUserList",
+              "kind": "listview",
+              "items": 1
+            }
+          ]
+        },
+        {
+          "page": "Checklists",
+          "url": "http://localhost:35341/p/checklists",
+          "lists": [
+            {
+              "name": "versionGrid",
+              "kind": "datagrid",
+              "items": 3
+            },
+            {
+              "name": "currentUserList",
+              "kind": "listview",
+              "items": 1
+            }
+          ]
+        },
+        {
+          "page": "Laboratory log",
+          "url": "http://localhost:35341/p/laboratory-log",
+          "lists": [
+            {
+              "name": "logGrid",
+              "kind": "datagrid",
+              "items": 0
+            },
+            {
+              "name": "currentUserList",
+              "kind": "listview",
+              "items": 1
+            }
+          ]
+        },
+        {
+          "page": "Daily processing",
+          "url": "http://localhost:35341/p/daily-processing",
+          "lists": [
+            {
+              "name": "currentUserList",
+              "kind": "listview",
+              "items": 1
+            }
+          ]
+        },
+        {
+          "page": "Administration",
+          "url": "http://localhost:35341/p/administration",
+          "lists": [
+            {
+              "name": "holidayGrid",
+              "kind": "datagrid",
+              "items": 2
+            },
+            {
+              "name": "currentUserList",
+              "kind": "listview",
+              "items": 1
+            }
+          ]
+        },
+        {
+          "page": "Audit trail",
+          "url": "http://localhost:35341/p/audit-trail",
+          "lists": [
+            {
+              "name": "auditGrid",
+              "kind": "datagrid",
+              "items": 1
+            },
+            {
+              "name": "currentUserList",
+              "kind": "listview",
+              "items": 1
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "fresh": {
+    "started": "2026-12-26T00:57:09Z",
+    "source": "bin/judge-app.sh, empty database",
+    "tests": 3,
+    "why": "3 test step(s) ran since the start at 2026-12-26T00:57:09Z: restart on an empty database and count first"
+  },
+  "commit": "4efb979"
+}

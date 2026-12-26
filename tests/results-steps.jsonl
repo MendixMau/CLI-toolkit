@@ -490,3 +490,192 @@
 {"t":"2026-12-26T00:25:55.602Z","row":"T-01","scenario":"SafePlate","step":"one line each in the audit trail","result":"PASS","evidence":"","defect":""}
 {"t":"2026-12-26T00:25:55.602Z","note":"journey-time","id":"T-01","ms":63661,"lane":"L1","kept":true}
 {"t":"2026-12-26T00:25:57.459Z","note":"journeys-run done","wall_ms":65601,"pass":5,"fail":0,"skipped":0,"peak_sessions":2,"budget":5}
+{"t":"2026-12-26T00:30:29.166Z","note":"journeys-run","lanes":["T-03,T-08,T-09,T-21","T-02,T-07,T-13,T-14,T-17,T-19","T-01,T-04,T-15,T-05,T-10,T-11,T-12"],"tail":["T-06,T-18,T-20"],"budget":5,"mode":"tabs"}
+{"t":"2026-12-26T00:30:39.905Z","row":"T-01","scenario":"SafePlate","step":"spaces are refused, typed text stays","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:30:54.374Z","row":"T-01","scenario":"SafePlate","step":"add: code, due date, not rated","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:30:55.951Z","row":"T-02","scenario":"SafePlate","step":"link, and it works at once","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:31:07.139Z","row":"T-03","scenario":"SafePlate","step":"declare: refused while in hand","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:31:11.620Z","row":"T-01","scenario":"SafePlate","step":"a stale save is refused","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:31:11.963Z","row":"T-02","scenario":"SafePlate","step":"remove, and it is gone","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:31:11.963Z","note":"journey-time","id":"T-02","ms":42635,"lane":"L2","kept":true}
+{"t":"2026-12-26T00:31:34.372Z","row":"T-07","scenario":"SafePlate","step":"dates that are not allowed","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:31:37.957Z","note":"Login refused: licence session cap (HTTP 560; runtime log \"Maximum number of sessions exceeded!\"); 4 open here, the rest are other clients or leaks; waited 60 s, retry once","user":"inspector.ravi"}
+{"t":"2026-12-26T00:31:48.823Z","row":"T-07","scenario":"SafePlate","step":"one open inspection","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:31:58.850Z","row":"T-07","scenario":"SafePlate","step":"rotation","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:32:44.014Z","row":"T-01","scenario":"SafePlate","step":"another district does not see it; inspectors cannot change","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:32:46.206Z","note":"tab mode: the session of auditor.selma had expired; signing in again","user":"auditor.selma"}
+{"t":"2026-12-26T00:32:51.636Z","row":"T-01","scenario":"SafePlate","step":"one line each in the audit trail","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:32:51.636Z","note":"journey-time","id":"T-01","ms":142308,"lane":"L3","kept":true}
+{"t":"2026-12-26T00:32:53.845Z","note":"tab mode: the session of admin.wanda had expired; signing in again","user":"admin.wanda"}
+{"t":"2026-12-26T00:33:00.902Z","row":"T-03","scenario":"SafePlate","step":"declare: active at once, out of sight, assignment emptied","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:33:03.643Z","row":"T-04","scenario":"SafePlate","step":"holiday: add, no duplicate, remove","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:33:05.929Z","note":"session budget 5 reached: signing out idle lead.celia to sign in inspector.ravi"}
+{"t":"2026-12-26T00:33:07.418Z","note":"sign-out: the session of lead.celia had already ended"}
+{"t":"2026-12-26T00:33:15.692Z","row":"T-04","scenario":"SafePlate","step":"settings: bounds, stale save","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:33:15.692Z","note":"journey-time","id":"T-04","ms":24056,"lane":"L3","kept":true}
+{"t":"2026-12-26T00:33:17.734Z","row":"T-07","scenario":"SafePlate","step":"at most three on one date","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:33:17.734Z","note":"journey-time","id":"T-07","ms":125771,"lane":"L2","kept":true}
+{"t":"2026-12-26T00:33:25.990Z","row":"T-15","scenario":"SafePlate","step":"create, adjust, propose: the formula","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:33:26.394Z","row":"T-03","scenario":"SafePlate","step":"only an administrator ends it, with a reason","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:33:26.394Z","note":"journey-time","id":"T-03","ms":177067,"lane":"L1","kept":true}
+{"t":"2026-12-26T00:33:26.394Z","note":"session budget 5 reached: signing out idle admin.wanda to sign in lead.bjorn"}
+{"t":"2026-12-26T00:33:27.943Z","note":"session budget 5 reached: signing out idle legal.fenna to sign in lead.bjorn"}
+{"t":"2026-12-26T00:33:39.744Z","note":"session budget 5 reached: signing out idle auditor.selma to sign in legal.fenna"}
+{"t":"2026-12-26T00:33:41.358Z","note":"session budget 5 reached: signing out idle admin.wanda to sign in legal.fenna"}
+{"t":"2026-12-26T00:33:51.394Z","note":"session budget 5 reached: signing out idle legal.fenna to sign in lead.amara"}
+{"t":"2026-12-26T00:34:07.662Z","row":"T-13","scenario":"SafePlate","step":"an approved inspection with one action","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:34:09.026Z","row":"T-08","scenario":"SafePlate","step":"assign, reschedule, start early is not offered","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:34:14.982Z","row":"T-15","scenario":"SafePlate","step":"returned, proposed again, high amount needs a second approval","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:34:17.039Z","row":"T-13","scenario":"SafePlate","step":"the business reports it as done","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:34:23.420Z","row":"T-15","scenario":"SafePlate","step":"settle: dates","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:34:25.742Z","note":"session budget 5 reached: signing out idle admin.wanda to sign in contact.oliver"}
+{"t":"2026-12-26T00:34:36.986Z","row":"T-15","scenario":"SafePlate","step":"low amount: one approval; the draft of another cannot be cancelled","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:34:36.987Z","note":"journey-time","id":"T-15","ms":81295,"lane":"L3","kept":true}
+{"t":"2026-12-26T00:34:46.363Z","row":"T-08","scenario":"SafePlate","step":"cancel cancels a new sample too","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:34:46.364Z","note":"journey-time","id":"T-08","ms":79970,"lane":"L1","kept":true}
+{"t":"2026-12-26T00:34:47.339Z","row":"T-13","scenario":"SafePlate","step":"reject, report again, verify, closed","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:34:47.340Z","note":"journey-time","id":"T-13","ms":89606,"lane":"L2","kept":true}
+{"t":"2026-12-26T00:35:05.557Z","note":"session budget 5 reached: signing out idle legal.fenna to sign in inspector.ravi"}
+{"t":"2026-12-26T00:35:05.567Z","row":"T-05","scenario":"SafePlate","step":"the auditor reads inspection lines, the administrator does not","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:35:05.567Z","note":"journey-time","id":"T-05","ms":28580,"lane":"L3","kept":true}
+{"t":"2026-12-26T00:35:05.568Z","note":"session budget 5 reached: signing out idle auditor.selma to sign in lead.amara"}
+{"t":"2026-12-26T00:35:22.220Z","row":"T-09","scenario":"SafePlate","step":"submit says what is missing","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:35:52.472Z","row":"T-14","scenario":"SafePlate","step":"limits of the request","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:35:57.397Z","row":"T-10","scenario":"SafePlate","step":"return empties the score, answers stay","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:35:58.769Z","row":"T-14","scenario":"SafePlate","step":"grant moves the deadline","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:36:00.789Z","row":"T-09","scenario":"SafePlate","step":"Q3 and Q4: 75.9, B","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:36:05.498Z","row":"T-10","scenario":"SafePlate","step":"approve: actions, deadlines, rating, due date, follow-up","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:36:27.145Z","row":"T-14","scenario":"SafePlate","step":"refuse needs a reason and keeps the deadline; two audit lines for a grant","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:36:27.146Z","note":"journey-time","id":"T-14","ms":99805,"lane":"L2","kept":true}
+{"t":"2026-12-26T00:36:35.945Z","row":"T-09","scenario":"SafePlate","step":"Q1: 75.9, C because it is Critical","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:36:46.987Z","row":"T-17","scenario":"SafePlate","step":"rows of inspectors","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:36:49.528Z","row":"T-10","scenario":"SafePlate","step":"nothing found: closed at once, no follow-up","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:36:49.529Z","note":"journey-time","id":"T-10","ms":103962,"lane":"L3","kept":true}
+{"t":"2026-12-26T00:36:49.552Z","note":"session budget 5 reached: signing out idle admin.wanda to sign in lead.celia"}
+{"t":"2026-12-26T00:36:51.034Z","note":"sign-out: the session of admin.wanda had already ended"}
+{"t":"2026-12-26T00:37:07.000Z","row":"T-17","scenario":"SafePlate","step":"rows of team leads","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:37:08.313Z","note":"session budget 5 reached: signing out idle auditor.selma to sign in inspector.tomas"}
+{"t":"2026-12-26T00:37:19.551Z","row":"T-09","scenario":"SafePlate","step":"demo result 45.8 and D","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:37:23.647Z","row":"T-11","scenario":"SafePlate","step":"accepted: Sent, with reference and one log line","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:37:32.187Z","row":"T-11","scenario":"SafePlate","step":"rejected: message, correct, new request id","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:37:44.640Z","note":"Login refused: licence session cap (HTTP 560; runtime log \"Maximum number of sessions exceeded!\"); 4 open here, the rest are other clients or leaks; waited 60 s, retry once","user":"auditor.viktor"}
+{"t":"2026-12-26T00:37:51.196Z","row":"T-11","scenario":"SafePlate","step":"unavailable and slow: Retry, outcome within 10 seconds","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:37:51.196Z","note":"journey-time","id":"T-11","ms":61667,"lane":"L3","kept":true}
+{"t":"2026-12-26T00:38:28.498Z","row":"T-09","scenario":"SafePlate","step":"a remark typed just before Submit is kept","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:38:28.498Z","note":"journey-time","id":"T-09","ms":222134,"lane":"L1","kept":true}
+{"t":"2026-12-26T00:38:33.551Z","row":"T-12","scenario":"SafePlate","step":"four attempts, then Failed; again with the same id","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:38:48.362Z","row":"T-21","scenario":"SafePlate","step":"columns, values, quoting, formula sign","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:38:51.872Z","row":"T-17","scenario":"SafePlate","step":"rows of legal officers and auditors","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:38:53.803Z","row":"T-21","scenario":"SafePlate","step":"range, both ends included","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:38:53.804Z","note":"journey-time","id":"T-21","ms":25306,"lane":"L1","kept":true}
+{"t":"2026-12-26T00:38:56.017Z","row":"T-12","scenario":"SafePlate","step":"submitted, then FAIL: score and rating follow","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:38:56.020Z","note":"session budget 5 reached: signing out idle legal.fenna to sign in admin.wanda"}
+{"t":"2026-12-26T00:38:57.537Z","note":"sign-out: the session of legal.fenna had already ended"}
+{"t":"2026-12-26T00:39:06.773Z","row":"T-17","scenario":"SafePlate","step":"menus per role","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:39:11.719Z","row":"T-17","scenario":"SafePlate","step":"the page of another role does not open by address","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:39:11.719Z","note":"journey-time","id":"T-17","ms":164573,"lane":"L2","kept":true}
+{"t":"2026-12-26T00:39:15.098Z","row":"T-12","scenario":"SafePlate","step":"duplicates and a second result change nothing","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:39:15.099Z","note":"journey-time","id":"T-12","ms":83903,"lane":"L3","kept":true}
+{"t":"2026-12-26T00:39:17.263Z","row":"T-19","scenario":"SafePlate","step":"results at phone width","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:39:17.263Z","note":"session budget 5 reached: signing out idle inspector.tomas to sign in contact.quinn"}
+{"t":"2026-12-26T00:39:23.783Z","row":"T-19","scenario":"SafePlate","step":"a contact without links","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:39:23.783Z","note":"journey-time","id":"T-19","ms":12064,"lane":"L2","kept":true}
+{"t":"2026-12-26T00:39:31.640Z","row":"T-06","scenario":"SafePlate","step":"draft: rules for questions","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:39:41.091Z","row":"T-06","scenario":"SafePlate","step":"another administrator activates","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:39:41.092Z","note":"journey-time","id":"T-06","ms":17309,"lane":"T1","kept":true}
+{"t":"2026-12-26T00:39:58.830Z","row":"T-18","scenario":"SafePlate","step":"districts add up; the figures follow the data","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:39:58.830Z","note":"journey-time","id":"T-18","ms":17738,"lane":"T1","kept":true}
+{"t":"2026-12-26T00:40:07.952Z","row":"T-20","scenario":"SafePlate","step":"today on the demo data, and again","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:40:13.952Z","note":"session budget 5 reached: signing out idle lead.celia to sign in lead.amara"}
+{"t":"2026-12-26T00:40:22.888Z","row":"T-20","scenario":"SafePlate","step":"surcharge and planned inspection","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:40:28.736Z","row":"T-20","scenario":"SafePlate","step":"a date ahead, over a month and a year boundary","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:40:28.736Z","note":"journey-time","id":"T-20","ms":29906,"lane":"T1","kept":true}
+{"t":"2026-12-26T00:40:30.343Z","note":"sign-out: the session of contact.petra had already ended"}
+{"t":"2026-12-26T00:40:30.712Z","note":"journeys-run done","wall_ms":601451,"pass":58,"fail":0,"skipped":0,"peak_sessions":5,"budget":5}
+{"t":"2026-12-26T00:41:04.669Z","row":"T-16","scenario":"race","step":"two leads plan the same establishment","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:42:07.678Z","row":"T-16","scenario":"race","step":"two leads approve, each with a double click","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:42:45.784Z","row":"T-16","scenario":"race","step":"one sample handed in from two tabs has one request id","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:42:57.924Z","row":"T-16","scenario":"race","step":"a double click on Save adds one establishment","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:43:33.953Z","row":"T-16","scenario":"race","step":"an inspection is not cancelled while its sample is being handed in","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:44:11.960Z","row":"T-16","scenario":"race","step":"an action on an old screen is refused and says so","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:44:13.523Z","note":"sign-out: the session of auditor.selma had already ended"}
+{"t":"2026-12-26T00:44:13.760Z","row":"T-16","scenario":"race","step":"node tests/race.js","result":"PASS"}
+{"t":"2026-12-26T00:44:13.760Z","note":"proof-time","id":"T-16","kind":"race","ms":223048}
+{"t":"2026-12-26T00:46:44.558Z","row":"T-22","scenario":"restart","step":"run contract","result":"PASS"}
+{"t":"2026-12-26T00:46:44.652Z","row":"T-22","scenario":"restart","step":"bash tests/restart.sh","result":"PASS"}
+{"t":"2026-12-26T00:46:44.652Z","note":"proof-time","id":"T-22","kind":"restart","ms":150891}
+{"t":"2026-12-26T00:49:16.293Z","note":"journeys-run","lanes":["T-09","T-01","T-10","T-15"],"tail":["T-06"],"budget":5,"mode":"tabs"}
+{"t":"2026-12-26T00:49:26.964Z","row":"T-01","scenario":"SafePlate","step":"spaces are refused, typed text stays","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:49:31.144Z","row":"T-15","scenario":"SafePlate","step":"create, adjust, propose: the formula","result":"FAIL","evidence":"","defect":"locator.click: Timeout 8000ms exceeded."}
+{"t":"2026-12-26T00:49:37.578Z","note":"session budget 5 reached: signing out idle legal.fenna to sign in inspector.ravi"}
+{"t":"2026-12-26T00:49:41.890Z","row":"T-01","scenario":"SafePlate","step":"add: code, due date, not rated","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:49:46.278Z","row":"T-15","scenario":"SafePlate","step":"returned, proposed again, high amount needs a second approval","result":"SKIPPED","evidence":"","defect":"locator.click: Timeout 8000ms exceeded.","cascade":"T-15/create, adjust, propose: the formula"}
+{"t":"2026-12-26T00:49:52.944Z","row":"T-09","scenario":"SafePlate","step":"submit says what is missing","result":"FAIL","evidence":"","defect":"all not applicable: \"These questions have no answer yet: Q9.\" does not match /At least one question/"}
+{"t":"2026-12-26T00:49:59.917Z","row":"T-15","scenario":"SafePlate","step":"settle: dates","result":"SKIPPED","evidence":"","defect":"locator.click: Timeout 8000ms exceeded.","cascade":"T-15/create, adjust, propose: the formula"}
+{"t":"2026-12-26T00:50:00.225Z","row":"T-01","scenario":"SafePlate","step":"a stale save is refused","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:50:03.330Z","note":"session budget 5 reached: signing out idle legal.fenna to sign in lead.amara"}
+{"t":"2026-12-26T00:50:07.023Z","row":"T-10","scenario":"SafePlate","step":"return empties the score, answers stay","result":"FAIL","evidence":"","defect":"answers: expected \"8\", got \"9\""}
+{"t":"2026-12-26T00:50:12.948Z","row":"T-01","scenario":"SafePlate","step":"another district does not see it; inspectors cannot change","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:50:15.314Z","note":"session budget 5 reached: signing out idle lead.celia to sign in inspector.elke"}
+{"t":"2026-12-26T00:50:15.950Z","row":"T-15","scenario":"SafePlate","step":"low amount: one approval; the draft of another cannot be cancelled","result":"SKIPPED","evidence":"","defect":"locator.click: Timeout 8000ms exceeded.","cascade":"T-15/create, adjust, propose: the formula"}
+{"t":"2026-12-26T00:50:15.950Z","note":"journey-time","id":"T-15","ms":59470,"lane":"L4","kept":true}
+{"t":"2026-12-26T00:50:18.562Z","row":"T-01","scenario":"SafePlate","step":"one line each in the audit trail","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:50:18.563Z","note":"journey-time","id":"T-01","ms":62084,"lane":"L2","kept":true}
+{"t":"2026-12-26T00:50:23.398Z","row":"T-10","scenario":"SafePlate","step":"approve: actions, deadlines, rating, due date, follow-up","result":"SKIPPED","evidence":"","defect":"locator.click: Timeout 8000ms exceeded.","cascade":"T-10/return empties the score, answers stay"}
+{"t":"2026-12-26T00:50:36.405Z","row":"T-09","scenario":"SafePlate","step":"Q3 and Q4: 75.9, B","result":"SKIPPED","evidence":"","defect":"score: \"State","cascade":"T-09/submit says what is missing"}
+{"t":"2026-12-26T00:51:10.852Z","row":"T-10","scenario":"SafePlate","step":"nothing found: closed at once, no follow-up","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:51:10.852Z","note":"journey-time","id":"T-10","ms":114373,"lane":"L3","kept":true}
+{"t":"2026-12-26T00:51:18.516Z","row":"T-09","scenario":"SafePlate","step":"Q1: 75.9, C because it is Critical","result":"SKIPPED","evidence":"","defect":"score: \"State","cascade":"T-09/submit says what is missing"}
+{"t":"2026-12-26T00:52:02.551Z","row":"T-09","scenario":"SafePlate","step":"demo result 45.8 and D","result":"SKIPPED","evidence":"","defect":"score: \"State","cascade":"T-09/submit says what is missing"}
+{"t":"2026-12-26T00:53:13.326Z","row":"T-09","scenario":"SafePlate","step":"a remark typed just before Submit is kept","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:53:13.326Z","note":"journey-time","id":"T-09","ms":236848,"lane":"L1","kept":true}
+{"t":"2026-12-26T00:53:18.671Z","row":"T-06","scenario":"SafePlate","step":"draft: rules for questions","result":"FAIL","evidence":"","defect":"last editor may activate"}
+{"t":"2026-12-26T00:53:32.966Z","row":"T-06","scenario":"SafePlate","step":"another administrator activates","result":"SKIPPED","evidence":"","defect":"locator.click: Timeout 8000ms exceeded.","cascade":"T-06/draft: rules for questions"}
+{"t":"2026-12-26T00:53:32.966Z","note":"journey-time","id":"T-06","ms":19640,"lane":"T1","kept":true}
+{"t":"2026-12-26T00:53:34.483Z","note":"sign-out: the session of auditor.selma had already ended"}
+{"t":"2026-12-26T00:53:34.686Z","note":"journeys-run done","wall_ms":258299,"pass":7,"fail":4,"skipped":8,"peak_sessions":5,"budget":5}
+{"t":"2026-12-26T00:55:55.603Z","note":"session budget 5 reached: signing out idle inspector.tomas to sign in admin.wanda"}
+{"t":"2026-12-26T00:56:54.278Z","note":"journeys-run","lanes":["T-09","T-10","T-01","T-15"],"tail":["T-06"],"budget":5,"mode":"tabs"}
+{"t":"2026-12-26T00:57:05.470Z","row":"T-01","scenario":"SafePlate","step":"spaces are refused, typed text stays","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:57:06.037Z","row":"T-15","scenario":"SafePlate","step":"create, adjust, propose: the formula","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:57:15.931Z","note":"session budget 5 reached: signing out idle legal.fenna to sign in inspector.ravi"}
+{"t":"2026-12-26T00:57:20.607Z","row":"T-01","scenario":"SafePlate","step":"add: code, due date, not rated","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:57:21.090Z","note":"session budget 5 reached: signing out idle admin.wanda to sign in legal.fenna"}
+{"t":"2026-12-26T00:57:29.499Z","note":"session budget 5 reached: signing out idle legal.fenna to sign in legal.hugo"}
+{"t":"2026-12-26T00:57:34.600Z","row":"T-09","scenario":"SafePlate","step":"submit says what is missing","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:57:37.308Z","row":"T-01","scenario":"SafePlate","step":"a stale save is refused","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:57:46.210Z","row":"T-10","scenario":"SafePlate","step":"return empties the score, answers stay","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:57:49.646Z","row":"T-01","scenario":"SafePlate","step":"another district does not see it; inspectors cannot change","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:57:51.278Z","note":"session budget 5 reached: signing out idle lead.celia to sign in inspector.elke"}
+{"t":"2026-12-26T00:57:55.284Z","row":"T-01","scenario":"SafePlate","step":"one line each in the audit trail","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:57:55.284Z","note":"journey-time","id":"T-01","ms":60840,"lane":"L3","kept":true}
+{"t":"2026-12-26T00:57:56.163Z","row":"T-10","scenario":"SafePlate","step":"approve: actions, deadlines, rating, due date, follow-up","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:57:56.163Z","note":"session budget 5 reached: signing out idle auditor.selma to sign in lead.amara"}
+{"t":"2026-12-26T00:57:58.234Z","row":"T-15","scenario":"SafePlate","step":"returned, proposed again, high amount needs a second approval","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:58:18.481Z","note":"Login refused: licence session cap (HTTP 560; runtime log \"Maximum number of sessions exceeded!\"); 1 open here, the rest are other clients or leaks; waited 60 s, retry once","user":"lead.amara"}
+{"t":"2026-12-26T00:58:18.893Z","note":"Login refused: licence session cap (HTTP 560; runtime log \"Maximum number of sessions exceeded!\"); 1 open here, the rest are other clients or leaks; waited 60 s, retry once","user":"legal.fenna"}
+{"t":"2026-12-26T00:59:26.872Z","row":"T-09","scenario":"SafePlate","step":"Q3 and Q4: 75.9, B","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:59:27.357Z","row":"T-15","scenario":"SafePlate","step":"settle: dates","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:59:36.041Z","note":"session budget 5 reached: signing out idle inspector.tomas to sign in admin.wanda"}
+{"t":"2026-12-26T00:59:40.973Z","row":"T-15","scenario":"SafePlate","step":"low amount: one approval; the draft of another cannot be cancelled","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:59:40.973Z","note":"journey-time","id":"T-15","ms":166529,"lane":"L4","kept":true}
+{"t":"2026-12-26T00:59:48.448Z","note":"session budget 5 reached: signing out idle admin.wanda to sign in lead.amara"}
+{"t":"2026-12-26T00:59:49.954Z","note":"sign-out: the session of admin.wanda had already ended"}
+{"t":"2026-12-26T00:59:56.165Z","row":"T-10","scenario":"SafePlate","step":"nothing found: closed at once, no follow-up","result":"FAIL","evidence":"","defect":"timeout: step \"nothing found: closed at once, no follow-up\" ran over 120000 ms"}
+{"t":"2026-12-26T00:59:56.165Z","note":"journey-time","id":"T-10","ms":181722,"lane":"L2","kept":true}
+{"t":"2026-12-26T01:00:04.795Z","row":"T-09","scenario":"SafePlate","step":"Q1: 75.9, C because it is Critical","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T01:00:47.575Z","row":"T-09","scenario":"SafePlate","step":"demo result 45.8 and D","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T01:01:56.466Z","row":"T-09","scenario":"SafePlate","step":"a remark typed just before Submit is kept","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T01:01:56.467Z","note":"journey-time","id":"T-09","ms":302025,"lane":"L1","kept":true}
+{"t":"2026-12-26T01:02:05.141Z","row":"T-06","scenario":"SafePlate","step":"draft: rules for questions","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T01:02:14.552Z","row":"T-06","scenario":"SafePlate","step":"another administrator activates","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T01:02:14.552Z","note":"journey-time","id":"T-06","ms":18085,"lane":"T1","kept":true}
+{"t":"2026-12-26T01:02:16.071Z","note":"sign-out: the session of legal.fenna had already ended"}
+{"t":"2026-12-26T01:02:16.103Z","note":"sign-out: the session of auditor.selma had already ended"}
+{"t":"2026-12-26T01:02:16.308Z","note":"journeys-run done","wall_ms":321935,"pass":18,"fail":1,"skipped":0,"peak_sessions":5,"budget":5}
+{"t":"2026-12-26T01:02:42.963Z","note":"journeys-run","lanes":["T-10"],"tail":[],"budget":5,"mode":"tabs"}
+{"t":"2026-12-26T01:03:38.668Z","row":"T-10","scenario":"SafePlate","step":"return empties the score, answers stay","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T01:03:49.577Z","row":"T-10","scenario":"SafePlate","step":"approve: actions, deadlines, rating, due date, follow-up","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T01:04:39.797Z","row":"T-10","scenario":"SafePlate","step":"nothing found: closed at once, no follow-up","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T01:04:39.797Z","note":"journey-time","id":"T-10","ms":116641,"lane":"L1","kept":true}
+{"t":"2026-12-26T01:04:41.509Z","note":"journeys-run done","wall_ms":118464,"pass":3,"fail":0,"skipped":0,"peak_sessions":1,"budget":5}

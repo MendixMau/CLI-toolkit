@@ -20,3 +20,6 @@ start	end	step	note
 2026-12-25T23:40:00Z	2026-12-25T23:43:29Z	release build	mendix-gate build release: PASS, package starts in production mode
 2026-12-25T23:43:00Z	2026-12-26T00:22:25Z	independent testers A and B on the release package	B: 0 faults in dashboard, CSV, actions, penalties, daily processing, contact view, security; A: 1 P1, 2 P2, 5 P3 in inspections and laboratory
 2026-12-26T00:16:00Z	2026-12-26T00:22:25Z	fixes f15, f16	all of A's P1 and P2 and four P3; T-09 has a new step for the P1
+2026-12-26T00:29:30Z	2026-12-26T00:46:49Z	full run on the release commit aaf92b7	module-close all: 22 of 22 planned proofs ran (journey 20 of 20, race 1 of 1, restart 1 of 1); 22 PASS, 0 FAIL
+2026-12-26T00:28:36Z	2026-12-26T00:47:36Z	final look, whole app on aaf92b7	2 new independent reviewers, 40 of 40 pages, 6 roles: 0 P1, 2 P2 (fixed in 4efb979), 26 P3
+2026-12-26T00:46:00Z	2026-12-26T01:05:05Z	release build 4efb979, smoke and affected tests	build PASS; on a used database 4 FAIL (test side, fixed), on fresh data 18 PASS and T-10 over its step time limit, T-10 alone 3 PASS

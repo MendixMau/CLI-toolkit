@@ -20,4 +20,5 @@ data exists.
 
 - Do not rebuild pages while tests run on the warm app: the running app then refuses its own pages ("failed for security reasons").
 - The trial licence allows six users at the same time; the tests use at most five.
-- T-18 (exact figures) and T-20 (first run) need fresh demo data: set `FRESH=1` and start on an empty database.
+- T-06, T-15, T-18 and T-20 need fresh demo data (T-09 and T-10 must run before T-06): start on an empty database before a full or smoke run. `FRESH=1` makes T-18
+  and T-20 check the exact figures.

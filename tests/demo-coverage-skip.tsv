@@ -1,0 +1,10 @@
+inspector	Start (home)/verifyGrid	sources/README.md fixes the demo data ("exists after a fresh start, and nothing else"): no Reported action of an inspection of inspector.tomas
+inspector	Conflicts of interest/conflictGrid	sources/README.md fixes the demo data ("exists after a fresh start, and nothing else"): inspector.tomas has no conflict
+lead	Start (home)/assignGrid	sources/README.md fixes the demo data ("exists after a fresh start, and nothing else"): no Planned inspection without inspector in the South
+lead	Start (home)/extensionGrid	sources/README.md fixes the demo data ("exists after a fresh start, and nothing else"): no Pending request in the South
+lead	Start (home)/penaltyGrid	sources/README.md fixes the demo data ("exists after a fresh start, and nothing else"): no penalty awaits a second approval
+lead	Conflicts of interest/conflictGrid	sources/README.md fixes the demo data ("exists after a fresh start, and nothing else"): lead.celia has no conflict
+legal	Start (home)/draftGrid	sources/README.md fixes the demo data ("exists after a fresh start, and nothing else"): no penalty in Draft
+legal	Conflicts of interest/conflictGrid	sources/README.md fixes the demo data ("exists after a fresh start, and nothing else"): legal.fenna has no conflict
+auditor	Laboratory log/logGrid	sources/README.md fixes the demo data ("exists after a fresh start, and nothing else"): no laboratory log lines
+admin	Laboratory log/logGrid	sources/README.md fixes the demo data ("exists after a fresh start, and nothing else"): no laboratory log lines

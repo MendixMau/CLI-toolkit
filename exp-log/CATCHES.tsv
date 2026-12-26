@@ -25,3 +25,6 @@ time	step	fault	severity	commit-that-fixed-it
 2026-12-26T00:22:25Z	independent tester A	Next step said submit while a sample was not handed in; a cancelled inspection promised a score	minor	588c31f
 2026-12-26T00:22:25Z	independent tester A	A page of another role showed the sign-in page without a word	minor	588c31f
 2026-12-26T00:22:25Z	independent tester A	A contact without establishments saw only None; one button stuck out of its card at 390	minor	588c31f
+2026-12-26T00:25:58Z	independent tester A	A mandatory text of invisible spaces was accepted	minor	aaf92b7
+2026-12-26T00:47:36Z	final look	Establishment type choices ran off a phone screen	medium	4efb979
+2026-12-26T00:47:36Z	final look	Checklist versions gave no sign that they open	medium	4efb979
