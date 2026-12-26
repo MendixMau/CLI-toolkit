@@ -45,7 +45,7 @@ State is kept by the build. `bin/x` in a Step is the project's copy, `gate-check
 |---|---|---|---|---|---|---|
 | 01 | BRIEF | Check architecture/modules/Core/module-brief.md exists and covers rows 02 to 08; create or extend it | module brief | none | module-brief | not built |
 | 02 | BUILD | scripts/1-core/00-scaffold.scm | AppShell layout and theme, six user roles, module roles of all seven modules, production security, sign-in page, empty navigation | 01 | mendixcli-idioms, mendixcli-app-rules, security-is-not-a-later-script, ui-kit | built |
-| 03 | BUILD | scripts/1-core/10-core-domain.scm, 11-core-shared.scm | Core entities with grants; lock, numbering, audit line and working-day flows | 02 | mendixcli-idioms, mendixcli-app-rules, security-is-not-a-later-script | not built |
+| 03 | BUILD | scripts/1-core/10-core-domain.scm, 11-core-shared.scm | Core entities with grants; lock, numbering, audit line and working-day flows | 02 | mendixcli-idioms, mendixcli-app-rules, security-is-not-a-later-script | built |
 | 04 | BUILD | UC-22: scripts/1-core/20-settings.scm | Core.Administration, Holiday_New, Settings_Edit and their save flows, grants | 03 | mendixcli-idioms, mendixcli-app-rules, security-is-not-a-later-script, ui-preflight-pages, design-spacing | not built |
 | 05 | BUILD | UC-24: scripts/1-core/21-audit.scm | Core.AuditTrail with filters, grants | 03 | mendixcli-idioms, mendixcli-app-rules, security-is-not-a-later-script, ui-preflight-pages, design-spacing | not built |
 | 06 | PROVE | Skeleton: one journey, its broken control, one look, docs/skeleton-proof.md | 7 of 7 skeleton steps proven | 05 | walking-skeleton, testing-shape | not built |
