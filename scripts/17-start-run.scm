@@ -181,4 +181,8 @@
 (add-menu-item! 'Responsive "Audit trail" 'FoodSafety.Audit_Overview)
 (for-each (lambda (x) (set-home-page! 'Responsive 'FoodSafety.Start x)) '(Inspector TeamLead LegalOfficer))
 (set-home-page! 'Responsive 'FoodSafety.Dashboard 'Auditor)
+(if (not (member 'FoodSafety.User_Bar (map qualified-name (documents 'Snippet 'FoodSafety)))) (begin
+ (create-snippet! (folder 'FoodSafety "Shared") '(snippet User_Bar (list-view currentUserList (database-source FoodSafety.Profile "[id = '[%CurrentUser%]']") (container userBox (dynamic-text currentUserName "{1}" FoodSafety.Profile.FullName) (dynamic-text currentUserRole "{1}" FoodSafety.Profile.RoleKind) (class "sp-user"))) (action-button signOutButton "Sign out" (sign-out-action))))
+ (add-widget! (parent (widget 'FoodSafety.App_TopBar 'userBarCall)) (snippet-call 'userBar 'FoodSafety.User_Bar))
+ (remove-element! (widget 'FoodSafety.App_TopBar 'userBarCall))))
 (diagnostics 'FoodSafety 'error)

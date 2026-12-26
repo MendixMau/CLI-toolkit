@@ -1,0 +1,551 @@
+{
+ "pages": {
+  "FoodSafety.Start": {
+   "roles": [
+    "inspectorSouth",
+    "lead",
+    "legal"
+   ],
+   "steps": [
+    {
+     "go": "/"
+    }
+   ]
+  },
+  "FoodSafety.Dashboard": {
+   "roles": [
+    "auditor",
+    "lead"
+   ],
+   "steps": [
+    {
+     "go": "dashboard"
+    }
+   ]
+  },
+  "FoodSafety.Admin_Home": {
+   "roles": [
+    "admin"
+   ],
+   "steps": [
+    {
+     "go": "/"
+    }
+   ]
+  },
+  "FoodSafety.Contact_Home": {
+   "roles": [
+    "contactPetra"
+   ],
+   "steps": [
+    {
+     "go": "/"
+    }
+   ]
+  },
+  "FoodSafety.Establishment_Overview": {
+   "roles": [
+    "lead",
+    "auditor"
+   ],
+   "steps": [
+    {
+     "go": "establishment-overview"
+    }
+   ]
+  },
+  "FoodSafety.Establishment_Detail": {
+   "roles": [
+    "lead"
+   ],
+   "steps": [
+    {
+     "go": "establishment-overview"
+    },
+    {
+     "row": [
+      "gridEstablishments",
+      "E-002"
+     ]
+    }
+   ]
+  },
+  "FoodSafety.Establishment_Edit": {
+   "roles": [
+    "lead"
+   ],
+   "steps": [
+    {
+     "go": "establishment-overview"
+    },
+    {
+     "click": "btnAddEstablishment"
+    }
+   ]
+  },
+  "FoodSafety.Inspection_Overview": {
+   "roles": [
+    "lead",
+    "auditor"
+   ],
+   "steps": [
+    {
+     "go": "inspection-overview"
+    }
+   ]
+  },
+  "FoodSafety.Inspection_Detail": {
+   "roles": [
+    "inspectorSouth"
+   ],
+   "steps": [
+    {
+     "go": "inspection-overview"
+    },
+    {
+     "row": [
+      "gridInspections",
+      "I-0008"
+     ]
+    }
+   ]
+  },
+  "FoodSafety.Inspection_Plan": {
+   "roles": [
+    "lead"
+   ],
+   "steps": [
+    {
+     "go": "inspection-overview"
+    },
+    {
+     "click": "btnPlanInspection"
+    }
+   ]
+  },
+  "FoodSafety.Export_Csv": {
+   "roles": [
+    "auditor"
+   ],
+   "steps": [
+    {
+     "go": "dashboard"
+    },
+    {
+     "click": "btnExportInspections"
+    }
+   ]
+  },
+  "FoodSafety.Answer_Remark": {
+   "roles": [
+    "inspectorSouth"
+   ],
+   "steps": [
+    {
+     "go": "inspection-overview"
+    },
+    {
+     "row": [
+      "gridInspections",
+      "I-0008"
+     ]
+    },
+    {
+     "click": "btnNonCompliant"
+    }
+   ]
+  },
+  "FoodSafety.Sample_Edit": {
+   "roles": [
+    "inspectorSouth"
+   ],
+   "steps": [
+    {
+     "go": "inspection-overview"
+    },
+    {
+     "row": [
+      "gridInspections",
+      "I-0008"
+     ]
+    },
+    {
+     "click": "btnTakeASample"
+    }
+   ]
+  },
+  "FoodSafety.Sample_Detail": {
+   "roles": [
+    "inspectorSouth"
+   ],
+   "steps": [
+    {
+     "go": "inspection-overview"
+    },
+    {
+     "row": [
+      "gridInspections",
+      "I-0008"
+     ]
+    },
+    {
+     "row": [
+      "gridSamples",
+      "S-0002"
+     ]
+    }
+   ]
+  },
+  "FoodSafety.Action_Overview": {
+   "roles": [
+    "lead"
+   ],
+   "steps": [
+    {
+     "go": "action-overview"
+    }
+   ]
+  },
+  "FoodSafety.Action_Detail": {
+   "roles": [
+    "lead"
+   ],
+   "steps": [
+    {
+     "go": "action-overview"
+    },
+    {
+     "row": [
+      "gridActions",
+      "A-0004"
+     ]
+    }
+   ]
+  },
+  "FoodSafety.Reason_Edit": {
+   "roles": [
+    "lead"
+   ],
+   "steps": [
+    {
+     "go": "action-overview"
+    },
+    {
+     "row": [
+      "gridActions",
+      "A-0004"
+     ]
+    },
+    {
+     "click": "btnReject"
+    }
+   ]
+  },
+  "FoodSafety.Penalty_Overview": {
+   "roles": [
+    "legal"
+   ],
+   "steps": [
+    {
+     "go": "penalty-overview"
+    }
+   ]
+  },
+  "FoodSafety.Penalty_Detail": {
+   "roles": [
+    "legal",
+    "auditor"
+   ],
+   "steps": [
+    {
+     "go": "penalty-overview"
+    },
+    {
+     "row": [
+      "gridPenalties",
+      "P-0003"
+     ]
+    }
+   ]
+  },
+  "FoodSafety.Penalty_Settle": {
+   "roles": [
+    "legal"
+   ],
+   "steps": [
+    {
+     "go": "penalty-overview"
+    },
+    {
+     "row": [
+      "gridPenalties",
+      "P-0003"
+     ]
+    },
+    {
+     "click": "btnSettle"
+    }
+   ]
+  },
+  "FoodSafety.Checklist_Overview": {
+   "roles": [
+    "admin"
+   ],
+   "steps": [
+    {
+     "go": "checklist-overview"
+    }
+   ]
+  },
+  "FoodSafety.Checklist_Detail": {
+   "roles": [
+    "admin"
+   ],
+   "steps": [
+    {
+     "go": "checklist-overview"
+    },
+    {
+     "row": [
+      "gridVersions",
+      "Draft"
+     ]
+    }
+   ]
+  },
+  "FoodSafety.Question_Edit": {
+   "roles": [
+    "admin"
+   ],
+   "steps": [
+    {
+     "go": "checklist-overview"
+    },
+    {
+     "row": [
+      "gridVersions",
+      "Draft"
+     ]
+    },
+    {
+     "click": "btnAddQuestion"
+    }
+   ]
+  },
+  "FoodSafety.Conflict_Overview": {
+   "roles": [
+    "lead",
+    "admin"
+   ],
+   "steps": [
+    {
+     "go": "conflict-overview"
+    }
+   ]
+  },
+  "FoodSafety.Conflict_New": {
+   "roles": [
+    "lead"
+   ],
+   "steps": [
+    {
+     "go": "conflict-overview"
+    },
+    {
+     "click": "btnDeclareAConflict"
+    }
+   ]
+  },
+  "FoodSafety.ContactLink_Overview": {
+   "roles": [
+    "admin"
+   ],
+   "steps": [
+    {
+     "go": "contact-link-overview"
+    }
+   ]
+  },
+  "FoodSafety.ContactLink_New": {
+   "roles": [
+    "admin"
+   ],
+   "steps": [
+    {
+     "go": "contact-link-overview"
+    },
+    {
+     "click": "btnAddLink"
+    }
+   ]
+  },
+  "FoodSafety.LabLog_Overview": {
+   "roles": [
+    "admin"
+   ],
+   "steps": [
+    {
+     "go": "lab-log-overview"
+    }
+   ]
+  },
+  "FoodSafety.Audit_Overview": {
+   "roles": [
+    "auditor"
+   ],
+   "steps": [
+    {
+     "go": "audit-overview"
+    }
+   ]
+  },
+  "FoodSafety.Holiday_Overview": {
+   "roles": [
+    "admin"
+   ],
+   "steps": [
+    {
+     "go": "holiday-overview"
+    }
+   ]
+  },
+  "FoodSafety.Holiday_New": {
+   "roles": [
+    "admin"
+   ],
+   "steps": [
+    {
+     "go": "holiday-overview"
+    },
+    {
+     "click": "btnAddHoliday"
+    }
+   ]
+  },
+  "FoodSafety.Settings_Edit": {
+   "roles": [
+    "admin"
+   ],
+   "steps": [
+    {
+     "go": "/"
+    },
+    {
+     "click": "btnOpenSettings"
+    }
+   ]
+  },
+  "FoodSafety.Daily_Run": {
+   "roles": [
+    "admin"
+   ],
+   "steps": [
+    {
+     "go": "/"
+    },
+    {
+     "click": "btnOpenRunDailyProcessing"
+    }
+   ]
+  },
+  "FoodSafety.Contact_Inspection": {
+   "roles": [
+    "contactPetra"
+   ],
+   "steps": [
+    {
+     "go": "/"
+    },
+    {
+     "row": [
+      "gridResults",
+      "I-0004"
+     ]
+    }
+   ]
+  },
+  "FoodSafety.Action_Report": {
+   "roles": [
+    "contactPetra"
+   ],
+   "steps": [
+    {
+     "go": "/"
+    },
+    {
+     "row": [
+      "gridOpenActions",
+      "A-0005"
+     ]
+    },
+    {
+     "click": "btnReportAsDone"
+    }
+   ]
+  },
+  "FoodSafety.Extension_New": {
+   "roles": [
+    "contactPetra"
+   ],
+   "steps": [
+    {
+     "go": "/"
+    },
+    {
+     "row": [
+      "gridOpenActions",
+      "A-0005"
+     ]
+    },
+    {
+     "click": "btnAskForMoreTime"
+    }
+   ]
+  },
+  "FoodSafety.Sync_Result": {
+   "roles": [
+    "admin"
+   ],
+   "steps": [
+    {
+     "go": "lab-log-overview"
+    },
+    {
+     "click": "btnSynchroniseWithLaboratory"
+    }
+   ]
+  },
+  "FoodSafety.Home_NoRole": {
+   "roles": [
+    "admin"
+   ],
+   "steps": [
+    {
+     "go": "home-no-role"
+    }
+   ]
+  },
+  "FoodSafety.Penalty_Edit": {
+   "roles": [
+    "legal"
+   ],
+   "steps": [
+    {
+     "go": "inspection-overview"
+    },
+    {
+     "row": [
+      "gridInspections",
+      "I-0004"
+     ]
+    },
+    {
+     "click": "btnCreatePenalty"
+    },
+    {
+     "click": "btnChange"
+    }
+   ]
+  }
+ }
+}
