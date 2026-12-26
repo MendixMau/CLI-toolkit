@@ -18,7 +18,11 @@ Start and stop: `RUN.md`. Requirement to screen to test: `docs/trace.md`. Test r
 
 ## Waiting changes
 
-none
+Judge findings on 2e8fe45, not fixed (details in `docs/judge/REPORT.html`):
+- UI-1 (P2): Home of the team lead shows "Submitted , final score 88.0" for the demo inspection I-0007: the demo data has no submission date.
+- AR-1 (P2): commit inside a loop in `Inspections.ACT_Inspection_Cancel` and `Establishments.ACT_Conflict_Save`.
+- AR-2 (P2): no index on `Inspection.FinalScore`, `Sample.HandedInAt`, `Sample.CallStartedAt`, `District.Name`.
+- Six P3s.
 
 ## Do not lose
 

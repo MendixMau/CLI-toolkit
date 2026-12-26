@@ -1,0 +1,90 @@
+{
+ "base": "http://localhost:50361",
+ "ffmpeg": "yes",
+ "takes": [
+  {
+   "name": "1-lead-plans",
+   "user": "lead.celia",
+   "steps": 17,
+   "done": 17,
+   "status": "PASS",
+   "failedStep": null,
+   "error": null,
+   "logout": "confirmed",
+   "webm": "1-lead-plans.webm",
+   "webmBytes": 1789078,
+   "mp4": "1-lead-plans.mp4",
+   "mp4Bytes": 588411
+  },
+  {
+   "name": "2-inspector-inspects",
+   "user": "inspector.tomas",
+   "steps": 27,
+   "done": 27,
+   "status": "PASS",
+   "failedStep": null,
+   "error": null,
+   "logout": "confirmed",
+   "webm": "2-inspector-inspects.webm",
+   "webmBytes": 2096444,
+   "mp4": "2-inspector-inspects.mp4",
+   "mp4Bytes": 781147
+  },
+  {
+   "name": "3-lead-approves",
+   "user": "lead.celia",
+   "steps": 13,
+   "done": 13,
+   "status": "PASS",
+   "failedStep": null,
+   "error": null,
+   "logout": "confirmed",
+   "webm": "3-lead-approves.webm",
+   "webmBytes": 1298669,
+   "mp4": "3-lead-approves.mp4",
+   "mp4Bytes": 530685
+  },
+  {
+   "name": "4-contact-reports",
+   "user": "contact.petra",
+   "steps": 15,
+   "done": 15,
+   "status": "PASS",
+   "failedStep": null,
+   "error": null,
+   "logout": "confirmed",
+   "webm": "4-contact-reports.webm",
+   "webmBytes": 1239315,
+   "mp4": "4-contact-reports.mp4",
+   "mp4Bytes": 475704
+  },
+  {
+   "name": "5-legal-settles",
+   "user": "legal.fenna",
+   "steps": 14,
+   "done": 14,
+   "status": "PASS",
+   "failedStep": null,
+   "error": null,
+   "logout": "confirmed",
+   "webm": "5-legal-settles.webm",
+   "webmBytes": 1094260,
+   "mp4": "5-legal-settles.mp4",
+   "mp4Bytes": 447956
+  },
+  {
+   "name": "6-auditor",
+   "user": "auditor.selma",
+   "steps": 9,
+   "done": 9,
+   "status": "PASS",
+   "failedStep": null,
+   "error": null,
+   "logout": "confirmed",
+   "webm": "6-auditor.webm",
+   "webmBytes": 803198,
+   "mp4": "6-auditor.mp4",
+   "mp4Bytes": 350373
+  }
+ ]
+}

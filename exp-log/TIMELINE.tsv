@@ -33,4 +33,9 @@ start	end	step	note
 2026-12-26T10:53:12Z	2026-12-26T11:03:39Z	test run	T-814 PASS on the fix copy; T-103 cut off by my 10-minute limit, repeated
 2026-12-26T11:03:40Z	2026-12-26T11:07:29Z	test run	T-103, T-415, T-601 PASS on the fix copy; T-812 empty database PASS
 2026-12-26T10:57:50Z	2026-12-26T11:09:10Z	pre-judge gate round 2	0 P1, 0 P2, 1 P3; five round 1 faults seen fixed on 2e8fe45; T-103, T-410, T-415 run by me on the fix copy, PASS
-2026-12-26T09:50:00Z	2026-12-26T11:09:45Z	test run	Core and other modules on lane 2 (journeys T-101 to T-813): PASS; T-811 repeat still running
+2026-12-26T10:11:39Z	2026-12-26T11:09:45Z	test run	Core and other modules on lane 2 (journeys T-101 to T-813): PASS; T-811 repeat still running
+2026-12-26T11:12:20Z	2026-12-26T11:14:10Z	test run	Inspections module run did not start: the copy had no seed snapshot (harness, not the app); repeated
+2026-12-26T11:03:30Z	2026-12-26T11:21:56Z	test run	T-811 races with a 30 min limit: 8 races x 3 runs PASS on 2e8fe45
+2026-12-26T11:22:55Z	2026-12-26T11:26:41Z	run contract proof	stripped copy of the pushed commit on port 8080: start.sh READY in 87 s, --keep-data READY in 63 s, no DEMO_PW gives a message
+2026-12-26T10:59:20Z	2026-12-26T11:28:06Z	independent judge	NOT DEMO-READY: 0 P1, 3 P2, 6 P3 on 2e8fe45; video good, other five aspects fair, many checks NOT RUN
+2026-12-26T11:27:10Z	2026-12-26T11:30:16Z	test run	T-811 on the main app and T-814 on a copy, side by side with the Inspections module run

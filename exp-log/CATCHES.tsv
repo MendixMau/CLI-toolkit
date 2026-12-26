@@ -45,3 +45,8 @@ time	step	fault	severity	commit-that-fixed-it
 2026-12-26T10:56:37Z	pre-judge	My establishments without a link shows two empty texts	minor	2e8fe45
 2026-12-26T10:56:37Z	pre-judge	Inspections list shows a Not rated badge where the cell should be blank	minor	2e8fe45
 2026-12-26T10:56:37Z	pre-judge	Draft penalty says Created and proposed by	minor	2e8fe45
+2026-12-26T11:30:16Z	independent judge	Home of the team lead shows 'Submitted , final score' without a date for the demo inspection I-0007	minor	not fixed
+2026-12-26T11:30:16Z	independent judge	commit inside a loop in ACT_Inspection_Cancel and ACT_Conflict_Save	medium	not fixed
+2026-12-26T11:30:16Z	independent judge	filtered attributes without an index (FinalScore, HandedInAt, CallStartedAt, District.Name)	medium	not fixed
+2026-12-26T11:30:16Z	independent judge	Home shows 'nothing waits' for about a second while it loads	minor	not fixed
+2026-12-26T11:30:16Z	independent judge	demo records incomplete: checklist versions without activation date, S-0002 without laboratory calls	minor	not fixed

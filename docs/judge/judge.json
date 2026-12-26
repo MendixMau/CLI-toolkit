@@ -1,0 +1,509 @@
+{
+ "app": "SafePlate",
+ "commit": "2e8fe45",
+ "packageSha256": "da64287e328f7b559bcf0b191d2419d10be058d28d55b64d8d453d7ccfd2efe4",
+ "judged": "2026-12-26",
+ "base": "http://localhost:50361",
+ "judge": "independent build judge (did not build the app)",
+ "aspects": [
+  {
+   "id": "ui",
+   "grade": "fair",
+   "summary": "All role pages open cleanly and match the 12 wireframes compared; one missing date on the team lead home.",
+   "checks": [
+    {
+     "name": "Menu pages per role: no overflow, no console errors",
+     "result": "PASS",
+     "denominator": "41 of 41 role pages"
+    },
+    {
+     "name": "Sign-in page at 1280 and 390",
+     "result": "PASS",
+     "denominator": "2 of 2"
+    },
+    {
+     "name": "Dialogs and detail pages opened",
+     "result": "PASS",
+     "denominator": "8 dialogs plus plan, sample, penalty and action pages"
+    },
+    {
+     "name": "Visible text is right",
+     "result": "FAIL",
+     "denominator": "Home, 1 defect (UI-1)"
+    },
+    {
+     "name": "Wireframes side by side",
+     "result": "NOT RUN: 28 of 40 wireframes were not compared for time; the 12 compared are consistent",
+     "denominator": "12 of 40"
+    },
+    {
+     "name": "Pairwise against a reference build",
+     "result": "NOT RUN: time and no sub-judges",
+     "denominator": "0 of 3 runs"
+    },
+    {
+     "name": "Checks in build-judge.md after \"Model reads\"",
+     "result": "NOT RUN: the rest of the skill text could not be read (permission denied)",
+     "denominator": "unknown"
+    }
+   ]
+  },
+  {
+   "id": "architecture",
+   "grade": "fair",
+   "summary": "Eight modules as in the blueprint and no unused documents; two commits in loops and four filtered attributes without an index.",
+   "checks": [
+    {
+     "name": "Modules as in the blueprint",
+     "result": "PASS",
+     "denominator": "8 of 8"
+    },
+    {
+     "name": "Unused documents",
+     "result": "PASS",
+     "denominator": "0 found"
+    },
+    {
+     "name": "No commit in a loop",
+     "result": "FAIL",
+     "denominator": "2 microflows (AR-1)"
+    },
+    {
+     "name": "Index on filtered attributes",
+     "result": "FAIL",
+     "denominator": "4 attributes without (AR-2)"
+    },
+    {
+     "name": "Module dependencies as in the blueprint",
+     "result": "PASS",
+     "denominator": "decided part only; the wider cycle is AR-3 (P3)"
+    },
+    {
+     "name": "Checks in build-judge.md after \"Model reads\"",
+     "result": "NOT RUN: the rest of the skill text could not be read (permission denied)",
+     "denominator": "unknown"
+    }
+   ]
+  },
+  {
+   "id": "works",
+   "grade": "fair",
+   "summary": "The full chain from planning to settled penalty works, with exact figures, double click, laboratory outage and an idempotent daily run.",
+   "checks": [
+    {
+     "name": "Release package builds and starts",
+     "result": "PASS",
+     "denominator": "1 of 1"
+    },
+    {
+     "name": "Plan, refusals and double click",
+     "result": "PASS",
+     "denominator": "2 refusals, 1 inspection from a double click"
+    },
+    {
+     "name": "Inspect, submit rules, sample, approve",
+     "result": "PASS",
+     "denominator": "I-0006, I-0007 partly, I-0008, I-0013, I-0014"
+    },
+    {
+     "name": "Corrective actions and extension",
+     "result": "PASS",
+     "denominator": "A-0004, A-0005, A-0013"
+    },
+    {
+     "name": "Penalty figures and four eyes",
+     "result": "PASS",
+     "denominator": "P-0004 = 287; 3 users"
+    },
+    {
+     "name": "Daily run twice",
+     "result": "PASS",
+     "denominator": "second run changes 0"
+    },
+    {
+     "name": "Laboratory answers 503, then recovers",
+     "result": "PASS",
+     "denominator": "S-0005, same requestId used on retry"
+    },
+    {
+     "name": "Laboratory reject, slow, duplicate modes",
+     "result": "NOT RUN: time",
+     "denominator": "0 of 3"
+    },
+    {
+     "name": "Checklist activation by a second admin, conflict declaration",
+     "result": "NOT RUN: time",
+     "denominator": "0 of 2"
+    },
+    {
+     "name": "Checks in build-judge.md after \"Model reads\"",
+     "result": "NOT RUN: the rest of the skill text could not be read (permission denied)",
+     "denominator": "unknown"
+    }
+   ]
+  },
+  {
+   "id": "testing",
+   "grade": "fair",
+   "summary": "Every test-plan id the judge ran to the end passed, but most of the plan was not re-run.",
+   "checks": [
+    {
+     "name": "Own re-run of completed test-plan ids",
+     "result": "PASS",
+     "denominator": "7 ids: T-202, T-402, T-601, T-602, T-604, T-806, T-807"
+    },
+    {
+     "name": "Rest of the test plan",
+     "result": "NOT RUN: time, and some ids need ports reserved for others (9090, 808N)",
+     "denominator": "about 37 of 44 ids"
+    },
+    {
+     "name": "Checks in build-judge.md after \"Model reads\"",
+     "result": "NOT RUN: the rest of the skill text could not be read (permission denied)",
+     "denominator": "unknown"
+    }
+   ]
+  },
+  {
+   "id": "video",
+   "grade": "good",
+   "summary": "Six takes, one per role story, all complete with confirmed sign-out.",
+   "checks": [
+    {
+     "name": "Takes complete",
+     "result": "PASS",
+     "denominator": "6 of 6"
+    },
+    {
+     "name": "mp4 and webm present",
+     "result": "PASS",
+     "denominator": "6 of 6"
+    },
+    {
+     "name": "Last frames viewed",
+     "result": "PASS",
+     "denominator": "6 of 6"
+    }
+   ]
+  },
+  {
+   "id": "security",
+   "grade": "fair",
+   "summary": "No read or route leak found and no secret in the repository; write access through the client API was not proven.",
+   "checks": [
+    {
+     "name": "Anonymous access refused",
+     "result": "PASS",
+     "denominator": "/xas/ 401, docs 404"
+    },
+    {
+     "name": "Reads by id per role",
+     "result": "PASS",
+     "denominator": "10 records, auditor as positive control 10 of 10"
+    },
+    {
+     "name": "Forbidden routes",
+     "result": "PASS",
+     "denominator": "8 users x 14 pages"
+    },
+    {
+     "name": "Demo password and secret patterns in the repository",
+     "result": "PASS",
+     "denominator": "all commits, 0 hits"
+    },
+    {
+     "name": "Write attempts through /xas/",
+     "result": "NOT RUN: inconclusive, the positive control was refused too (560)",
+     "denominator": "0 proven"
+    },
+    {
+     "name": "CSV file read by id",
+     "result": "NOT RUN: time",
+     "denominator": "0 of 1"
+    },
+    {
+     "name": "Checks in build-judge.md after \"Model reads\"",
+     "result": "NOT RUN: the rest of the skill text could not be read (permission denied)",
+     "denominator": "unknown"
+    }
+   ]
+  }
+ ],
+ "findings": [
+  {
+   "id": "UI-1",
+   "severity": "P2",
+   "aspect": "ui",
+   "title": "Team lead Home shows \"Submitted , final score 88.0\" without a date",
+   "where": "Home, waiting approvals, seeded inspection I-0007",
+   "expected": "A submission date, or no \"Submitted ,\" text when it is empty",
+   "evidence": [
+    "shots/home-celia-I-0007-no-date.png",
+    "shots/home-celia-submitted.png"
+   ],
+   "rerun": "Fresh seed, sign in as lead.celia, open Home"
+  },
+  {
+   "id": "AR-1",
+   "severity": "P2",
+   "aspect": "architecture",
+   "title": "Commit inside a loop",
+   "where": "Inspections.ACT_Inspection_Cancel (step 37), Establishments.ACT_Conflict_Save (step 47)",
+   "expected": "Collect in a list, commit once after the loop",
+   "evidence": [
+    "model-evidence.txt"
+   ],
+   "rerun": "Run the model diagnostics on both microflows"
+  },
+  {
+   "id": "AR-2",
+   "severity": "P2",
+   "aspect": "architecture",
+   "title": "Filtered attributes without an index",
+   "where": "Inspections.Inspection.FinalScore, Laboratory.Sample.HandedInAt, Laboratory.Sample.CallStartedAt, Core.District.Name",
+   "expected": "An index on each filtered attribute",
+   "evidence": [
+    "model-evidence.txt"
+   ],
+   "rerun": "Run the model diagnostics on the domain models"
+  },
+  {
+   "id": "UI-2",
+   "severity": "P3",
+   "aspect": "ui",
+   "title": "Home shows false empty texts for about a second while loading",
+   "where": "Home, team lead",
+   "expected": "No \"nothing waits\" text before the data is there",
+   "evidence": [
+    "video/3-lead-approves.webm"
+   ],
+   "rerun": "Video 3 at 4.0 s"
+  },
+  {
+   "id": "UI-3",
+   "severity": "P3",
+   "aspect": "ui",
+   "title": "A forbidden URL while signed in lands on a page headed \"Sign in\"",
+   "where": "Any page URL the role may not open",
+   "expected": "A no-access message or Home",
+   "evidence": [
+    "evidence.log"
+   ],
+   "rerun": "Open a forbidden URL as a signed-in user"
+  },
+  {
+   "id": "WK-1",
+   "severity": "P3",
+   "aspect": "works",
+   "title": "Seed records are incomplete",
+   "where": "Checklist version 2 without activation date, version 1 without date and name; S-0002 Sent with 1 attempt but no laboratory calls",
+   "expected": "Consistent demo data",
+   "evidence": [
+    "shots/w-admin-checklists.png",
+    "evidence.log"
+   ],
+   "rerun": "Fresh seed, open the records"
+  },
+  {
+   "id": "AR-3",
+   "severity": "P3",
+   "aspect": "architecture",
+   "title": "Dependency cycle over all 8 modules, wider than documented",
+   "where": "All modules",
+   "expected": "Blueprint section 3: Core uses none, nothing depends on Oversight",
+   "evidence": [
+    "model-evidence.txt"
+   ],
+   "rerun": "Run the module dependency diagnostics"
+  },
+  {
+   "id": "AR-4",
+   "severity": "P3",
+   "aspect": "architecture",
+   "title": "High complexity, no folders, an unused variable, unindexed sort attributes",
+   "where": "ACT_Question_Save, SUB_Inspection_Rights, ACT_Establishment_Save, ACT_Inspection_Approve",
+   "expected": "Smaller flows, tidy modules",
+   "evidence": [
+    "model-evidence.txt"
+   ],
+   "rerun": "Run the model diagnostics"
+  },
+  {
+   "id": "SE-1",
+   "severity": "P3",
+   "aspect": "security",
+   "title": "No CSP, X-Frame-Options or nosniff headers",
+   "where": "Every response",
+   "expected": "Security headers set",
+   "evidence": [
+    "evidence.log"
+   ],
+   "rerun": "Request / and read the headers"
+  }
+ ],
+ "shots": [
+  "shots/admin-Administration.png",
+  "shots/admin-Audit_trail.png",
+  "shots/admin-Checklists.png",
+  "shots/admin-Conflicts_of_interest.png",
+  "shots/admin-Daily_processing.png",
+  "shots/admin-Establishments.png",
+  "shots/admin-Home.png",
+  "shots/admin-Laboratory_log.png",
+  "shots/admin-_landing_.png",
+  "shots/auditor-Audit_trail.png",
+  "shots/auditor-Checklists.png",
+  "shots/auditor-Conflicts_of_interest.png",
+  "shots/auditor-Corrective_actions.png",
+  "shots/auditor-Dashboard.png",
+  "shots/auditor-Establishments.png",
+  "shots/auditor-Export.png",
+  "shots/auditor-Home.png",
+  "shots/auditor-Inspections.png",
+  "shots/auditor-Laboratory_log.png",
+  "shots/auditor-Penalties.png",
+  "shots/auditor-_landing_.png",
+  "shots/contact-Corrective_actions.png",
+  "shots/contact-My_establishments.png",
+  "shots/contact-_landing_.png",
+  "shots/home-celia-I-0007-no-date.png",
+  "shots/home-celia-submitted.png",
+  "shots/inspector-Conflicts_of_interest.png",
+  "shots/inspector-Corrective_actions.png",
+  "shots/inspector-Establishments.png",
+  "shots/inspector-Home.png",
+  "shots/inspector-Inspections.png",
+  "shots/inspector-_landing_.png",
+  "shots/lead-Conflicts_of_interest.png",
+  "shots/lead-Corrective_actions.png",
+  "shots/lead-Dashboard.png",
+  "shots/lead-Establishments.png",
+  "shots/lead-Export.png",
+  "shots/lead-Home.png",
+  "shots/lead-Inspections.png",
+  "shots/lead-Penalties.png",
+  "shots/lead-_landing_.png",
+  "shots/legal-Conflicts_of_interest.png",
+  "shots/legal-Corrective_actions.png",
+  "shots/legal-Establishments.png",
+  "shots/legal-Home.png",
+  "shots/legal-Inspections.png",
+  "shots/legal-Penalties.png",
+  "shots/legal-_landing_.png",
+  "shots/signin-1280.png",
+  "shots/signin-390.png",
+  "shots/w-I-0008_submit_with_0_answers_refused.png",
+  "shots/w-admin-checklists.png",
+  "shots/w-admin-daily-processing.png",
+  "shots/w-admin-laboratory-log.png",
+  "shots/w-admin-page.png",
+  "shots/w-admin_sets_laboratory_address.png",
+  "shots/w-amara_approved_I-0004_no_second_approval.png",
+  "shots/w-amara_approves_I-0006.png",
+  "shots/w-amara_export_csv.png",
+  "shots/w-amara_grants_A-0005.png",
+  "shots/w-answer_I-0008_Q1_NC.png",
+  "shots/w-answers-834.png",
+  "shots/w-assign-dialog.png",
+  "shots/w-assign_inspector_dialog_on_new_one.png",
+  "shots/w-audit.png",
+  "shots/w-auditor_views_I-0004.png",
+  "shots/w-auditor_views_I-0007.png",
+  "shots/w-auditor_views_I-0008.png",
+  "shots/w-celia_approve_I-0008_refused_while_waiting.png",
+  "shots/w-celia_approves_I-0008.png",
+  "shots/w-celia_returns_I-0007_with_a_reason.png",
+  "shots/w-d-Checklist_Detail.png",
+  "shots/w-d-Conflict_New.png",
+  "shots/w-d-ContactLink_New.png",
+  "shots/w-d-Establishment_Detail.png",
+  "shots/w-d-Establishment_Edit.png",
+  "shots/w-d-Holiday_New.png",
+  "shots/w-d-Question_Edit.png",
+  "shots/w-d-Settings_Edit.png",
+  "shots/w-daily_run_1.png",
+  "shots/w-daily_run_2.png",
+  "shots/w-fenna_creates_penalty_on_I-0004.png",
+  "shots/w-fenna_proposes_P-0004.png",
+  "shots/w-four_eyes_fenna_on_own_P-0002.png",
+  "shots/w-hand_in_S-0003.png",
+  "shots/w-hand_in_while_the_laboratory_fails.png",
+  "shots/w-hugo_first_approval_P-0004.png",
+  "shots/w-lab-failure.png",
+  "shots/w-lead_Saturday_refused.png",
+  "shots/w-lead_plans_E-007.png",
+  "shots/w-penalty-draft-dialog.png",
+  "shots/w-petra-action-390.png",
+  "shots/w-petra-landing-390.png",
+  "shots/w-petra_asks_more_time_A-0005.png",
+  "shots/w-petra_landing_390.png",
+  "shots/w-petra_menu_tap_closes_drawer.png",
+  "shots/w-petra_reports_A-0002_done.png",
+  "shots/w-plan-dialog.png",
+  "shots/w-plan_E-003_double_click_one_inspection.png",
+  "shots/w-ravi_starts_answers_submits_I-0006.png",
+  "shots/w-ravi_verifies_A-0004.png",
+  "shots/w-route-last-admin.wanda.png",
+  "shots/w-route-last-auditor.selma.png",
+  "shots/w-route-last-contact.oliver.png",
+  "shots/w-route-last-contact.petra.png",
+  "shots/w-route-last-inspector.tomas.png",
+  "shots/w-route-last-inspector.yuna.png",
+  "shots/w-route-last-lead.celia.png",
+  "shots/w-route-last-legal.fenna.png",
+  "shots/w-sample-dialog.png",
+  "shots/w-sample_page.png",
+  "shots/w-second_lead_approves_P-0004.png",
+  "shots/w-submit_I-0008.png",
+  "shots/w-submit_I-0008_again.png",
+  "shots/w-sync.png",
+  "shots/w-sync_S-0003.png",
+  "shots/w-synchronise_hands_it_in_again.png",
+  "shots/w-take_sample_on_I-0008.png",
+  "shots/w-tomas_opens_I-0008.png",
+  "shots/wf-action-detail.png",
+  "shots/wf-administration.png",
+  "shots/wf-conflict-overview.png",
+  "shots/wf-dashboard.png",
+  "shots/wf-establishment-detail.png",
+  "shots/wf-home.png",
+  "shots/wf-inspection-detail.png",
+  "shots/wf-inspection-overview.png",
+  "shots/wf-inspection-plan.png",
+  "shots/wf-lab-log-overview.png",
+  "shots/wf-penalty-overview.png",
+  "shots/wf-sample-detail.png"
+ ],
+ "videos": [
+  {
+   "file": "video/1-lead-plans.webm",
+   "bytes": 1789078,
+   "mp4": "video/1-lead-plans.mp4"
+  },
+  {
+   "file": "video/2-inspector-inspects.webm",
+   "bytes": 2096444,
+   "mp4": "video/2-inspector-inspects.mp4"
+  },
+  {
+   "file": "video/3-lead-approves.webm",
+   "bytes": 1298669,
+   "mp4": "video/3-lead-approves.mp4"
+  },
+  {
+   "file": "video/4-contact-reports.webm",
+   "bytes": 1239315,
+   "mp4": "video/4-contact-reports.mp4"
+  },
+  {
+   "file": "video/5-legal-settles.webm",
+   "bytes": 1094260,
+   "mp4": "video/5-legal-settles.mp4"
+  },
+  {
+   "file": "video/6-auditor.webm",
+   "bytes": 803198,
+   "mp4": "video/6-auditor.mp4"
+  }
+ ]
+}
