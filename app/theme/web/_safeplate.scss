@@ -241,3 +241,7 @@ body:has(.sp-at-start-legal) .region-sidebar .mx-navigationtree:not(:has(a.activ
 .widget-datagrid .widget-datagrid-footer:not(:has(button)) { display: none; }
 .sp-actions { align-items: flex-end; }
 .sp-inline .form-group { margin-bottom: 0; }
+
+.sp-page .btn.sp-answer { min-width: 0; padding-left: 6px; padding-right: 6px; }
+.sp-answers { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.mx-name-establishmentList > ul > .mx-listview-empty label::after { content: "No establishment is linked to your account yet. The Food Safety Service links it for you."; }

@@ -17,6 +17,7 @@
             <div class="loginpage-right">
                 <div class="loginpage-formwrapper">
                     <img class="sp-loginlogo" src="logo.png" width="56" height="56" alt="" /><p class="sp-brand">SafePlate</p><h1 id="loginHeader">Sign in</h1><p class="sp-sub">Harrowmere Food Safety Service. Sign in with the user name you were given.</p>
+                    <p id="noAccess" class="alert alert-info" hidden>Your account may not open that page. <a href="index.html">Go to your start page</a>, or sign in with another account.</p>
                     <form id="loginForm" class="loginpage-form" autocomplete="off">
                         <div>
                             <div id="loginMessage" class="alert alert-danger"></div>
@@ -57,6 +58,7 @@
             </div>
         </div>
 
+        <script>if (/[?&]messageCode=403/.test(location.search)) document.getElementById("noAccess").hidden = false;</script>
         <script src="js/login_i18n.js?{{cachebust}}"></script>
         <script src="js/login.js?{{cachebust}}"></script>
         <script src="js/toggle-password.js?{{cachebust}}"></script>

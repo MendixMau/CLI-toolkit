@@ -1,0 +1,28 @@
+(import (scheme base) (mendix))
+;; row f15-submit-waits: Submit saves the remark that was just typed before it submits (BR-15, BR-16)
+(define (fold-to m f)
+  (let walk ((parts (string-split f "/")) (path "") (at m))
+    (if (null? parts) at
+        (let ((next (if (string=? path "") (car parts) (string-append path "/" (car parts)))))
+          (walk (cdr parts) next
+                (if (member next (folders m)) (folder m next) (create-folder! at (car parts))))))))
+(create-microflow! (fold-to 'Inspections "Inspections") '(microflow Inspections.ACT_Answers_Keep
+   (parameter Answers (list Inspections.Answer))
+   (s1 call Core.SUB_Lock)
+   (s2 head One Answers)
+   (s4 decision "$One = empty" (true s3) (false s5))
+   (s3 end)
+   (s5 merge)
+   (s6 call Inspections.SUB_Answer_Editable (Answer "$One") (result Msg))
+   (s8 decision "$Msg = ''" (true s7) (false s9))
+   (s7 commit Answers (goto s9))
+   (s9 merge)
+   (s10 end)))
+(set-allowed-roles! 'Inspections.ACT_Answers_Keep '(Inspections.Inspector))
+(create-microflow! (fold-to 'Inspections "Inspections") '(nanoflow Inspections.ACT_Inspection_SubmitNow
+   (parameter Item Inspections.Inspection)
+   (n1 retrieve Answers (over Item Inspections.Answer_Inspection))
+   (n2 call Inspections.ACT_Answers_Keep (Answers "$Answers"))
+   (n3 call Inspections.ACT_Inspection_Submit (Item "$Item"))
+   (n4 end)))
+(set-allowed-roles! 'Inspections.ACT_Inspection_SubmitNow '(Inspections.Inspector))

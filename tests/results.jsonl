@@ -286,3 +286,8 @@
 {"t":"2026-12-25T23:37:57.447Z","run":"2026-12-25T23:37:06.330Z","id":"T-13","status":"PASS","scenario":"SafePlate","step":"an approved inspection with one action"}
 {"t":"2026-12-25T23:38:06.726Z","run":"2026-12-25T23:37:06.330Z","id":"T-13","status":"PASS","scenario":"SafePlate","step":"the business reports it as done"}
 {"t":"2026-12-25T23:38:37.811Z","run":"2026-12-25T23:37:06.330Z","id":"T-13","status":"PASS","scenario":"SafePlate","step":"reject, report again, verify, closed"}
+{"t":"2026-12-26T00:18:27.522Z","run":"2026-12-26T00:17:44.172Z","id":"T-09","status":"PASS","scenario":"SafePlate","step":"submit says what is missing"}
+{"t":"2026-12-26T00:19:10.481Z","run":"2026-12-26T00:17:44.172Z","id":"T-09","status":"PASS","scenario":"SafePlate","step":"Q3 and Q4: 75.9, B"}
+{"t":"2026-12-26T00:19:52.580Z","run":"2026-12-26T00:17:44.172Z","id":"T-09","status":"PASS","scenario":"SafePlate","step":"Q1: 75.9, C because it is Critical"}
+{"t":"2026-12-26T00:20:35.582Z","run":"2026-12-26T00:17:44.172Z","id":"T-09","status":"PASS","scenario":"SafePlate","step":"demo result 45.8 and D"}
+{"t":"2026-12-26T00:21:44.907Z","run":"2026-12-26T00:17:44.172Z","id":"T-09","status":"PASS","scenario":"SafePlate","step":"a remark typed just before Submit is kept"}

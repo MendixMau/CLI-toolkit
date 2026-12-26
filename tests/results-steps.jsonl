@@ -474,3 +474,11 @@
 {"t":"2026-12-25T23:38:37.811Z","row":"T-13","scenario":"SafePlate","step":"reject, report again, verify, closed","result":"PASS","evidence":"","defect":""}
 {"t":"2026-12-25T23:38:37.811Z","note":"journey-time","id":"T-13","ms":91208,"lane":"L1","kept":true}
 {"t":"2026-12-25T23:38:39.571Z","note":"journeys-run done","wall_ms":93066,"pass":3,"fail":0,"skipped":0,"peak_sessions":2,"budget":5}
+{"t":"2026-12-26T00:17:44.284Z","note":"journeys-run","lanes":["T-09"],"tail":[],"budget":5,"mode":"tabs"}
+{"t":"2026-12-26T00:18:27.522Z","row":"T-09","scenario":"SafePlate","step":"submit says what is missing","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:19:10.481Z","row":"T-09","scenario":"SafePlate","step":"Q3 and Q4: 75.9, B","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:19:52.580Z","row":"T-09","scenario":"SafePlate","step":"Q1: 75.9, C because it is Critical","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:20:35.582Z","row":"T-09","scenario":"SafePlate","step":"demo result 45.8 and D","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:21:44.907Z","row":"T-09","scenario":"SafePlate","step":"a remark typed just before Submit is kept","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T00:21:44.908Z","note":"journey-time","id":"T-09","ms":240470,"lane":"L1","kept":true}
+{"t":"2026-12-26T00:21:45.031Z","note":"journeys-run done","wall_ms":240655,"pass":5,"fail":0,"skipped":0,"peak_sessions":1,"budget":5}
