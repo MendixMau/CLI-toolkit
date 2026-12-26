@@ -1,0 +1,25 @@
+.mendix-serve/
+.mendix-port
+node_modules/
+test-results/
+deployment/
+.mendix-cache/
+theme-cache/
+vendorlib/
+*.mpr.lock
+*.mpr.bak
+**/javasource/*/proxies/
+docs/integrity/capture.jsonl
+/.claude/loop/
+# Local secrets — never committed
+.env
+.claude/settings.local.json
+.claude/.mxtk-permissions-added-local.json
+*.bak-permissions-install
+*.bak-autoapprove-install
+.mxtk/
+/.mpr-snapshots/
+scripts/gen/__pycache__/
+/run/app.log
+/run/app.pid
+/run/.data-ready
