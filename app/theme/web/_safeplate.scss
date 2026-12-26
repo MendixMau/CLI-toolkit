@@ -212,3 +212,9 @@ $nav: (home: 'Home', administration: 'Administration', audit: 'Audit trail', est
 .widget-datagrid .td .btn + .btn { margin-left: var(--sp-2); }
 .sp-popup-body .sp-label:first-child { margin-bottom: var(--sp-2); display: block; }
 .mx-radiobuttons input[type="radio"], .mx-radiogroup input[type="radio"] { &::before { border: 2px solid var(--sp-ink-soft) !important; } &:checked::before { border-color: var(--sp-accent, #0f5a6b) !important; } }
+.mx-page:has(.sp-minelist > ul > li) .sp-empty-mine, .sp-main:has(.sp-minelist > ul > li) .sp-empty-mine { display: none; }
+.sp-question .ham-badge { margin-left: var(--sp-2); }
+.sp-item .ham-badge { flex: 0 0 auto; }
+.sp-next .sp-actions { margin-top: var(--sp-3); }
+.sp-minelist > ul > li + li { margin-top: var(--sp-4); }
+.sp-form { margin-top: var(--sp-3); }

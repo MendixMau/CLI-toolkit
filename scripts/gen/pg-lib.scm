@@ -21,3 +21,15 @@
   (set-widget-value! w "optionsSourceAssociationCaptionExpression" e))
 
 (define (live! w) (transform! w (lambda (b) (with b 'submitBehaviour 'WhileEditing 'submitOnInputDelay 200))))
+; a remark is saved when the field loses the focus
+(define (remark! w) (transform! w (lambda (b) (with b 'submitBehaviour 'OnEndEditing 'onChangeAction (microflow-action 'Inspections.ACT_Answer_Remark)))))
+
+; a text filter on an attribute of an associated object
+(define (path-filter! w assoc ent attr)
+  (let ((o (add-widget-object! (widget-value w "attributes"))))
+    (set-widget-value! o "attribute" attr)
+    (transform! (widget-value o "attribute")
+      (lambda (v) (map (lambda (x) (if (and (pair? x) (eq? (car x) 'attributeRef))
+          `(attributeRef (DomainModels$AttributeRef (attribute ,attr)
+            (entityRef (DomainModels$IndirectEntityRef (steps (DomainModels$EntityRefStep (association ,assoc) (destinationEntity ,ent)))))))
+          x)) v)))))

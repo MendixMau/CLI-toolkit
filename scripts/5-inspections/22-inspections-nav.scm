@@ -1,0 +1,5 @@
+(import (scheme base) (mendix))
+(add-menu-item! 'Responsive "Inspections" 'Inspections.Inspection_Overview)
+(add-menu-item! 'Responsive "My establishments" 'Inspections.MyEstablishments)
+(add-menu-item! 'Responsive "Corrective actions" 'Inspections.Action_Overview)
+(set-home-page! 'Responsive 'Inspections.MyEstablishments 'BusinessContact)

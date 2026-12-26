@@ -1,0 +1,598 @@
+// UC-04, 05, 08, 11..17: BR-10..18, 20..26, 48, 50, 51
+// ---------------------------------------------------------------- who and when
+MF Inspections.SUB_LeadMay(Inspection: Inspection) : Boolean []
+  E = over Inspection Inspection_Establishment
+  Reach = call Establishments.SUB_LeadInReach(Establishment=$E)
+  return $Reach
+MF Inspections.SUB_InspectorMay(Inspection: Inspection) : Boolean []
+  P = call Core.SUB_Profile_Current()
+  if $P = empty or $P/RoleName != #UserRole.Inspector:
+    return false
+  Own = first Inspection [id = $Inspection and @Inspection_Inspector = $P]
+  if $Own = empty:
+    return false
+  E = over Own Inspection_Establishment
+  Conflict = call Establishments.SUB_Conflict_Has(Establishment=$E; Person=$P)
+  return not($Conflict)
+// Empty text = the date is fine (BR-11).
+MF Inspections.SUB_PlannedDate_Problem(Day: DateTime) : String []
+  Today = call Core.SUB_Today()
+  if $Day < $Today:
+    return 'The planned date cannot be before today.'
+  if $Day > addDaysUTC($Today,60):
+    return 'The planned date can be at most 60 days from today, so not later than ' + formatDateTimeUTC(addDaysUTC($Today,60),'dd MMM yyyy') + '.'
+  Working = call Core.SUB_WorkingDay_Is(Day=$Day)
+  if not($Working) and $Day != $Today:
+    return 'The planned date must be a working day. ' + formatDateTimeUTC($Day,'EEEE dd MMM yyyy') + ' is a weekend day or a holiday.'
+  return ''
+MF Inspections.SUB_Workload_Problem(Person: Core.Profile; Day: DateTime; Except: Inspection) : String []
+  Busy = all Inspection [@Inspection_Inspector = $Person and PlannedDate = $Day and (State = 'Planned' or State = 'InProgress')]
+  Others = filter Busy $currentObject != $Except
+  N = count Others
+  if $N >= 3:
+    return $Person/FullName + ' already has three inspections on ' + formatDateTimeUTC($Day,'dd MMM yyyy') + '. Choose another date or another inspector.'
+  return ''
+// Empty text = this person can be assigned (BR-12).
+MF Inspections.SUB_Inspector_Problem(Establishment: Establishment; Person: Core.Profile; Day: DateTime; Except: Inspection) : String []
+  if $Person/RoleName != #UserRole.Inspector:
+    return 'Only an inspector can be assigned.'
+  D = over Establishment Establishment_District
+  Same = first Core.Profile [id = $Person and @Profile_District = $D]
+  if $Same = empty:
+    return $Person/FullName + ' works in another district than this establishment.'
+  Conflict = call Establishments.SUB_Conflict_Has(Establishment=$Establishment; Person=$Person)
+  if $Conflict:
+    return $Person/FullName + ' declared a conflict of interest for this establishment.'
+  LastTwo = all Inspection [@Inspection_Establishment = $Establishment and (State = 'Approved' or State = 'Closed')] sort InspectionDate desc, InspectionNumber desc limit 2
+  Done = count LastTwo
+  var ByPerson Integer = 0
+  for Earlier in LastTwo:
+    Who = over Earlier Inspection_Inspector
+    if $Who = $Person:
+      ByPerson := $ByPerson + 1
+  if $Done = 2 and $ByPerson = 2:
+    return $Person/FullName + ' did the last two inspections here. Choose somebody else.'
+  Load = call Inspections.SUB_Workload_Problem(Person=$Person; Day=$Day; Except=$Except)
+  return $Load
+MF Inspections.SUB_Inspection_Create(Establishment: Establishment; InspectionType: #InspectionType; Day: DateTime; Person: Core.Profile; Note: String) : Inspection []
+  Number = call Core.SUB_NextNumber(SeriesKey='I'; Digits=4)
+  N = new Inspection {InspectionNumber=$Number; InspectionType=$InspectionType; PlannedDate=$Day; State=#InspectionState.Planned; Inspection_Establishment=$Establishment; Inspection_Inspector=$Person}
+  set N {} commit refresh
+  call Core.SUB_Audit_Write(Kind=#RecordKind.Inspection; RecordNumber=$Number; EventName='Planned'; OldState=''; NewState='Planned'; Detail=$Establishment/Code + ' ' + $Establishment/Name + ', ' + getCaption($InspectionType) + ', ' + formatDateTimeUTC($Day,'dd MMM yyyy') + (if $Person != empty then ', inspector ' + $Person/FullName else ', no inspector') + $Note)
+  return $N
+// ---------------------------------------------------------------- planning
+MF Inspections.ACT_Inspection_PlanOpen(Establishment: Establishment) [TeamLead]
+  Form = new PlanForm {Mode=#PlanMode.Plan; PlanForm_Establishment=$Establishment}
+  show Inspections.Inspection_Plan(Form=$Form)
+MF Inspections.ACT_Inspection_PlanNew() [TeamLead]
+  Form = new PlanForm {Mode=#PlanMode.Plan}
+  show Inspections.Inspection_Plan(Form=$Form)
+MF Inspections.ACT_Inspection_Plan(Form: PlanForm) [TeamLead]
+  P = call Core.SUB_Profile_Current()
+  require $P != empty and $P/RoleName = #UserRole.TeamLead :: "You may not do this."
+  E = over Form PlanForm_Establishment
+  Person = over Form PlanForm_Inspector
+  var Ok Boolean = true
+  check $E != empty :: Form.PlanForm_Establishment "Choose an establishment."
+  check $Form/PlannedDate != empty :: Form.PlannedDate "Choose a date."
+  ok?
+  require not($Form/Done) :: "This inspection has already been planned."
+  call Core.SUB_TakeLock()
+  Reach = call Establishments.SUB_LeadInReach(Establishment=$E)
+  require $Reach :: "You cannot plan an inspection here. The establishment is in another district, or you declared a conflict of interest."
+  Open = first Inspection [@Inspection_Establishment = $E and (State = 'Planned' or State = 'InProgress' or State = 'Submitted')]
+  if $Open != empty:
+    feedback Form.PlanForm_Establishment "This establishment already has an open inspection, {1}." | $Open/InspectionNumber
+    return
+  var Day DateTime = trimToDaysUTC($Form/PlannedDate)
+  DateProblem = call Inspections.SUB_PlannedDate_Problem(Day=$Day)
+  check $DateProblem = '' :: Form.PlannedDate "{1}" | $DateProblem
+  if $Person != empty:
+    PersonProblem = call Inspections.SUB_Inspector_Problem(Establishment=$E; Person=$Person; Day=$Day; Except=empty)
+    check $PersonProblem = '' :: Form.PlanForm_Inspector "{1}" | $PersonProblem
+  ok?
+  set Form {Done=true}
+  N = call Inspections.SUB_Inspection_Create(Establishment=$E; InspectionType=#InspectionType.Routine; Day=$Day; Person=$Person; Note='')
+  set E {} refresh
+  close
+  msg info "Inspection {1} is planned for {2}." | $N/InspectionNumber | formatDateTimeUTC($Day,'dd MMM yyyy')
+MF Inspections.ACT_Inspection_AssignOpen(Inspection: Inspection) [TeamLead]
+  May = call Inspections.SUB_LeadMay(Inspection=$Inspection)
+  I = first Inspection [id = $Inspection]
+  require $May and $I/State = #InspectionState.Planned :: "The inspector can only be changed by a team lead of the district while the inspection is Planned."
+  E = over I Inspection_Establishment
+  Person = over I Inspection_Inspector
+  Form = new PlanForm {Mode=#PlanMode.Assign; Subject=$I/InspectionNumber + ', ' + $E/Code + ' ' + $E/Name + ', planned for ' + formatDateTimeUTC($I/PlannedDate,'dd MMM yyyy'); PlannedDate=$I/PlannedDate; PlanForm_Inspection=$I; PlanForm_Establishment=$E; PlanForm_Inspector=$Person}
+  show Inspections.Inspection_Assign(Form=$Form)
+MF Inspections.ACT_Inspection_Assign(Form: PlanForm) [TeamLead]
+  Linked = over Form PlanForm_Inspection
+  require $Linked != empty :: "The record has changed. Refresh the page and try again."
+  call Core.SUB_TakeLock()
+  May = call Inspections.SUB_LeadMay(Inspection=$Linked)
+  require $May :: "You may not do this. You are not a team lead of this district, or you declared a conflict of interest."
+  I = first Inspection [id = $Linked]
+  require $I/State = #InspectionState.Planned :: "The record has changed: this inspection is no longer Planned. Refresh the page and try again."
+  Person = over Form PlanForm_Inspector
+  E = over I Inspection_Establishment
+  Old = over I Inspection_Inspector
+  if $Person != empty:
+    Problem = call Inspections.SUB_Inspector_Problem(Establishment=$E; Person=$Person; Day=$I/PlannedDate; Except=$I)
+    if $Problem != '':
+      feedback Form.PlanForm_Inspector "{1}" | $Problem
+      return
+  if $Old = $Person:
+    close
+    return
+  set I {Inspection_Inspector=$Person} commit refresh
+  call Core.SUB_Audit_Write(Kind=#RecordKind.Inspection; RecordNumber=$I/InspectionNumber; EventName='Assigned'; OldState='Planned'; NewState='Planned'; Detail=if $Person != empty then 'Inspector ' + $Person/FullName else 'No inspector')
+  close
+MF Inspections.ACT_Inspection_RescheduleOpen(Inspection: Inspection) [TeamLead]
+  May = call Inspections.SUB_LeadMay(Inspection=$Inspection)
+  I = first Inspection [id = $Inspection]
+  require $May and $I/State = #InspectionState.Planned :: "Only a team lead of the district can change the date, while the inspection is Planned."
+  E = over I Inspection_Establishment
+  Form = new PlanForm {Mode=#PlanMode.Reschedule; Subject=$I/InspectionNumber + ', ' + $E/Code + ' ' + $E/Name + ', now ' + formatDateTimeUTC($I/PlannedDate,'dd MMM yyyy'); PlanForm_Inspection=$I; PlanForm_Establishment=$E}
+  show Inspections.Inspection_Reschedule(Form=$Form)
+MF Inspections.ACT_Inspection_Reschedule(Form: PlanForm) [TeamLead]
+  Linked = over Form PlanForm_Inspection
+  require $Linked != empty :: "The record has changed. Refresh the page and try again."
+  if $Form/PlannedDate = empty:
+    feedback Form.PlannedDate "Choose a date."
+    return
+  call Core.SUB_TakeLock()
+  May = call Inspections.SUB_LeadMay(Inspection=$Linked)
+  require $May :: "You may not do this. You are not a team lead of this district, or you declared a conflict of interest."
+  I = first Inspection [id = $Linked]
+  require $I/State = #InspectionState.Planned :: "The record has changed: this inspection is no longer Planned. Refresh the page and try again."
+  var Day DateTime = trimToDaysUTC($Form/PlannedDate)
+  Problem = call Inspections.SUB_PlannedDate_Problem(Day=$Day)
+  if $Problem != '':
+    feedback Form.PlannedDate "{1}" | $Problem
+    return
+  Person = over I Inspection_Inspector
+  if $Person != empty:
+    Load = call Inspections.SUB_Workload_Problem(Person=$Person; Day=$Day; Except=$I)
+    if $Load != '':
+      feedback Form.PlannedDate "{1}" | $Load
+      return
+  var OldDay DateTime = $I/PlannedDate
+  set I {PlannedDate=$Day} commit refresh
+  call Core.SUB_Audit_Write(Kind=#RecordKind.Inspection; RecordNumber=$I/InspectionNumber; EventName='Rescheduled'; OldState='Planned'; NewState='Planned'; Detail='From ' + formatDateTimeUTC($OldDay,'dd MMM yyyy') + ' to ' + formatDateTimeUTC($Day,'dd MMM yyyy'))
+  close
+MF Inspections.ACT_Inspection_CancelOpen(Inspection: Inspection) [TeamLead]
+  May = call Inspections.SUB_LeadMay(Inspection=$Inspection)
+  I = first Inspection [id = $Inspection]
+  require $May and ($I/State = #InspectionState.Planned or $I/State = #InspectionState.InProgress or $I/State = #InspectionState.Submitted) :: "This inspection can no longer be cancelled, or you may not do this."
+  Form = new ReasonForm {Purpose=#ReasonPurpose.CancelInspection; Subject='Cancel inspection ' + $I/InspectionNumber + '. Samples that are not finished are cancelled too. This cannot be undone.'; ReasonForm_Inspection=$I}
+  show Inspections.Inspection_Reason(Form=$Form)
+MF Inspections.ACT_Inspection_Cancel(Form: ReasonForm) [TeamLead]
+  Linked = over Form ReasonForm_Inspection
+  require $Linked != empty and $Form/Purpose = #ReasonPurpose.CancelInspection :: "The record has changed. Refresh the page and try again."
+  var Ok Boolean = true
+  check $Form/Reason != empty and trim($Form/Reason) != '' :: Form.Reason "Enter a reason."
+  ok?
+  call Core.SUB_TakeLock()
+  May = call Inspections.SUB_LeadMay(Inspection=$Linked)
+  require $May :: "You may not do this. You are not a team lead of this district, or you declared a conflict of interest."
+  I = first Inspection [id = $Linked]
+  require $I/State = #InspectionState.Planned or $I/State = #InspectionState.InProgress or $I/State = #InspectionState.Submitted :: "The record has changed: this inspection can no longer be cancelled. Refresh the page and try again."
+  var OldState String = getCaption($I/State)
+  set I {State=#InspectionState.Cancelled; CancellationReason=trim($Form/Reason)} commit refresh
+  call Core.SUB_Audit_Write(Kind=#RecordKind.Inspection; RecordNumber=$I/InspectionNumber; EventName='Cancelled'; OldState=$OldState; NewState='Cancelled'; Detail=$I/CancellationReason)
+  Samples = all Laboratory.Sample [@Sample_Inspection = $I and (State = 'NewSample' or State = 'Retry' or State = 'Failed' or State = 'Rejected')]
+  for S in Samples:
+    var SampleState String = getCaption($S/State)
+    set S {State=#SampleState.Cancelled; CancellationReason='Inspection cancelled'} commit
+    call Core.SUB_Audit_Write(Kind=#RecordKind.Sample; RecordNumber=$S/SampleNumber; EventName='Cancelled'; OldState=$SampleState; NewState='Cancelled'; Detail='Inspection cancelled')
+  close
+// ---------------------------------------------------------------- carrying out
+MF Inspections.ACT_Inspection_Start(Inspection: Inspection) [Inspector]
+  call Core.SUB_TakeLock()
+  May = call Inspections.SUB_InspectorMay(Inspection=$Inspection)
+  require $May :: "Only the assigned inspector can start this inspection."
+  I = first Inspection [id = $Inspection]
+  require $I/State = #InspectionState.Planned :: "The record has changed: this inspection is no longer Planned. Refresh the page and try again."
+  Today = call Core.SUB_Today()
+  require $I/PlannedDate <= $Today :: "You can start on the planned date or later: {1}." | formatDateTimeUTC($I/PlannedDate,'dd MMM yyyy')
+  Version = first ChecklistVersion [State = 'Active']
+  require $Version != empty :: "There is no active checklist. Ask an administrator."
+  Questions = all Question [@Question_ChecklistVersion = $Version] sort SortOrder, Code
+  Answers = list Answer
+  for Q in Questions:
+    NewAnswer = new Answer {Code=$Q/Code; QuestionText=$Q/QuestionText; Severity=$Q/Severity; Points=$Q/Points; SortOrder=$Q/SortOrder; Answer_Inspection=$I}
+    push Answers $NewAnswer
+  commit Answers
+  set I {State=#InspectionState.InProgress; InspectionDate=$Today; ChecklistNumber=$Version/VersionNumber; Inspection_ChecklistVersion=$Version} commit refresh
+  call Core.SUB_Audit_Write(Kind=#RecordKind.Inspection; RecordNumber=$I/InspectionNumber; EventName='Started'; OldState='Planned'; NewState='In progress'; Detail='Checklist version ' + toString($Version/VersionNumber))
+MF Inspections.SUB_Answer_Store(Answer: Answer; Value: #AnswerValue; Remark: String) [Inspector]
+  Linked = over Answer Answer_Inspection
+  require $Linked != empty :: "The record has changed. Refresh the page and try again."
+  call Core.SUB_TakeLock()
+  May = call Inspections.SUB_InspectorMay(Inspection=$Linked)
+  require $May :: "Only the assigned inspector can answer the checklist."
+  I = first Inspection [id = $Linked]
+  if $I/State != #InspectionState.InProgress:
+    rollback Answer
+    msg warning "The record has changed: this inspection is no longer In progress, so your answer was not saved. Refresh the page."
+    return
+  set Answer {AnswerValue=$Value; Remark=if $Remark = empty or trim($Remark) = '' then empty else trim($Remark)} commit refresh
+  set I {} refresh
+MF Inspections.ACT_Answer_Compliant(Answer: Answer) [Inspector]
+  call Inspections.SUB_Answer_Store(Answer=$Answer; Value=#AnswerValue.Compliant; Remark=$Answer/Remark)
+MF Inspections.ACT_Answer_NonCompliant(Answer: Answer) [Inspector]
+  call Inspections.SUB_Answer_Store(Answer=$Answer; Value=#AnswerValue.NonCompliant; Remark=$Answer/Remark)
+MF Inspections.ACT_Answer_NotApplicable(Answer: Answer) [Inspector]
+  call Inspections.SUB_Answer_Store(Answer=$Answer; Value=#AnswerValue.NotApplicable; Remark=$Answer/Remark)
+MF Inspections.ACT_Answer_Remark(Answer: Answer) [Inspector]
+  call Inspections.SUB_Answer_Store(Answer=$Answer; Value=$Answer/AnswerValue; Remark=$Answer/Remark)
+// Empty text = the inspection can be submitted (BR-15).
+MF Inspections.SUB_Submit_Problem(Inspection: Inspection) : String []
+  Answers = all Answer [@Answer_Inspection = $Inspection] sort SortOrder, Code
+  var Total Integer = 0
+  var Open Integer = 0
+  var OpenCodes String = ''
+  var NoRemark String = ''
+  var Counting Integer = 0
+  for A in Answers:
+    Total := $Total + 1
+    if $A/AnswerValue = empty:
+      Open := $Open + 1
+      OpenCodes := $OpenCodes + (if $OpenCodes = '' then '' else ', ') + $A/Code
+    elif $A/AnswerValue != #AnswerValue.NotApplicable:
+      Counting := $Counting + 1
+    if $A/AnswerValue = #AnswerValue.NonCompliant and ($A/Remark = empty or trim($A/Remark) = ''):
+      NoRemark := $NoRemark + (if $NoRemark = '' then '' else ', ') + $A/Code
+  if $Open > 0:
+    return (if $Open = 1 then '1 question has no answer: ' else toString($Open) + ' questions have no answer: ') + $OpenCodes + '.' + (if $NoRemark != '' then ' A remark is missing at: ' + $NoRemark + '.' else '')
+  if $NoRemark != '':
+    return 'A Non-compliant answer needs a remark. Missing at: ' + $NoRemark + '.'
+  if $Counting = 0:
+    return 'At least one answer must be Compliant or Non-compliant.'
+  NewSample = first Laboratory.Sample [@Sample_Inspection = $Inspection and State = 'NewSample'] sort SampleNumber
+  if $NewSample != empty:
+    return 'Sample ' + $NewSample/SampleNumber + ' is still New. Hand it in or cancel it first.'
+  return ''
+// BR-17, 18. Changes the inspection; the caller commits. Recalculate the checklist score only at submission.
+MF Inspections.SUB_Inspection_Score(Inspection: Inspection) []
+  Answers = all Answer [@Answer_Inspection = $Inspection]
+  var Good Integer = 0
+  var Counted Integer = 0
+  var Critical Boolean = false
+  for A in Answers:
+    if $A/AnswerValue = #AnswerValue.Compliant:
+      Good := $Good + $A/Points
+      Counted := $Counted + $A/Points
+    if $A/AnswerValue = #AnswerValue.NonCompliant:
+      Counted := $Counted + $A/Points
+      if $A/Severity = #Severity.Critical:
+        Critical := true
+  FailedSamples = all Laboratory.Sample [@Sample_Inspection = $Inspection and Result = 'FAIL']
+  Fails = count FailedSamples
+  var Score Decimal = if $Counted = 0 then 0 else round(100 * $Good div $Counted, 1)
+  var Final Decimal = if $Score - 10 * $Fails < 0 then 0 else $Score - 10 * $Fails
+  var Capped Boolean = $Critical or $Fails > 0
+  set Inspection {ChecklistScore=$Score; FinalScore=$Final; Rating=if $Final >= 90 and not($Capped) then #Rating.A else if $Final >= 75 and not($Capped) then #Rating.B else if $Final >= 55 then #Rating.C else #Rating.D}
+MF Inspections.ACT_Inspection_Submit(Inspection: Inspection) [Inspector]
+  call Core.SUB_TakeLock()
+  May = call Inspections.SUB_InspectorMay(Inspection=$Inspection)
+  require $May :: "Only the assigned inspector can submit this inspection."
+  I = first Inspection [id = $Inspection]
+  require $I/State = #InspectionState.InProgress :: "The record has changed: this inspection is no longer In progress. Refresh the page and try again."
+  Problem = call Inspections.SUB_Submit_Problem(Inspection=$I)
+  require $Problem = '' :: "{1}" | $Problem
+  call Inspections.SUB_Inspection_Score(Inspection=$I)
+  set I {State=#InspectionState.Submitted; SubmittedAt=[%CurrentDateTime%]} commit refresh
+  call Core.SUB_Audit_Write(Kind=#RecordKind.Inspection; RecordNumber=$I/InspectionNumber; EventName='Submitted'; OldState='In progress'; NewState='Submitted'; Detail='Final score ' + formatDecimal($I/FinalScore,'0.0') + ', rating ' + getKey($I/Rating))
+// ---------------------------------------------------------------- approval
+MF Inspections.ACT_Inspection_ReturnOpen(Inspection: Inspection) [TeamLead]
+  May = call Inspections.SUB_LeadMay(Inspection=$Inspection)
+  I = first Inspection [id = $Inspection]
+  require $May and $I/State = #InspectionState.Submitted :: "Only a team lead of the district can return an inspection, while it is Submitted."
+  Form = new ReasonForm {Purpose=#ReasonPurpose.ReturnInspection; Subject='Return inspection ' + $I/InspectionNumber + ' to the inspector. The answers stay; score and rating are calculated again at the next submission.'; ReasonForm_Inspection=$I}
+  show Inspections.Inspection_Reason(Form=$Form)
+MF Inspections.ACT_Inspection_Return(Form: ReasonForm) [TeamLead]
+  Linked = over Form ReasonForm_Inspection
+  require $Linked != empty and $Form/Purpose = #ReasonPurpose.ReturnInspection :: "The record has changed. Refresh the page and try again."
+  var Ok Boolean = true
+  check $Form/Reason != empty and trim($Form/Reason) != '' :: Form.Reason "Enter a reason."
+  ok?
+  call Core.SUB_TakeLock()
+  May = call Inspections.SUB_LeadMay(Inspection=$Linked)
+  require $May :: "You may not do this. You are not a team lead of this district, or you declared a conflict of interest."
+  I = first Inspection [id = $Linked]
+  require $I/State = #InspectionState.Submitted :: "The record has changed: this inspection is no longer Submitted. Refresh the page and try again."
+  set I {State=#InspectionState.InProgress; LastReturnReason=trim($Form/Reason); ChecklistScore=empty; FinalScore=empty; Rating=empty; SubmittedAt=empty} commit refresh
+  call Core.SUB_Audit_Write(Kind=#RecordKind.Inspection; RecordNumber=$I/InspectionNumber; EventName='Returned'; OldState='Submitted'; NewState='In progress'; Detail=$I/LastReturnReason)
+  close
+MF Inspections.SUB_Action_Create(Inspection: Inspection; Description: String; Severity: #Severity) []
+  var Days Integer = if $Severity = #Severity.Critical then 2 else if $Severity = #Severity.Major then 10 else 20
+  Deadline = call Core.SUB_WorkingDays_Add(Day=$Inspection/ApprovalDate; Count=$Days)
+  Number = call Core.SUB_NextNumber(SeriesKey='A'; Digits=4)
+  N = new CorrectiveAction {ActionNumber=$Number; Description=$Description; Severity=$Severity; Deadline=$Deadline; State=#ActionState.Open; CorrectiveAction_Inspection=$Inspection} commit
+  call Core.SUB_Audit_Write(Kind=#RecordKind.CorrectiveAction; RecordNumber=$Number; EventName='Created'; OldState=''; NewState='Open'; Detail=$Inspection/InspectionNumber + ', deadline ' + formatDateTimeUTC($Deadline,'dd MMM yyyy'))
+MF Inspections.SUB_NextDue(RiskClass: #RiskClass; Rating: #Rating; From: DateTime) : DateTime []
+  var High Integer = if $Rating = #Rating.A then 12 else if $Rating = #Rating.B then 6 else if $Rating = #Rating.C then 3 else 1
+  var Normal Integer = if $Rating = #Rating.A then 18 else if $Rating = #Rating.B then 9 else if $Rating = #Rating.C then 4 else 1
+  var Low Integer = if $Rating = #Rating.A then 24 else if $Rating = #Rating.B then 12 else if $Rating = #Rating.C then 6 else 2
+  var Months Integer = if $RiskClass = #RiskClass.High then $High else if $RiskClass = #RiskClass.Normal then $Normal else $Low
+  Due = call Core.SUB_WorkingDay_MoveTo(Day=addMonthsUTC($From,$Months))
+  return $Due
+// BR-24. Call after approval, verification, settlement and cancellation of a penalty.
+MF Inspections.SUB_Inspection_CloseIfDone(Inspection: Inspection) []
+  I = first Inspection [id = $Inspection]
+  if $I = empty or $I/State != #InspectionState.Approved:
+    return
+  OpenAction = first CorrectiveAction [@CorrectiveAction_Inspection = $I and State != 'Verified']
+  if $OpenAction != empty:
+    return
+  OpenPenalty = first Penalties.Penalty [@Penalty_Inspection = $I and State != 'Settled' and State != 'Cancelled']
+  if $OpenPenalty != empty:
+    return
+  set I {State=#InspectionState.Closed} commit refresh
+  call Core.SUB_Audit_Write(Kind=#RecordKind.Inspection; RecordNumber=$I/InspectionNumber; EventName='Closed'; OldState='Approved'; NewState='Closed'; Detail='')
+MF Inspections.ACT_Inspection_Approve(Inspection: Inspection) [TeamLead]
+  call Core.SUB_TakeLock()
+  May = call Inspections.SUB_LeadMay(Inspection=$Inspection)
+  require $May :: "You may not do this. You are not a team lead of this district, or you declared a conflict of interest."
+  I = first Inspection [id = $Inspection]
+  require $I/State = #InspectionState.Submitted :: "The record has changed: this inspection is no longer Submitted. Refresh the page and try again."
+  Waiting = first Laboratory.Sample [@Sample_Inspection = $I and State != 'Completed' and State != 'Cancelled'] sort SampleNumber
+  require $Waiting = empty :: "Sample {1} is {2}. Approve when every sample is Completed or Cancelled." | $Waiting/SampleNumber | getCaption($Waiting/State)
+  P = call Core.SUB_Profile_Current()
+  Today = call Core.SUB_Today()
+  set I {State=#InspectionState.Approved; ApprovalDate=$Today; Inspection_ApprovedBy=$P} commit refresh
+  call Core.SUB_Audit_Write(Kind=#RecordKind.Inspection; RecordNumber=$I/InspectionNumber; EventName='Approved'; OldState='Submitted'; NewState='Approved'; Detail='Final score ' + formatDecimal($I/FinalScore,'0.0') + ', rating ' + getKey($I/Rating))
+  var Critical Boolean = false
+  Findings = all Answer [@Answer_Inspection = $I and AnswerValue = 'NonCompliant'] sort SortOrder, Code
+  for F in Findings:
+    call Inspections.SUB_Action_Create(Inspection=$I; Description=$F/QuestionText; Severity=$F/Severity)
+    if $F/Severity = #Severity.Critical:
+      Critical := true
+  FailedSamples = all Laboratory.Sample [@Sample_Inspection = $I and Result = 'FAIL'] sort SampleNumber
+  for S in FailedSamples:
+    call Inspections.SUB_Action_Create(Inspection=$I; Description='Failed laboratory test: ' + $S/ProductName; Severity=#Severity.Critical)
+    Critical := true
+  EstablishmentOf = over I Inspection_Establishment
+  E = first Establishment [id = $EstablishmentOf]
+  Due = call Inspections.SUB_NextDue(RiskClass=$E/RiskClass; Rating=$I/Rating; From=$I/InspectionDate)
+  set E {CurrentRating=$I/Rating; NextDueDate=$Due} commit refresh
+  if $I/Rating = #Rating.D or $Critical:
+    FollowDay = call Core.SUB_WorkingDay_MoveTo(Day=addDaysUTC($Today,14))
+    Follow = call Inspections.SUB_Inspection_Create(Establishment=$E; InspectionType=#InspectionType.FollowUp; Day=$FollowDay; Person=empty; Note=', after ' + $I/InspectionNumber)
+  call Inspections.SUB_Inspection_CloseIfDone(Inspection=$I)
+// ---------------------------------------------------------------- the next step on the detail page
+MF Inspections.SUB_Inspection_Rights(Inspection: Inspection) : InspectionRights [Inspector TeamLead LegalOfficer Auditor]
+  R = new InspectionRights
+  I = first Inspection [id = $Inspection]
+  if $I = empty:
+    return $R
+  Lead = call Inspections.SUB_LeadMay(Inspection=$I)
+  Mine = call Inspections.SUB_InspectorMay(Inspection=$I)
+  Person = over I Inspection_Inspector
+  Today = call Core.SUB_Today()
+  var Day String = formatDateTimeUTC($I/PlannedDate,'dd MMM yyyy')
+  if $I/State = #InspectionState.Planned:
+    var CanStart Boolean = $Mine and $I/PlannedDate <= $Today
+    set R {Progress='planned'}
+    set R {CanAssign=$Lead; CanReschedule=$Lead; CanCancel=$Lead; CanStart=$CanStart}
+    if $Mine:
+      set R {NextTitle=if $CanStart then 'Start this inspection' else 'You can start on ' + $Day; NextText=if $CanStart then 'Starting fixes the checklist version and sets the inspection date to today.' else 'Starting is possible on the planned date or later.'}
+    elif $Person = empty:
+      set R {NextTitle=if $Lead then 'Assign an inspector' else 'A team lead assigns an inspector'; NextText='Planned for ' + $Day + '. Nobody is assigned yet.'}
+    else:
+      set R {NextTitle=$Person/FullName + ' starts this inspection'; NextText='Possible on ' + $Day + ' or later.'}
+  if $I/State = #InspectionState.InProgress:
+    Answers = all Answer [@Answer_Inspection = $I]
+    Total = count Answers
+    Answered = filter Answers $currentObject/AnswerValue != empty
+    Done = count Answered
+    var Left Integer = $Total - $Done
+    Problem = call Inspections.SUB_Submit_Problem(Inspection=$I)
+    set R {CanAnswer=$Mine; CanSubmit=$Mine; CanTakeSample=$Mine; CanCancel=$Lead; Progress=toString($Done) + ' of ' + toString($Total) + ' answered' + (if $Left > 0 then ', ' + toString($Left) + ' still open' else '')}
+    if $Mine:
+      set R {NextTitle=if $Left > 0 then 'Answer ' + toString($Left) + (if $Left = 1 then ' more question' else ' more questions') + ', then submit' else if $Problem = '' then 'Submit this inspection' else 'Complete the checklist, then submit'; NextText=if $Left > 0 then toString($Done) + ' of ' + toString($Total) + ' questions answered. Every Non-compliant answer needs a remark.' else if $Problem = '' then 'Everything is answered. A team lead approves it after you submit.' else $Problem}
+    else:
+      set R {NextTitle=$Person/FullName + ' carries out this inspection'; NextText=toString($Done) + ' of ' + toString($Total) + ' questions answered.'}
+    if $I/LastReturnReason != empty:
+      set R {Hint='Returned by the team lead: ' + (if length($I/LastReturnReason) > 400 then substring($I/LastReturnReason,0,400) + '...' else $I/LastReturnReason)}
+  if $I/State = #InspectionState.Submitted:
+    Waiting = first Laboratory.Sample [@Sample_Inspection = $I and State != 'Completed' and State != 'Cancelled'] sort SampleNumber
+    set R {CanReturn=$Lead; CanCancel=$Lead; CanDecide=$Lead; CanApprove=$Lead and $Waiting = empty}
+    if $Waiting != empty:
+      set R {NextTitle='Sample ' + $Waiting/SampleNumber + ' is ' + getCaption($Waiting/State); NextText='A team lead can approve when every sample is Completed or Cancelled.'}
+    else:
+      set R {NextTitle=if $Lead then 'Approve or return this inspection' else 'A team lead approves or returns this inspection'; NextText='On approval the corrective actions are made and the establishment gets this rating.'}
+  if $I/State = #InspectionState.Approved:
+    OpenActions = all CorrectiveAction [@CorrectiveAction_Inspection = $I and State != 'Verified'] sort Deadline
+    NOpen = count OpenActions
+    FirstOpen = head OpenActions
+    set R {NextTitle=if $NOpen > 0 then toString($NOpen) + (if $NOpen = 1 then ' corrective action is not verified yet' else ' corrective actions are not verified yet') else 'A penalty is still open'; NextText=if $NOpen > 0 then 'First deadline: ' + formatDateTimeUTC($FirstOpen/Deadline,'dd MMM yyyy') + ' (' + $FirstOpen/ActionNumber + '). The inspection closes when all actions are verified and no penalty is open.' else 'The inspection closes when the penalty is settled or cancelled.'}
+  if $I/State = #InspectionState.Closed:
+    set R {NextTitle='Nothing left to do'; NextText='All actions are verified and no penalty is open.'}
+  if $I/State = #InspectionState.Cancelled:
+    set R {NextTitle='This inspection is cancelled'; NextText=if length($I/CancellationReason) > 900 then substring($I/CancellationReason,0,900) + '...' else $I/CancellationReason}
+  return $R
+// ---------------------------------------------------------------- corrective actions
+MF Inspections.SUB_ContactMay(Action: CorrectiveAction) : Boolean []
+  P = call Core.SUB_Profile_Current()
+  if $P = empty or $P/RoleName != #UserRole.BusinessContact:
+    return false
+  I = over Action CorrectiveAction_Inspection
+  E = over I Inspection_Establishment
+  Link = first ContactLink [@ContactLink_Establishment = $E and @ContactLink_Profile = $P]
+  return $Link != empty
+MF Inspections.SUB_CheckerMay(Action: CorrectiveAction) : Boolean []
+  I = over Action CorrectiveAction_Inspection
+  Lead = call Inspections.SUB_LeadMay(Inspection=$I)
+  Mine = call Inspections.SUB_InspectorMay(Inspection=$I)
+  return $Lead or $Mine
+MF Inspections.ACT_Action_ReportOpen(Action: CorrectiveAction) [BusinessContact]
+  May = call Inspections.SUB_ContactMay(Action=$Action)
+  A = first CorrectiveAction [id = $Action]
+  require $May and ($A/State = #ActionState.Open or $A/State = #ActionState.Overdue) :: "The record has changed: this action can no longer be reported. Refresh the page and try again."
+  Form = new ActionForm {Subject=$A/ActionNumber + ' ' + $A/Description; ActionForm_CorrectiveAction=$A}
+  show Inspections.Action_Report(Form=$Form)
+MF Inspections.ACT_Action_Report(Form: ActionForm) [BusinessContact]
+  Linked = over Form ActionForm_CorrectiveAction
+  require $Linked != empty :: "The record has changed. Refresh the page and try again."
+  var Ok Boolean = true
+  check $Form/Note != empty and trim($Form/Note) != '' :: Form.Note "Describe what was done."
+  ok?
+  call Core.SUB_TakeLock()
+  May = call Inspections.SUB_ContactMay(Action=$Linked)
+  require $May :: "You may not do this. You are not a contact of this establishment."
+  A = first CorrectiveAction [id = $Linked]
+  require $A/State = #ActionState.Open or $A/State = #ActionState.Overdue :: "The record has changed: this action is already {1}. Refresh the page and try again." | getCaption($A/State)
+  var OldState String = getCaption($A/State)
+  Pending = first ExtensionRequest [@ExtensionRequest_CorrectiveAction = $A and State = 'Pending']
+  if $Pending != empty:
+    set Pending {State=#RequestState.Lapsed} commit refresh
+    call Core.SUB_Audit_Write(Kind=#RecordKind.ExtensionRequest; RecordNumber=$A/ActionNumber; EventName='Lapsed'; OldState='Pending'; NewState='Lapsed'; Detail='The action was reported as done')
+  set A {State=#ActionState.Reported; CompletionNote=trim($Form/Note)} commit refresh
+  call Core.SUB_Audit_Write(Kind=#RecordKind.CorrectiveAction; RecordNumber=$A/ActionNumber; EventName='Reported done'; OldState=$OldState; NewState='Reported'; Detail=$A/CompletionNote)
+  close
+MF Inspections.ACT_Action_Verify(Action: CorrectiveAction) [Inspector TeamLead]
+  call Core.SUB_TakeLock()
+  May = call Inspections.SUB_CheckerMay(Action=$Action)
+  require $May :: "Only the inspector of the inspection or a team lead of the district can do this."
+  A = first CorrectiveAction [id = $Action]
+  require $A/State = #ActionState.Reported :: "The record has changed: this action is no longer Reported. Refresh the page and try again."
+  set A {State=#ActionState.Verified} commit refresh
+  call Core.SUB_Audit_Write(Kind=#RecordKind.CorrectiveAction; RecordNumber=$A/ActionNumber; EventName='Verified'; OldState='Reported'; NewState='Verified'; Detail='')
+  I = over A CorrectiveAction_Inspection
+  call Inspections.SUB_Inspection_CloseIfDone(Inspection=$I)
+MF Inspections.ACT_Action_RejectOpen(Action: CorrectiveAction) [Inspector TeamLead]
+  May = call Inspections.SUB_CheckerMay(Action=$Action)
+  A = first CorrectiveAction [id = $Action]
+  require $May and $A/State = #ActionState.Reported :: "The record has changed: this action is no longer Reported. Refresh the page and try again."
+  Form = new ReasonForm {Purpose=#ReasonPurpose.RejectAction; Subject='Reject the report on ' + $A/ActionNumber + '. Reported: ' + (if length($A/CompletionNote) > 300 then substring($A/CompletionNote,0,300) + '...' else $A/CompletionNote); ReasonForm_CorrectiveAction=$A}
+  show Inspections.Action_Reason(Form=$Form)
+MF Inspections.ACT_Action_Reject(Form: ReasonForm) [Inspector TeamLead]
+  Linked = over Form ReasonForm_CorrectiveAction
+  require $Linked != empty and $Form/Purpose = #ReasonPurpose.RejectAction :: "The record has changed. Refresh the page and try again."
+  var Ok Boolean = true
+  check $Form/Reason != empty and trim($Form/Reason) != '' :: Form.Reason "Enter a reason."
+  ok?
+  call Core.SUB_TakeLock()
+  May = call Inspections.SUB_CheckerMay(Action=$Linked)
+  require $May :: "Only the inspector of the inspection or a team lead of the district can do this."
+  A = first CorrectiveAction [id = $Linked]
+  require $A/State = #ActionState.Reported :: "The record has changed: this action is no longer Reported. Refresh the page and try again."
+  Today = call Core.SUB_Today()
+  set A {State=if $Today <= $A/Deadline then #ActionState.Open else #ActionState.Overdue; LastRejectionReason=trim($Form/Reason)} commit refresh
+  call Core.SUB_Audit_Write(Kind=#RecordKind.CorrectiveAction; RecordNumber=$A/ActionNumber; EventName='Rejected'; OldState='Reported'; NewState=getCaption($A/State); Detail=$A/LastRejectionReason)
+  close
+// ---------------------------------------------------------------- extensions
+// Empty text = a request is possible (BR-25, without the new date).
+MF Inspections.SUB_Request_Problem(Action: CorrectiveAction) : String []
+  Today = call Core.SUB_Today()
+  if $Action/State != #ActionState.Open:
+    return 'More time is only possible while an action is Open.'
+  if $Action/Severity = #Severity.Critical:
+    return 'More time is not possible for a Critical action.'
+  if $Today > $Action/Deadline:
+    return 'The deadline has passed, so more time is no longer possible.'
+  Before = first ExtensionRequest [@ExtensionRequest_CorrectiveAction = $Action]
+  if $Before != empty:
+    return 'More time was already asked once for this action.'
+  return ''
+MF Inspections.ACT_Extension_New(Action: CorrectiveAction) [BusinessContact]
+  May = call Inspections.SUB_ContactMay(Action=$Action)
+  require $May :: "You may not do this. You are not a contact of this establishment."
+  A = first CorrectiveAction [id = $Action]
+  Problem = call Inspections.SUB_Request_Problem(Action=$A)
+  require $Problem = '' :: "{1}" | $Problem
+  Form = new ActionForm {Subject='More time for ' + $A/ActionNumber + '. The deadline is now ' + formatDateTimeUTC($A/Deadline,'dd MMM yyyy') + '. You can ask once.'; CurrentDeadline=$A/Deadline; ActionForm_CorrectiveAction=$A}
+  show Inspections.Extension_New(Form=$Form)
+MF Inspections.ACT_Extension_Request(Form: ActionForm) [BusinessContact]
+  Linked = over Form ActionForm_CorrectiveAction
+  require $Linked != empty :: "The record has changed. Refresh the page and try again."
+  var Ok Boolean = true
+  check $Form/RequestedDeadline != empty :: Form.RequestedDeadline "Choose a date."
+  check $Form/Reason != empty and trim($Form/Reason) != '' :: Form.Reason "Enter a reason."
+  ok?
+  call Core.SUB_TakeLock()
+  May = call Inspections.SUB_ContactMay(Action=$Linked)
+  require $May :: "You may not do this. You are not a contact of this establishment."
+  A = first CorrectiveAction [id = $Linked]
+  Problem = call Inspections.SUB_Request_Problem(Action=$A)
+  require $Problem = '' :: "{1}" | $Problem
+  var Day DateTime = trimToDaysUTC($Form/RequestedDeadline)
+  Working = call Core.SUB_WorkingDay_Is(Day=$Day)
+  Latest = call Core.SUB_WorkingDays_Add(Day=$A/Deadline; Count=10)
+  check $Working and $Day > $A/Deadline and $Day <= $Latest :: Form.RequestedDeadline "The new deadline must be a working day after {1} and not later than {2}." | formatDateTimeUTC($A/Deadline,'dd MMM yyyy') | formatDateTimeUTC($Latest,'dd MMM yyyy')
+  ok?
+  N = new ExtensionRequest {RequestedDeadline=$Day; Reason=trim($Form/Reason); State=#RequestState.Pending; ExtensionRequest_CorrectiveAction=$A} commit
+  set A {} refresh
+  call Core.SUB_Audit_Write(Kind=#RecordKind.ExtensionRequest; RecordNumber=$A/ActionNumber; EventName='Requested'; OldState=''; NewState='Pending'; Detail='New deadline ' + formatDateTimeUTC($Day,'dd MMM yyyy') + ': ' + $N/Reason)
+  close
+MF Inspections.ACT_Extension_Grant(Action: CorrectiveAction) [TeamLead]
+  call Core.SUB_TakeLock()
+  A = first CorrectiveAction [id = $Action]
+  I = over A CorrectiveAction_Inspection
+  May = call Inspections.SUB_LeadMay(Inspection=$I)
+  require $May :: "You may not do this. You are not a team lead of this district, or you declared a conflict of interest."
+  Pending = first ExtensionRequest [@ExtensionRequest_CorrectiveAction = $A and State = 'Pending']
+  require $Pending != empty and $A/State = #ActionState.Open :: "The record has changed: there is no pending request any more. Refresh the page and try again."
+  Today = call Core.SUB_Today()
+  require $Pending/RequestedDeadline >= $Today :: "The requested deadline {1} has passed, so this request can only be refused." | formatDateTimeUTC($Pending/RequestedDeadline,'dd MMM yyyy')
+  P = call Core.SUB_Profile_Current()
+  var OldDay DateTime = $A/Deadline
+  set Pending {State=#RequestState.Granted; ExtensionRequest_DecidedBy=$P} commit refresh
+  set A {Deadline=$Pending/RequestedDeadline} commit refresh
+  var Detail String = 'Deadline from ' + formatDateTimeUTC($OldDay,'dd MMM yyyy') + ' to ' + formatDateTimeUTC($A/Deadline,'dd MMM yyyy')
+  call Core.SUB_Audit_Write(Kind=#RecordKind.ExtensionRequest; RecordNumber=$A/ActionNumber; EventName='Granted'; OldState='Pending'; NewState='Granted'; Detail=$Detail)
+  call Core.SUB_Audit_Write(Kind=#RecordKind.CorrectiveAction; RecordNumber=$A/ActionNumber; EventName='Extension granted'; OldState='Open'; NewState='Open'; Detail=$Detail)
+MF Inspections.ACT_Extension_RefuseOpen(Action: CorrectiveAction) [TeamLead]
+  A = first CorrectiveAction [id = $Action]
+  I = over A CorrectiveAction_Inspection
+  May = call Inspections.SUB_LeadMay(Inspection=$I)
+  Pending = first ExtensionRequest [@ExtensionRequest_CorrectiveAction = $A and State = 'Pending']
+  require $May and $Pending != empty :: "The record has changed: there is no pending request any more. Refresh the page and try again."
+  Form = new ReasonForm {Purpose=#ReasonPurpose.RefuseExtension; Subject='Refuse more time for ' + $A/ActionNumber + '. Asked: ' + formatDateTimeUTC($Pending/RequestedDeadline,'dd MMM yyyy') + '. The deadline stays ' + formatDateTimeUTC($A/Deadline,'dd MMM yyyy') + '.'; ReasonForm_CorrectiveAction=$A}
+  show Inspections.Action_Reason(Form=$Form)
+MF Inspections.ACT_Extension_Refuse(Form: ReasonForm) [TeamLead]
+  Linked = over Form ReasonForm_CorrectiveAction
+  require $Linked != empty and $Form/Purpose = #ReasonPurpose.RefuseExtension :: "The record has changed. Refresh the page and try again."
+  var Ok Boolean = true
+  check $Form/Reason != empty and trim($Form/Reason) != '' :: Form.Reason "Enter a reason."
+  ok?
+  call Core.SUB_TakeLock()
+  A = first CorrectiveAction [id = $Linked]
+  I = over A CorrectiveAction_Inspection
+  May = call Inspections.SUB_LeadMay(Inspection=$I)
+  require $May :: "You may not do this. You are not a team lead of this district, or you declared a conflict of interest."
+  Pending = first ExtensionRequest [@ExtensionRequest_CorrectiveAction = $A and State = 'Pending']
+  require $Pending != empty :: "The record has changed: there is no pending request any more. Refresh the page and try again."
+  P = call Core.SUB_Profile_Current()
+  set Pending {State=#RequestState.Refused; DecisionReason=trim($Form/Reason); ExtensionRequest_DecidedBy=$P} commit refresh
+  set A {} refresh
+  call Core.SUB_Audit_Write(Kind=#RecordKind.ExtensionRequest; RecordNumber=$A/ActionNumber; EventName='Refused'; OldState='Pending'; NewState='Refused'; Detail=$Pending/DecisionReason)
+  close
+MF Inspections.SUB_Action_Rights(Action: CorrectiveAction) : ActionRights [Inspector TeamLead LegalOfficer BusinessContact Auditor]
+  R = new ActionRights
+  A = first CorrectiveAction [id = $Action]
+  if $A = empty:
+    return $R
+  Contact = call Inspections.SUB_ContactMay(Action=$A)
+  Checker = call Inspections.SUB_CheckerMay(Action=$A)
+  I = over A CorrectiveAction_Inspection
+  Lead = call Inspections.SUB_LeadMay(Inspection=$I)
+  Pending = first ExtensionRequest [@ExtensionRequest_CorrectiveAction = $A and State = 'Pending']
+  Problem = call Inspections.SUB_Request_Problem(Action=$A)
+  Today = call Core.SUB_Today()
+  var Day String = formatDateTimeUTC($A/Deadline,'dd MMM yyyy')
+  var Due String = if $A/Deadline < $Today then 'it was due ' + $Day else 'it is due ' + $Day
+  if $A/State = #ActionState.Open or $A/State = #ActionState.Overdue:
+    set R {CanReport=$Contact; CanRequest=$Contact and $Problem = ''; CanDecide=$Lead and $Pending != empty}
+    if $Contact:
+      set R {NextTitle='Report this action when it is done: ' + $Due; NextText='After reporting, the inspector checks it.' + (if $Pending != empty then ' Your request for more time is waiting for a decision.' else if $Problem = '' then ' You can ask once for more time.' else '')}
+    elif $Pending != empty:
+      set R {NextTitle=if $Lead then 'Decide on the request for more time' else 'A team lead decides on the request for more time'; NextText='The contact asks for ' + formatDateTimeUTC($Pending/RequestedDeadline,'dd MMM yyyy') + '; ' + $Due + '.'}
+    else:
+      set R {NextTitle='The business contact reports this action as done'; NextText='Not reported yet; ' + $Due + '.'}
+  if $A/State = #ActionState.Reported:
+    set R {CanVerify=$Checker; CanReject=$Checker; NextTitle=if $Checker then 'Verify or reject this report' else 'The inspector checks this report'; NextText=if $Checker then 'Rejecting needs a reason and gives the action back to the contact.' else 'You see the outcome here.'}
+  if $A/State = #ActionState.Verified:
+    set R {NextTitle='Nothing left to do'; NextText='This action is verified.'}
+  return $R

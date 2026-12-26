@@ -1,0 +1,16 @@
+(import (scheme base) (mendix))
+; The heading and text of the "Next step" card, and the inspector chosen on a planning form.
+(remove-element! 'Inspections.InspectorOption_Profile)
+(remove-element! 'Inspections.InspectorOption_PlanForm)
+(remove-element! 'Inspections.InspectorOption)
+(add-attributes! 'Inspections.InspectionRights '((NextTitle String 200) (NextText String 1000) (Progress String 200) (CanDecide Boolean (default "false"))))
+(add-attributes! 'Inspections.ActionRights '((NextTitle String 200) (NextText String 1000)))
+(add-attributes! 'Inspections.PlanForm '((Done Boolean (default "false"))))
+(add-associations! '((PlanForm_Inspector Inspections.PlanForm Core.Profile one-to-many)))
+(for-each (lambda (r) (for-each (lambda (a) (change-member-access! 'Inspections.InspectionRights r a 'read-only)) '(NextTitle NextText Progress CanDecide))) '(Inspections.Inspector Inspections.TeamLead Inspections.LegalOfficer Inspections.Auditor))
+(for-each (lambda (r) (for-each (lambda (a) (change-member-access! 'Inspections.ActionRights r a 'read-only)) '(NextTitle NextText))) '(Inspections.Inspector Inspections.TeamLead Inspections.LegalOfficer Inspections.Auditor Inspections.BusinessContact))
+(change-member-access! 'Inspections.PlanForm 'Inspections.TeamLead 'Done 'read-only)
+(change-member-access! 'Inspections.PlanForm 'Inspections.TeamLead 'PlanForm_Inspector 'read-write)
+; The assigned inspector types remarks while the inspection is In progress; answers themselves go through ACT_Answer_Set.
+(grant! 'Inspections.Answer 'Inspections.Inspector 'none '(members (Remark read-write)) '(xpath "[Inspections.Answer_Inspection/Inspections.Inspection[State = 'InProgress' and Inspections.Inspection_Inspector = '[%CurrentUser%]']]"))
+(change-member-access! 'Inspections.PlanForm 'Inspections.TeamLead 'PlanForm_Establishment 'read-write)

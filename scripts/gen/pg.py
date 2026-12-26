@@ -1,8 +1,10 @@
 """Page notation: Python functions that write create-page!/set-page! forms. Sources: scripts/gen/p_*.py. See README.md."""
 import re,sys
 from meta import *
-cur=None; OUT=[]
-def nm(p): cur['n'][p]=cur['n'].get(p,0)+1; return '%s%d'%(p,cur['n'][p])
+CNT={}; cur={'name':None,'n':CNT,'post':[]}; OUT=[]
+def nm(p):
+    if cur.get('name') is None: CNT[p]=CNT.get(p,0)+1; return 'g%s%d'%(p,CNT[p])
+    cur['n'][p]=cur['n'].get(p,0)+1; return '%s%d'%(p,cur['n'][p])
 def A(a):
     """'Entity.Attr' | 'Entity|Assoc>Attr' (path) | '=expression', each with :date :dt :n0 :n1 :n2"""
     f=None
@@ -148,7 +150,11 @@ def GRID(name,entity,src,cols,empty,click=None,filters=(),size=20,cls=None):
             elif k=='drop': po.append('(set-widget-value! %s "attrChoice" "linked")(set-widget-value! %s "attr" \'%s)(set-widget-value! %s "emptyOptionCaption" %s)(set-widget-value! %s "ariaLabel" %s)(set-widget-value! %s "emptySelectionCaption" %s)'%(w,w,member(e,at),w,q(cap),w,q(cap),w,q(cap)))
             else:
                 po.append('(set-widget-value! %s "attrChoice" "linked")'%w)
-                for a in at.split(): po.append('(set-widget-value! (add-widget-object! (widget-value %s "attributes")) "attribute" \'%s)'%(w,member(e,a)))
+                for a in at.split():
+                    if '>' in a:
+                        qn,pa,ch=ASS[a.split('>')[0]]
+                        po.append('(path-filter! %s \'%s \'%s \'%s)'%(w,qn,ch,member(ch,a.split('>')[1])))
+                    else: po.append('(set-widget-value! (add-widget-object! (widget-value %s "attributes")) "attribute" \'%s)'%(w,member(e,a)))
                 po.append('(set-widget-value! %s "placeholder" %s)'%(w,q(cap)))
                 po.append('(set-widget-value! %s "screenReaderInputCaption" %s)'%(w,q(cap)))
                 if k=='text': po.append('(set-widget-value! %s "defaultFilter" "contains")(set-widget-value! %s "adjustable" "false")'%(w,w))
@@ -160,6 +166,7 @@ class PAGE:
     """with PAGE(name,title,roles,...) as p: p(widgets...)"""
     def __init__(s,name,title,roles,params={},popup=False,url=None,nav=None):
         global cur
+        assert not cur['post'],cur['post']
         cur={'name':name,'n':{},'post':[]}; s.a=(name,title,roles,params,popup,url); s.nav=nav
     def __call__(s,*body):
         name,title,roles,params,popup,url=s.a
@@ -170,6 +177,7 @@ class PAGE:
         if url: OUT.append("(transform! '%s (lambda (p) (with p 'url %s)))"%(name,q(url)))
         mod=name.split('.')[0]
         OUT.append("(set-allowed-roles! '%s '(%s))"%(name,' '.join(r if '.' in r else mod+'.'+r for r in roles.split())))
+        globals()['cur']={'name':None,'n':CNT,'post':[]}
 def FORM(*w): return B(*w,cls='sp-form')
 def snippet(name,params,*w):
     pass

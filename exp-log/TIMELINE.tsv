@@ -11,3 +11,4 @@ start	end	step	note
 2026-12-26T06:20:00Z	2026-12-26T06:34:37Z	stage 5 opening	build-loop, idioms, gotchas and server skills read; MCP server started
 2026-12-26T06:35:00Z	2026-12-26T06:55:54Z	Rows 07-13: module briefs (helper), six domains with access rules, demo data	app starts on an empty database, 17 users
 2026-12-26T06:56:00Z	2026-12-26T07:29:00Z	Rows 02-22: Core, Establishments and Checklists rules and pages, looked at in the browser	0 errors; journeys not run yet
+2026-12-26T07:35:00Z	2026-12-26T07:42:35Z	Inspections flows and pages	13 pages, flows applied, app starts

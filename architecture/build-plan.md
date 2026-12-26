@@ -270,7 +270,7 @@ claims:
 | # | Kind | Step | Produces / Proves | Depends on | Skills | State |
 |---|---|---|---|---|---|---|
 | 24 | BRIEF | Check architecture/modules/Inspections/module-brief.md covers rows 25 to 34; extend it | module brief | 20 | module-brief | not built |
-| 25 | BUILD | UC-04: scripts/5-inspections/20-plan.scm | Inspection_Overview, Inspection_Plan, ACT_Inspection_Plan, inspector and date checks, grants | 24 | mendixcli-idioms, mendixcli-app-rules, security-is-not-a-later-script, ui-preflight-pages, design-spacing | not built |
+| 25 | BUILD | UC-04: scripts/5-inspections/20-plan.scm | Inspection_Overview, Inspection_Plan, ACT_Inspection_Plan, inspector and date checks, grants | 24 | mendixcli-idioms, mendixcli-app-rules, security-is-not-a-later-script, ui-preflight-pages, design-spacing | built |
 | 26 | BUILD | UC-05: scripts/5-inspections/21-replan.scm | Inspection_Assign, Inspection_Reschedule, Inspection_Reason, their flows, grants | 25 | mendixcli-idioms, mendixcli-app-rules, security-is-not-a-later-script, ui-preflight-pages, design-spacing | not built |
 | 27 | BUILD | UC-08: scripts/5-inspections/22-answer.scm | Inspection_Detail with the checklist, start and answer flows, rights object, grants | 26 | mendixcli-idioms, mendixcli-app-rules, security-is-not-a-later-script, ui-preflight-pages, design-spacing | not built |
 | 28 | BUILD | UC-11: scripts/5-inspections/23-submit.scm | ACT_Inspection_Submit, SUB_Inspection_Score, grants | 27 | mendixcli-idioms, mendixcli-app-rules, security-is-not-a-later-script | not built |
