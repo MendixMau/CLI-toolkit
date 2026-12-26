@@ -37,3 +37,40 @@
 {"t":"2026-12-26T08:17:46.718Z","row":"T-507","scenario":"laboratory stopped","step":"address back: Sent at the next synchronisation","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-507-laboratory stopped-address back: Sent at the next synchronisation-pass.png","defect":""}
 {"t":"2026-12-26T08:17:49.966Z","note":"journey-time","id":"T-507","ms":62783,"lane":"T1","kept":true}
 {"t":"2026-12-26T08:17:50.071Z","note":"journeys-run done","wall_ms":340670,"pass":21,"fail":1,"skipped":1,"peak_sessions":2,"budget":4}
+{"t":"2026-12-26T08:40:41.783Z","note":"journeys-run","lanes":[],"tail":["T-507,T-415"],"budget":5,"mode":"tabs"}
+{"t":"2026-12-26T08:41:15.572Z","row":"T-507","scenario":"laboratory stopped","step":"another laboratory address is saved","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-507-laboratory stopped-another laboratory address is saved-pass.png","defect":""}
+{"t":"2026-12-26T08:41:32.772Z","row":"T-507","scenario":"laboratory stopped","step":"hand in gives Retry, no error","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-507-laboratory stopped-hand in gives Retry, no error-pass.png","defect":""}
+{"t":"2026-12-26T08:41:36.527Z","row":"T-507","scenario":"laboratory stopped","step":"synchronise says that fetching results failed, sequence stays","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-507-laboratory stopped-synchronise says that fetching results failed, sequence stays-pass.png","defect":""}
+{"t":"2026-12-26T08:41:38.615Z","row":"T-507","scenario":"laboratory stopped","step":"the administrator reads the log","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-507-laboratory stopped-the administrator reads the log-pass.png","defect":""}
+{"t":"2026-12-26T08:41:47.347Z","row":"T-507","scenario":"laboratory stopped","step":"address back: Sent at the next synchronisation","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-507-laboratory stopped-address back: Sent at the next synchronisation-pass.png","defect":""}
+{"t":"2026-12-26T08:41:50.721Z","note":"journey-time","id":"T-507","ms":68758,"lane":"T1","kept":true}
+{"t":"2026-12-26T08:42:14.882Z","row":"T-415","scenario":"contact sees only the own","step":"petra: establishments and inspections","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-415-contact sees only the own-petra: establishments and inspections-pass.png","defect":""}
+{"t":"2026-12-26T08:42:30.938Z","row":"T-415","scenario":"contact sees only the own","step":"petra: no sample, no approver or inspector name, result pages too","result":"FAIL","evidence":"docs/progress/snapshots/scenarios/T-415-contact sees only the own-petra: no sample, no approver or inspector name, result pages too-fail.png","defect":"locator.click: Timeout 12000ms exceeded. | UI: An error occurred, please contact your system administrator."}
+{"t":"2026-12-26T08:42:32.821Z","row":"T-415","scenario":"contact sees only the own","step":"petra: inspection pages of others are closed to her","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-415-contact sees only the own-petra: inspection pages of others are closed to her-pass.png","defect":""}
+{"t":"2026-12-26T08:42:36.645Z","note":"SIGTERM: signing out 1 session(s) before exit"}
+{"t":"2026-12-26T08:42:38.178Z","row":"T-415","scenario":"harness","step":"crash","result":"SKIPPED","defect":"page.reload: Target page, context or browser has been closed","cascade":"T-415/petra: no sample, no approver or inspector name, result pages too"}
+{"t":"2026-12-26T08:42:38.179Z","note":"journey-time","id":"T-415","ms":47458,"lane":"T1","kept":false}
+{"t":"2026-12-26T08:42:40.021Z","note":"journeys-run done","wall_ms":118133,"pass":7,"fail":1,"skipped":1,"peak_sessions":2,"budget":5}
+{"t":"2026-12-26T08:42:43.268Z","note":"journeys-run","lanes":[],"tail":["T-507"],"budget":4,"mode":"tabs"}
+{"t":"2026-12-26T08:43:07.974Z","row":"T-507","scenario":"laboratory stopped","step":"another laboratory address is saved","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-507-laboratory stopped-another laboratory address is saved-pass.png","defect":""}
+{"t":"2026-12-26T08:43:25.202Z","row":"T-507","scenario":"laboratory stopped","step":"hand in gives Retry, no error","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-507-laboratory stopped-hand in gives Retry, no error-pass.png","defect":""}
+{"t":"2026-12-26T08:43:29.003Z","row":"T-507","scenario":"laboratory stopped","step":"synchronise says that fetching results failed, sequence stays","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-507-laboratory stopped-synchronise says that fetching results failed, sequence stays-pass.png","defect":""}
+{"t":"2026-12-26T08:43:31.118Z","row":"T-507","scenario":"laboratory stopped","step":"the administrator reads the log","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-507-laboratory stopped-the administrator reads the log-pass.png","defect":""}
+{"t":"2026-12-26T08:43:39.885Z","row":"T-507","scenario":"laboratory stopped","step":"address back: Sent at the next synchronisation","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-507-laboratory stopped-address back: Sent at the next synchronisation-pass.png","defect":""}
+{"t":"2026-12-26T08:43:43.553Z","note":"journey-time","id":"T-507","ms":60101,"lane":"T1","kept":true}
+{"t":"2026-12-26T08:43:43.708Z","note":"journeys-run done","wall_ms":60342,"pass":5,"fail":0,"skipped":0,"peak_sessions":2,"budget":4}
+{"t":"2026-12-26T08:49:11.920Z","note":"journeys-run","lanes":[],"tail":["T-408"],"budget":5,"mode":"tabs"}
+{"t":"2026-12-26T08:50:11.778Z","row":"T-408","scenario":"score with a failed sample","step":"89.6 minus 10 is 79.6, rating C","result":"FAIL","evidence":"docs/progress/snapshots/scenarios/T-408-score with a failed sample-89.6 minus 10 is 79.6, rating C-fail.png","defect":"locator.click: Timeout 12000ms exceeded."}
+{"t":"2026-12-26T08:50:13.756Z","note":"journey-time","id":"T-408","ms":61656,"lane":"T1","kept":true}
+{"t":"2026-12-26T08:50:13.894Z","note":"journeys-run done","wall_ms":61876,"pass":0,"fail":1,"skipped":0,"peak_sessions":1,"budget":5}
+{"t":"2026-12-26T08:50:29.945Z","note":"journeys-run","lanes":[],"tail":["T-408"],"budget":4,"mode":"tabs"}
+{"t":"2026-12-26T08:50:50.732Z","note":"Login refused (\"Sign in failed\" on page); waited 60 s, retry once","user":"auditor.viktor"}
+{"t":"2026-12-26T08:51:18.851Z","row":"T-408","scenario":"score with a failed sample","step":"89.6 minus 10 is 79.6, rating C","result":"FAIL","evidence":"docs/progress/snapshots/scenarios/T-408-score with a failed sample-89.6 minus 10 is 79.6, rating C-fail.png","defect":"expected Submitted 79.6 C, seen {\"checklist\":\"89.6\",\"final\":\"79.6\",\"rating\":\"C\"}: I-0006 Golden Ladle Bistro | Submitted | Next step | A team lead approves or returns this inspection | On approval the c "}
+{"t":"2026-12-26T08:51:20.483Z","note":"journey-time","id":"T-408","ms":50333,"lane":"T1","kept":true}
+{"t":"2026-12-26T08:51:20.604Z","note":"journeys-run done","wall_ms":50559,"pass":0,"fail":1,"skipped":0,"peak_sessions":1,"budget":4}
+{"t":"2026-12-26T08:53:10.376Z","note":"journeys-run","lanes":[],"tail":["T-408"],"budget":5,"mode":"tabs"}
+{"t":"2026-12-26T08:54:03.133Z","row":"T-408","scenario":"score with a failed sample","step":"89.6 minus 10 is 79.6, rating C","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-408-score with a failed sample-89.6 minus 10 is 79.6, rating C-pass.png","defect":""}
+{"t":"2026-12-26T08:54:04.728Z","note":"journey-time","id":"T-408","ms":54147,"lane":"T1","kept":true}
+{"t":"2026-12-26T08:54:04.830Z","note":"journeys-run done","wall_ms":54371,"pass":1,"fail":0,"skipped":0,"peak_sessions":1,"budget":5}
+{"t":"2026-12-26T08:58:44.404Z","note":"uncaught exception: signing out 1 session(s) before exit"}
+{"t":"2026-12-26T08:58:45.345Z","note":"uncaught exception: signing out 1 session(s) before exit"}

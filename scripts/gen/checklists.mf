@@ -104,6 +104,12 @@ MF Checklists.ACT_Version_Activate(ChecklistVersion: ChecklistVersion) [Administ
     set Active {State=#VersionState.Retired} commit refresh
   set V {State=#VersionState.Active; ActivatedOn=$Today; ChecklistVersion_ActivatedBy=$P} commit refresh
   call Core.SUB_Audit_Write(Kind=#RecordKind.ChecklistVersion; RecordNumber=toString($V/VersionNumber); EventName='Activated'; OldState='Draft'; NewState='Active'; Detail=if $Active = empty then '' else 'Version ' + toString($Active/VersionNumber) + ' retired')
+// Only one draft at a time: the button shows while there is none
+MF Checklists.SUB_Overview_Rights() : VersionRights [Administrator Auditor]
+  Admin = call Core.SUB_Administrator_Is()
+  Draft = first ChecklistVersion [State = 'Draft']
+  R = new VersionRights {CanEdit=$Admin and $Draft = empty; Hint=if $Admin and $Draft != empty then 'Version ' + toString($Draft/VersionNumber) + ' is the draft. Open it to change it.' else ''}
+  return $R
 // What the signed-in person may do on the version page
 MF Checklists.SUB_Version_Rights(ChecklistVersion: ChecklistVersion) : VersionRights [Administrator Auditor]
   P = call Core.SUB_Profile_Current()

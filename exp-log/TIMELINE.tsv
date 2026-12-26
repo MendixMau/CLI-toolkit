@@ -17,3 +17,6 @@ start	end	step	note
 2026-12-26T08:00:00Z	2026-12-26T08:39:59Z	Rows 39-42 Penalties	5 pages, calculation; looked at in the browser
 2026-12-26T08:20:00Z	2026-12-26T08:39:59Z	Rows 44-48 Oversight and homes	dashboard, export, daily processing, home per role; figures equal the plan's; daily run gives 1,1,1,1
 2026-12-26T09:00:26Z	2026-12-26T09:07:20Z	Look run 1 (fast-look --all)	40 pages, 39 shot, 1 error; fixes: contact page, tablet layout
+2026-12-26T08:41:00Z	2026-12-26T09:07:51Z	Journeys T-601..607, T-701..704 (helper)	9 pass on lane 2, no app fault
+2026-12-26T09:07:50Z	2026-12-26T09:10:31Z	Look run 2 (fast-look --all)	40 of 40 pages shot, 0 failed
+2026-12-26T09:08:00Z	2026-12-26T09:15:53Z	Look review, 2 independent reviewers	40 of 40 pages judged, 0 P1, 11 P2, 105 P3; one fix batch follows

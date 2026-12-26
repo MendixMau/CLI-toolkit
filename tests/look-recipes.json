@@ -208,7 +208,6 @@
   "Inspections.Inspection_Detail": {
    "roles": [
     "inspector",
-    "leadsouth",
     "auditor"
    ],
    "steps": [
@@ -299,7 +298,6 @@
   "Laboratory.Sample_Detail": {
    "roles": [
     "inspector",
-    "leadsouth",
     "auditor"
    ],
    "steps": [
@@ -352,7 +350,6 @@
   "Penalties.Penalty_Detail": {
    "roles": [
     "legal",
-    "leadsouth",
     "auditor"
    ],
    "steps": [

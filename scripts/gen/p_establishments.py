@@ -33,12 +33,12 @@ p=PAGE('Establishments.ContactLink_New','Add contact','Administrator',params={'F
 p(DV('Form','ContactLinkForm',FORM(T('{1}','ContactLinkForm.EstablishmentName',cls='sp-label'),
   PICK('ContactLinkForm_Profile','FullName','Business contact *',"[RoleName = 'BusinessContact'] sort FullName"),
   ACTS(BTN('Save','mf:Establishments.ACT_ContactLink_Save','primary',n='saveButton'),BTN('Cancel','cancel',n='cancelButton')))))
-KC=[('estab','Establishment',"Conflict_Establishment>Code"),('name','Name','Conflict_Establishment>Name'),('person','Person','Conflict_Profile>FullName'),('active','Active',"=if $currentObject/Active then 'Yes' else 'No'"),
-   ('start','Since','StartDate:date','nowrap'),('end','Until','EndDate:date','nowrap'),('reason','Reason','Reason'),('result','End reason','EndReason')]
+KC=lambda: [('estab','Establishment',"Conflict_Establishment>Code"),('name','Name','Conflict_Establishment>Name'),('person','Person','Conflict_Profile>FullName'),('active','Active',[T('{1}',"=if $currentObject/Active then 'Yes' else 'No'",cls='ham-badge',mode='text',dyn="if $currentObject/Active then 'ham-status-Overdue' else 'ham-status-Closed'")],'fit'),
+   ('start','Since','StartDate:date','nowrap'),('end','Until','EndDate:date','nowrap'),('reason','Reason','Reason'),('endreason','End reason','EndReason')]
 p=PAGE('Establishments.Conflict_Overview','Conflicts of interest',ALL,url='conflicts',nav='conflicts')
 p(HEAD('Conflicts of interest',BTN('Declare conflict','mf:Establishments.ACT_Conflict_New','primary',n='declareConflict',roles='Establishments.Inspector Establishments.TeamLead Establishments.LegalOfficer')),
-  B(GRID('conflictGrid','Conflict','sort StartDate desc',KC,'No conflicts of interest declared.'),n='conflictBox',roles='Establishments.Inspector Establishments.TeamLead Establishments.LegalOfficer Establishments.Auditor'),
-  B(GRID('conflictAdminGrid','Conflict','sort StartDate desc',KC+[('action','Action',[BTN('End','mf:Establishments.ACT_Conflict_EndOpen','default',n='endConflict',vis='$currentObject/Active')],'fit')],'No conflicts of interest declared.'),n='conflictAdminBox',roles='Establishments.Administrator'))
+  B(GRID('conflictGrid','Conflict','sort StartDate desc',KC(),'No conflicts of interest declared.'),n='conflictBox',roles='Establishments.Inspector Establishments.TeamLead Establishments.LegalOfficer Establishments.Auditor'),
+  B(GRID('conflictAdminGrid','Conflict','sort StartDate desc',KC()+[('action','Action',[BTN('End','mf:Establishments.ACT_Conflict_EndOpen','default',n='endConflict',vis='$currentObject/Active')],'fit')],'No conflicts of interest declared.'),n='conflictAdminBox',roles='Establishments.Administrator'))
 p=PAGE('Establishments.Conflict_New','Declare a conflict of interest','Inspector TeamLead LegalOfficer',params={'Form':'ConflictForm'},popup=True)
 p(DV('Form','ConflictForm',FORM(T('It starts today. You lose sight of inspections and penalties of this establishment, and planned inspections lose you as inspector. Only an administrator can end it.',cls='sp-label'),
   PICK('ConflictForm_Establishment','Name','Establishment *','sort Code'),IN('area','ConflictForm.Reason','Reason *'),

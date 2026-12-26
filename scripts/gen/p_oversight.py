@@ -6,7 +6,7 @@ TA='Oversight.TeamLead Oversight.Auditor'
 def TILE(label,attr,cls=''): return B(T(label,cls='sp-label'),T('{1}',attr,cls='sp-value'),cls='sp-card sp-tile '+cls)
 p=PAGE('Oversight.Dashboard','Dashboard','TeamLead Auditor',url='dashboard',nav='dashboard')
 p(DVM('Oversight.DS_Dashboard',HEAD('Dashboard'),
-  B(PICK('DashboardData_District','Name','District','sort Name',n='pickDistrict'),cls='sp-filter',vis='$currentObject/IsAuditor',n='districtFilter'),
+  B(PICK('DashboardData_District','Name','District','sort Name',n='pickDistrict',ph='All districts'),cls='sp-filter',vis='$currentObject/IsAuditor',n='districtFilter'),
   B(TILE('Overdue actions','DashboardData.OverdueActions:n0'),TILE('Average final score, last 90 days','DashboardData.AverageScore'),
     TILE('Establishments past their due date','DashboardData.PastDue:n0'),TILE('Samples waiting more than 5 days','DashboardData.WaitingSamples:n0'),
     TILE('Penalties to be paid (EUR)','DashboardData.OutstandingAmount:n0'),cls='sp-tiles',n='keyFigures'),
@@ -34,14 +34,14 @@ def PART(title,src,entity,item,empty,role,n): return CARD(title,B(T(empty,cls='s
 def INS(line,n): return ITEM(B(T('{1} {2}','Inspection.InspectionNumber','Inspection|Inspection_Establishment>Name',cls='sp-strong'),line),BADGE('Inspection.State'),BTN('Open','page:Inspections.Inspection_Detail',n=n))
 def PEN(n): return ITEM(B(T('{1} {2}','Penalty.PenaltyNumber','Penalty|Penalty_Inspection>Inspection_Establishment>Name',cls='sp-strong'),T('EUR {1}','Penalty.Amount:n0',cls='sp-label')),BADGE('Penalty.State'),BTN('Open','page:Penalties.Penalty_Detail',n=n))
 PLANNED=lambda: T('Planned for {1}','Inspection.PlannedDate:date',cls='sp-label')
-p(HEAD('Waiting for you'),B(
+p(B(H1('Waiting for you'),cls='sp-pagehead',roles='Core.Inspector Core.TeamLead Core.LegalOfficer',n='headWaiting'),B(H1('Home'),cls='sp-pagehead',roles='Core.Auditor Core.Administrator',n='headHome'),B(
   PART('Submitted inspections',"[State = 'Submitted'] sort InspectionNumber",'Inspection',INS(T('Submitted {1}, final score {2}','Inspection.SubmittedAt:date','Inspection.FinalScore:n1',cls='sp-label'),'openSubmitted'),'No inspection waits for approval.','Core.TeamLead','homeSubmitted'),
   PART('Planned without inspector',"[State = 'Planned' and not(@>Inspection_Inspector)] sort PlannedDate, InspectionNumber",'Inspection',INS(PLANNED(),'openUnassigned'),'Every planned inspection has an inspector.','Core.TeamLead','homeUnassigned'),
   PART('Extension requests',"[State = 'Pending'] sort RequestedDeadline",'ExtensionRequest',ITEM(B(T('{1} {2}','ExtensionRequest|ExtensionRequest_CorrectiveAction>ActionNumber','ExtensionRequest|ExtensionRequest_CorrectiveAction>CorrectiveAction_Inspection>Inspection_Establishment>Name',cls='sp-strong'),
      T('Asks for {1}, now {2}','ExtensionRequest.RequestedDeadline:date','ExtensionRequest|ExtensionRequest_CorrectiveAction>Deadline:date',cls='sp-label')),BADGE('ExtensionRequest.State'),BTN('Open','mf:Oversight.ACT_Request_Open',n='openRequest')),'No request waits for a decision.','Core.TeamLead','homeRequests'),
   PART('Penalties for second approval',"[State = 'AwaitingSecondApproval'] sort PenaltyNumber",'Penalty',PEN('openSecond'),'No penalty waits for second approval.','Core.TeamLead','homeSecond'),
   PART('My inspections',"[@Inspection_Inspector = %s and (State = 'Planned' or State = 'InProgress')] sort PlannedDate, InspectionNumber"%ME,'Inspection',INS(PLANNED(),'openMine'),'No inspection is assigned to you.','Core.Inspector','homeMine'),
-  PART('Reported actions',"[State = 'Reported' and @>CorrectiveAction_Inspection/@Inspection_Inspector = %s] sort ActionNumber"%ME,'CorrectiveAction',ITEM(B(T('{1} {2}','CorrectiveAction.ActionNumber','CorrectiveAction|CorrectiveAction_Inspection>Inspection_Establishment>Name',cls='sp-strong'),T('{1}','CorrectiveAction.Description',cls='sp-label')),BADGE('CorrectiveAction.State'),BTN('Open','page:Inspections.Action_Detail',n='openReported')),'No action of your inspections is reported done.','Core.Inspector','homeReported'),
+  PART('Reported actions',"[State = 'Reported' and @>CorrectiveAction_Inspection/@Inspection_Inspector = %s] sort ActionNumber"%ME,'CorrectiveAction',ITEM(B(T('{1} {2}','CorrectiveAction.ActionNumber','CorrectiveAction|CorrectiveAction_Inspection>Inspection_Establishment>Name',cls='sp-strong'),T('{1}','CorrectiveAction.Description',cls='sp-label')),BADGE('CorrectiveAction.State'),BTN('Open','page:Inspections.Action_Detail',n='openReported')),'No reported action waits for your check.','Core.Inspector','homeReported'),
   PART('My draft penalties',"[State = 'Draft' and @Penalty_Creator = %s] sort PenaltyNumber"%ME,'Penalty',PEN('openDraft'),'You have no draft penalty.','Core.LegalOfficer','homeDrafts'),
   PART('Proposed penalties',"[State = 'Proposed'] sort PenaltyNumber",'Penalty',PEN('openProposed'),'No penalty waits for approval.','Core.LegalOfficer','homeProposed'),
   CARD('Figures',T('Inspections, overdue actions and penalties of all districts.'),ACTS(BTN('Open the dashboard','page:Oversight.Dashboard','primary',n='openDashboard')),roles='Core.Auditor',n='homeDashboard'),

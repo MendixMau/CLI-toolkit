@@ -9,7 +9,7 @@ def optn(label,a,cls=''): # a number that may be empty: two facts, one is visibl
 def who(a): return opt(O+'@Penalty_%s/Core.Profile/FullName'%a)
 p=PAGE('Penalties.Penalty_Overview','Penalties',ST,url='penalties',nav='penalties')
 p(HEAD('Penalties'),GRID('penaltyGrid','Penalty','sort PenaltyNumber desc',[('number','Number',[LINK('Penalty.PenaltyNumber','page:Penalties.Penalty_Detail',n='openPenalty')],'fit'),('estab','Establishment','Penalty_Inspection>Inspection_Establishment>Name'),
-  ('state','State','State:badge'),('duedate','Due date','DueDate:date','nowrap'),
+  ('state','State','State:badge','fit'),('duedate','Due date','DueDate:date','nowrap'),
   ('amountdue','Amount due (EUR)',[T('{1}','Penalty.Amount:n0',vis=O+'AmountDue = empty'),T('{1}','Penalty.AmountDue:n0',vis=O+'AmountDue != empty')],'right')],
   'No penalties match this filter.',filters=[('text','PenaltyNumber','Search number'),('drop','State','State: any')]))
 p=PAGE('Penalties.Penalty_Detail','Penalty',ST,params={'Penalty':'Penalty'},nav='penalties')

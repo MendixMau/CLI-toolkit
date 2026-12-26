@@ -323,7 +323,7 @@
   (6 end)
   (7 merge)
   (8 call Core.SUB_Today  (result Today))
-  (9 create Form Penalties.PenaltyForm (set Penalties.PenaltyForm.Purpose "Penalties.PenaltyPurpose.Settle") (set Penalties.PenaltyForm.Subject "'Penalty ' + $Now/PenaltyNumber + ', amount due EUR ' + toString($Now/AmountDue)") (set Penalties.PenaltyForm.SettledOn "$Today") (set Penalties.PenaltyForm.Revision "$Now/Revision") (set Penalties.PenaltyForm_Penalty "$Now"))
+  (9 create Form Penalties.PenaltyForm (set Penalties.PenaltyForm.Purpose "Penalties.PenaltyPurpose.Settle") (set Penalties.PenaltyForm.Subject "'Penalty ' + $Now/PenaltyNumber + ', amount due EUR ' + formatDecimal($Now/AmountDue,'#,##0')") (set Penalties.PenaltyForm.SettledOn "$Today") (set Penalties.PenaltyForm.Revision "$Now/Revision") (set Penalties.PenaltyForm_Penalty "$Now"))
   (10 show-page Penalties.Penalty_Settle (Form "$Form"))
   (11 end)))
 (mf! 'Penalties.ACT_Penalty_Settle '(microflow ACT_Penalty_Settle  (parameter Form Penalties.PenaltyForm)

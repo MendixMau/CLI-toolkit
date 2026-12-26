@@ -6,7 +6,7 @@ D="formatDateTime(%s,'dd MMM yyyy')"
 def opt(e,none='none yet'): return "=if %s = empty or %s = '' then '%s' else %s"%(e,e,none,e)
 def optd(e,none): return "=if %s = empty then '%s' else %s"%(e,none,D%e)
 p=PAGE('Inspections.Inspection_Overview','Inspections',STAFF,url='inspections',nav='inspections')
-p(HEAD('Inspections',ACTS(*([BTN('Export as CSV','page:Oversight.Export',n='exportInspections',roles='Inspections.TeamLead Inspections.Auditor')] if OVR else []),BTN('Plan inspection','mf:Inspections.ACT_Inspection_PlanNew','primary',n='planInspection',roles='Inspections.TeamLead'))),
+p(HEAD('Inspections',ACTS(BTN('Plan inspection','mf:Inspections.ACT_Inspection_PlanNew','primary',n='planInspection',roles='Inspections.TeamLead'),*([BTN('Export as CSV','page:Oversight.Export',n='exportInspections',roles='Inspections.TeamLead Inspections.Auditor')] if OVR else []))),
   GRID('inspectionGrid','Inspection','sort InspectionNumber desc',[('number','Number',[LINK('Inspection.InspectionNumber','page:Inspections.Inspection_Detail',n='openInspection')],'fit'),
     ('estab','Establishment','Inspection_Establishment>Name'),('type','Type','InspectionType'),('state','State','State:badge'),('planned','Planned','PlannedDate:date','nowrap'),('inspector','Inspector','Inspection_Inspector>FullName'),
     ('score','Final score','FinalScore:n1','right'),('rating','Rating','Rating:badge')],'No inspections match these filters.',
@@ -27,7 +27,7 @@ ACTION=B(B(T('{1} {2}','CorrectiveAction.ActionNumber','CorrectiveAction.Descrip
 RIGHT=[]
 RIGHT.append(CARD('Corrective actions',T('Actions are made when a team lead approves the inspection.',cls='sp-label'),LV('[@CorrectiveAction_Inspection = $Inspection] sort ActionNumber','CorrectiveAction',ACTION,n='actionList'),n='actionCard'))
 if LAB:
-  RIGHT.append(CARD('Samples',T('Take a sample while the inspection is In progress. The result can lower the final score.',cls='sp-label',vis='$currentObject/CanTakeSample'),T('A sample can only be taken while the inspection is In progress.',cls='sp-label',vis='not($currentObject/CanTakeSample)'),
+  RIGHT.append(CARD('Samples',T('Take a sample while the inspection is In progress. The result can lower the final score.',cls='sp-label',vis='$currentObject/CanTakeSample'),T('The assigned inspector takes samples while the inspection is In progress.',cls='sp-label',vis='not($currentObject/CanTakeSample)'),
     LV('[@Sample_Inspection = $Inspection] sort SampleNumber','Sample',B(B(T('{1} {2}','Sample.SampleNumber','Sample.ProductName',cls='sp-strong'),T('{1}, taken {2} (UTC)','Sample.TestType','Sample.TakenAt:dt',cls='sp-label')),BADGE('Sample.State'),BADGE('Sample.Result',vis='$currentObject/Result != empty'),BTN('Open','page:Laboratory.Sample_Detail',n='openSample'),cls='sp-item'),n='sampleList'),
     ACTS(BTN('Take sample','mf:Laboratory.ACT_Sample_New(Inspection=$Inspection)',n='takeSample',vis='$currentObject/CanTakeSample')),n='sampleCard'))
 if PEN:
@@ -48,6 +48,7 @@ p(DV('Inspection','Inspection',DVM('Inspections.SUB_Inspection_Rights(Inspection
   CARD('',T('Next step',cls='sp-label'),H2('{1}','InspectionRights.NextTitle',n='nextTitle'),T('{1}','InspectionRights.NextText',cls='sp-prewrap',n='nextText'),
    ACTS(BTN('Assign inspector','mf:Inspections.ACT_Inspection_AssignOpen(Inspection=$Inspection)','primary',n='assignInspector',vis='$currentObject/CanAssign'),
     BTN('Start inspection','mf:Inspections.ACT_Inspection_Start(Inspection=$Inspection)','primary',n='startInspection',vis='$currentObject/CanStart'),
+    BTN('Go to the next open question','nf:Inspections.NF_NextQuestion','primary',n='nextQuestion',vis="$currentObject/CanAnswer and startsWith($currentObject/NextTitle,'Answer ')"),
     BTN('Approve','mf:Inspections.ACT_Inspection_Approve(Inspection=$Inspection)','primary',n='approveInspection',vis='$currentObject/CanApprove'),
     BTN('Return','mf:Inspections.ACT_Inspection_ReturnOpen(Inspection=$Inspection)',n='returnInspection',vis='$currentObject/CanReturn')),n='nextCard',cls='sp-next'),
   B(B(*CARDS,cls='sp-stack'),B(*RIGHT,cls='sp-stack'),cls='sp-two'),n='dvRights')))
@@ -58,10 +59,10 @@ SAVE=lambda mf,cap='Save',st='primary',back='Cancel': ACTS(BTN(cap,'mf:Inspectio
 INSP="[RoleName = 'Inspector'] sort FullName"
 p=PAGE('Inspections.Inspection_Plan','Plan inspection','TeamLead',params={'Form':'PlanForm'},popup=True)
 p(DV('Form','PlanForm',FORM(PICK('PlanForm_Establishment','Name','Establishment *',"[@>Establishment_District/@<Profile_District/id = '[%CurrentUser%]'] sort Code"),IN('date','PlanForm.PlannedDate','Planned date *','A working day, at most 60 days ahead.'),
-  PICK('PlanForm_Inspector','FullName','Inspector',INSP),T('May stay empty for now.',cls='sp-label'),SAVE('ACT_Inspection_Plan','Plan'))))
+  PICK('PlanForm_Inspector','FullName','Inspector',INSP,hint='May stay empty for now.',ph='Nobody yet'),SAVE('ACT_Inspection_Plan','Plan'))))
 pg.OUT.append("(caption-exp! (widget 'Inspections.Inspection_Plan 'pickEstablishment) \"$currentObject/Code + ' ' + $currentObject/Name\")")
 p=PAGE('Inspections.Inspection_Assign','Assign inspector','TeamLead',params={'Form':'PlanForm'},popup=True)
-p(DV('Form','PlanForm',FORM(T('{1}','PlanForm.Subject',cls='sp-label'),PICK('PlanForm_Inspector','FullName','Inspector',INSP),T('Leave empty to take the inspector off.',cls='sp-label'),SAVE('ACT_Inspection_Assign'))))
+p(DV('Form','PlanForm',FORM(T('{1}','PlanForm.Subject',cls='sp-label'),PICK('PlanForm_Inspector','FullName','Inspector',INSP,hint='Leave empty to take the inspector off.',ph='Nobody'),SAVE('ACT_Inspection_Assign'))))
 p=PAGE('Inspections.Inspection_Reschedule','Change the planned date','TeamLead',params={'Form':'PlanForm'},popup=True)
 p(DV('Form','PlanForm',FORM(T('{1}','PlanForm.Subject',cls='sp-label'),IN('date','PlanForm.PlannedDate','New planned date *','A working day, at most 60 days ahead.'),SAVE('ACT_Inspection_Reschedule'))))
 def REASON(name,title,roles,btns):

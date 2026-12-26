@@ -40,7 +40,7 @@ def act(s,k='page'):
     if s=='save': return '(save-action)'
     if s=='cancel': return '(cancel-action)'
     if s=='signout': return '(sign-out-action)'
-    m=re.match(r'(mf|page):([\w.]+)(?:\((.*)\))?$',s); h={'mf':'microflow-action','page':'show-page-action'}[m.group(1)]
+    m=re.match(r'(mf|page|nf):([\w.]+)(?:\((.*)\))?$',s); h={'mf':'microflow-action','page':'show-page-action','nf':'nanoflow-action'}[m.group(1)]
     maps=''
     for p in split(m.group(3) or ''):
         a,v=p.split('=',1); v=v.strip()
@@ -97,14 +97,19 @@ def IN(kind,a,label,hint=None,n=None,**k):
         w='(%s %s %s %s)'%(h,n,f,q(label))
         if kind in('text','area'): cur['post'].append("(live! (widget '%s '%s))"%(cur['name'],n))
     elif kind in('date','datetime'): w='(date-picker %s %s %s (format %s))'%(n,f,q(label),'date' if kind=='date' else 'date-time'); cur['post'].append("(datefmt! (widget '%s '%s) %s)"%(cur['name'],n,q('dd MMM yyyy' if kind=='date' else 'dd MMM yyyy HH:mm')))
-    elif kind=='combo': w='(combo-box %s %s (label %s))'%(n,f,q(label))
+    elif kind=='combo': w='(combo-box %s %s (label %s))'%(n,f,q(label)); combo(n,label)
     elif kind=='pick': # association: a = Form.Assoc>Attr
         raise SystemExit('use PICK')
     return B(w,T(hint,cls='sp-label'),cls='sp-field',**k) if hint else (B(w,cls='sp-field',**k))
-def PICK(assoc,attr,label,src=None,n=None):
+def combo(n,label,ph='Choose...'):
+    w="(widget '%s '%s)"%(cur['name'],n)
+    cur['post'].append('(set-widget-value! %s "emptyOptionText" %s)'%(w,q(ph)))
+    if '*' in label: cur['post'].append('(set-widget-value! %s "clearable" "false")'%w)
+def PICK(assoc,attr,label,src=None,n=None,hint=None,ph='Choose...'):
     qn,p,c=ASS[assoc]; n=n or 'pick'+assoc.split('_')[1]
     if src: cur['post'].append("(set-widget-value! (widget '%s '%s) \"optionsSourceAssociationDataSource\" %s)"%(cur['name'],n,qsrc(src_(src,c))))
-    return B('(combo-box %s %s %s (label %s))'%(n,qn,member(c,attr),q(label)),cls='sp-field')
+    combo(n,label,ph)
+    return B('(combo-box %s %s %s (label %s))'%(n,qn,member(c,attr),q(label)),*([T(hint,cls='sp-label')] if hint else []),cls='sp-field')
 def qsrc(s):
     # source form as a call: quote symbols
     s=re.sub(r'\((database-source|association-source|microflow-source|microflow-action|show-page-action) ([\w.]+)',r"(\1 '\2",s)
@@ -186,13 +191,14 @@ HD='''(import (scheme base) (mendix))
 (define (mod-of name)
   (let ((s (symbol->string name))) (let loop ((i 0)) (if (char=? (string-ref s i) #\\.) (string->symbol (substring s 0 i)) (loop (+ i 1))))))
 (define (pg! name datum) (if (exists? name) (set-page! name datum) (create-page! (mod-of name) datum)))
-(define (q-arg a) (if (pair? a) (case (car a) ((microflow-action show-page-action save-action cancel-action) (mk a)) (else a)) a))
+(define (q-arg a) (if (pair? a) (case (car a) ((microflow-action nanoflow-action show-page-action save-action cancel-action) (mk a)) (else a)) a))
 (define (mk w)
   (case (car w)
     ((dynamic-text) (dress (apply dynamic-text (keep (cdr w))) (cdr w)))
     ((action-button) (dress (apply action-button (map q-arg (keep (cdr w)))) (cdr w)))
     ((container) (dress (apply container (map (lambda (x) (if (pair? x) (mk x) x)) (keep (cdr w)))) (cdr w)))
     ((microflow-action) (apply microflow-action (cdr w)))
+    ((nanoflow-action) (apply nanoflow-action (cdr w)))
     ((show-page-action) (apply show-page-action (cdr w)))
     (else (error "mk cannot build" (car w)))))
 (define (opt? x) (and (pair? x) (memq (car x) '(class visible dynamic-classes))))

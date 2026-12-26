@@ -58,9 +58,9 @@ module.exports = (T) => {
       await openVersion(p, '4'); const q = await questions(p); const sum = q.reduce((s, r) => s + Number(r[4]), 0);
       return (q.length === 9 && sum === 93 && q.map(r => r[1]).join() === 'Q1,Q2,Q3,Q4,Q5,Q6,Q7,Q8,Q9') || JSON.stringify(q);
     });
-    await step('T-302', 'draft', 'second-start-refused', p, async () => {
-      await L.goto(p, 'checklists'); await clickBtn(p, 'Start a draft'); const m = await msg(p); await closeAll(p);
-      return (drafts() === 1 && /already/i.test(m)) || `drafts ${drafts()}, message "${m}"`;
+    await step('T-302', 'draft', 'no-second-start-while-a-draft-exists', p, async () => {
+      await L.goto(p, 'checklists'); await L.settle(p, 1200); const n = await p.locator('.mx-name-startDraft').count(); const hint = await text(p, '.mx-name-draftHint');
+      return (n === 0 && drafts() === 1 && /Version 4 is the draft/.test(hint)) || `buttons ${n}, drafts ${drafts()}, hint "${hint}"`;
     });
     await step('T-302', 'edit', 'q9-25-points-and-add-q10', p, async () => {
       await openVersion(p, '4'); await rowButton(p, 'Q9', 'Edit'); await fillField(p, 'Points', '25'); await save(p);

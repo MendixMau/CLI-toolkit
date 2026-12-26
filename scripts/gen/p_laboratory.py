@@ -25,5 +25,5 @@ p(DV('Form','SampleForm',FORM(T('{1}','SampleForm.Subject',cls='sp-prewrap'),IN(
   ACTS(BTN('Cancel sample','mf:Laboratory.ACT_Sample_Cancel','danger',n='confirmCancel'),BTN('Back','cancel',n='cancelButton')))))
 p=PAGE('Laboratory.LabLog_Overview','Laboratory log','Auditor Administrator',url='laboratory-log',nav='lablog')
 p(HEAD('Laboratory log',ACTS(BTN('Synchronise with laboratory','mf:Laboratory.ACT_Lab_Synchronise()','primary',n='synchronise',roles='Laboratory.Administrator'))),
-  LG('labLogGrid','sort LoggedAt desc','No calls to the laboratory match these filters.',True,[('text','SampleNumber','Search sample'),('drop','CallName','Call: any'),('drop','Outcome','Outcome: any')]))
+  LG('labLogGrid','sort LoggedAt desc','No calls to the laboratory yet, or none match these filters.',True,[('text','SampleNumber','Search sample'),('drop','CallName','Call: any'),('drop','Outcome','Outcome: any')]))
 write('scripts/gen/p_laboratory.py',pg.ROOT+'/6-laboratory/21-laboratory-pages.scm')

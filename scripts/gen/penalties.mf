@@ -220,7 +220,7 @@ MF Penalties.ACT_Penalty_SettleOpen(Penalty: Penalty) [LegalOfficer]
   May = call Penalties.SUB_LegalMay(Inspection=$Inspection)
   require $May and ($Now/State = #PenaltyState.Approved or $Now/State = #PenaltyState.Late) :: "A legal officer can settle a penalty that is Approved or Late."
   Today = call Core.SUB_Today()
-  Form = new PenaltyForm {Purpose=#PenaltyPurpose.Settle; Subject='Penalty ' + $Now/PenaltyNumber + ', amount due EUR ' + toString($Now/AmountDue); SettledOn=$Today; Revision=$Now/Revision; PenaltyForm_Penalty=$Now}
+  Form = new PenaltyForm {Purpose=#PenaltyPurpose.Settle; Subject='Penalty ' + $Now/PenaltyNumber + ', amount due EUR ' + formatDecimal($Now/AmountDue,'#,##0'); SettledOn=$Today; Revision=$Now/Revision; PenaltyForm_Penalty=$Now}
   show Penalties.Penalty_Settle(Form=$Form)
 MF Penalties.ACT_Penalty_Settle(Form: PenaltyForm) [LegalOfficer]
   Linked = over Form PenaltyForm_Penalty

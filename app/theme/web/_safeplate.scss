@@ -171,7 +171,7 @@ $ham-tones: (neutral: (#e8edf0, #3d4d56, #e8edf0), info: (#e1eefa, #0b4f8a, #e1e
   .widget-datagrid .td { display: grid !important; grid-template-columns: 128px minmax(0, 1fr); gap: var(--sp-2); align-items: center; max-width: none; min-width: 0; min-height: 30px; padding: 3px 0 !important; border: 0 !important; text-align: left; }
   .widget-datagrid .td::before { font-size: var(--sp-text-s); color: var(--sp-ink-soft); }
   .widget-datagrid .td > * { justify-self: start; }
-  $labels: (action: 'Action', old: 'Old state', new: 'New state', number: 'Number', estab: 'Establishment', code: 'Code', name: 'Name', state: 'State', date: 'Date', planned: 'Planned date', type: 'Type', inspector: 'Inspector', score: 'Final score', rating: 'Rating', risk: 'Risk class', size: 'Size class', district: 'District', kind: 'Kind', nextdue: 'Next due date', severity: 'Severity', deadline: 'Deadline', reason: 'Reason', person: 'Person', start: 'Start date', end: 'End date', active: 'Active', version: 'Version', activated: 'Activated on', by: 'By', questions: 'Questions', points: 'Points', order: 'Order', text: 'Question', amount: 'Amount (EUR)', duedate: 'Due date', surcharge: 'Late surcharge (EUR)', amountdue: 'Amount due (EUR)', inspection: 'Inspection', time: 'Time (UTC)', user: 'User', record: 'Record', event: 'Event', change: 'Change', detail: 'Detail', result: 'Result', test: 'Test', product: 'Product', call: 'Call', attempt: 'Attempt', outcome: 'Outcome', http: 'HTTP status', sample: 'Sample', requested: 'Requested deadline', decision: 'Decision', linked: 'Linked on', taken: 'Taken at', value: 'Measured value', desc: 'Description', approved: 'Approval date', creator: 'Created by', count: 'Count', average: 'Average score', activatedby: 'Activated by', edited: 'Last changed by', address: 'Address');
+  $labels: (action: 'Action', old: 'Old state', new: 'New state', number: 'Number', estab: 'Establishment', code: 'Code', name: 'Name', state: 'State', date: 'Date', planned: 'Planned', type: 'Type', inspector: 'Inspector', score: 'Final score', rating: 'Rating', risk: 'Risk class', size: 'Size class', district: 'District', kind: 'Kind', nextdue: 'Next due', severity: 'Severity', deadline: 'Deadline', reason: 'Reason', person: 'Person', start: 'Since', end: 'Until', active: 'Active', version: 'Version', activated: 'Activated on', by: 'By', questions: 'Questions', points: 'Points', order: 'Order', text: 'Text', amount: 'Amount (EUR)', duedate: 'Due date', surcharge: 'Late surcharge (EUR)', amountdue: 'Amount due (EUR)', inspection: 'Inspection', time: 'Time (UTC)', user: 'User name', record: 'Number', event: 'Event', change: 'Change', detail: 'Detail', result: 'Result', test: 'Test', product: 'Product', call: 'Call', attempt: 'Attempt', outcome: 'Outcome', http: 'HTTP status', sample: 'Sample', requested: 'Requested deadline', decision: 'Decision', linked: 'Linked on', taken: 'Taken at', value: 'Measured value', desc: 'Description', approved: 'Approval date', creator: 'Created by', count: 'Count', average: 'Average score', activatedby: 'Activated by', edited: 'Last changed by', address: 'Address', qcode: 'Question code', contact: 'Contact', vstate: 'Version state', endreason: 'End reason');
   @each $k, $v in $labels { .widget-datagrid .td.l-#{$k}::before { content: $v; } }
 }
 @media (max-width: 400px) { .sp-answers { grid-template-columns: minmax(0, 1fr); } }
@@ -212,7 +212,8 @@ $nav: (home: 'Home', administration: 'Administration', audit: 'Audit trail', est
 
 // Nested data views keep the page rhythm; buttons in one cell keep a gap; radio rings are visible
 .sp-main > .mx-dataview > .mx-dataview-content > .mx-dataview > .mx-dataview-content > * + * { margin-top: var(--sp-4); }
-.widget-datagrid .td .btn + .btn { margin-left: var(--sp-2); }
+.widget-datagrid .td .btn + .btn { margin-left: 0; }
+.widget-datagrid .td .td-custom-content:has(.btn + .btn) { display: flex; flex-wrap: nowrap; gap: var(--sp-2); }
 .sp-popup-body .sp-label:first-child { margin-bottom: var(--sp-2); display: block; }
 .mx-radiobuttons input[type="radio"], .mx-radiogroup input[type="radio"] { &::before { border: 2px solid var(--sp-ink-soft) !important; } &:checked::before { border-color: var(--sp-accent, #0f5a6b) !important; } }
 .mx-page:has(.sp-minelist > ul > li:not(.mx-listview-empty)) .sp-empty-mine, .sp-main:has(.sp-minelist > ul > li:not(.mx-listview-empty)) .sp-empty-mine { display: none; }
@@ -261,3 +262,30 @@ $nav: (home: 'Home', administration: 'Administration', audit: 'Audit trail', est
 }
 /* One page of rows: the count stays, the page buttons go */
 .widget-datagrid .pagination-bar:not(:has(button:not(:disabled))) button { display: none; }
+
+/* Lists: an empty list has a sentence and no pager; values and buttons keep their line */
+.widget-datagrid:has(.empty-placeholder) .pagination-bar { display: none; }
+.widget-datagrid .td.sp-nowrap, .widget-datagrid .td.sp-nowrap .td-custom-content, .widget-datagrid .td .btn { white-space: nowrap; }
+@media (min-width: 992px) {
+  .widget-datagrid .td.align-column-right .td-custom-content { width: 100%; text-align: right; }
+  .widget-datagrid .column-header.align-column-right { justify-content: flex-end; text-align: right; width: 100%; }
+}
+@media (max-width: 991px) {
+  .widget-datagrid .td:has(> .empty-placeholder) { display: block !important; }
+  .widget-datagrid .td:has(> .td-text:empty):not(.ham-status-None):not(.ham-badge-cell) { display: none !important; }
+}
+.sp-field > .sp-label { display: block; margin: var(--sp-1) 0 0; }
+.sp-form textarea.form-control { min-height: 84px; }
+.sp-next .sp-actions:not(:has(.btn)) { display: none; }
+.widget-combobox .widget-combobox-selected-items, .widget-combobox .widget-combobox-text-label { color: var(--sp-ink); }
+.widget-combobox .widget-combobox-placeholder-empty, .widget-combobox .widget-combobox-placeholder-empty .widget-combobox-caption-text { color: var(--sp-ink-soft); }
+.mx-radiobuttons, .mx-radiogroup { flex-wrap: wrap; }
+.sp-itemlist > ul > li:last-child .sp-item, .sp-plainlist > ul > li:last-child .sp-item { border-bottom: 0; }
+
+/* Phones: a dialog is as high as its content, up to the screen; its last button is never cut */
+@media (max-width: 575px) {
+  .modal-dialog.mx-window { top: 20px !important; height: auto !important; margin: 0 auto; }
+  .modal-dialog.mx-window > .modal-content { height: auto !important; max-height: calc(100vh - 40px); }
+  .modal-dialog.mx-window .modal-body { overflow-y: auto !important; }
+  .modal-dialog.mx-window .modal-body .mx-scrollcontainer, .modal-dialog.mx-window .modal-body .mx-scrollcontainer-wrapper, .modal-dialog.mx-window .modal-body .region-content, .modal-dialog.mx-window .modal-body .mx-scrollcontainer-center { position: static !important; height: auto !important; overflow: visible !important; }
+}
