@@ -86,7 +86,7 @@ acceptance: 0 errors in `bin/warm-app.sh check 3`, and the journeys that name it
 
 | # | Kind | Step | Produces / Proves | Depends on | Skills | State |
 |---|---|---|---|---|---|---|
-| 4 | BUILD | `scripts/03-demo-data.scm` — shared foundation, app scaffold | demo users, districts, checklist, demo inspections, relative to today; ASU_Startup, SUB_DemoData_Load | 3 | server `mendix-microflows`, `mendix-resources` | not built |
+| 4 | BUILD | `scripts/03-demo-data.scm` — shared foundation, app scaffold | demo users, districts, checklist, demo inspections, relative to today; ASU_Startup, SUB_DemoData_Load | 3 | server `mendix-microflows`, `mendix-resources` | built |
 claims:
   F001/microflows/20/* (3)
   F001/microflows/21/* (3)
