@@ -207,7 +207,8 @@ UI check 1 read PASS at "1280/900/390" while the 900 px compare sat in `notRun`.
 2. **Domain model** per entity `(entity-view 'M.E)`: calculated attributes used for sorting/filtering/reporting
    (P2) or where a stored value is needed; an index on every attribute a list filters or sorts on; association
    owner and delete behaviour fit the BRD (orphans or cascades that lose data = P1); no god entity (> 30
-   attributes or > 8 associations: P2 with the count).
+   attributes or > 8 associations: P2 with the count). `bin/mendix-gate.sh model-checks` lists the index gaps and the
+   loops of check 3, read from the model; it does not see a sort by a click on a grid header, Java, or whether a hit matters.
 3. **Microflows** `(loop-pitfalls 'M.MF)`, `(complex-microflows 'M 25 10)`: sub-microflows for repeated logic,
    error handling on every REST call and commit that can fail, no commit in a loop, no retrieve per iteration.
 4. **Security model** `(security-view)`, `(role-matrix 'M)`, `(access-view 'M)`: every entity has rules; per

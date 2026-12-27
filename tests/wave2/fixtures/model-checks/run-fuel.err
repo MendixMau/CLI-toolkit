@@ -1,0 +1,3 @@
+error MML3001  bin/model-checks.scm:30:25: the run used all its fuel, 1,000 steps
+               (define (mc-type e) (if e (element-type e) #f))
+                                       ^

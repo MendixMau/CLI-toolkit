@@ -1,0 +1,1 @@
+error: The app at '<project>/app/SampleApp.mpr' is already open in another process (4242). Opening an app more than once is not supported

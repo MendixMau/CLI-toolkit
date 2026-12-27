@@ -232,7 +232,7 @@ the LOOK is written (`module-review.md`), never a number alone. The full table w
   Name each test by TEST-PLAN id (`T-01, T-02`, no ranges);
   `gate-check 6` fails when a named test's newest run in `tests/results.jsonl` is not all PASS or is older than the last
   row of `docs/progress/GATE-LOG.tsv` (after a fix: `re-run:` line, below). Order: build, restart, tests, gate.
-  Rows `app-rule 1`, `app-rule 8`, `app-rule 9` (lock, committed config, indexes) are gate rows in the same file;
+  Rows `app-rule 1`, `app-rule 8` (lock, committed config) are gate rows in the same file; rule 9 is computed (`model-checks`);
   `partial` fails unless DECISIONS.md has a dated `ACCEPTED-RISK:` line. Journeys open from the tap a user makes.
   An unattended run (`Interview mode: auto`) finishes at the gate's `Stage 6: RELEASE CANDIDATE (auto-mode)` line, with
   Stage 6 still FAIL by design: the rule is `interview-protocol.md` → "`✋` gates under `auto`".
