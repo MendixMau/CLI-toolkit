@@ -99,6 +99,7 @@ $(cat "$WORK"/tmp/mendix-gate.*/package-start.log 2>/dev/null)"
 $out"; rm -rf "$WORK/tmp"/*
 }
 run P1 "as this machine is"
+has "$out" "model-checks: app-rule 9: BLIND no bin/model-checks.scm" && ok "P1 the model checks ran after it; BLIND left the gate at exit 0" || bad "P1 model checks" "$out"
 if command -v unzip >/dev/null 2>&1; then  # the same PATH, but each folder that holds an unzip is a copy (links) without it
   save=$PATH; np=""; n=0
   while IFS= read -r dir; do

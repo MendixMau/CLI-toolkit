@@ -86,10 +86,10 @@ session's password needs its own grep.
 ## 9. Indexes and delete behaviour
 **BUILD** An index on every attribute used in an XPath filter or sort on a list page, and on dates used in ranges.
 Every association has a chosen delete behaviour.
-**PROOF** `module-review` D3/P2 rows. **GATE ROW (kit round 2)**: list every list page's XPath filter and sort
-attributes next to the indexes of their entity (read from the domain model); every attribute has
-one. Round 2 had 2 indexes for 47 entities. `STAGE6-CLOSE.md` line: `app-rule 9: PASS <n indexes for n filter attributes>`.
-`partial` fails the gate unless DECISIONS.md has a dated `ACCEPTED-RISK:` line for rule 9.
+**PROOF** `module-review` D3/P2 rows. **GATE ROW, computed**: `bin/mendix-gate.sh model-checks` (`lint` and `build release`
+run it) lists each filter or sort attribute without an index, N of M, and each commit, retrieve or committing call in a loop.
+Fix each, or note why it is right (one audit line per record) in `docs/progress/FINDINGS.md`. Never write `app-rule 9: PASS`
+by hand: "27 for 27" was 2 of 22 without one. BLIND is not a pass. `partial` fails the gate unless DECISIONS.md has a dated `ACCEPTED-RISK:` line for rule 9.
 
 ## 10. The acting user comes from the session
 **BUILD** A flow that records or checks who is acting (offer, propose, accept, approve, withdraw) takes that user
@@ -109,7 +109,7 @@ the unhappy cases are the fault-class rows of `unhappy-path-testing.md`. The rac
 adapter per flow; keep it in `tests/race/`.
 
 **Gate rows (kit round 2).** `bin/gate-check.sh <root> 6` reads `docs/progress/STAGE6-CLOSE.md`:
-- Rules 1, 8 and 9 each need a line `app-rule N: PASS <test id and result>` or `app-rule N: N/A <reason>`.
+- Rules 1 and 8 (9: only while not computed) each need a line `app-rule N: PASS <test id and result>` or `app-rule N: N/A <reason>`.
   A missing row holds the gate (PENDING). A row that is not PASS or N/A fails it.
 - A row `app-rule N: partial ...` (any rule, here or in TEST-PLAN.md) fails the gate unless
   `docs/progress/DECISIONS.md` has a dated line `YYYY-MM-DD ACCEPTED-RISK: app rule N <gap and why acceptable>`.

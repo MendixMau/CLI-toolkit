@@ -2514,6 +2514,7 @@ test_surface_hit() {
 #     and that run is newer than the last row of docs/progress/GATE-LOG.tsv (the last model change or gate run;
 #     `release` build/package-start/release-strip rows excluded: they change no model).
 #  2. App rules 1, 8, 9 each have a line "app-rule <n>: PASS <evidence>" or "app-rule <n>: N/A <reason>" in STAGE6-CLOSE.md.
+#     Rule 9 needs none while bin/mendix-gate.sh model-checks has a result for the model as it is now (s6_model_checks).
 #  3. A line "app-rule <n>: partial ..." (any rule, STAGE6-CLOSE.md or TEST-PLAN.md) fails unless DECISIONS.md has a
 #     dated line "YYYY-MM-DD ... ACCEPTED-RISK: ... rule <n> ...".
 # stage6_proof_check <close> prejudge: the pre-judge gate instead (build-judge.md "The pre-judge gate"), run after the
@@ -2521,6 +2522,34 @@ test_surface_hit() {
 # video was made, 38 of 54 lists were empty on the documented start, and "all green" hid three failing checks.
 # Prints "OK|<suite n/n, ...>" when it passes. Producers: STAGE6-CLOSE.md's pre-judge line (the same skill section),
 # TEST-PLAN.md (Stage 5 start), tests/results.jsonl (tests/lib.js).
+# s6_model_sum <mpr>: the checksum project-bin/mendix-gate.sh model_sum writes in the first line of model-checks*.txt.
+s6_model_sum() {
+  local d; d="$(dirname "$1")/mprcontents"
+  if [ -d "$d" ]; then (cd "$d" && find . -type f -name '*.mxunit' | LC_ALL=C sort | tr '\n' '\0' | xargs -0 cat | cksum); else cksum < "$1"; fi | awk '{print $1 "-" $2}'
+}
+# s6_model_checks: "OK|<the computed index and loop counts>" when every app of the project has a result that read the model as
+# it is now, else "NO|<why>"; then a handwritten app-rule 9 line counts as it always did. Producer: bin/mendix-gate.sh
+# model-checks, run by itself at the end of `lint` (module close) and of a passing release build. Real incident (two
+# builds, 2026-12): the handwritten lines said "27 for 27" and "45 indexes, one for every attribute"; 2 of 22 and 1 of 25 had none.
+# Report only: a count above 0 is shown, it holds nothing.
+s6_model_checks() {
+  local m f app l9 lo sum all="" n=0 a
+  for m in "$PROJECT_DIR"/*.mpr "$PROJECT_DIR"/app/*.mpr "$PROJECT_DIR"/apps/*/*.mpr; do
+    [ -f "$m" ] || continue
+    case "$m" in
+      "$PROJECT_DIR"/apps/*) a="${m#"$PROJECT_DIR"/apps/}"; app="${a%%/*}"; f="model-checks-$app.txt" ;;
+      *) [ "$n" = 0 ] || continue; app=""; f=model-checks.txt ;;   # the gate takes the first of these too
+    esac
+    n=$((n+1)); f="docs/progress/$f"
+    [ -s "$PROJECT_DIR/$f" ] || { echo "NO|no $f"; return; }
+    l9="$(tr -d '\r' < "$PROJECT_DIR/$f" | grep '^app-rule 9: ' | head -1)"; lo="$(tr -d '\r' < "$PROJECT_DIR/$f" | grep '^loops: ' | head -1)"
+    case "$l9" in "app-rule 9: COMPUTED "*) ;; *) echo "NO|$f says ${l9:-nothing about app-rule 9}"; return ;; esac
+    sum="$(tr -d '\r' < "$PROJECT_DIR/$f" | sed -n '1s/.* model \([0-9]*-[0-9]*\) .*/\1/p')"
+    [ "$sum" = "$(s6_model_sum "$m")" ] || { echo "NO|$f is of an older model"; return; }
+    all="$all${all:+; }${app:+$app: }${l9#app-rule 9: }; $lo"
+  done
+  if [ "$n" = 0 ]; then echo "NO|no .mpr found"; else echo "OK|$all"; fi
+}
 stage6_proof_check() {
   local close="$1" py plan
   . "$TOOLKIT_DIR/bin/lib/portable.sh"
@@ -2528,10 +2557,10 @@ stage6_proof_check() {
   plan="$(mxtk_test_plan_file "$PROJECT_DIR")" || plan="$MXTK_TEST_PLAN"
   py="$(resolve_py)" || { echo "PENDING|Stage 6 proof not read (no Python 3 found — cannot evaluate, which is not a pass)"; return; }
   "$py" - "$(native_path "$close")" "$(native_path "$PROJECT_DIR/docs/progress")" "$(native_path "$PROJECT_DIR/tests/results.jsonl")" "${2:-}" "$(native_path "${REGISTER:-}")" \
-    "$(native_path "$PROJECT_DIR/$plan")" <<'PYEOF'
+    "$(native_path "$PROJECT_DIR/$plan")" "${3:-}" <<'PYEOF'
 import sys, re, json, os, subprocess
 from datetime import datetime
-close, prog, results, mode, register, plan = sys.argv[1:7]
+close, prog, results, mode, register, plan, computed = sys.argv[1:8]
 def out(kind, msg):
     print(kind + "|" + msg)
     sys.exit(0)
@@ -2719,6 +2748,8 @@ if bad and mode != "prejudge":
 missing, badstatus = [], []
 for n in (1, 8, 9):
     v = rows.get(n)
+    if n == 9 and computed.startswith("OK|"):   # read from the model: the handwritten line is not needed and not used
+        continue
     if v is None:
         missing.append(n)
     elif re.match(r"PASS\b.{4,}", v, re.I) or re.match(r"N/A\b.{9,}", v, re.I) or (re.match(r"partial", v, re.I) and accepted(n)):
@@ -2734,8 +2765,9 @@ if badstatus:
 if missing:
     out("PENDING", "Stage 6 close rows missing in docs/progress/STAGE6-CLOSE.md: %s. Rules 1 (lock on the shared thing), "
         "8 (committed config: demo mode off, no keys) and 9 (index per XPath filter attribute) are gate rows. "
-        "Add 'app-rule N: PASS <test id and evidence>' or 'app-rule N: N/A <reason>' for each"
-        % ", ".join("app-rule %d" % n for n in missing))
+        "Add 'app-rule N: PASS <test id and evidence>' or 'app-rule N: N/A <reason>' for each%s"
+        % (", ".join("app-rule %d" % n for n in missing),
+           "; app-rule 9 is not written by hand: run bin/mendix-gate.sh model-checks (%s)" % computed[3:] if 9 in missing else ""))
 
 # --- test ids named in STAGE6-CLOSE.md are fresh PASS runs of the final build
 # An older "unhappy-path-testing:" line (per-module unhappy proof, dropped 2026-12-15) is accepted and ignored: the ids
@@ -2954,8 +2986,9 @@ check_stage_6() {
       return
     fi
     # Kit round 2: the proof must be a run of the FINAL build, and app rules 1, 8, 9 are gate rows.
-    local fresh
-    fresh="$(stage6_proof_check "$close")"
+    local fresh mchk mnote
+    mchk="$(s6_model_checks)"
+    fresh="$(stage6_proof_check "$close" "" "$mchk")"
     if [ -n "$fresh" ]; then
       echo "$fresh"
       return
@@ -2964,8 +2997,13 @@ check_stage_6() {
     # (unhappy-path-testing.md), which the pre-judge gate counts. An older line is accepted and ignored.
     # The pre-judge gate, last.
     local pj; pj="$(stage6_proof_check "$close" prejudge)"
+    case "$mchk" in
+      OK\|*) mnote="read from the model: ${mchk#OK|}"
+        grep -Eiq '^[[:space:]]*([-*][[:space:]]*)?app-rule[ -]?9[[:space:]]*:' "$close" && mnote="$mnote (the handwritten app-rule 9 line is not used)" ;;
+      *) mnote="app-rule 9 by hand, not read from the model: ${mchk#NO|} (run bin/mendix-gate.sh model-checks)" ;;
+    esac
     case "$pj" in
-      OK\|*) echo "PASS|pre-judge gate passed; suites on the release build: ${pj#OK|}; module-review report present"; return ;;
+      OK\|*) echo "PASS|pre-judge gate passed; suites on the release build: ${pj#OK|}; module-review report present; $mnote"; return ;;
       "") echo "PENDING|pre-judge gate not evaluated (its check ended without a verdict), which is not a pass"; return ;;
       *) echo "$pj"; return ;;
     esac

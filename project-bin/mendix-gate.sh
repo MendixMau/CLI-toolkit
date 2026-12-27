@@ -19,6 +19,12 @@
 #          exit 0 with findings, no GATE-LOG row (a newer row would make the Stage 6 proofs stale). Never with --gnu: 0.9.0-beta
 #          then drops the best-practice findings without a word. A module name the project does not hold is exit 2, because the
 #          CLI answers "no errors" for it, exit 0. Exit 1: an error-level finding. A CLI without --best-practice: SKIP.
+#   model-checks  bin/model-checks.scm: how many attributes a flow or page filters or sorts on have no index (N of M, app
+#          rule 9), and each commit, delete, retrieve or call to a committing flow inside a loop. ~4 s, reads only. Runs by
+#          itself at the end of `lint` and of a passing release build. Writes docs/progress/model-checks.txt (apps/<App>/:
+#          model-checks-<App>.txt), which bin/gate-check.sh <root> 6 reads in place of a handwritten app-rule 9 line. A run
+#          that could not read the model writes BLIND over the older result, never a PASS. Report only: findings are
+#          exit 0, BLIND is exit 2, lint and build keep their own exit code, no GATE-LOG row (as lint).
 #   test [<Module>|<Module.TEST_x>]... [--configuration <name>]  the unit rung: `mendix app test <mpr> ... --json`
 #          (native testflows, Mendix 11.18+; builds and starts the app, ~55 s a call, so name a module, not each test).
 #          PASS only on exit 0 AND passed >= 1 with 0 failed/errors. No testflows ("No testflows found", exit 0) is
@@ -303,6 +309,35 @@ do_check() {
   echo "GATE check COULD NOT RUN (exit $rc):"; echo "$out" | tail -20; note check FAULT "$t"; return 2
 }
 
+# model_sum: one checksum over the saved model. bin/gate-check.sh (s6_model_sum) computes the same one to see a stale result.
+model_sum() {
+  _mc=$(dirname "$mpr")/mprcontents
+  if [ -d "$_mc" ]; then (cd "$_mc" && find . -type f -name '*.mxunit' | LC_ALL=C sort | tr '\n' '\0' | xargs -0 cat | cksum); else cksum < "$mpr"; fi | awk '{print $1 "-" $2}'
+}
+do_model_checks() {  # $1 brief: the two counts only (after lint and a release build)
+  rel=${mpr#"$root"/}; mcf=model-checks.txt; blind=""; scm="$(cd "$(dirname "$0")" && pwd)/model-checks.scm"
+  case "$rel" in apps/*/*) _a=${rel#apps/}; mcf="model-checks-${_a%%/*}.txt" ;; esac
+  mcf="$root/docs/progress/$mcf"; mce="$mcf.err"; t0=$(date +%s); sum=$(model_sum); res=""
+  if [ ! -f "$scm" ]; then blind="no bin/model-checks.scm (run the toolkit's sync-project.sh)"
+  else
+    # shellcheck disable=SC2086
+    res=$("$MENDIX" ${MX_RUN:-run-$(mendix_lang)} "$mpr" "$scm" --lines-only --fuel 4000000000 --time-limit 300 --output-limit 1000000 2>"$mce"); rc=$?
+    res=$(printf '%s\n' "$res" | tr -d '\r' | sed -e 's/^"//' -e 's/"$//')
+    if [ $rc -ne 0 ]; then blind="the script run ended with exit $rc: $({ grep -v '^Picked up' "$mce"; printf '%s\n' "$res"; } | grep . | head -1 | ROOT="$root/" awk '{ while (i = index($0, ENVIRON["ROOT"])) $0 = substr($0, 1, i-1) substr($0, i + length(ENVIRON["ROOT"])); print }' | cut -c1-200)"
+    elif ! echo "$res" | grep -qE '^app-rule 9: COMPUTED [0-9]+ of [0-9]+ ' || ! echo "$res" | grep -qE '^loops: COMPUTED [0-9]+ of [0-9]+ ' || ! echo "$res" | grep -q '^modules:'; then blind="the script run printed no complete result"
+    elif ! echo "$res" | grep -qE '^modules: *[^ ]'; then blind="the app has no module of its own (all marked imported?), so nothing was read"
+    elif echo "$res" | grep -q '(0 flows read)'; then blind="no flow found in the app's own modules, so nothing was read"
+    fi
+    rm -f "$mce"
+  fi
+  t=$(( $(date +%s) - t0 ))
+  { echo "model-checks $(date '+%Y-%m-%d %H:%M:%S') model $sum $rel"
+    if [ -n "$blind" ]; then printf 'app-rule 9: BLIND %s\nloops: BLIND %s\n' "$blind" "$blind"; else printf '%s\n' "$res"; fi
+  } > "$mcf"
+  if [ "${1:-}" = brief ]; then grep -E '^(app-rule 9|loops): ' "$mcf" | sed 's/^/model-checks: /'; else sed 1d "$mcf"; fi
+  echo "model-checks: ${mcf#"$root"/} (${t}s)"
+  [ -z "$blind" ] || return 2
+}
 do_lint() {  # the module names are in $tests
   [ -n "$tests" ] || { echo "usage: $0 lint <Module>...  (your own modules, not the Marketplace ones)" >&2; return 2; }
   for m in $tests; do  # the whole name: strings in the model end in NUL, so `Order` is not found in `Orders`
@@ -325,7 +360,8 @@ do_lint() {  # the module names are in $tests
   LC_ALL=C sed -nE -e 's/^([^ -~]+ )?(error|warning|deprecation|info) +([A-Z]+[0-9]+).*/\2 \3/p' \
     -e 's/^\[(error|warning|deprecation|info)[a-z]*\] \[([A-Z]+[0-9]+)\].*/\1 \2/p' -e 's/^Best Practice ([A-Z]+[0-9]+) at .*/info \1/p' "$rep" | sort | uniq -c | sort -rn
   echo "every finding: ${rep#"$root"/}"
-  return $rc
+  lrc=$rc; do_model_checks brief
+  return $lrc
 }
 
 # Windows (Git Bash): the package is started with its own bin/start.bat, so the pid is cmd.exe's and the runtime is a
@@ -501,6 +537,7 @@ do_build() {
     fi
     [ $run = 1 ] || [ $keep = 0 ] || [ $prc = 1 ] || echo "package start NOT RUN: row '$row' does not end in release (add --run to start it)"
     if [ $keep = 1 ]; then echo "package: $out_dir/app.zip"; elif [ $prc = 0 ]; then rm_tree "$out_dir"; else rm -f "$out_dir/app.zip"; fi
+    case "$prc:$row" in 0:*release) do_model_checks brief ;; esac  # after the package is gone; its result never changes the gate's
     return $prc
   fi
   echo "GATE build FAIL (exit $rc, ${t}s${ej:+, $nerr error(s) in $(basename "$ej")}). Errors:"
@@ -639,5 +676,6 @@ case "$what" in
   all) do_check || exit $?; do_build ;;
   layout) do_layout ;;
   lint) do_lint ;;
-  *) echo "usage: $0 check|build|all|layout [<row>] [--keep] [--run] [--domain-models] [--body] | test [<Module>|<Module.TEST_x>]... [--row <id>|--module <Module>] [--why <reason>] [--configuration <name>] | lint <Module>... | upgrade <version>" >&2; exit 2 ;;
+  model-checks) do_model_checks ;;
+  *) echo "usage: $0 check|build|all|layout|model-checks [<row>] [--keep] [--run] [--domain-models] [--body] | test [<Module>|<Module.TEST_x>]... [--row <id>|--module <Module>] [--why <reason>] [--configuration <name>] | lint <Module>... | upgrade <version>" >&2; exit 2 ;;
 esac
