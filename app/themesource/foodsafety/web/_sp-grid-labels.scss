@@ -1,0 +1,173 @@
+/* Generated: the column captions, shown as labels when a table row becomes a stacked block on a phone. */
+@media (max-width: 767.98px) {
+  .sp-g-EstablishmentDetail-gridContacts .td:nth-child(1)::before { content: "Name"; }
+  .sp-g-EstablishmentDetail-gridContacts .td:nth-child(2)::before { content: "User name"; }
+  .sp-g-EstablishmentDetail-gridInspections .td:nth-child(1)::before { content: "Number"; }
+  .sp-g-EstablishmentDetail-gridInspections .td:nth-child(2)::before { content: "Type"; }
+  .sp-g-EstablishmentDetail-gridInspections .td:nth-child(3)::before { content: "State"; }
+  .sp-g-EstablishmentDetail-gridInspections .td:nth-child(4)::before { content: "Planned date"; }
+  .sp-g-EstablishmentDetail-gridInspections .td:nth-child(5)::before { content: "Final score"; }
+  .sp-g-EstablishmentDetail-gridInspections .td:nth-child(6)::before { content: "Rating"; }
+  .sp-g-EstablishmentOverview-gridEstablishments .td:nth-child(1)::before { content: "Code"; }
+  .sp-g-EstablishmentOverview-gridEstablishments .td:nth-child(2)::before { content: "Name"; }
+  .sp-g-EstablishmentOverview-gridEstablishments .td:nth-child(3)::before { content: "District"; }
+  .sp-g-EstablishmentOverview-gridEstablishments .td:nth-child(4)::before { content: "Risk class"; }
+  .sp-g-EstablishmentOverview-gridEstablishments .td:nth-child(5)::before { content: "Rating"; }
+  .sp-g-EstablishmentOverview-gridEstablishments .td:nth-child(6)::before { content: "Next due date"; }
+  .sp-g-ConflictOverview-gridOwnConflicts .td:nth-child(1)::before { content: "Establishment"; }
+  .sp-g-ConflictOverview-gridOwnConflicts .td:nth-child(2)::before { content: "Since"; }
+  .sp-g-ConflictOverview-gridOwnConflicts .td:nth-child(3)::before { content: "Reason"; }
+  .sp-g-ConflictOverview-gridOwnConflicts .td:nth-child(4)::before { content: "Ended"; }
+  .sp-g-ConflictOverview-gridOwnConflicts .td:nth-child(5)::before { content: "Why it ended"; }
+  .sp-g-ConflictOverview-gridConflicts .td:nth-child(1)::before { content: "Establishment"; }
+  .sp-g-ConflictOverview-gridConflicts .td:nth-child(2)::before { content: "Since"; }
+  .sp-g-ConflictOverview-gridConflicts .td:nth-child(3)::before { content: "User"; }
+  .sp-g-ConflictOverview-gridConflicts .td:nth-child(4)::before { content: "Reason"; }
+  .sp-g-ConflictOverview-gridConflicts .td:nth-child(5)::before { content: "Ended"; }
+  .sp-g-ConflictOverview-gridConflicts .td:nth-child(6)::before { content: "Why it ended"; }
+  .sp-g-ConflictOverview-gridAdminConflicts .td:nth-child(1)::before { content: "Establishment"; }
+  .sp-g-ConflictOverview-gridAdminConflicts .td:nth-child(2)::before { content: "Since"; }
+  .sp-g-ConflictOverview-gridAdminConflicts .td:nth-child(3)::before { content: "User"; }
+  .sp-g-ConflictOverview-gridAdminConflicts .td:nth-child(4)::before { content: "Reason"; }
+  .sp-g-ConflictOverview-gridAdminConflicts .td:nth-child(5)::before { content: "Ended"; }
+  .sp-g-ConflictOverview-gridAdminConflicts .td:nth-child(6)::before { content: "Why it ended"; }
+  .sp-g-ConflictOverview-gridAdminConflicts .td:nth-child(7)::before { content: ""; }
+  .sp-g-ContactLinkOverview-gridLinks .td:nth-child(1)::before { content: "Contact"; }
+  .sp-g-ContactLinkOverview-gridLinks .td:nth-child(2)::before { content: "Establishment"; }
+  .sp-g-ContactLinkOverview-gridLinks .td:nth-child(3)::before { content: ""; }
+  .sp-g-ChecklistOverview-gridVersions .td:nth-child(1)::before { content: "Version"; }
+  .sp-g-ChecklistOverview-gridVersions .td:nth-child(2)::before { content: "State"; }
+  .sp-g-ChecklistOverview-gridVersions .td:nth-child(3)::before { content: "Questions"; }
+  .sp-g-ChecklistOverview-gridVersions .td:nth-child(4)::before { content: "Last changed by"; }
+  .sp-g-ChecklistOverview-gridVersions .td:nth-child(5)::before { content: "Activated by"; }
+  .sp-g-ChecklistOverview-gridVersions .td:nth-child(6)::before { content: "Activated on"; }
+  .sp-g-ChecklistDetail-gridDraftQuestions .td:nth-child(1)::before { content: "Code"; }
+  .sp-g-ChecklistDetail-gridDraftQuestions .td:nth-child(2)::before { content: "Text"; }
+  .sp-g-ChecklistDetail-gridDraftQuestions .td:nth-child(3)::before { content: "Severity"; }
+  .sp-g-ChecklistDetail-gridDraftQuestions .td:nth-child(4)::before { content: "Points"; }
+  .sp-g-ChecklistDetail-gridDraftQuestions .td:nth-child(5)::before { content: ""; }
+  .sp-g-ChecklistDetail-gridQuestions .td:nth-child(1)::before { content: "Code"; }
+  .sp-g-ChecklistDetail-gridQuestions .td:nth-child(2)::before { content: "Text"; }
+  .sp-g-ChecklistDetail-gridQuestions .td:nth-child(3)::before { content: "Severity"; }
+  .sp-g-ChecklistDetail-gridQuestions .td:nth-child(4)::before { content: "Points"; }
+  .sp-g-ChecklistDetail-gridAuditorQuestions .td:nth-child(1)::before { content: "Code"; }
+  .sp-g-ChecklistDetail-gridAuditorQuestions .td:nth-child(2)::before { content: "Text"; }
+  .sp-g-ChecklistDetail-gridAuditorQuestions .td:nth-child(3)::before { content: "Severity"; }
+  .sp-g-ChecklistDetail-gridAuditorQuestions .td:nth-child(4)::before { content: "Points"; }
+  .sp-g-HolidayOverview-gridHolidays .td:nth-child(1)::before { content: "Date"; }
+  .sp-g-HolidayOverview-gridHolidays .td:nth-child(2)::before { content: "Name"; }
+  .sp-g-HolidayOverview-gridHolidays .td:nth-child(3)::before { content: ""; }
+  .sp-g-AuditOverview-gridAudit .td:nth-child(1)::before { content: "Time (UTC)"; }
+  .sp-g-AuditOverview-gridAudit .td:nth-child(2)::before { content: "User"; }
+  .sp-g-AuditOverview-gridAudit .td:nth-child(3)::before { content: "Record"; }
+  .sp-g-AuditOverview-gridAudit .td:nth-child(4)::before { content: "Number"; }
+  .sp-g-AuditOverview-gridAudit .td:nth-child(5)::before { content: "Event"; }
+  .sp-g-AuditOverview-gridAudit .td:nth-child(6)::before { content: "Old state"; }
+  .sp-g-AuditOverview-gridAudit .td:nth-child(7)::before { content: "New state"; }
+  .sp-g-AuditOverview-gridAudit .td:nth-child(8)::before { content: "Detail"; }
+  .sp-g-InspectionOverview-gridInspections .td:nth-child(1)::before { content: "Number"; }
+  .sp-g-InspectionOverview-gridInspections .td:nth-child(2)::before { content: "Establishment"; }
+  .sp-g-InspectionOverview-gridInspections .td:nth-child(3)::before { content: "Type"; }
+  .sp-g-InspectionOverview-gridInspections .td:nth-child(4)::before { content: "State"; }
+  .sp-g-InspectionOverview-gridInspections .td:nth-child(5)::before { content: "Planned date"; }
+  .sp-g-InspectionOverview-gridInspections .td:nth-child(6)::before { content: "Inspector"; }
+  .sp-g-InspectionOverview-gridInspections .td:nth-child(7)::before { content: "Final score"; }
+  .sp-g-InspectionOverview-gridInspections .td:nth-child(8)::before { content: "Rating"; }
+  .sp-g-InspectionDetail-gridSamples .td:nth-child(1)::before { content: "Number"; }
+  .sp-g-InspectionDetail-gridSamples .td:nth-child(2)::before { content: "Product"; }
+  .sp-g-InspectionDetail-gridSamples .td:nth-child(3)::before { content: "State"; }
+  .sp-g-InspectionDetail-gridSamples .td:nth-child(4)::before { content: "Result"; }
+  .sp-g-InspectionDetail-gridActions .td:nth-child(1)::before { content: "Number"; }
+  .sp-g-InspectionDetail-gridActions .td:nth-child(2)::before { content: "Action"; }
+  .sp-g-InspectionDetail-gridActions .td:nth-child(3)::before { content: "Severity"; }
+  .sp-g-InspectionDetail-gridActions .td:nth-child(4)::before { content: "Deadline"; }
+  .sp-g-InspectionDetail-gridActions .td:nth-child(5)::before { content: "State"; }
+  .sp-g-InspectionDetail-gridPenalties .td:nth-child(1)::before { content: "Number"; }
+  .sp-g-InspectionDetail-gridPenalties .td:nth-child(2)::before { content: "State"; }
+  .sp-g-InspectionDetail-gridPenalties .td:nth-child(3)::before { content: "Amount due (EUR)"; }
+  .sp-g-SampleDetail-gridLog .td:nth-child(1)::before { content: "Time (UTC)"; }
+  .sp-g-SampleDetail-gridLog .td:nth-child(2)::before { content: "Attempt"; }
+  .sp-g-SampleDetail-gridLog .td:nth-child(3)::before { content: "Outcome"; }
+  .sp-g-SampleDetail-gridLog .td:nth-child(4)::before { content: "HTTP status"; }
+  .sp-g-SampleDetail-gridLog .td:nth-child(5)::before { content: "Detail"; }
+  .sp-g-LabLogOverview-gridLabLog .td:nth-child(1)::before { content: "Time (UTC)"; }
+  .sp-g-LabLogOverview-gridLabLog .td:nth-child(2)::before { content: "Call"; }
+  .sp-g-LabLogOverview-gridLabLog .td:nth-child(3)::before { content: "Sample"; }
+  .sp-g-LabLogOverview-gridLabLog .td:nth-child(4)::before { content: "Attempt"; }
+  .sp-g-LabLogOverview-gridLabLog .td:nth-child(5)::before { content: "Outcome"; }
+  .sp-g-LabLogOverview-gridLabLog .td:nth-child(6)::before { content: "HTTP status"; }
+  .sp-g-LabLogOverview-gridLabLog .td:nth-child(7)::before { content: "Detail"; }
+  .sp-g-ActionOverview-gridActions .td:nth-child(1)::before { content: "Number"; }
+  .sp-g-ActionOverview-gridActions .td:nth-child(2)::before { content: "Establishment"; }
+  .sp-g-ActionOverview-gridActions .td:nth-child(3)::before { content: "Action"; }
+  .sp-g-ActionOverview-gridActions .td:nth-child(4)::before { content: "Severity"; }
+  .sp-g-ActionOverview-gridActions .td:nth-child(5)::before { content: "Deadline"; }
+  .sp-g-ActionOverview-gridActions .td:nth-child(6)::before { content: "State"; }
+  .sp-g-PenaltyOverview-gridPenalties .td:nth-child(1)::before { content: "Number"; }
+  .sp-g-PenaltyOverview-gridPenalties .td:nth-child(2)::before { content: "Establishment"; }
+  .sp-g-PenaltyOverview-gridPenalties .td:nth-child(3)::before { content: "State"; }
+  .sp-g-PenaltyOverview-gridPenalties .td:nth-child(4)::before { content: "Due date"; }
+  .sp-g-PenaltyOverview-gridPenalties .td:nth-child(5)::before { content: "Amount due (EUR)"; }
+  .sp-g-ContactInspection-gridActions .td:nth-child(1)::before { content: "Number"; }
+  .sp-g-ContactInspection-gridActions .td:nth-child(2)::before { content: "Action"; }
+  .sp-g-ContactInspection-gridActions .td:nth-child(3)::before { content: "Severity"; }
+  .sp-g-ContactInspection-gridActions .td:nth-child(4)::before { content: "Deadline"; }
+  .sp-g-ContactInspection-gridActions .td:nth-child(5)::before { content: "State"; }
+  .sp-g-ContactHome-gridOpenActions .td:nth-child(1)::before { content: "Number"; }
+  .sp-g-ContactHome-gridOpenActions .td:nth-child(2)::before { content: "Action"; }
+  .sp-g-ContactHome-gridOpenActions .td:nth-child(3)::before { content: "Severity"; }
+  .sp-g-ContactHome-gridOpenActions .td:nth-child(4)::before { content: "Deadline"; }
+  .sp-g-ContactHome-gridOpenActions .td:nth-child(5)::before { content: "State"; }
+  .sp-g-ContactHome-gridResults .td:nth-child(1)::before { content: "Number"; }
+  .sp-g-ContactHome-gridResults .td:nth-child(2)::before { content: "Inspection date"; }
+  .sp-g-ContactHome-gridResults .td:nth-child(3)::before { content: "Score"; }
+  .sp-g-ContactHome-gridResults .td:nth-child(4)::before { content: "Rating"; }
+  .sp-g-ContactHome-gridMyPenalties .td:nth-child(1)::before { content: "Number"; }
+  .sp-g-ContactHome-gridMyPenalties .td:nth-child(2)::before { content: "State"; }
+  .sp-g-ContactHome-gridMyPenalties .td:nth-child(3)::before { content: "Due date"; }
+  .sp-g-ContactHome-gridMyPenalties .td:nth-child(4)::before { content: "Amount (EUR)"; }
+  .sp-g-ContactHome-gridMyPenalties .td:nth-child(5)::before { content: "Late surcharge (EUR)"; }
+  .sp-g-ContactHome-gridMyPenalties .td:nth-child(6)::before { content: "Amount due (EUR)"; }
+  .sp-g-Start-gridMyInspections .td:nth-child(1)::before { content: "Number"; }
+  .sp-g-Start-gridMyInspections .td:nth-child(2)::before { content: "Establishment"; }
+  .sp-g-Start-gridMyInspections .td:nth-child(3)::before { content: "Type"; }
+  .sp-g-Start-gridMyInspections .td:nth-child(4)::before { content: "State"; }
+  .sp-g-Start-gridMyInspections .td:nth-child(5)::before { content: "Planned date"; }
+  .sp-g-Start-gridMyReported .td:nth-child(1)::before { content: "Number"; }
+  .sp-g-Start-gridMyReported .td:nth-child(2)::before { content: "Establishment"; }
+  .sp-g-Start-gridMyReported .td:nth-child(3)::before { content: "Action"; }
+  .sp-g-Start-gridMyReported .td:nth-child(4)::before { content: "Severity"; }
+  .sp-g-Start-gridMyReported .td:nth-child(5)::before { content: "Deadline"; }
+  .sp-g-Start-gridMySamples .td:nth-child(1)::before { content: "Number"; }
+  .sp-g-Start-gridMySamples .td:nth-child(2)::before { content: "Product"; }
+  .sp-g-Start-gridMySamples .td:nth-child(3)::before { content: "Establishment"; }
+  .sp-g-Start-gridMySamples .td:nth-child(4)::before { content: "State"; }
+  .sp-g-Start-gridMySamples .td:nth-child(5)::before { content: "Last error"; }
+  .sp-g-Start-gridSubmitted .td:nth-child(1)::before { content: "Number"; }
+  .sp-g-Start-gridSubmitted .td:nth-child(2)::before { content: "Establishment"; }
+  .sp-g-Start-gridSubmitted .td:nth-child(3)::before { content: "Type"; }
+  .sp-g-Start-gridSubmitted .td:nth-child(4)::before { content: "State"; }
+  .sp-g-Start-gridSubmitted .td:nth-child(5)::before { content: "Inspection date"; }
+  .sp-g-Start-gridSubmitted .td:nth-child(6)::before { content: "Rating"; }
+  .sp-g-Start-gridNoInspector .td:nth-child(1)::before { content: "Number"; }
+  .sp-g-Start-gridNoInspector .td:nth-child(2)::before { content: "Establishment"; }
+  .sp-g-Start-gridNoInspector .td:nth-child(3)::before { content: "Type"; }
+  .sp-g-Start-gridNoInspector .td:nth-child(4)::before { content: "Planned date"; }
+  .sp-g-Start-gridRequests .td:nth-child(1)::before { content: "Number"; }
+  .sp-g-Start-gridRequests .td:nth-child(2)::before { content: "Establishment"; }
+  .sp-g-Start-gridRequests .td:nth-child(3)::before { content: "Action"; }
+  .sp-g-Start-gridRequests .td:nth-child(4)::before { content: "Deadline"; }
+  .sp-g-Start-gridRequests .td:nth-child(5)::before { content: "Requested deadline"; }
+  .sp-g-Start-gridSecond .td:nth-child(1)::before { content: "Number"; }
+  .sp-g-Start-gridSecond .td:nth-child(2)::before { content: "Establishment"; }
+  .sp-g-Start-gridSecond .td:nth-child(3)::before { content: "State"; }
+  .sp-g-Start-gridSecond .td:nth-child(4)::before { content: "Amount (EUR)"; }
+  .sp-g-Start-gridMyDrafts .td:nth-child(1)::before { content: "Number"; }
+  .sp-g-Start-gridMyDrafts .td:nth-child(2)::before { content: "Establishment"; }
+  .sp-g-Start-gridMyDrafts .td:nth-child(3)::before { content: "State"; }
+  .sp-g-Start-gridMyDrafts .td:nth-child(4)::before { content: "Amount (EUR)"; }
+  .sp-g-Start-gridProposed .td:nth-child(1)::before { content: "Number"; }
+  .sp-g-Start-gridProposed .td:nth-child(2)::before { content: "Establishment"; }
+  .sp-g-Start-gridProposed .td:nth-child(3)::before { content: "State"; }
+  .sp-g-Start-gridProposed .td:nth-child(4)::before { content: "Amount (EUR)"; }
+}
