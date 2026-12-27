@@ -54,3 +54,9 @@ Owner's rule: only mxcli/MDL-specific material should have been cut. These were 
 - **Three pipelines**: `pipelines/outsystems`, `pipelines/java-angular`, `pipelines/node-express-react`. They read legacy source and write BRDs. Left out: the MDL generator of the OutSystems one (nothing on the BRD path calls it).
 - **`modularize-domain.md`** in full. Business capabilities are the candidate modules; one module plus folders is the fallback. Today's short version opened with "start from one module", and a 20-entity app with separate areas ended as one module.
 - **Still absent, because they need mxcli:** the rehost pipeline (`upstream/pipelines/mendix-mpr/`) and its skill. The other cuts above were not reviewed here.
+
+## Restored 2026-12-27: Mendix build knowledge
+Cut as "MDL skills", but the lessons are about Mendix. Rewritten short for the Mendix CLI, on demand; the upstream texts keep the long stories.
+- **Four guides:** `learned-microflow-patterns` (takes in the microflow cookbook), `learned-page-patterns` (takes in `learned-dg2-patterns`), `oneshot-page-structure-patterns`, `learned-detection-gaps`.
+- **Lessons of the lint rules and of `learned-mdl-preflight`** went into the guides that were still here: `mendixcli-traps`, `microflow-preflight`, `ui-preflight-pages`, `architecture-blueprint`, `must-haves`, and one line in `mendixcli-app-rules`.
+- **Stay out, because they are mxcli or MDL:** statement syntax, `ALTER PAGE`, `SHOW` and `DESCRIBE` reading, BUG numbers, canvas annotations as MDL, the lint engine, `learned-mdl-cannot-express`, `learned-datagrid-customcontent-binding`.

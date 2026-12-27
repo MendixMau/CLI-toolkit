@@ -93,6 +93,17 @@ A dry run passes all of these except `formatDecimal` (CE0117, a build error). Th
 | `secondsBetween($start, $end)` | **Absolute** value: a past due date looks like time left | Compare the dates first; negate when end is before start |
 | `formatDecimal(...)` in a **page** text parameter | Decimal only; a pattern argument is CE0117 | Money or ratio text on a page is a **String attribute** filled by a microflow |
 
+### Four more, judged by reading (no check reports them)
+
+| Practice | Failure it prevents | Write it so |
+|---|---|---|
+| A caught error is logged, raised or handed over | a REST error that disappeared without a trace | `learned-microflow-patterns.md` §5 |
+| `ACT_` does screen work only: call, branch, message, open or close a page | rules on a button that the REST start skips | checks in a `VAL_`, changes in a `SUB_` |
+| A decision's caption is a question ("Order already approved?") | a reviewer decodes ten expressions | `(caption "…?")` on every decision; a note on a flow of ten or more steps |
+| Rules live in the flow that every start uses, not on one page | a page that saves by itself skips the check | the save button calls the `ACT_` with its `VAL_` |
+
+What runs without a user, keeps good rows, or stores who acted: `learned-microflow-patterns.md`, before the first form.
+
 ## Layout: leave positions to the builder
 
 The earlier engine's rule, and the safe default here: do not hand-place elements. Hand-placed

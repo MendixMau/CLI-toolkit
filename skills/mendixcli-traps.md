@@ -30,6 +30,12 @@ Sources: the HAM four-app and one-app runs on 11.16.0 and 11.16.1 (salvaged from
 | `tagName 'nav` on the HTML Element widget; content key `html` | `nav` is not in the list; `html` is not a key | `div` with `<nav aria-label="…">` inside; the content key is `innerHTML` | 11.16, not re-checked |
 | an aria-label on a container or action button | no such property | name landmarks from a theme script; a link-style button is `action-button` with `renderType Link` + `ariaRole Link` | 11.16, not re-checked |
 | a list view expected to re-read after a microflow commits | no error: the list stays stale | `(change X (…) (commit) (refresh))` in the flow, or re-open the page with `show-page` | 11.16, not re-checked |
+| an input added to an existing list view, or a list view with only a combo box in it | no error: the input cannot be typed in | `(set-widget! (widget 'M.Page 'list) '(editable #t))`, on every list view around it (`learned-page-patterns.md` §3) | V 0.9 (property); 11.x field (screen) |
+| a button above a Data grid 2 with `(list-row grid)` | CE0115 | `(set-widget-value! grid "itemSelection" 'single)` first (`learned-page-patterns.md` §5) | V 0.9 |
+| a confirmation on a button: `set-widget!`, or a plain text as `question` | refused (MML5002, MML6011) | `(transform! (car (descendants 'M.Page 'Pages$MicroflowSettings)) (lambda (m) (with m 'confirmationInfo (list 'Pages$ConfirmationInfo (list 'question T) (list 'proceedButtonCaption T) (list 'cancelButtonCaption T)))))` with each `T` = `'(Text (translations (Translation (languageCode "en_US") (text "Delete this ticket?"))))`; `car` takes the first microflow button of the page | V 0.9 |
+| a page with a parameter as menu item | CE1571 | open it from a list or a button | V 0.9 |
+| `createdDate` or `changedDate` on a page while the entity does not store it | CE7710 | store it on the entity, or use an own DateTime attribute that a microflow sets | V 0.9 |
+| a design property option from memory (`"Row"`) | CE6085 | read the options: `(design-properties 'DivContainer)` | V 0.9 |
 | a list view over a many-to-many association, ordered in the microflow | no error: database order | a list view with `(microflow-source 'M.DS_Rows)` that returns the sorted list | 11.16, not re-checked |
 
 ## Writer: security
@@ -41,6 +47,8 @@ Sources: the HAM four-app and one-app runs on 11.16.0 and 11.16.1 (salvaged from
 | a page opened by `show-page` from another page's microflow | CE2729 for every role that can reach the OPENING page | allow each of those roles on the target page's data-source microflow; guard inside the flow | 11.16, not re-checked |
 | `(allow! doc 'Other.Role)`: a role of another module (also a service `(roles …)`) | CE0148 "Allowed roles need to be updated" (`allow!` writes it, the check reports it) | add a module role in the element's own module, add it to the user role (`add-module-roles!`), allow that role | V 0.9 |
 | a microflow retrieve trusted to apply entity access | no error: the count shows every row (11 of 11 where the user may see 4) | `(transform! 'M.DS (lambda (x) (with x 'applyEntityAccess #t)))` on the WHOLE call chain (DS, ACT, SUB), or CE0114; a non-persistable filter object then needs `allowCreate` in its rule | V 0.9 (form accepted); 11.16 (row count) |
+| write on a member read off `(role-matrix 'M)` | no error: it says "write" for the whole entity | `(entity-access-view 'M.Entity)` names the attributes | V 0.9 |
+| a role that may write its own request's `Status` (or its owner association) | no error: it can approve itself through the client, past the approval flow | that role gets no write on status, audit and owner members; only the flow changes them | 11.x field |
 | `(set-demo-users! #f)` run once in a multi-app project | no error: the other apps keep demo users | run it in every app; read `enableDemoUsers` per app | 11.16, not re-checked |
 
 ## Writer: microflows and expressions
@@ -51,6 +59,11 @@ Sources: the HAM four-app and one-app runs on 11.16.0 and 11.16.1 (salvaged from
 |---|---|---|---|
 | `(set M.Entity.Assoc "$X")` in a `change` step | CE7710 "attribute … no longer exists" | the association name alone: `(set M.Assoc "$X")` | V 0.9 |
 | `change-step!` on a decision with its branch targets | MML2002 "a changed decision keeps its flows: leave out branch targets" | `(change-step! 'M.F n '(decision "expr"))`, or `transform!` the `ExclusiveSplit`'s `splitCondition` | V 0.9 |
+| a flow's return type changed without its callers | CE0078, CE8429 in each caller; the apply is refused | list them with `(usages 'M.F)`, change the flow and every caller in one script | V 0.9 |
+| a constant read in a nanoflow | CE0054 | read it in a microflow the nanoflow calls. `exposedToClient #t` sends the value to every browser: never for a key or password | V 0.9 |
+| a status value removed and added again under another name | references to the old name break | `(rename! 'M.ENUM_Status.OnHold 'Held)`: it follows XPaths and expressions. Texts in Java, imports and rows already stored: not checked | V 0.9 (`rename!`) |
+| `[Attr = null]`, `[M.Assoc = empty]` in an XPath | CE6713, CE7840 | `[Attr = empty]`; `[not(M.Assoc/M.Entity)]` | V 0.9 |
+| `'[%CurrentUser/Name%]'` | CE7846 | `$currentUser/Name` in an expression | V 0.9 |
 | a `Password` (HashedString) attribute in an expression | CE6707 | not readable in any expression: never compare or copy it | V 0.9 |
 | `}}` in a `call-rest` body template | no error: the body ends in `}}` | only `{{` is an escape: write a single `}` | 11.16, not re-checked |
 | `formatDecimal($x, 2)` | CE7812 | `formatDecimal($x, '0.00')` (a pattern string) | V 0.9 |

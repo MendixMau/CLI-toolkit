@@ -13,6 +13,8 @@ Each defect traced to a rule the kit did not have (toolkit-audit/AUDIT.md §3). 
 Rules 1 to 10. Every rule has a **BUILD** line (what the row script must contain) and a **PROOF** line (a Stage 6 test that fails
 without it). A rule that does not apply to the app is marked N/A with one reason in `docs/progress/TEST-PLAN.md`.
 
+Always: log or show every caught error; ask before a delete; no build words (stage, TODO, module name) in user text.
+
 ## 1. State-change guard
 **BUILD** Every action that moves a shared object to a new state (accept, approve, withdraw, choose, cancel) is
 one microflow that, in order: retrieves the object fresh from the database, checks its status is still the

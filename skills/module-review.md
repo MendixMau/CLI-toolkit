@@ -150,7 +150,7 @@ For each page, ask and answer in writing:
   a render bug, not missing data. Confirm the binding in `(page-view 'M.P)`, then treat a persistent blank as P1.
 - **`N of N` filters show their preset on first load** — lazy loading hides it.
 - **`N of N` widgets inserted into an existing container fully visible** — theme-pinned row
-  heights cover them (`upstream/skills/learned-detection-gaps.md`).
+  heights cover them (`learned-detection-gaps.md`).
 - **Submit every New/Edit form with required fields empty.** A visible validation message must
   appear. A 4xx/5xx with no user-facing feedback is high-severity silent failure, not a pass.
 - **Can I get back?** Without the browser's Back button, per `design-spacing.md` §3 crumbs.

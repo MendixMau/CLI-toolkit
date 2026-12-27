@@ -2,7 +2,7 @@
 **Applies to:** any mxcli project.
 **Purpose:** Assemble a new mxcli-powered project's `CLAUDE.md` from this toolkit's standardized Baseline routing plus that project's own, genuinely project-specific facts — so a new project starts with the same discipline `a Java/Angular analysis project` had to retrofit, instead of discovering the gap after microflows already exist with no annotations.
 **Companion skills:** `agent-roles.md` (the natural next step once `CLAUDE.md` exists — generates the project's `.claude/agents/{mdl,gate,test}-agent.md`).
-**Source:** Written after finding `a Java/Angular analysis project`'s `CLAUDE.md` never routed to `upstream/skills/learned-microflow-patterns.md` despite the toolkit having the rule — a gap that existed because nothing generated that project's routing table against a standard.
+**Source:** Written after finding `a Java/Angular analysis project`'s `CLAUDE.md` never routed to `learned-microflow-patterns.md` despite the toolkit having the rule — a gap that existed because nothing generated that project's routing table against a standard.
 
 ---
 
@@ -85,7 +85,7 @@ From the toolkit's `README.md` "When to use which skill" table, include only the
 - **Any migration, regardless of source** → `migration-pipeline.md`, `source-triage.md` (also Baseline, but worth restating in context), `brd-generation.md`, `brd-validation.md`, `modularize-domain.md`, `architecture-blueprint.md`, `design-artifacts.md`, `brd-to-build-plan.md`, `iterative-build-loop.md`
 - **No legacy source (requirements-driven or POC)** → likely none of the migration-pipeline rows; the project probably only needs Baseline plus mxcli's own bundled `.ai-context/skills/` (which this toolkit doesn't own or duplicate)
 
-Don't include a row "just in case" — an unused situational row is noise the same way an over-annotated microflow is noise (see `upstream/skills/learned-microflow-patterns.md`).
+Don't include a row "just in case" — an unused situational row is noise the same way an over-annotated microflow is noise (see `learned-microflow-patterns.md`).
 
 ---
 

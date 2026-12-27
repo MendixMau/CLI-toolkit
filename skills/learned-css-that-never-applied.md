@@ -244,5 +244,5 @@ Fix these in the shared stylesheet. A theme-only change needs an app restart.
   whole diagnostic is needed less often.
 - `upstream/skills/learned-mdl-cannot-express.md` § "When MDL cannot set a class, CSS often can" — the positive
   pattern that came out of the same run.
-- `upstream/skills/learned-detection-gaps.md` — the register this belongs to: constructs that pass every early
+- `learned-detection-gaps.md` — the register this belongs to: constructs that pass every early
   rung and fail at the last one.
