@@ -284,7 +284,7 @@ OVER_BUDGET=""
 if [ "$BASELINE_WORDS" -gt "$BASELINE_BUDGET" ]; then
   OVER_BUDGET="$BASELINE_WORDS words in the baseline tier, budget $BASELINE_BUDGET"
   echo "BASELINE OVER BUDGET: $OVER_BUDGET"
-  echo "    → move a row to ondemand, shorten a baseline file, or point the row at a lookup script (bin/bug-lookup.sh is the pattern)"
+  echo "    → move a row to ondemand, shorten a baseline file, or point the row at a lookup script (bin/runbook-slice.sh is the pattern)"
   _baseline_docs \
     | while IFS= read -r f; do [ -f "$ROOT/$f" ] && printf '%8d  %s\n' "$(LC_ALL=C wc -w < "$ROOT/$f")" "$f"; done | sort -rn | head -5 | sed 's/^/    /'
   if [ "${MXTK_BASELINE_BUDGET_ADVISORY:-0}" = "1" ]; then

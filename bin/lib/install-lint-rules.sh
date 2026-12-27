@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# check-dead-links: off (only acts in a project that still has lint-rules/ from the mxcli route)
 # install-lint-rules.sh — deliver the toolkit's Starlark lint rules into a project.
 #
 # Sourced by bin/init-project.sh (first install) and bin/sync-project.sh (refresh). One

@@ -4,8 +4,7 @@
 usage: progress-report.py PROJECT_DIR [--out FILE] [--toolkit DIR] [--rates FILE] [--fragment FILE]
                          [--logs-dir DIR] [--session-log PATH ...] [--no-log]
 
-Called by project-bin/build-plan-status.sh (--html, --refresh, --open), which writes
-architecture/progress-report.html. It replaces the older architecture/build-plan.html.
+Run it by hand from the toolkit; it writes architecture/progress-report.html in the project. It replaces the older architecture/build-plan.html.
 
 Reads, never writes, the project folder (PROJECT.md, index.html, architecture/build-plan.json),
 the toolkit artifact manifest (bin/lib/artifact-manifest.tsv) and, when present, the Claude Code
@@ -26,7 +25,7 @@ STAGE_NAME = {"P": "Kickoff", "0": "Triage", "1": "Analysis", "2": "Requirements
               "6": "Verify and report"}
 TABS = [("tab-overview", "Overview"), ("tab-build", "Build"), ("tab-changes", "Changes"), ("tab-performance", "Performance"), ("tab-pages", "Pages"), ("tab-notes", "Notes, tips and bugs")]
 BUG_REPO = {"mxcli": ("mxcli", "https://github.com/mendixlabs/mxcli"), "toolkit": ("the toolkit", "https://github.com/MendixMau/mxcli-project-toolkit")}
-REPORT_FILE = "progress-report.html"   # the one place the page name lives here (build-plan-status.sh asks for it with --print-name)
+REPORT_FILE = "progress-report.html"   # the one place the page name lives here (--print-name prints it)
 GIT_BURST_GAP_S = 4 * 3600   # commits to one stage's artifacts less than this apart belong to one working burst; a longer gap is rework
 IDLE_GAP_S = 600          # a gap longer than this between two events counts as waiting for the user
 CACHE_TTL_S = 300         # prompt cache time to live assumed for the cache rewrite observation
@@ -79,8 +78,8 @@ PAGE_DIRS = ["",                # index.html (bin/gate-check.sh), test-report.ht
              "analysis",        # brd-report.sh, app-report.sh, source-ledger.sh, extraction-report.sh, triage pages
              "architecture",    # blueprint.html (architecture-blueprint.md Step 7), module-design.html
              "design",          # design-system.html, process-map.js, wireframes/, ui-reviews/ (review-agent)
-             "docs",            # render-improvement-register.sh, verify-module.sh (docs/verification/report.html)
-             "reports",         # verify-module.sh's reports/test-report.html shape
+             "docs",            # render-improvement-register.sh, docs/verification/report.html (older projects)
+             "reports",         # reports/test-report.html
              "knowledge-base"]  # extraction-report.sh's knowledge-base/extraction-report.html shape
 PAGE_SKIP_DIRS = frozenset("node_modules .mpr-snapshots deployment mprcontents theme theme-cache .git vendor vendorlib "
                            "userlib javascriptsource widgets bower_components __pycache__ site-packages".split())
@@ -104,7 +103,7 @@ ADV = {"opus_cost_share": 0.40, "ctx_avg_tokens": 180_000, "ctx_peak_frac": 0.98
        "slow_script_s": 60, "slow_script_runs": 3, "slow_script_total_s": 300,   # a script slow on every run
        "serial_agents_n": 3, "serial_agent_s": 60,            # sub-agents run one after another that could overlap
        "full_test_n": 3, "full_test_s": 120,                  # full test suite runs
-       "slice_outlier_x": 2.0, "slice_outlier_n": 1,          # exec.sh runs above this multiple of the median
+       "slice_outlier_x": 2.0, "slice_outlier_n": 1,          # logged model writes above this multiple of the median
        "fail_share_amber": 0.25}                              # run health: amber from this failure rate (of all calls, or of one key script); red is never rate-based
 SCRIPT_FILE_RE = re.compile(r"\.(sh|py|js)$")
 REAL_CMDS = frozenset("mxcli mxbuild mx git gh npm npx node python python3 make curl jq docker".split())   # the only non-file commands a tip may name
@@ -254,7 +253,7 @@ def render_changes(w, chg, bp):
     w("</table></div></div></section>")
 
 def load_bugs(proj, tk):
-    """docs/bugs.jsonl (written by upstream's bin/file-bugs.sh, cut in this fork) for the Bugs tab. The rows are shown as logged; the file buttons come only from
+    """docs/bugs.jsonl (written by upstream's bin/file-bugs.sh (cut in this fork)) for the Bugs tab. The rows are shown as logged; the file buttons come only from
     file-bugs.py --json, which redacts each bug and refuses without a deny list, so this page never builds a public URL
     itself and never posts anything. The --json run makes no network call."""
     path = os.path.join(proj, "docs", "bugs.jsonl"); out = {"rows": [], "links": {}, "note": "", "path": path, "proj": proj, "cmd": ""}
@@ -270,7 +269,7 @@ def load_bugs(proj, tk):
     fb = next((x for x in (os.path.join(d, "bin", "lib", "file-bugs.py") for d in dirs if d) if os.path.isfile(x)), "")
     if not fb:
         out["note"] = "File buttons need the toolkit's bin/lib/file-bugs.py. Point to the toolkit clone with MXTK_TOOLKIT_DIR=<path> in ~/.mxcli-toolkit.env or pass --toolkit."; return out
-    out["cmd"] = os.path.join(os.path.dirname(os.path.dirname(fb)), "file-bugs.sh")
+    out["cmd"] = os.path.join(os.path.dirname(os.path.dirname(fb)), "file-bugs.sh")  # (cut in this fork)
     if not os.path.isfile(out["cmd"]):   # this fork ships no filing script: no button for a command that is not there
         out["cmd"] = ""; out["note"] = "this toolkit has no filing script. Copy what still matters to docs/progress/FINDINGS.md without client names, set the row's status to filed in docs/bugs.jsonl, then run the toolkit's bin/harvest-learnings.sh."; return out
     try:
@@ -284,7 +283,7 @@ def load_bugs(proj, tk):
     return out
 
 def render_bugs(w, bugs):
-    """Bugs tab: the project's tool bugs (mxcli or toolkit). An open bug gets buttons that copy its file-bugs.sh
+    """Bugs tab: the project's tool bugs (mxcli or toolkit). An open bug gets buttons that copy the filing
     command (one per repo); the person runs it, which files through gh after a y/N."""
     rows = bugs["rows"]
     w("<div id=bugs-part><h2 id=bugs>Encountered bugs or limitations</h2><div class=sub>Problems in mxcli or the toolkit hit in this project, from docs/bugs.jsonl. New ones go to "
@@ -874,10 +873,10 @@ def run_kind(result, gate=""):
     if "applied" in r and not re.search(r"rolled|fail|error", r): return "ok"
     return "fail"
 
-LEDGER_NOT_EXEC = ("module-close", "score-only")   # metrics-ledger.sh `record` rows: a score, not a run
+LEDGER_NOT_EXEC = ("module-close", "score-only")   # metrics-ledger.sh `record` rows: a score, not a run  # (cut in this fork)
 
 def ledger_runs(proj, scores=False):
-    """Rows of .claude/loop/metrics-ledger.tsv, the log exec.sh writes itself (ts in UTC), oldest first. Exec rows only;
+    """Rows of .claude/loop/metrics-ledger.tsv, the log an older (mxcli) project keeps (ts in UTC), oldest first. Exec rows only;
     scores=True keeps the module-close / score-only rows too (where the score lives since 2026-11-05)."""
     ml = read(os.path.join(proj, ".claude", "loop", "metrics-ledger.tsv")).splitlines()
     if len(ml) < 2: return []
@@ -1124,7 +1123,7 @@ def stage_switch(info, tools, skill_t=None):
     """THE Stage 4 to 5 boundary, used by every per-stage view (windows, sub-agent tables, tokens, chart band) and by the
     no-log page. It is the EARLIEST evidenced build activity: the first row of the exec log (metrics ledger, else BUILD-LOG)
     and the Stage 4 sign-off time when the row has one. Only when there is no exec log row does the session log decide: the
-    first exec.sh call, the build skill, the first write under mdlsource/. With ledger rows, session signals are ignored. A sign-off row with a date but no time gives no moment of its
+    first model write call, the build skill, the first write under mdlsource/. With ledger rows, session signals are ignored. A sign-off row with a date but no time gives no moment of its
     own: midnight is not evidence, so activity before that date is ignored and the switch is marked inferred. A later
     gate-check run never moves it. Returns (epoch or None, source text)."""
     so = (info or {}).get("signoff", {}).get("4")
@@ -1138,7 +1137,7 @@ def stage_switch(info, tools, skill_t=None):
     if so and so[0] and day0 is None: cands.append((so[0], "the Stage 4 sign-off row in PROJECT.md"))
     if not r:   # the exec log is the primary source: with rows in it, session-log signals never move the switch
         ex = [e["t"] for e in tools if e["t"] and ok(e["t"]) and exec_p(e)]
-        if ex: cands.append((min(ex), "the first exec.sh call in the session log"))
+        if ex: cands.append((min(ex), "the first model write in the session log"))
         if skill_t and ok(skill_t): cands.append((skill_t, "the build skill in the session log"))
     if not r:
         md = [e["t"] for e in tools if e["t"] and ok(e["t"]) and mdl_p(e)]
@@ -1262,7 +1261,7 @@ def _dep_scripts(x, by_n):
     return names
 
 def verify_evidence(proj, x, by_n=None, log_rows=None, done_files=None):
-    """The evidence for a HARNESS row that runs verify-module.sh <Module>, None for any other row:
+    """The evidence for a HARNESS row that closes a module (VERIFY_STEP), None for any other row:
     {mod, state, cl, form, day, why, since, n, tot}. form: none (no summary), unclean, stale, owed
     (clean and fresh, LOOK not discharged), verified. module_status reads it (the rule #501 put in harness_verify)."""
     m = VERIFY_STEP.search(x.get("step") or "") if (x.get("kind") or "").strip().upper() == "HARNESS" else None
@@ -1354,7 +1353,7 @@ def parse_plan_md(path):
 
 def finish_plan(phases, proj, generated, source):
     """Counts per phase and for the plan. HARNESS rows are not build rows (MendixMau decision
-    2026-10-21): they are out of every 'x of y built' count, and a verify-module.sh row is shown as
+    2026-10-21): they are out of every 'x of y built' count, and a module close row is shown as
     its module's sign-off status on the phase card instead (the last such row per module)."""
     out = []; kinds = collections.Counter(); tot = collections.Counter(); unread_rows = []
     by_n = {str(x.get("number")): x for _p, _n, st in phases for x in st}; logs = None
@@ -1601,7 +1600,7 @@ def call_stats(info, an, main):
     ci_s = _total(ci); tool_s = _total(tool); idle_s = _total(_union(idle + ask))
     think_s = max(0.0, wall - idle_s - ci_s - tool_s)
     # slices: one exec.sh run
-    sl = [c for c in done if c["name"] == "Bash" and c["script"] == "exec.sh"]
+    sl = [c for c in done if c["name"] == "Bash" and c["script"] == "exec.sh"]  # (cut in this fork)
     sl_med = _median([c["dur"] for c in sl])
     sl_out = [c for c in sl if sl_med and c["dur"] > ADV["slice_outlier_x"] * sl_med]
     slow = sorted([c for c in done if c["name"] not in ("Agent", "Task") and not c["waity"] and not c["bg"] and c["name"] not in INHERENT_TOOLS], key=lambda c: -c["dur"])[:3]
@@ -1806,7 +1805,7 @@ def advisory(info, an, main, agents, rates, tot, peak):
          lost_s=sum(c["dur"] for c in full) - (fmed if full else 0))
     so = cs["slice_out"]
     rule(len(so) / ADV["slice_outlier_n"] if cs["slice_med"] else 0, "speed", "Slow slices",
-         "%d exec.sh run(s) took more than %.0fx the median slice (median %s over %d slices; slowest %s)." % (len(so), ADV["slice_outlier_x"], fmt_dur(cs["slice_med"]), len(cs["slices"]), fmt_dur(max([c["dur"] for c in so] or [0]))),
+         "%d model write(s) took more than %.0fx the median slice (median %s over %d slices; slowest %s)." % (len(so), ADV["slice_outlier_x"], fmt_dur(cs["slice_med"]), len(cs["slices"]), fmt_dur(max([c["dur"] for c in so] or [0]))),
          "An outlier slice is where the time went; the rest are routine.",
          "Open the outlier's BUILD-LOG row: if it was a gate or build repeating, fix that step; if it was one large script, split it.",
          "Fired when %d or more slices exceed %.1fx the median (slice_outlier_x, slice_outlier_n)." % (ADV["slice_outlier_n"], ADV["slice_outlier_x"]),
@@ -2001,7 +2000,7 @@ GLOSSARY = [
     ("Gate", r"\bgates?\b", "The check that closes a stage. Its decisions are confirmed and bin/gate-check.sh passes; the next stage does not start before that. (conversion-runbook.md, stages are sequential)"),
     ("Row", r"\brows?\b", "One step in architecture/build-plan.md. Every row has a kind and a state: built, partial, not built or blocked. (brd-to-build-plan.md, row schema)"),
     ("Kind: BRIEF, BUILD, PROVE", r"\b(?:BRIEF|BUILD|PROVE)\b", "BRIEF writes no model: it checks the module brief exists. BUILD writes the model, one use case or one shared foundation. PROVE is a headless mechanical test in the middle of a phase (mxcli test, a curl, a DESCRIBE read-back). (brd-to-build-plan.md)"),
-    ("Slice", r"\bslices?\b", "In the speed figures, one exec.sh run: one script applied to the model. A plan heading called Slice is a phase of the build plan. (generator)"),
+    ("Slice", r"\bslices?\b", "In the speed figures, one logged model write: one script applied to the model. A plan heading called Slice is a phase of the build plan. (generator)"),
     ("Owed and missing", r"owed and missing", "A file this stage promised (bin/lib/artifact-manifest.tsv lists them per stage) that is not on disk yet."),
     ("Bar capped at 95%", r"capped at 95%", "Until a stage's gate passes, its bar stops at 95% even when every promised file is present: the gate completes a stage, the file count does not. (generator)"),
     ("Boundary not detected", r"boundary not detected", "Nothing marks when this stage started (a gate-check call, the sign-off time in PROJECT.md, a commit of the stage's files), so the page shows no time for it rather than guess. (generator)"),
@@ -2068,7 +2067,7 @@ def render(proj, info, gate, manifest, arts, main, agents, rates, bp, an, adv, t
     gen_epoch = time.time()
     gen = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     w("<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>")
-    w("<!-- generated-by: mxcli-project-toolkit/project-bin/build-plan-status.sh (progress-report.py) -->")
+    w("<!-- generated-by: project-bin/progress-report.py -->")
     w("<title>Progress report: %s</title><style>%s</style></head><body>" % (esc(info["name"]), CSS))
     # One group of section links (issue #479): the bar without JavaScript. With JavaScript the tab bar replaces them
     # (body.tabbed hides the plain links). The current stage is in the header line below, and the #stage-N card
@@ -2092,7 +2091,7 @@ def render(proj, info, gate, manifest, arts, main, agents, rates, bp, an, adv, t
     if not L:
         dsc = DISCOVERY
         looked = (" Looked in this project's own log folder and %d other project folders (%d logs from the last %d days)." % (dsc.get("other_dirs", 0), dsc.get("other_files", 0), SCAN_DAYS)) if dsc.get("searched") and not args.no_log else ""
-        howto = (" To use a log from another place pass it with <code>--session-log &lt;path&gt;</code> (a .jsonl file, or a folder of them, for example <code>~/.claude/projects/&lt;slug&gt;/</code>), then regenerate: <code>project-bin/build-plan-status.sh &lt;project&gt; --html --session-log &lt;path&gt;</code>.") if not args.no_log else ""
+        howto = (" To use a log from another place pass it with <code>--session-log &lt;path&gt;</code> (a .jsonl file, or a folder of them, for example <code>~/.claude/projects/&lt;slug&gt;/</code>), then regenerate: <code>python3 project-bin/progress-report.py &lt;project&gt; --session-log &lt;path&gt;</code>.") if not args.no_log else ""
         ledgers = (" Build runs below come from the exec log (%s); tokens and cost need a session log." % ", ".join("<code>%s</code>" % esc(x) for x in args.ledgers["sources"])) if args.ledgers else ""
         how_parts.append("<p><b>No session log.</b>%s%s%s</p>" % (looked, howto, ledgers))
     if how_parts: w("<details class=how id=how><summary>How this was measured</summary>%s</details>" % "".join(how_parts))
@@ -2329,7 +2328,7 @@ def render(proj, info, gate, manifest, arts, main, agents, rates, bp, an, adv, t
         if lb: w("<div class=note id=lastbuild data-stamp>%s. Last build step: <code>%s</code> (%s), %s at %s.</div>" % (esc(facts_line(facts)), esc(lb[1][:90]), esc(re.sub(r"[^\w .,/()+-]", "", lb[2])[:40].strip() or "no result"), esc(ago(lb[0])), esc(datetime.datetime.fromtimestamp(lb[0]).strftime("%Y-%m-%d %H:%M"))))
         if facts and facts["score"]: w("<div class=note id=modelscore data-stamp>Latest model score %.1f (%s).</div>" % (facts["score"]["score"], esc(facts["score"]["script"][:40])))
         if bp.get("note"): w("<div class='note stale'>%s.</div>" % esc(bp["note"]))
-        w("<div class=note id=planread data-stamp>Kinds are the plan's own Kind column; row state is the plan's State column read by prefix (built or done = built, partial or in progress = partial, a blank cell = not built; any other word is shown as an unrecognised state, never counted as not built); HARNESS rows are not build rows and are not counted. A HARNESS row running verify-module.sh &lt;Module&gt; is that module's sign-off and shows on its phase card as one status, read from the module's verify summary and LOOK report: verified only when the summary is clean and newer than the scripts it depends on and the LOOK is N of N. The gate's own record of the look is the look obligation, in the obligations table of <code>gate-check.sh &lt;project&gt; 5</code> (index.html). Plan read %s from %s.</div>%s</div>" % (esc(bp.get("generated") or "unknown"), "architecture/build-plan.md" if bp.get("source") == "md" else "architecture/build-plan.json", signoff_rollup(bp)))
+        w("<div class=note id=planread data-stamp>Kinds are the plan's own Kind column; row state is the plan's State column read by prefix (built or done = built, partial or in progress = partial, a blank cell = not built; any other word is shown as an unrecognised state, never counted as not built); HARNESS rows are not build rows and are not counted. A HARNESS row that closes a module is that module's sign-off and shows on its phase card as one status, read from the module's verify summary and LOOK report: verified only when the summary is clean and newer than the scripts it depends on and the LOOK is N of N. The gate's own record of the look is the look obligation, in the obligations table of <code>gate-check.sh &lt;project&gt; 5</code> (index.html). Plan read %s from %s.</div>%s</div>" % (esc(bp.get("generated") or "unknown"), "architecture/build-plan.md" if bp.get("source") == "md" else "architecture/build-plan.json", signoff_rollup(bp)))
         def card(p):
             now = p is cur
             w("<details class='card ph%s' id='phase-%s'%s><summary><b>Phase %s: %s</b>%s%s<div class=k>%s</div><div class=k>module files: %s</div>%s<div class=k>Click to show or hide the rows</div></summary>" %
@@ -2378,7 +2377,7 @@ def render(proj, info, gate, manifest, arts, main, agents, rates, bp, an, adv, t
         w("<li><b>Source.</b> The Claude Code session logs of this project on this machine (%d session file(s), %d sub-agent log(s)). Usage is counted once per message id across all session files, taking the maximum of each counter, because the log writes one record per streamed block%s. Synthetic records are skipped. New tokens = input + output + cache write; cache reads are shown apart. Only numbers, timestamps, tool names and sub-agent short descriptions are used; no prompt or message text is copied into this page.</li>" % (args.n_sessions, len(agents),
           "; %d response(s) appeared in more than one session file (a forked or resumed session) and were counted once" % main["shared_msgs"] if main.get("shared_msgs") else ""))
         w("<li><b>Cost.</b> Estimate only: tokens times built-in list prices as of %s, or your rates file (see the token table), not an invoice. Cache read, 5-minute cache write and 1-hour cache write are priced separately. Not priced: fast mode, US-only inference (1.1x), batch, and Haiku 5.5 prompts over 100k tokens. Set your own rates with a rates file (the same 5 columns as the --rates file) at .claude/progress-report-rates.txt; it has no 1-hour column, so 1-hour writes are priced at 2x its input price.</li>" % RATES_AS_OF)
-        w("<li><b>Stage windows (approximate).</b> A stage starts at the first signal found, strongest first: a gate-check call for the previous stage in the main thread (any path, flags anywhere, parsed not pattern-matched), then the previous stage's sign-off time in PROJECT.md, then the git commit time of its artifacts (triage, BRD JSON, architecture and design files, build plan), and only then agent description words; P = toolkit-init skill; 0 = first gate-check run; 2 = the first write of the BRD contract comes first. A stage with no signal is shown as boundary not detected. 5 = the first row of the exec log (metrics ledger, else BUILD-LOG) or the timed Stage 4 sign-off, whichever is earlier; only with no exec log rows, the first exec.sh call, a build skill or an mdlsource write in the session log. Windows are made monotonic. Detected starts: %s.</li>" %
+        w("<li><b>Stage windows (approximate).</b> A stage starts at the first signal found, strongest first: a gate-check call for the previous stage in the main thread (any path, flags anywhere, parsed not pattern-matched), then the previous stage's sign-off time in PROJECT.md, then the git commit time of its artifacts (triage, BRD JSON, architecture and design files, build plan), and only then agent description words; P = toolkit-init skill; 0 = first gate-check run; 2 = the first write of the BRD contract comes first. A stage with no signal is shown as boundary not detected. 5 = the first row of the exec log (metrics ledger, else BUILD-LOG) or the timed Stage 4 sign-off, whichever is earlier; only with no exec log rows, the first model write call, a build skill or an mdlsource write in the session log. Windows are made monotonic. Detected starts: %s.</li>" %
           esc(", ".join("%s %s (%s)" % (s, local_hm(sg[s]), BSRC.get(s, "session log")) for s in STAGES if sg.get(s)) or "none") + (" Boundary not detected: %s." % esc(", ".join(nd)) if nd else "") + (" Not applicable here: %s." % esc(", ".join(na)) if na else ""))
         w("<li><b>Attribution.</b> Main-thread requests go to the window they start in. Sub-agents go by description first (Stage N, inventory, extractor, BRD) and by start time otherwise, so a Stage 3 agent started during Stage 4 counts to Stage 3, while work done by the main thread in that window counts to Stage 4. Session time before the project existed is shown as Before Stage P.</li>")
         w("<li><b>Time.</b> Wall time is the window length. A gap of more than %d minutes between any two events is waiting for the user, overnight breaks included. A minute is sub-agent time when any sub-agent record span covers it, even if that agent was itself waiting on a tool.</li>" % (IDLE_GAP_S // 60))
@@ -2389,11 +2388,11 @@ def render(proj, info, gate, manifest, arts, main, agents, rates, bp, an, adv, t
     logs_txt = ("<code>" + "</code>, <code>".join(shown) + "</code>" + (" and %d more" % (len(args.sessions) - 6) if len(args.sessions) > 6 else "")) if args.sessions else ("none found under <code>%s</code>" % esc(args.logs_base) if args.logs_base else "not read")
     how = "chosen with --session-log" if args.session_log else "found by discovery" + (", %d of them from other folders by tool calls on the project" % len(DISCOVERY["mention"]) if DISCOVERY.get("mention") else "")
     rates_txt = ("<code>%s</code>" % esc(args.rates_used)) if args.rates_used else ("built-in list prices as of %s" % RATES_AS_OF) + " (a file at <code>%s</code> or --rates would override them)" % esc(args.rates_default)
-    regen = "project-bin/build-plan-status.sh &lt;project&gt; --html" + "".join(" --session-log &lt;path&gt;" for _ in args.session_log[:1])
+    regen = "python3 project-bin/progress-report.py &lt;project&gt;" + "".join(" --session-log &lt;path&gt;" for _ in args.session_log[:1])
     direct = "progress-report.py &lt;project&gt; " + (" ".join("--session-log <code>%s</code>" % esc(x) for x in args.session_log) if args.session_log else "--logs-dir &lt;dir&gt;")
     w("<li><b>Inputs.</b> Project folder: <code>%s</code> (the project root). Session log(s) (%s): %s. Rates file: %s. To regenerate with the same inputs: <code>%s</code>, or <code>%s</code>.</li>" % (esc(proj), how, logs_txt, rates_txt, regen, direct))
     w("</ul>")
-    w("<div class=note id=rebuildnote data-stamp>Rebuild: project-bin/build-plan-status.sh --html. Setting in PROJECT.md: Progress report: off, ask or auto (now %s). Generated %s.</div></details></footer></section></div></div></main>" % (esc(info["setting"]), gen))
+    w("<div class=note id=rebuildnote data-stamp>Rebuild: python3 project-bin/progress-report.py &lt;project&gt; (in the toolkit). Setting in PROJECT.md: Progress report: off, ask or auto (now %s). Generated %s.</div></details></footer></section></div></div></main>" % (esc(info["setting"]), gen))
     w(JS)
     w("<script id=agelabel>%s</script>" % AGE_JS)
     if args.reload:
@@ -2423,7 +2422,7 @@ def main_():
     ap.add_argument("--rates", help="rates file (glob input cache-write cache-read output per line); default <project>/.claude/progress-report-rates.txt if present, else built-in list prices")
     ap.add_argument("--fragment", help="HTML file with the plan tables and views A and B, embedded as the build detail")
     ap.add_argument("--phase-detail", help="HTML file of <!--phase:ID-->...<!--/phase--> blocks (rows with Produces, Depends on, Scripts, and Claims), spliced into each phase card")
-    ap.add_argument("--plan-json", help="parsed build plan (build-plan-status.sh --json shape)")
+    ap.add_argument("--plan-json", help="parsed build plan (JSON)")
     ap.add_argument("--plan-msg", default="")
     ap.add_argument("--logs-dir", help="folder holding the <slug>/ session log folders (default: <CLAUDE_CONFIG_DIR or ~/.claude>/projects)")
     ap.add_argument("--session-log", action="append", default=[], metavar="PATH", help="session log to use instead of discovery: a .jsonl file or a folder of them; repeatable")

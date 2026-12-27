@@ -68,14 +68,14 @@ e2e-harness-base       setup for the harness, not a pass
 fixture-seeding        setup for a pass, not a pass
 learned-db-assertions  technique used inside the journeys obligation
 journey-proof          the deep form of the journeys obligation, which already owes a mark
-conformance-check      a script; runs inside verify-module.sh and lands in its summary
-graph-sweep            a script; runs inside verify-module.sh and lands in its summary
+conformance-check      a script of the mxcli route, owes no mark here
+graph-sweep            a script of the mxcli route, owes no mark here
 lint-gate              lands in the build gate, not in a per-module review artifact
 lint-that-actually-runs  same gate as lint-gate
 test-stack-up          project-level setup, done once
 coherence-cadence      the trigger for the coherence obligation, not a second obligation
 process-coherence-pass the coherence obligation is its mark
-monkey-test            runs inside verify-module.sh and lands in its summary
+monkey-test            on demand (monkey-test.md); its run output is the evidence
 existing-app-assurance the a-la-carte entry; by definition owes the pipeline nothing
 learned-skill-ux-audit  a technique applied during the LOOK, which already owes a mark
 fast-look              a way to run the LOOK; its report is the look obligation's mark
@@ -1543,7 +1543,7 @@ mxtk_obligations_report() {
   # A-la-carte: no register and no module briefs means no pipeline. Say "does not apply" out loud
   # rather than printing nothing; silence is the failure mode this whole file exists to remove.
   if [ ! -f "$reg" ] && [ ! -d "$root/architecture/modules" ]; then
-    printf 'Obligations: N/A — no PROJECT.md and no architecture/modules/; this is not a pipeline project (existing-app-assurance.md)\n'
+    printf 'Obligations: N/A — no PROJECT.md and no architecture/modules/; this is not a pipeline project (upstream/skills/existing-app-assurance.md)\n'
     return 0
   fi
 

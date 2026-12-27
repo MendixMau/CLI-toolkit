@@ -30,7 +30,7 @@
 # Returns 0 when there is none, 1 when there is at least one.
 mxtk_ready_claim_faults() {
   local root="$1" f rel log="$1/docs/progress/ready.log" out="" ev line n text why
-  _rc_backed() {  # <evidence-rel> — 0 when ready.sh's READY evidence and its log row agree
+  _rc_backed() {  # <evidence-rel> — (cut in this fork) 0 when ready.sh's READY evidence and its log row agree
     [ -f "$root/$1" ] || return 1
     sed -n 3p "$root/$1" | grep -q '^READY:' || return 1
     [ -f "$log" ] && awk -F'\t' -v e="$1" '$2 == "READY" && $4 == e { f=1 } END { exit !f }' "$log"
@@ -49,8 +49,8 @@ mxtk_ready_claim_faults() {
       [ -n "$line" ] || continue
       n="${line%%:*}"; text="${line#*:}"
       ev="$(printf '%s' "$text" | grep -oE 'docs/progress/ready-[A-Za-z0-9_.-]+\.md' | head -1)"
-      if [ -z "$ev" ]; then why="hand-written READY line (its only writer, bin/ready.sh, was cut in lean-2)"
-      elif ! _rc_backed "$ev"; then why="$ev is not a READY written by bin/ready.sh (missing, not READY, or not in docs/progress/ready.log)"
+      if [ -z "$ev" ]; then why="hand-written READY line (its only writer, bin/ready.sh, was cut in lean-2)"  # (cut in this fork)
+      elif ! _rc_backed "$ev"; then why="$ev is not a READY written by bin/ready.sh (missing, not READY, or not in docs/progress/ready.log)"  # (cut in this fork)
       else continue; fi
       out="$out$rel:$n: $(printf '%s' "$text" | cut -c1-100) — $why
 "

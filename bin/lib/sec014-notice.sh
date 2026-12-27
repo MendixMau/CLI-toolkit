@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# check-dead-links: off (only acts in a project that still has lint-rules/ from the mxcli route)
 # sec014-notice.sh — the one place a project hears that SEC014 is not configured yet.
 #
 # SEC014 (lint-rules/sec014_external_role_write.star) cannot tell an external role (partner,

@@ -37,8 +37,19 @@ T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
 sed -n '/upstream\/process\//p' "$ROOT/skills/conversion-runbook.md" > "$T/up.md"; sed 's|upstream/||g' "$T/up.md" > "$T/cut.md"
 echo 'read `existing-app-change.md`' > "$T/bare.md"
 [ -s "$T/up.md" ] && bash "$ROOT/bin/check-dead-links.sh" "$T/up.md" >/dev/null 2>&1 && ok "upstream/<path> passes" || bad "upstream/<path> passes"
-for f in cut bare; do
-  bash "$ROOT/bin/check-dead-links.sh" "$T/$f.md" >/dev/null 2>&1; [ $? = 1 ] && ok "$f citation is red" || bad "$f citation is red"
+# Bare script names, and text a script prints. A comment, a marked line and an off region are not orders.
+printf 'run `build-plan-status.sh`\n' > "$T/script.md"
+printf 'echo "run bin/build-plan-status.sh --html"\n' > "$T/printed.sh"
+printf 'print("run verify-module.sh")\n' > "$T/printed.py"
+{ printf '# was verify-module.sh\n'; printf 'echo "exec.sh is gone" # (cut in this fork)\n'
+  printf '# check-dead-links: off (old projects)\n'; printf 'echo "exec.sh"\n# check-dead-links: on\n'; } > "$T/quiet.sh"
+bash "$ROOT/bin/check-dead-links.sh" "$T/quiet.sh" >/dev/null 2>&1 && ok "comment, marker and off region are quiet" || bad "comment, marker or off region is red"
+printf 'echo "run exec.sh"\n' >> "$T/quiet.sh"
+bash "$ROOT/bin/check-dead-links.sh" "$T/quiet.sh" >/dev/null 2>&1; [ $? = 1 ] && ok "the scan resumes after the off region" || bad "the off region never ends"
+printf 'run `gate-check.sh` and `bin/row.sh`\n' > "$T/good.md"
+bash "$ROOT/bin/check-dead-links.sh" "$T/good.md" >/dev/null 2>&1 && ok "names that exist pass" || bad "a name that exists is red"
+for f in cut.md bare.md script.md printed.sh printed.py; do
+  bash "$ROOT/bin/check-dead-links.sh" "$T/$f" >/dev/null 2>&1; [ $? = 1 ] && ok "$f citation is red" || bad "$f citation is red"
 done
 
 echo "pass=$PASS fail=$FAIL"

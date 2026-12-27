@@ -51,7 +51,7 @@ BRDs (`analysis/knowledge-base/brd/*.brd.json` or the project's equivalent) are 
 **Do not trigger** for decisions a BRD never made a claim about (internal naming, layout choice, an enumeration's internal values).
 
 - Wireframes: `conversion-runbook.md` §3b "Wireframes" (same trigger, visible changes only).
-- User feedback mid-build ("also add X", a remark on a screenshot) starts one step earlier, in `change-intake.md`: a `## Change log` row before any edit, the BRD or wireframe is edited before the script, and the row script carries the CR id in its header comment and in the commit message (`row-close.sh -m CR-NN`). This rule is that loop's BRD-sync step. The original `exec.sh --cr CR-NN` flag has no Mendix CLI equivalent: the header comment and commit message are the trace.
+- User feedback mid-build ("also add X", a remark on a screenshot) starts one step earlier, in `change-intake.md`: a `## Change log` row before any edit, the BRD or wireframe is edited before the script, and the row script carries the CR id in its header comment and in the commit message (`row-close.sh -m CR-NN`). This rule is that loop's BRD-sync step. The header comment and commit message are the trace.
 - Mechanism: the lead names which BRD or wireframe files the decision touches when it logs the decision to `PROJECT.md`; if none, it says so ("no BRD touched, internal only"). A helper that reaches a decision reports it to the lead and never writes `PROJECT.md` itself.
 - Marker: tag the decision's Notes cell `[sync: <files> UNSYNCED]` while pending; `ba-agent` flips it to `[sync: <files> synced <YYYY-MM-DD>]`. `bin/gate-check.sh` blocks every stage gate while an `UNSYNCED` marker exists. `[sync: none]` records a conscious "nothing to sync".
 - Do not batch by a fixed count. The cost is the drift window, not the frequency; the sync is usually one purpose string or one status flip.
@@ -82,6 +82,9 @@ BRDs (`analysis/knowledge-base/brd/*.brd.json` or the project's equivalent) are 
 
 - Snapshot and restore of the project files, and recovery from model-file corruption: No Mendix CLI equivalent. An `apply` is one transaction (all or nothing) and git is the history. Commit at the checkpoint the plan names; a failed row is fixed by a new script, never by restoring a copy. Do not make ad-hoc `.mpr` backup copies.
 - Pre-write guards (uncommitted-model, editor-lock, concurrent-writer): No Mendix CLI equivalent. One MCP server per project; on 0.9 several clients work, each on its own branch (`mendixcli-gotchas.md`, "Server and sessions").
+- The project shows errors that were there before your row: stop and report them. No retry, and no repair inside your row.
+- A write that was saved is not applied again. Read the model back; if it is wrong, write a new script that corrects it.
+- A lock held by another process (`<App>.mpr.lock`, "is already open in another process"): wait, or report who holds it. Never delete the lock file.
 - A gate that cannot run (missing JDK, MxBuild failure to start): stop and report, run `bin/doctor.sh`. Never mark a row done on an unverified gate.
 - Committing after a row: `bin/row-close.sh`, with the paths named, never `git add -A` (Claude Code refuses it: `bin/stage-guard.sh`). Read `git status --short` first, then name the project files the row wrote (`scripts/<row>.scm`, the project directory the save wrote, `javasource/`, `javascriptsource/`, `theme/` when they exist). A commit that carries the script but not everything the save wrote is an inconsistent checkout.
 
@@ -147,7 +150,7 @@ Everything from Gate: SYNTAX/MODEL onward is the phase gate; the writing steps w
 
 **Verification is scoped: once per gate, not once per script.** Gate: SYNTAX/MODEL and the per-row `check` are the only per-row checks; what else runs per row is the project's **Pipeline mode** (below). Journeys and the 390 + 1280 LOOK run **once at module close** (`module-review.md` stage 4), and `bin/gate-check.sh` runs once per gate round, not after every apply. What re-runs after a change, by whom, and when the full suite runs (per PROJECT.md `## Test strategy`, never batch close) is `testing-shape.md` §3; the module-close command and its denominator, the smoke set after a fix, and the guard a never/only/once rule owes: `mendixcli-build-loop.md`, "Test cadence". Repeating a pass the artifacts already prove is the over-testing the toolkit measured: UI-only changes re-proven 5 to 10 times.
 
-**Pipeline mode:** PROJECT.md `Pipeline mode:`, asked at intake (Q15); no line = `balanced`. This table is the single source for the mxcli route; on the Mendix CLI route the table is in `mendixcli-build-loop.md` ("Pipeline mode"), and the fidelity percentages here and in `module-review.md` do not apply there: `page-fidelity.js` was cut, the LOOK is written; `testing-shape.md`, `ui-loop.md` and `module-review.md` point here.
+**Pipeline mode:** PROJECT.md `Pipeline mode:`, asked at intake (Q15); no line = `balanced`. The short table the lead works from is in `mendixcli-build-loop.md` ("Pipeline mode"); this one explains it. The LOOK is written, not a fidelity percentage: page scoring needs the old page text.
 
 | | high-speed | balanced (default) | high-quality |
 |---|---|---|---|
@@ -156,7 +159,7 @@ Everything from Gate: SYNTAX/MODEL onward is the phase gate; the writing steps w
 | Module close | journeys + one written LOOK, its P1s fixed | same | same |
 | Module-close build | `bin/mendix-gate.sh build <Module>` once per module | same | same, and before every push to a shared remote |
 
-`UI polish: <N>% / <R> rounds` in PROJECT.md asks for polish rounds in any mode; without it there are none. A `## Test strategy` row `Every change` that names a journeys scope still runs that column per row. Why balanced is the default (toolkit measurement): rows averaged 19 min (up to 41) under per-row journeys and dual-viewport LOOKs, and per-row LOOKs had 0 unique catches over 42 findings; of about 10 browser-only defects, about 7 are also caught by one journey plus a LOOK at module close. Only journeys found the functional defects (a save error, a blocking modal), hence one journey run per page row in balanced; the 390 LOOK on a module's first page row catches a phone-layout defect at that row instead of at close; and in every arm one polish round went to undoing a regression, hence none by default. (The per-row unit-test column of the shared toolkit does not exist here: no Mendix CLI unit runner.)
+`UI polish: <N>% / <R> rounds` in PROJECT.md asks for polish rounds in any mode; without it there are none. A `## Test strategy` row `Every change` that names a journeys scope still runs that column per row. Why balanced is the default (toolkit measurement): rows averaged 19 min (up to 41) under per-row journeys and dual-viewport LOOKs, and per-row LOOKs had 0 unique catches over 42 findings; of about 10 browser-only defects, about 7 are also caught by one journey plus a LOOK at module close. Only journeys found the functional defects (a save error, a blocking modal), hence one journey run per page row in balanced; the 390 LOOK on a module's first page row catches a phone-layout defect at that row instead of at close; and in every arm one polish round went to undoing a regression, hence none by default. Unit tests per row: `bin/warm-app.sh test <Module>` runs the module's testflows (about 3 s) on a row that changes a flow they cover; which flows get one is `testing-shape.md`.
 
 ### Trivial-change fast path (do not run the full loop on a mechanical row)
 
@@ -204,9 +207,9 @@ A script must not reference an element that a later statement or later row creat
 
 A referenced page or microflow that does not exist makes the dry run fail. Pattern: row `<N>a` creates the stub targets and is merged and saved first; row `<N>` carries the real script with the forward references. Confirm a target exists before referencing it with `(find-name "X" 'Page)` or `(documents 'Page 'M)`.
 
-**Stub pages and the fidelity log.** If a stub page has a wireframe, score it with `page-fidelity.js --stub` in the stub row's own round: the row lands in `docs/PAGE-FIDELITY.tsv` marked `stub` and is exempt from the 80 percent first-build target; the real row's score becomes the first non-stub row, the score of record. Retro-declaring a page "just a stub" after a bad first-build score does not reclassify it. A stub row is a promise: at module close, any page whose only rows are `stub` rows is an unfinished page wearing a stub label, the same finding as no row (`ui-preflight-pages.md` Step 5, `module-review.md` rubric row 6).
+**Stub pages are promises.** A stub page gets no LOOK of its own; the real page row does. At module close, any page that is still a stub is an unfinished page wearing a stub label, the same finding as a page nobody looked at (`module-review.md`). Calling a page "just a stub" after a bad first LOOK does not reclassify it.
 
-**Mark the stub in the model, not only in the script name.** Give the stub page one text widget whose caption starts `Stub:` (for example `Stub: built in row 20`). `page-fidelity.js` reports a page carrying it, scored without `--stub`, as `STUB IN MODEL`, logged at 0 percent, so a stub that was never replaced cannot pass as the build. The real page row drops the caption with the rest of the stub.
+**Mark the stub in the model, not only in the script name.** Give the stub page one text widget whose caption starts `Stub:` (for example `Stub: built in row 20`). The LOOK then shows it on screen, so a stub that was never replaced cannot pass as the build. The real page row drops the caption with the rest of the stub.
 
 ### Stub architecture
 

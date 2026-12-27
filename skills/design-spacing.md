@@ -62,7 +62,7 @@ Three rules that follow from it:
 
 - **A new section never starts at 0px from the previous one.** Every top-level section
   container carries `spacing-outer-bottom-large` (plus `card` where the design draws a block —
-  `oneshot-page-structure-patterns.md` §6 owns the card-vs-spacing decision). Putting the gap
+  `upstream/skills/oneshot-page-structure-patterns.md` §6 owns the card-vs-spacing decision). Putting the gap
   on each section's *bottom* (not the next one's top) keeps the rule one-directional and
   mechanical — no page ends up with both, doubling the gap.
 - **A heading belongs to what follows it.** Space above a heading ≥ 2× the space below it
@@ -119,7 +119,7 @@ container ctnPageHead (Class: 'page-head spacing-outer-bottom-large') {
   to show something the static chrome text can't (a per-object value) — and even then keep it
   visually subordinate, not a second `RenderMode: H1`. Two real popups shipped with exactly this
   duplicate-heading defect before it was caught at LOOK, not before — see
-  `learned-page-patterns.md` § "Popup Pages — Never Duplicate the Chrome Title Inside the Body".
+  `upstream/skills/learned-page-patterns.md` § "Popup Pages — Never Duplicate the Chrome Title Inside the Body".
 - The wireframe's header (title text, subtitle, actions) is part of Step 1 extraction in
   `ui-preflight-pages.md` — building the body without the header is the escape that motivated
   this file.
@@ -136,7 +136,7 @@ this file, from the screenshot (the pixel rule — never from declared CSS):
 
 ## Related
 
-- `oneshot-page-structure-patterns.md` — the deep mechanics: why bare siblings collapse,
+- `upstream/skills/oneshot-page-structure-patterns.md` — the deep mechanics: why bare siblings collapse,
   card-vs-spacing, layoutgrid behavior. This file owns the *defaults*; that one owns *repair*.
 - `ui-preflight-pages.md` — routes here before the first widget (step 4 cross-checks).
 - `module-review.md` — stage 4d judges against §2's table and §3's scaffold.

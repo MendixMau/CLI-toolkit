@@ -2,7 +2,7 @@
 
 **Applies to:** on demand only (2026-12-25): before a public demo or a cutover, on the release package, about 50 random
 actions per role, one case per role (`unhappy-path-testing.md` case 10). Not a Stage 5 or 6 requirement.
-**Instrument:** a seeded `tests/lib.js` script that follows the rules below (the old `monkey.js` engine was cut in lean-2); it fetches facts only — this file holds every judgement.
+**Instrument:** a seeded `tests/lib.js` script that follows the rules below (the old `upstream/project-tests/e2e/monkey.js` engine was cut in lean-2); it fetches facts only — this file holds every judgement.
 **Runs after** the module's journeys pass. Never before: a monkey run against a broken
 module reports the breakage as a crash and buries the real finding.
 
@@ -83,6 +83,6 @@ monkey · <role> · seed <N> · <R> actions
 
 ## Related
 
-- `skills/skills-over-scripts.md` — why this file holds the rules and `monkey.js` holds none
+- `skills/skills-over-scripts.md` — why this file holds the rules and `upstream/project-tests/e2e/monkey.js` holds none
 - `skills/journey-proof.md` — the instrument that actually finds the defects
 - `skills/e2e-harness-base.md` — the no-unapproved-fix rule

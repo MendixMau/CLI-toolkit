@@ -1,7 +1,7 @@
 # Mendix Service Seam — OData and REST Between Two Mendix Apps
 
 **Applies to:** any mxcli project where one Mendix app publishes a service another Mendix app
-consumes — usually after a split (`decompose-app.md` Stage 5), also any app-to-app seam.
+consumes — usually after a split (`upstream/skills/decompose-app.md` Stage 5), also any app-to-app seam.
 **Purpose:** Patterns that worked, and the concrete failure each one prevents, for publishing
 OData/REST from one Mendix app and consuming it as external entities and REST calls in another.
 **Evidence:** a public field-service template split on 2026-10-12: its monolith (Mendix 10.24)
@@ -11,7 +11,7 @@ are verbatim from those runs; their captures are not committed to the toolkit. R
 `upstream/pipelines/mendix-mpr/README.md` → "Field runs".
 
 **Not this skill:** a third-party REST API with JSON structures and mappings →
-`rest-integration-first-time-right.md`. Where to cut an app → `decompose-app.md`.
+`rest-integration-first-time-right.md`. Where to cut an app → `upstream/skills/decompose-app.md`.
 
 ---
 
@@ -86,7 +86,7 @@ version overwrites the contract every environment sees — bump and redeploy
 service exposes reports "no references found", and removing it passes `check` and `exec` while the
 service still advertises it. Grep the published service before removing or renaming a member
 (the contract check script is cut in this fork).
-Rolling a version out across several apps: `multi-app-release.md`.
+Rolling a version out across several apps: `upstream/skills/multi-app-release.md`.
 
 **P11 Secrets.** Basic-auth password only in each app's machine-local constant store (one secret,
 two stores); model default `__SET_ME__` plus a guard wherever code acts on it; the API account

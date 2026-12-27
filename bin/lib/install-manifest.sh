@@ -158,7 +158,7 @@ MXTK_PROJECT_BIN="stage-guard.sh stage-guard.py ask-check.sh ask-check.py proces
 # installed because a PROJECT runs it. report-disposition-check.sh is run by gate-check.sh out of
 # the toolkit clone, so a project copy would be a second copy nothing calls — which is how the
 # per-script lists drifted in the first place.
-MXTK_PROJECT_BIN_NOINSTALL="report-disposition-check.sh coverage-check-all.sh ts-sync.sh journeys-lib.js ham-linux.Dockerfile _position.sh"  # _position.sh: sourced from the toolkit clone by bin/gate-check.sh, bin/status.sh and bin/lib/entry-mode.sh. journeys-lib.js: init installs it as tests/lib.js. ham-linux.Dockerfile: the image source, built from the toolkit clone. gate-check.sh runs it from the TOOLKIT clone ($TOOLKIT_DIR/project-bin/, gate-check.sh:2149), never from a project copy — installing it would create a second copy nothing calls; coverage-check-all.sh is run by review-module.sh through its _tool lookup (beside it, then the toolkit clone), so a project copy is optional and nothing calls it from bin/; ts-sync.sh is a toolkit-side transplant helper marked UNPROVEN and SUPERSEDED in its header (#381)
+MXTK_PROJECT_BIN_NOINSTALL="report-disposition-check.sh coverage-check-all.sh ts-sync.sh journeys-lib.js ham-linux.Dockerfile _position.sh"  # _position.sh: sourced from the toolkit clone by bin/gate-check.sh, bin/status.sh and bin/lib/entry-mode.sh. journeys-lib.js: init installs it as tests/lib.js. ham-linux.Dockerfile: the image source, built from the toolkit clone. gate-check.sh runs it from the TOOLKIT clone ($TOOLKIT_DIR/project-bin/, gate-check.sh:2149), never from a project copy — installing it would create a second copy nothing calls; coverage-check-all.sh is run by review-module.sh through its _tool lookup (beside it, then the toolkit clone), so a project copy is optional and nothing calls it from bin/; ts-sync.sh is a toolkit-side transplant helper marked UNPROVEN and SUPERSEDED in its header (#381)  # (cut in this fork)
 
 # --- Starlark lint rules -----------------------------------------------------------------
 # Copied from toolkit lint-rules/ into <project>/.claude/lint-rules/. Two lists, because the
@@ -210,7 +210,7 @@ MXTK_LINT_RULES_CONFIGURABLE=""
 # persisted", mendixlabs/mxcli#1518) and mxcli has no duplicate-ID guard. The regex matches only the
 # toolkit rule's messages (finding + its three `_rule` self-reports); the built-in's read
 # "<Noun> 'M.F' creates $X (E) without committing it, ..." (mxcli rules/conv_created_never_persisted.go).
-MXTK_LINT_RENAMES="conv020_action_user_feedback.star CONV020 mxtk_ux003_action_user_feedback.star MXTK-UX003 809ddca4d767a672ee811be51e25570b,a5caa8dacbcc6a64b28b4a4b2a0942e4,d7734ec8922edf2e136316c09b7bb9cf,215582a999ed3194c03922d6c4c40797 is triggered from a page and commits/imports/deletes data, but |^CONV020 (is unconfigured|matched no microflows|could not read any microflow activities)"
+MXTK_LINT_RENAMES="conv020_action_user_feedback.star CONV020 mxtk_ux003_action_user_feedback.star MXTK-UX003 809ddca4d767a672ee811be51e25570b,a5caa8dacbcc6a64b28b4a4b2a0942e4,d7734ec8922edf2e136316c09b7bb9cf,215582a999ed3194c03922d6c4c40797 is triggered from a page and commits/imports/deletes data, but |^CONV020 (is unconfigured|matched no microflows|could not read any microflow activities)"  # (cut in this fork)
 
 # Files in lint-rules/ deliberately NOT installed. Same contract as MXTK_PROJECT_BIN_NOINSTALL:
 # the reverse check below flags anything named by no list, so a new rule has to be either

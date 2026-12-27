@@ -7,7 +7,7 @@ channel supplies it** before it is written anywhere, and make a value that is mi
 deployed environment fail loudly instead of surfacing as a bug in an unrelated subsystem.
 
 Instruments: `bin/mendix-constants.sh body` writes the Default configuration values into the runtime (11.16 and 11.17 apps; below).
-No Mendix CLI equivalent for the old `constants-audit.sh` verdict table: list the module's constants by hand
+No Mendix CLI equivalent for the old constants audit table: list the module's constants by hand
 (load server skill `mendix-project`), and keep the verdicts of Step 5 in `docs/constants-register.md`.
 
 ---

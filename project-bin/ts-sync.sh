@@ -139,7 +139,7 @@ case "$CMD" in
     [ -n "$TS_MPR" ] || { echo "ts-sync: no .mpr in $TS_CLONE — nothing to pull" >&2; exit 1; }
     _transplant "$TS_CLONE" "$TS_CLONE" "$MODEL_DIR" "Team Server $(git -C "$TS_CLONE" rev-parse --abbrev-ref HEAD 2>/dev/null || echo '?')"
     echo "  NOW RUN THE GATE before building on this: a colleague's Studio Pro save is"
-    echo "  unverified until mxbuild says otherwise (bin/exec.sh runs it; or mx check)."
+    echo "  unverified until mxbuild says otherwise (bin/mendix-gate.sh build ts-pull)."
     ;;
   *)
     echo "usage: bin/ts-sync.sh status|push|pull    (TS_CLONE=<path to Team Server clone>)" >&2

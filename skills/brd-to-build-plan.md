@@ -363,7 +363,7 @@ harness. This is the *moment*; the shape is Step 1's column and the detail is TE
 >
 > | Row | Kind | Step | Pass = |
 > |---|---|---|---|
-> | after each module's last phase | `HARNESS` | `bin/mendix-gate.sh build <Module>` (Mendix CLI fork; was verify-module.sh), then LOOK + CONFIRM per `module-review.md` | the module's summary has no FAULT, and the review states `N of N pages reviewed` |
+> | after each module's last phase | `HARNESS` | `bin/mendix-gate.sh build <Module>`, then LOOK + CONFIRM per `module-review.md` | the module's summary has no FAULT, and the review states `N of N pages reviewed` |
 > | the plan's **last** row | `RUN` | `gate-check.sh <project> 5` | every Stage 5 obligation is discharged or waived with a reason: 0 PENDING |
 >
 > Denominator: N modules → N close rows and exactly one final gate row. A `process-coherence-pass.md` row is on demand.
@@ -385,7 +385,7 @@ harness. This is the *moment*; the shape is Step 1's column and the detail is TE
 **Why the closing rows are rows, not a step in the build loop (an unattended field build,
 2026-09-27).** A 137-row plan was built unattended to DONE. The full e2e suite showed 62 pass and
 0 fail, and a time-and-outage run proved the escalation and ERP paths. The project looked finished.
-Asked for a "% done", the Stage 5 gate ran for the first time and showed `verify-module.sh` 0 of 7
+Asked for a "% done", the Stage 5 gate ran for the first time and showed `upstream/project-bin/verify-module.sh` 0 of 7
 modules, look / sweep / journeys each 0 of 7, the coherence pass, walking skeleton and
 design-reaches-app checks never run, 8 owed artifacts missing, and `PROJECT.md` still at Stage 4.
 `iterative-build-loop.md` requires all of it (steps 3–5 and 17). But the build prompt walked the
@@ -441,10 +441,10 @@ briefed. Nothing else in the phase may depend on anything earlier than it.
 **Make it a row, not a rule.** A rule stated in a skill file is followed by whoever loaded the skill;
 a numbered row is followed by whoever works the plan, which is everyone, on every build, in every
 entry mode — *the plan is what the agent is being steered by.* The row also carries a `State` cell,
-so `build-plan-status.sh` shows it unwritten and the phase cannot report complete around it.
+so the progress report shows it unwritten and the phase cannot report complete around it.
 
 **And it is a step, not a gate.** The distinction matters: a gate is something you fail, and the
-project stops; a step is something you do, and the project continues. No Mendix CLI equivalent for the old `exec.sh` advisory that warned when a script wrote to a module with no brief; nothing refuses a write here either, because
+project stops; a step is something you do, and the project continues. Nothing refuses a write to a module with no brief, because
 the toolkit is usable à la carte and a project that never opted into the pipeline should not have
 its writes blocked by a pipeline artifact. Ordering belongs to the document that orders things.
 
@@ -739,7 +739,7 @@ When the project has a clickable prototype (`design-artifacts.md` Step 3), the p
 | `Order_Overview` | OrderRegistration | Main nav > Orders | `#/order-list` |
 | `Order_NewEdit` | OrderRegistration | opened from `Order_Overview` | `#/order-edit` |
 
-WHY. The build checks find a page's wireframe by name, and page names and wireframe names drift apart as soon as the target model is renamed (`check-page-shell.sh` explains the project where every page missed). `PAGE-MAP.tsv` is the fix, and this column is its content: each row becomes one map line, written once here instead of reconstructed page by page during the build.
+WHY. The build checks find a page's wireframe by name, and page names and wireframe names drift apart as soon as the target model is renamed (in one project every page missed). `PAGE-MAP.tsv` is the fix, and this column is its content: each row becomes one map line, written once here instead of reconstructed page by page during the build.
 
 ```
 # design/wireframes/PAGE-MAP.tsv, generated from the table above
@@ -781,7 +781,7 @@ that row shows PENDING means reporting DONE on Stage 4.
 - **Writing a row now and its `claims` later.** "Later" is a gate, a ledger pass, or a review — by then the BRD has to be re-read to reconstruct what the author already knew. Measured: a 12-BRD plan with zero claims (Step 5b). This applies to rows being written now; an older plan without claims is accepted, not a defect.
 - **Deciding role mapping after security scripts are already applied.** Forces a rewrite of every grant.
 - **A plan whose only verification rows are mid-phase PROVE checks.** Every row goes green, and
-  no module is ever closed: `verify-module.sh`, the LOOK and the Stage 5 gate
+  no module is ever closed: `upstream/project-bin/verify-module.sh`, the LOOK and the Stage 5 gate
   run only when a row names them. Measured: 137 rows DONE and e2e at 62 pass, 0 fail, with the Stage 5 gate
   at 0 of 7 modules (Step 5, closing rows).
 - **Treating every CE error as equally investigatable.** Without a scope boundary, "is this stubbed on purpose" and "is this a design gap" look identical.

@@ -484,7 +484,7 @@ Reads: `.mx-brd.json` files + CAC-4 design decisions.
 ### ► CAC-5 Build Plan Checkpoint
 
 After design artifacts are signed off, run `checkpoints/checkpoint-build.md` before the
-build starts. This gate sets the row script strategy (its Q1 still says MDL layers), security timing, and surfaces any
+build starts. This gate sets the row script strategy, confirms the security roles, and surfaces any
 deadline or feature priority that should front-load the build plan.
 
 ---

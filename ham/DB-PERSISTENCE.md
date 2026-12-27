@@ -76,7 +76,7 @@ A persistent database removes the re-seed and the data loss, but not the ~2 min 
 |---|---|---|---|
 | 1 | Probe the external-database route (steps above) and record the verdict here | this project | 10 min |
 | 2 | Skill `ham-persistent-db`: set the Default configuration to a local Postgres, start, reset on purpose with `drop/create`, and free seats with SQL | personal toolkit, HAM-only skills | 30 min |
-| 3 | Script `ham-run.sh`: start or stop the app with the database kept, wait for the real runtime-started line, and write a status file `licence-budget.py` can read | personal toolkit, HAM-only bin | 30 min |
+| 3 | Script `ham-run.sh`: start or stop the app with the database kept, wait for the real runtime-started line, and write a status file `licence-budget.py` can read | personal toolkit, HAM-only bin | 30 min (cut in this fork) |
 | 4 | Feature request to the HAM team: a `--keep-db` / `--database <url>` flag, plus a hot-reload or `app reload` that applies a saved model without a cold start | HAM feedback channel | write-up |
 
 ## Related

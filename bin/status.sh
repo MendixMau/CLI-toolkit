@@ -151,7 +151,7 @@ if [ -f "$BP_HTML" ] && [ -d "$MDL_DIR" ] && git -C "$PROJECT_DIR" rev-parse --g
   _bp_ts="$(git -C "$PROJECT_DIR" log -1 --format=%ct -- "${BP_HTML#"$PROJECT_DIR"/}" 2>/dev/null)"
   [ -n "$_bp_ts" ] || _bp_ts="$(stat -c %Y "$BP_HTML" 2>/dev/null || stat -f %m "$BP_HTML" 2>/dev/null)"
   case "$_mdl_ts$_bp_ts" in ''|*[!0-9]*) : ;; *)
-    [ "$_bp_ts" -lt "$_mdl_ts" ] && BP_STALE="$(basename "$BP_HTML") STALE (older than the newest mdlsource/ commit — bin/build-plan-status.sh --html)" ;;
+    [ "$_bp_ts" -lt "$_mdl_ts" ] && BP_STALE="$(basename "$BP_HTML") STALE (older than the newest mdlsource/ commit; bin/progress-report.py writes it again)" ;;
   esac
 fi
 # Agent slots still unfilled (#211) — by design until each agent's stage starts, never invisible.
@@ -178,7 +178,7 @@ if [ "$ENTRY" = "existing-app-change" ]; then
     { n++; r = cell("round"); t = cell("title"); s = cell("state"); st = cell("stories")
       if (tolower(s) ~ /^delivered/) d++ }
     END {
-      if (!n) { print "none recorded — add a row to PROJECT.md \"## Rounds\" when a round starts (skills/existing-app-change.md)"; exit }
+      if (!n) { print "none recorded — add a row to PROJECT.md \"## Rounds\" when a round starts (upstream/skills/existing-app-change.md)"; exit }
       printf "Round %s: %s — %s%s · %d of %d round(s) delivered\n", r, (t != "" ? t : "(no title)"), (s != "" ? s : "(no state)"), (st != "" ? " · stories: " st : ""), d, n
     }' "$REG")"
 fi
@@ -370,8 +370,8 @@ for _md in "$PROJECT_DIR" "$PROJECT_DIR/app"; do
     [ "$_hit" = 0 ] && _ae_missing="${_ae_missing:+$_ae_missing, }${_rel}modules/AgentEditor.mxmodule"
   fi
 done
-[ -n "$_ae_untracked" ] && AE_WATCH="extension module not in git: $_ae_untracked — a clone loses its document types; commit it with the model (skills/mendix-agents.md)"
-[ -n "$_ae_missing" ] && AE_WATCH="${AE_WATCH:+$AE_WATCH · }project uses Agent Editor but $_ae_missing is missing — Studio Pro shows unknown type 'agenteditor.agent' (skills/mendix-agents.md)"
+[ -n "$_ae_untracked" ] && AE_WATCH="extension module not in git: $_ae_untracked — a clone loses its document types; commit it with the model (upstream/skills/mendix-agents.md)"
+[ -n "$_ae_missing" ] && AE_WATCH="${AE_WATCH:+$AE_WATCH · }project uses Agent Editor but $_ae_missing is missing — Studio Pro shows unknown type 'agenteditor.agent' (upstream/skills/mendix-agents.md)"
 
 # --- print ----------------------------------------------------------------------------------
 TK="toolkit $TK_COMMIT_NOW"; [ -n "$TK_COMMIT_REG" ] && [ "$TK_COMMIT_REG" != "$TK_COMMIT_NOW" ] && TK="$TK (register says $TK_COMMIT_REG)"
@@ -399,7 +399,7 @@ printf '%s\n\n' "$TK"
 printf 'DONE      scripts: %s written, %s gate-pass, %s done-  ·  modules opened: %s%s\n' "$N_SCRIPTS" "$N_PASS" "$N_DONE" "$MOD_OPENED" "${SKELETON:+  ·  skeleton proven $SKELETON}"
 printf 'OVERDUE   %s%s  ·  UNSYNCED markers: %s  ·  open questions: %s\n' "$DOCTOR" "${COH:+  ·  $COH}" "$UNSYNCED" "$OPEN_Q"
 [ -n "$MANUAL" ] && printf '          %s (docs/manual-steps.md)\n' "$MANUAL"
-[ -n "$APPMAP" ] && printf '          %s (refresh: bin/app-facts.sh)\n' "$APPMAP"
+[ -n "$APPMAP" ] && printf '          %s (old map: the script that refreshes it, bin/app-facts.sh, is (cut in this fork))\n' "$APPMAP"
 [ -n "$OB_PENDING" ] && printf '          obligations pending: %s\n' "$OB_PENDING"
 [ -n "$LAST_FAIL" ] && printf '          last gate FAILED: %s\n' "$LAST_FAIL"
 [ -n "$WATCH" ] && printf 'WATCH     %s\n' "$WATCH"

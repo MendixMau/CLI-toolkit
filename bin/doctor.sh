@@ -425,6 +425,7 @@ ps_check() {
   ps_write_receipt
 }
 ps_apply() {
+  # check-dead-links: off (mxcli route: ps_apply needs the project bin/exec.sh)
   _psa_ex="$PROJECT_DIR/bin/exec.sh"
   if [ ! -x "$_psa_ex" ] || ! grep -q 'PATCH_MODE' "$_psa_ex" 2>/dev/null; then
     bad "property sets: not repaired — this project's bin/exec.sh has no --patch, and the repair is only run through it"
@@ -439,6 +440,7 @@ ps_apply() {
   [ "$_psa_rc" -eq 4 ] && { note "property sets: repair kept; exec.sh reports a lint rise (see its BUILD-LOG row)"; _psa_rc=0; }
   if [ "$_psa_rc" -ne 0 ]; then
     bad "property sets: exec.sh --patch exited $_psa_rc — the repair was not kept (its output above says why)"
+  # check-dead-links: on
     return 0
   fi
   note "re-checking…"
@@ -560,7 +562,7 @@ recommended_fix() {
   if [ -n "${MH_STALE:-}" ]; then
     # --only-bin scopes the install to the named scripts: --upgrade-bin alone runs the FULL sync (#390).
     _rf_list="$MH_STALE"
-    case " $MH_STALE " in *" exec.sh "*) case " $MH_STALE " in *" _common.sh "*) ;; *) _rf_list="$_rf_list _common.sh" ;; esac ;; esac
+    case " $MH_STALE " in *" exec.sh "*) case " $MH_STALE " in *" _common.sh "*) ;; *) _rf_list="$_rf_list _common.sh" ;; esac ;; esac  # (cut in this fork)
     _rf_up=""; for _rf_s in $_rf_list; do _rf_up="$_rf_up --only-bin $_rf_s --upgrade-bin $_rf_s"; done
     echo "  Take the toolkit's current scripts into this project; the toolkit update did not reach them,"
     echo "  because sync never overwrites a script that was edited here. Each copy is backed up first:"
@@ -767,10 +769,12 @@ machine_health() {
   # Marker per file = a function or file name the fixed version has; absent file = not this check's business.
   MH_STALE=""
   if [ -n "$_mh_pd" ]; then
+    # check-dead-links: off (old copies in a project bin/)
     for _mh_s in "exec.sh:gate_kind_decide" "_common.sh:mxtk_mx_check_to_mxbuild" "lint-gate.sh:lint-receipt-ok"; do
       _mh_f="$_mh_pd/bin/${_mh_s%%:*}"
       [ -f "$_mh_f" ] && ! grep -q "${_mh_s#*:}" "$_mh_f" 2>/dev/null && MH_STALE="$MH_STALE ${_mh_s%%:*}"
     done
+    # check-dead-links: on
     MH_STALE="${MH_STALE# }"
   fi
   [ -n "$MH_STALE" ] && advise "speed fixes not active in this project: older local copy of bin/$(printf '%s' "$MH_STALE" | sed 's/ /, bin\//g')"
@@ -1315,7 +1319,7 @@ if [ -n "$_perf_log" ] && [ -f "$_perf_log" ] && grep -q 'steps: ' "$_perf_log" 
     warn "slow execs — $_pmsg"
     [ "$_pgate" -gt "${MXTK_PERF_GATE_WARN:-45}" ] && note "The gate (mxbuild) dominates: 'Gate mode: full' in PROJECT.md forces a full build per exec; without it, exec runs mx check and the full build before push."
     [ -n "$_spawn_ms" ] && [ "$_spawn_ms" -gt "${MXTK_SPAWN_WARN_MS:-30}" ] && note "Process starts are slow too (above): that is the machine, not the model — see the advice there."
-    note "Per-command profile of one exec: MXTK_PROFILE=1 ./bin/exec.sh <script> (prints the 15 slowest lines; MXTK_PROFILE=2 traces the scripts it starts too)."
+    note "Per-command profile of one exec: MXTK_PROFILE=1 ./bin/exec.sh <script> (prints the 15 slowest lines; MXTK_PROFILE=2 traces the scripts it starts too)."  # (cut in this fork)
   else
     ok "$_pmsg"
   fi
@@ -1353,6 +1357,7 @@ else
 fi
 ok "$ENV_LANE"
 [ "${MC_ROUTE:-0}" = 1 ] && note "Mendix CLI route: the lane changes nothing for bin/mendix-serve.sh and bin/mendix-gate.sh."
+# check-dead-links: off (mxcli route)
 [ "${MC_ROUTE:-0}" = 1 ] || case "$ENV_LANE" in
   cloud)
     note "Ephemeral container: the git remote is the workspace — commit and push at every gate."
@@ -1366,6 +1371,7 @@ ok "$ENV_LANE"
   local)
     note "Studio Pro lane: all three write modes (CLI, --mcp, hand-rolled MCP) when SP is installed." ;;
 esac
+# check-dead-links: on
 [ "${MC_ROUTE:-0}" = 1 ] || note "Agents: record this once in PROJECT.md as 'Environment: $ENV_LANE' — do not ask the user."
 
 if [ "$QUICK" != 1 ]; then
@@ -1481,16 +1487,19 @@ if [ "$CORE_MISSING" -gt 0 ]; then
   note "macOS — xcode-select --install; Linux — apt install git (coreutils ships with the distro)."
 fi
 
+# check-dead-links: off (mxcli route)
 # The mxcli route's catalog reader; the Mendix CLI route does not use sqlite3.
 if [ "${MC_ROUTE:-0}" = 0 ]; then
   command -v sqlite3 >/dev/null 2>&1 && ok "sqlite3" || {
     warn "sqlite3 is missing. project-bin/graph-sweep.sh reads the mxcli catalog with it."
     note "macOS: preinstalled. Linux: apt install sqlite3. Windows: winget install SQLite.SQLite"; }
+# check-dead-links: on
 fi
 
 command -v shellcheck >/dev/null 2>&1 && ok "shellcheck (optional, for editing toolkit scripts)" \
   || note "shellcheck not installed — only needed if you edit toolkit scripts"
 
+# check-dead-links: off (mxcli route)
 if [ "$QUICK" != 1 ] && [ "${MC_ROUTE:-0}" = 0 ]; then  # Studio Pro automation is the mxcli route's
 # --- studio pro -------------------------------------------------------------------------
 
@@ -1513,6 +1522,7 @@ case "$PLATFORM" in
     # counted it among "6 warnings" and asked what to do about it. Nothing.)
     note "save-sp.sh / restart-sp.sh (macOS conveniences) are not on this platform — you open"
     note "and save Studio Pro yourself at those points. Nothing else depends on them."
+# check-dead-links: on
     ;;
 esac
 
@@ -1735,7 +1745,9 @@ if [ "$INSTALL" -eq 1 ] && [ "${MC_ROUTE:-0}" = 0 ]; then  # the Mendix CLI rout
       if [ "$NEED_TOOLCHAIN" -eq 1 ]; then
         _STEP=$((_STEP + 1))
         note "  $_STEP. mxbuild toolchain (~800 MB, one-time) -> ~/.mxcli/mxbuild/<version>/"
+        # check-dead-links: off (mxcli route)
         note "     verifies every model write (the exec.sh gate); from cdn.mendix.com, exact"
+        # check-dead-links: on
         note "     version read from the project's .mpr — the same download the container build uses."
         if [ "$NEED_MXCLI" -eq 0 ] && [ -n "$PMXCLI" ]; then
           _PLAN_MPR="$(ls "$PROJECT_DIR"/*.mpr 2>/dev/null | head -1)"
@@ -1954,6 +1966,7 @@ else
   fi
 fi
 
+# check-dead-links: off (mxcli route)
 if [ "$GATE_OK" -eq 1 ] && [ -n "$MXBUILD" ] && [ -x "$MXBUILD" ]; then
   ok "exec.sh mxbuild gate WILL RUN on this machine — model writes get verified."
 else
@@ -1975,6 +1988,7 @@ else
 fi
 
 fi  # build toolchain: mxcli route only
+# check-dead-links: on
 
 if [ "$QUICK" != 1 ]; then
 # --- node -----------------------------------------------------------------------------------
@@ -1986,13 +2000,14 @@ if [ -n "$NODE_V" ]; then
   ok "node $NODE_V"
 else
   warn "node is missing. Needed by the extraction pipelines (npm install per pipeline),"
-  note "project-bin/page-fidelity.js, and Playwright e2e (project-bin/test-stack-up.sh)."
-  note "Not needed for a pure MDL-writing session. To install: an LTS from nodejs.org,"
+  note "and by the Playwright journeys and the LOOK (bin/journeys-run.js, bin/look-capture.js)."
+  note "Not needed to write model rows. To install: an LTS from nodejs.org,"
   note "or brew install node / winget install OpenJS.NodeJS.LTS / apt install nodejs npm."
 fi
 note "e2e additionally needs a Playwright browser in the project: npx playwright install chromium"
 
 # --- self-verification (container runtime) ---------------------------------------------------
+# check-dead-links: off (mxcli route)
 if [ "${MC_ROUTE:-0}" = 0 ]; then  # the mxcli route's test stack; the Mendix CLI route runs the app itself
 
 head_ "Self-verification stack (container runtime — recommended)"
@@ -2142,6 +2157,7 @@ else
   note "Docker Desktop needs a paid licence at larger companies, and is NOT required: Podman is"
   note "the licence-free option (docker-CLI compatible; doctor probes it directly, so no docker"
   note "shim is needed). Rancher Desktop and colima (macOS) are the other common substitutes."
+# check-dead-links: on
 fi
 
 fi  # self-verification: mxcli route only
@@ -2289,7 +2305,7 @@ if [ -n "$PROJECT_DIR" ]; then
       ok "settings files match the profile"
     fi
     # The session hook. The look hook is no longer installed (bin/install-claude-permissions.sh header).
-    if grep -qF 'bin/session-check.sh' "$PSET" 2>/dev/null; then
+    if grep -qF 'bin/session-check.sh' "$PSET" 2>/dev/null; then  # (cut in this fork)
       ok "the session-check hook is in .claude/settings.json"
     elif [ -f "$PROJECT_DIR/.mxtk/no-hook-repair" ]; then
       ok "hook gap (session-check) accepted: .mxtk/no-hook-repair is set"
@@ -2604,6 +2620,7 @@ FP_MXCLI="none"
 # Lint baseline vs this mxcli. A new mxcli can add built-in rules (v0.28.0: CONV020) that raise
 # lint on the next exec with no model change. lint-gate.sh --update-baseline records
 # mxcli_version. Notes only: the exit code does not change, the gate's behaviour does not either.
+# check-dead-links: off (mxcli route: needs ./mxcli)
 _lb="${PROJECT_DIR:-.}/.claude/lint-baseline.json"
 _lb_now="$(printf '%s\n' "$FP_MXCLI" | grep -oE 'v?[0-9]+\.[0-9]+\.[0-9]+' | head -1)"
 if [ -n "$PROJECT_DIR" ] && [ -f "$_lb" ] && [ -n "$_lb_now" ]; then
@@ -2620,6 +2637,7 @@ if [ -n "$PROJECT_DIR" ] && [ -f "$_lb" ] && [ -n "$_lb_now" ]; then
       note "  after reviewing the new findings, the user runs in their own terminal (and types loosen):"
       note "    bin/lint-gate.sh --update-baseline --reason \"mxcli $_lb_now built-in rules\""
       note "  no terminal (cloud/web session): the user edits the baseline and commits it; the commit is the approval."
+# check-dead-links: on
     fi
   fi
 fi

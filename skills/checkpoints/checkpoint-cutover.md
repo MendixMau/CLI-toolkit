@@ -77,7 +77,7 @@ After the questions above are recorded, run:
 
 It drafts `contrib/inbox/` entries from the project's bug logs, register promotion tables, and
 locally patched toolkit scripts. Review the drafts for client data, then commit and PR them per
-`CONTRIBUTING.md`. If it finds nothing but the project *did* learn things, they are stored
+`upstream/CONTRIBUTING.md`. If it finds nothing but the project *did* learn things, they are stored
 somewhere the script does not look — write an inbox entry by hand. Record the outcome in
 `PROJECT.md` → `## Decisions` → `Cutover — learnings harvested:` (the PR link, or "nothing to
 harvest" with a sentence on why).

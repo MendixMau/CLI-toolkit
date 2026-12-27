@@ -986,7 +986,7 @@ mxtk_resume_leftover() {
     if grep -Fxq -- "$_pid" <<<"$_live" && kill -CONT "$_pid" 2>/dev/null; then _n=$((_n+1)); fi
   done
   rm -f "$_f"
-  [ "$_n" -gt 0 ] && echo "  → resumed $_n watcher(s) left stopped by an exec.sh that was killed during the gate"
+  [ "$_n" -gt 0 ] && echo "  → resumed $_n watcher(s) left stopped by a gate run that was killed"
   return 0
 }
 
@@ -1038,7 +1038,7 @@ mxtk_build_tree() {
   MXTK_BUILD_MPR="$1"; MXTK_BUILD_PLACE=in-place; MXTK_BUILD_NOTE=""; MXTK_BUILD_SRC=""; MXTK_BUILD_DST=""
   MXTK_BUILD_SRC_N=""; MXTK_BUILD_DST_N=""
   [ "${MXTK_GATE_IN_PLACE:-0}" = 1 ] && { MXTK_BUILD_NOTE="MXTK_GATE_IN_PLACE=1"; return 0; }
-  [ -f "$_r/bin/build-tree.py" ] || { MXTK_BUILD_NOTE="bin/build-tree.py not installed (sync-project.sh)"; return 0; }
+  [ -f "$_r/bin/build-tree.py" ] || { MXTK_BUILD_NOTE="built in the project folder"; return 0; }
   _py="${PY:-${MXTK_PY_MEMO:-$(resolve_py 2>/dev/null || true)}}"
   [ -n "$_py" ] || { MXTK_BUILD_NOTE="no Python 3"; return 0; }
   mxtk_build_lock_take "$_r" || { MXTK_BUILD_NOTE="$MXTK_BUILD_LOCK_NOTE"; return 0; }
@@ -1231,7 +1231,7 @@ mxtk_gate_mxbuild() {
         esac
       fi ;;
   esac
-  [ "${MXTK_BUILD_LOCK_KEEP:-0}" = 1 ] || mxtk_build_lock_release   # exec.sh releases it with its own lock
+  [ "${MXTK_BUILD_LOCK_KEEP:-0}" = 1 ] || mxtk_build_lock_release   # exec.sh releases it with its own lock  # (cut in this fork)
   mxtk_resume_watchers
   # A deploy build reads a broken theme as an errors[] entry with no problem (exit 3) or as a CE6093
   # without a file; the direct compile names file:line and makes it a countable Error (#837).
@@ -1767,7 +1767,7 @@ _mxtk_theme_check_run() {
   _alt="${PROJECT_ROOT:-$_md}/.mxtk/build/model/deployment/sass/main.scss"
   if [ ! -f "$_entry" ] || { [ -f "$_alt" ] && [ "$_alt" -nt "$_entry" ]; }; then [ -f "$_alt" ] && _entry="$_alt"; fi
   if [ ! -f "$_entry" ]; then
-    MXTK_THEME_WHY="no deployment/sass/main.scss yet (mxbuild writes it; run bin/verify-model.sh once)"; return 2
+    MXTK_THEME_WHY="no deployment/sass/main.scss yet (mxbuild writes it; run bin/mendix-gate.sh build once)"; return 2
   fi
   # Cache (exec.sh's per-row gate only: MXTK_THEME_CACHE=1): a PASS is remembered in .mxtk/theme-ok and
   # reused while no .scss/.sass/.css file or folder under theme/ or themesource/, and not the entry file,
@@ -2439,6 +2439,7 @@ $cands
 CANDS
   return 1
 }
+# check-dead-links: off (an mxcli test left its microflow in the model)
 mxtest_refusal() {  # $1 = tool name. Prints the refusal and the repair to stderr. test-scratch gets the
   # test-a-copy advice; any other caller (app-restart) the stop-the-live-app advice.
   local was="$MXTEST_HEAD" rel="${MXTEST_UNIT#"$PROJECT_ROOT"/}"
@@ -2468,4 +2469,5 @@ mxtest_refusal() {  # $1 = tool name. Prints the refusal and the repair to stder
   echo "      alter settings runtime (AfterStartupMicroflow: '$was');" >&2
   echo "    or Studio Pro: App Settings → Runtime → After startup." >&2
   echo "  A false refusal? MXTK_SKIP_MXTEST_GUARD=1 skips this check (and says so)." >&2
+# check-dead-links: on
 }

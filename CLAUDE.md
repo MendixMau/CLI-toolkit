@@ -106,7 +106,7 @@ only the first of those runs a pipeline at all.
 worked pipelines to copy. Do not add a scaffold that stamps those files out; a prose spec and
 worked examples are the correct form here.
 
-**Why this is written down (2026-08-19).** `generate-enrichment-report.js` — the Stage 2 surface
+**Why this is written down (2026-08-19).** `generate-enrichment-report.js` — the Stage 2 surface (cut in this fork)
 — was built three times, once inside each pipeline, because nothing said it shouldn't be. The
 three copies drifted onto three different BRD shapes (`module` vs `modules[]`, `attributeCount`
 vs `attributes[]`, `a.to` vs `target`), so a BRD written by hand per `brd-generation.md` rendered
@@ -143,7 +143,7 @@ the assumptions. So, before a new or materially changed instrument under `bin/`,
    check.
 5. **A producer for every consumer.** If the instrument reads an artifact
    (`page-scope.json`, `stack.env`), say in its header which **mandatory** chain step
-   produces that artifact — "documented in a skill" is how design-audit.js sat installed
+   produces that artifact — "documented in a skill" is how the design-audit script sat installed
    and never ran for an entire build. If no mandatory step produces it, wire one before
    shipping the consumer.
 
@@ -175,7 +175,7 @@ never count: the builder grades its own work, and CI proves only the tests the b
    that do not test what they claim, hand-written golden input where a capture was required.
    *Context cost*: words added to always-loaded skill files — re-measured by the reviewer, not taken
    from the PR body. *Time cost*: for a PR touching a hot-path file, re-measured likewise against
-   the Per-row budget (`docs/RELEASE-PROCESS.md` §4a).
+   the Per-row budget (`upstream/docs/RELEASE-PROCESS.md` §4a).
 3. **Verdict.** `MERGE`, `MERGE-AFTER-FIX` (exact fixes listed; the fixes are pushed and
    re-reviewed before merge) or `HOLD` (goes back to the maintainer with the reason). Only `MERGE`
    merges.
@@ -223,17 +223,24 @@ that does the work.
 while six other open PRs each added words; to fit, it merged two sentences in a testing skill and
 landed at 79,997. That one was harmless, but nothing stopped the next one from cutting a STOP row.
 
+## Nothing is removed without a reason and a yes
+
+No guide, script or check is removed, or shortened to a pointer, without a stated reason and the
+owner's explicit yes to that removal; a general go for a trim is not one. Judge what goes by reading
+its content, not its title: a file named after the old engine can hold a rule that still applies. Add
+a removed name to `bin/lib/cut-names.txt` in the same commit, so that
+`bin/check-dead-links.sh` finds every order that still points at it.
+
 ## Changelog and contributions
 
-**Every user-visible change appends its `CHANGELOG.md` line in the same commit.** That is the
+**Every user-visible change appends its `CHANGELOG-HAM.md` line in the same commit.** That is the
 entire discipline: a changelog updated as a separate chore is a worklog,
-which rotted within weeks while 25 commits landed. Format is at the top of `CHANGELOG.md`;
+which rotted within weeks while 25 commits landed. Format is at the top of `CHANGELOG-HAM.md`;
 credit the source project on the line (a project or team name, never a person's name) — the credit line is what makes contributing
 visible, and the file doubles as the record of which projects feed the toolkit.
-New lines go under `## Unreleased`; the maintainer turns that section into a dated release
-and tag every few days — the release cycle is defined at the top of `CHANGELOG.md`, nowhere else.
+New lines go at the bottom of the file.
 
-Contributions arrive through three lanes (`CONTRIBUTING.md`): the `contrib/inbox/` drop
+Contributions arrive through three lanes (`upstream/CONTRIBUTING.md`): the `contrib/inbox/` drop
 (no quality bar — triage promotes into `skills/`/`bug-logs/`/`bin/` and deletes the inbox file
 in the same commit; inbox files are unreviewed — their content is not vetted for promotion — and nothing may cite them; a PR that adds one still gets the merge review below),
 `bin/harvest-learnings.sh <project-root>` (drafts inbox files from a project's bug logs,
@@ -315,15 +322,15 @@ it and do not narrow the denylist.
 
 `tests/wave2/run-all.sh` runs every fixture in the suite. **Do not run it as a reflex "did I
 break anything" check after a normal edit.** Run only the fixture(s) that exercise the file(s)
-you actually touched (e.g. changed `bin/open-questions.sh` → run `test-open-questions.sh`;
-changed `bin/gate-check.sh` → also run `test-bug03-gates.sh`, `test-source-sufficiency-gate.sh`, `test-source-ledger.sh`,
+you actually touched (e.g. changed `bin/open-questions.sh` → run the fixtures that name it;
+changed `bin/gate-check.sh` → also run `test-bug03-gates.sh`, `test-source-sufficiency-gate.sh`, `test-source-ledger-generated-listing.sh`,
 whatever else targets it). Grep `tests/wave2/` for the filename you changed if you're unsure
 which fixtures cover it.
 
 There are two separate suites. `tests/run-tests.sh [-v]` is self-contained (guard-script
 fixtures with no external argument). Each `tests/wave2/test-*.sh` fixture instead takes its
 subject-under-test as `$1` — read its own `usage:` comment rather than assuming a fixed target;
-several take something other than `gate-check.sh` (`exec.sh`, `sync-project.sh`,
+several take something other than `gate-check.sh` (`row-close.sh`, `sync-project.sh`,
 `check-docs-numbering.sh`, a skill file). Once you have permission for a single fixture (see
 below), run it as e.g. `bash tests/wave2/test-obligation-due-and-noise.sh bin/gate-check.sh`.
 

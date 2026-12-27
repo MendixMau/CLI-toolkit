@@ -13,21 +13,25 @@ per row.
 
 ## The files
 
+The files are not in this fork; `upstream/` below is the shared toolkit's repository. They show the upstream
+JSON format. A journey in this fork is a function in `tests/journeys-<Module>.js`, run with
+`node bin/journeys-run.js --module <Module>` (`parallel-journeys.md`).
+
 | File | What it shows |
 |---|---|
-| `examples/journeys/minimal.journey.json` | The smallest thing the runner will still walk: login, land, one text assertion. Two rungs, and it says so. |
-| `examples/journeys/full.journey.json` | Every field the runner reads, and the only one of the three that supports all seven control mutants. **Copy this one.** |
-| `examples/journeys/no-seed.journey.json` | A screen fed from a mock/REST source: empty `seeds[]` with a `_seedNote` explaining why there is nothing to seed, and rungs 4–5 named as absent instead of faked. |
-| `examples/brd/F101-purchase-requests.brd.json` | A trimmed BRD so the requirement pointers in the journeys actually resolve. |
-| `examples/validate-journeys.js` | Static contract checks with no app, no browser, no database. `--selftest` proves each rule can fail. |
+| `upstream/examples/journeys/minimal.journey.json` | The smallest thing the runner will still walk: login, land, one text assertion. Two rungs, and it says so. |
+| `upstream/examples/journeys/full.journey.json` | Every field the runner reads, and the only one of the three that supports all seven control mutants. **Copy this one.** |
+| `upstream/examples/journeys/no-seed.journey.json` | A screen fed from a mock/REST source: empty `seeds[]` with a `_seedNote` explaining why there is nothing to seed, and rungs 4–5 named as absent instead of faked. |
+| `upstream/examples/brd/F101-purchase-requests.brd.json` | A trimmed BRD so the requirement pointers in the journeys actually resolve. |
+| `upstream/examples/validate-journeys.js` | Static contract checks with no app, no browser, no database. `--selftest` proves each rule can fail. |
 
 The domain is invented (purchase requests and a supplier catalogue). Nothing in it corresponds to
 any real project.
 
 ```bash
-node examples/validate-journeys.js --selftest                                  # 19 rules, each watched going red
-node examples/validate-journeys.js --brd examples/brd examples/journeys/*.json # the examples themselves
-node examples/validate-journeys.js --brd <brdDir> journeys/*.journey.json      # your project
+node upstream/examples/validate-journeys.js --selftest                                  # 19 rules, each watched going red
+node upstream/examples/validate-journeys.js --brd upstream/examples/brd upstream/examples/journeys/*.json # the examples themselves
+node upstream/examples/validate-journeys.js --brd <brdDir> journeys/*.journey.json      # your project
 ```
 
 ---
@@ -134,7 +138,7 @@ A `geolocation` value that is an unresolved placeholder, not a number, or out of
 `setup … geolocation INVALID` and stops the journey; it is never sent as 0,0. `_geolocation` (files
 written before the field existed) is read when `geolocation` is absent, with a WARN — rename it: the
 validator treats `_` keys as comments and does not check them. An unknown step key close to one of
-these names (`spams`, `geolocaton`) is reported by `validate-journeys.js` as a likely typo.
+these names (`spams`, `geolocaton`) is reported by `upstream/examples/validate-journeys.js` as a likely typo.
 
 If a step's actions throw, or its landing guard fails, the runner records the failure and **returns
 from the whole journey** — later steps and the outcome rung produce no rows at all. A missing outcome
@@ -234,7 +238,7 @@ a span it always produces; it is the stronger reference.
 
 **A `spans` block that declares neither `ordered` nor `mustNotFire` is `INVALID`.** The array
 shape `[{ "mf": …, "status": … }]` is one example. The runner no longer skips it, and
-`validate-journeys.js` reports it.
+`upstream/examples/validate-journeys.js` reports it.
 
 Declaring `ordered` buys `assertNoErrors` for free, and that is the check worth having: it walks
 **activity** spans, so it sees a caught error that leaves the microflow span `OK` while the work did
@@ -299,8 +303,8 @@ findings file exits 2 ("run the journeys in full first"); an unknown `--only` id
 ## Requirement pointers
 
 Format: `<BRD id>#<RFC 6901 JSON Pointer>`, e.g. `F101#/useCases/0/mainFlow/6`, resolving into
-`F101-*.brd.json`. `examples/brd/F101-purchase-requests.brd.json` is a trimmed BRD in the real
-schema so that every pointer in the examples resolves; `validate-journeys.js --brd <dir>` checks them.
+`F101-*.brd.json`. `upstream/examples/brd/F101-purchase-requests.brd.json` is a trimmed BRD in the real
+schema so that every pointer in the examples resolves; `upstream/examples/validate-journeys.js --brd <dir>` checks them.
 
 **The runner does not resolve them.** It copies the string into every finding it records and never
 looks at it. Nothing in the harness will tell you a pointer is dangling — which matters, because a
@@ -383,7 +387,7 @@ Stated so a reader is not surprised, and so whoever owns the spec can decide whi
 
 The three example journeys **have never been executed.** There is no app behind
 `Procurement.PurchaseRequest`. They are validated statically — they parse, and they pass all 16 rules
-in `validate-journeys.js` (19 since #150), whose own `--selftest` shows each of those rules going red on a
+in `upstream/examples/validate-journeys.js` (19 since #150), whose own `--selftest` shows each of those rules going red on a
 deliberately broken input. Everything stated about runner behaviour was read out of
-`upstream/project-tests/e2e/journey-runner.js`, `helpers.js` and `otel.js`; anything that could not be settled by
+`upstream/project-tests/e2e/journey-runner.js`, `helpers.js` and `upstream/project-tests/e2e/otel.js`; anything that could not be settled by
 reading is marked *not verified* rather than guessed.

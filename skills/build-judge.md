@@ -251,23 +251,23 @@ the BRD names = P1. Evidence: one shot per step, `works-<nn>-<role>-<step>.png`.
 
 | Upstream Stage 6 instrument | Mendix CLI equivalent | Ran in this build = |
 |---|---|---|
-| journey-runner.js rungs 1, 4, 5 + named-controls.js | `tests/lib.js` `step()` journeys per TEST-PLAN id, named positive control | newest run per id all PASS; control went red |
+| upstream/project-tests/e2e/journey-runner.js rungs 1, 4, 5 + upstream/project-tests/e2e/named-controls.js | `tests/lib.js` `step()` journeys per TEST-PLAN id, named positive control | newest run per id all PASS; control went red |
 | DB assertions (OQL, rung 2) | read back in the UI as a second role | a step that reads the row as another role |
 | OTel trace (rung 3) | none on this route | `NOT AVAILABLE` (state it) |
 | `unhappy-path-testing.md` cases | fault-class rows of TEST-PLAN.md, lib.js | their ids in results, re-run (check 5) |
-| exactly-once.js | app-rules race script (two sessions) | race test id in results |
-| link-proxy.js (backend down/slow) | backend stopped on purpose | backend-down test id in results |
-| monkey.js | monkey rules ported to a lib.js script, on demand | `N/A: on demand`, or the script and its run output |
-| page-audit.js | none: the LOOK | `NOT AVAILABLE`; LOOK covers |
-| full-app-walkthrough.js | `process-coherence-pass.md` (on demand) + this judge's aspect 3 | aspect 3 |
+| upstream/project-tests/e2e/exactly-once.js | app-rules race script (two sessions) | race test id in results |
+| upstream/project-tests/e2e/link-proxy.js (backend down/slow) | backend stopped on purpose | backend-down test id in results |
+| upstream/project-tests/e2e/monkey.js | monkey rules ported to a lib.js script, on demand | `N/A: on demand`, or the script and its run output |
+| upstream/project-tests/e2e/page-audit.js | none: the LOOK | `NOT AVAILABLE`; LOOK covers |
+| upstream/project-tests/e2e/full-app-walkthrough.js | `process-coherence-pass.md` (on demand) + this judge's aspect 3 | aspect 3 |
 | module-review app-wide (ui-review, 0 P1) | same, review-agent | final-look mark, 0 open P1 |
-| wiring sweep (graph-sweep.sh) | `wiring-sweep.md` by hand | sweep mark, N of M |
-| verify-module.sh / review-module.sh | `mendix-gate.sh build` + `(review-view 'M)`, `(role-matrix 'M)` | GATE-LOG rows per module |
-| `mxcli test` unit tests | none (`run-microflow!` checks only) | `NOT AVAILABLE` unless present |
-| mxcli-reports.sh pre-release block | `mendix app check` + `(diagnostics 'M 'error)` | release check row |
+| wiring sweep (upstream/project-bin/graph-sweep.sh) | `wiring-sweep.md` by hand | sweep mark, N of M |
+| upstream/project-bin/verify-module.sh / upstream/project-bin/review-module.sh | `mendix-gate.sh build` + `(review-view 'M)`, `(role-matrix 'M)` | GATE-LOG rows per module |
+| `mxcli test` unit tests | testflows: `bin/mendix-gate.sh test <Module>` | `test` row in GATE-LOG; `No testflows found` is PENDING |
+| upstream/project-bin/mxcli-reports.sh pre-release block | `mendix app check` + `(diagnostics 'M 'error)` | release check row |
 | security S-check | same + role-matrix/access-view | `STAGE6-CLOSE.md` line |
 | report.json / test-report.html | `tests/results.jsonl` + `bin/gate-check.sh <p> 6` | gate 6 output, re-run |
-| demo-polish.js | `bin/judge-video.js` | `docs/judge/video/` |
+| upstream/project-tests/e2e/demo-polish.js | `bin/judge-video.js` | `docs/judge/video/` |
 
 ### 5. Demo video (`video`)
 Last of the six to run: write `judge.json` with its `commit` and `ui`, `works` and `testing` graded first, or the recorder may refuse.

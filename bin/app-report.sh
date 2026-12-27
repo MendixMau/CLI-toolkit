@@ -63,10 +63,11 @@ PROJECT="$(cd "$PROJECT" 2>/dev/null && pwd)" || { echo "app-report: no such dir
 [ -n "$OUT" ]     || OUT="$PROJECT/analysis/app-report.html"
 
 if [ ! -f "$FACTS/manifest.json" ]; then
-  echo "app-report: no facts at $FACTS/manifest.json — run bin/app-facts.sh in the project first" >&2
+  echo "app-report: no facts at $FACTS/manifest.json — the script that makes them, bin/app-facts.sh, is (cut in this fork); read the model with the views in skills/mendixcli-existing-app.md" >&2
   exit 2
 fi
 
+# check-dead-links: off (reads the facts of a project that has bin/app-facts.sh)
 FACTS="$FACTS" DOSSIER="$DOSSIER" OUT="$OUT" JSON="$JSON" "$PY" - <<'PY'
 import json, os, sys, html, re, datetime
 

@@ -1,7 +1,7 @@
 # Skill: test-result-audit — did the testing itself hold up, not just get filed
 
 **Applies to:** the end of any build+test cycle that produces `docs/report.json` —
-`module-review.md` Stage 4/5, `upstream/skills/existing-app-assurance.md` Track B, a `verify-module.sh` run, or
+`module-review.md` Stage 4/5, `upstream/skills/existing-app-assurance.md` Track B, a `upstream/project-bin/verify-module.sh` run, or
 any future instrument that writes into the same structured report.
 
 **Status:** a judgement pass, run automatically at the end of each build+test cycle, one level up
@@ -44,7 +44,7 @@ Filed here rather than under this project's own `.ai-context/`, for the same rea
 `finding-disposition.md` and `module-review.md` are toolkit skills and not project-local ones:
 **the judgement transfers.** Nothing about "does the report's own arithmetic hold together" is
 specific to the originating project's domain, its modules, or its Track-B-vs-pipeline entry mode — every project
-that runs `report-normalize.js` produces the same `checks[]`/`instruments[]`/`nextSteps[]` shape
+that runs `upstream/project-tests/e2e/report-normalize.js` produces the same `checks[]`/`instruments[]`/`nextSteps[]` shape
 this skill reads, and the same four suspicious-pattern checks below apply unchanged. Per
 `close-the-loop.md`'s own routing test ("is this still true in a repo that isn't this one?" — yes),
 it belongs alongside its sibling `finding-disposition.md`, not duplicated per-project. A

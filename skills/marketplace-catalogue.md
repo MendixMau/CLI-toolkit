@@ -56,9 +56,9 @@ Names not verified against the live Marketplace; confirm each with `mxcli market
 | id | Capability | Component(s) | Use when | Build is acceptable when |
 |---|---|---|---|---|
 | genai-llm | LLM chat / completions, summarise, classify, extract from text | **GenAI Commons** (`GenAICommons`) + **Mendix Cloud GenAI connector** (`MxGenAIConnector`); for another provider its connector on GenAI Commons (OpenAI, Amazon Bedrock: verify in Marketplace) | any call to a language model | the app's Mendix version is below the modules' floor and cannot move; or the provider has no connector and wrapping it in GenAI Commons' interfaces is recorded as the Build |
-| genai-agent | AI agents: tool / function calling, multi-step, MCP tools | **Agent Commons** (`AgentCommons`) on GenAI Commons; MCP Client for MCP tools (verify in Marketplace); `mendix-agents.md`, `mendix-agent-setup.md` | an LLM that calls microflows as tools, versioned prompts | as genai-llm |
+| genai-agent | AI agents: tool / function calling, multi-step, MCP tools | **Agent Commons** (`AgentCommons`) on GenAI Commons; MCP Client for MCP tools (verify in Marketplace); `upstream/skills/mendix-agents.md`, `upstream/skills/mendix-agent-setup.md` | an LLM that calls microflows as tools, versioned prompts | as genai-llm |
 | genai-knowledge | Embeddings, knowledge base, retrieval-augmented generation, semantic search | **Mendix Cloud GenAI connector** knowledge bases; **PgVector Knowledge Base** for a self-hosted PostgreSQL store (module name: verify in Marketplace) | grounding answers in the app's documents or data | never for the store itself; a custom chunking step is a Build row of its own |
-| sso-oidc | SSO / OIDC / OAuth login, IdP groups to user roles | **OIDC SSO** (`OIDC`, needs **User Commons**); `multi-app-system.md` for role mapping | any external identity provider | SAML-only IdP: the SAML module (verify in Marketplace) |
+| sso-oidc | SSO / OIDC / OAuth login, IdP groups to user roles | **OIDC SSO** (`OIDC`, needs **User Commons**); `upstream/skills/multi-app-system.md` for role mapping | any external identity provider | SAML-only IdP: the SAML module (verify in Marketplace) |
 | events-kafka | Events between apps, publish/subscribe, Kafka | **Business Events** (business event services in Studio Pro plus the Mendix Business Events module; verify in Marketplace); the Kafka connector for a non-Mendix Kafka topic (verify in Marketplace) | asynchronous app-to-app integration | a synchronous request/response is published REST, not events: that is a Native row |
 | document-generation | PDF / document generation from a page | **Document Generation** (`DocumentGeneration`; check its rendering-service and Mendix version requirements: verify in Marketplace) | letters, statements, printable reports | the deployment cannot reach or host the rendering service, recorded as the reason |
 | excel | Excel import / export | **Excel Importer** (`ExcelImporter`, with Mx Model Reflection); export: Excel Exporter / XLS Report (verify in Marketplace); newer import: Data Importer (verify in Marketplace) | users upload or download spreadsheets | CSV only: the platform's CSV handling or a small import mapping |
@@ -93,5 +93,5 @@ REST call activity: read those.
 - `architecture-blueprint.md` Step 4 (the table format) and Step 7b D (the review of each Buy)
 - `brd-to-build-plan.md` Step 0 (installing every confirmed Buy before the first domain-model script)
 - `interview-protocol.md` (the Marketplace question's ASSUMED default in auto mode)
-- `lint-rules/mxtk_ai001_genai_without_commons.star` (MXTK-AI001: an LLM endpoint in the model
+- `upstream/lint-rules/mxtk_ai001_genai_without_commons.star` (MXTK-AI001: an LLM endpoint in the model
   with no GenAI Commons)

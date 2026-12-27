@@ -122,7 +122,7 @@ if [ -n "$newest" ]; then
 fi
 
 if [ "$structured" -eq 1 ]; then
-  echo "  ground truth            docs/report.json (structured — report-normalize.js)"
+  echo "  ground truth            docs/report.json (structured)"
 else
   if [ -f "$REPORT_JSON" ]; then
     echo "  docs/report.json         present but STALE (older than ${newest#$PROJECT_ROOT/}) — falling back to prose"

@@ -24,7 +24,7 @@ do with a gap in what ran**, which is not a "finding" in that table's sense at a
 > called done — not because a session happened to remember, but because the owning skill requires it.**
 
 The failure this replaces already happened once and was caught only by luck: a session ran
-`graph-sweep.sh`, found it FAULTed on Linux for a real reason (a BSD-only `stat` flag silently
+`upstream/project-bin/graph-sweep.sh`, found it FAULTed on Linux for a real reason (a BSD-only `stat` flag silently
 producing garbage instead of erroring), fixed the script inline, and separately noticed six
 modules had no `coverage-ledger.md` and logged that to `docs/improvement-register.md` — but did
 both **because that session happened to think of it**, not because any skill's closing step

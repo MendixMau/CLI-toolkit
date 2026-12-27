@@ -135,21 +135,21 @@ this summary. The hard STOPs below are inline on purpose; never route around the
   through MCP `read` (dry run), then `apply`; an operation the Mendix CLI cannot express
   (`skills/mendixcli-gotchas.md`) goes to Studio Pro by hand. State the mode per op in your report, and flag any op that
   needs Studio Pro so the main session sequences the handoff.
-- Annotate selectively (`learned-microflow-patterns.md`); always annotate a CE-error fix.
+- Annotate selectively, where the reason is not visible in the flow; always annotate a CE-error fix.
 - **Pages/snippets — run the full pre-flight in `ui-preflight-pages.md`** (wireframe → tokens →
   gallery reuse → cross-check) and include its UI cross-reference block in your report. **No wireframe
   → STOP** — do not guess layout or bindings. Reuse existing gallery components; don't reimplement
   them as plain text.
 - **Complex microflows:** confirm alignment against the brief's build steps + the architecture
   blueprint (Wiring block) before drafting. Report any mismatch.
-- **Grants co-located** with the element (per the build plan's role-to-access table): `grant execute` ends the
-  microflow script, `grant view` ends the page script, entity grants end the domain script.
+- **Grants co-located** with the element (per the build plan's role-to-access table): the script that creates
+  a microflow, page or entity also sets its access.
 
 ### Trivial-change fast path
 For a genuinely mechanical script — a forward-reference stub, an added enum value, a rename, a
 constant, a pure domain-attribute add with no page — skip the UI pre-flight and per-page review
 (there's no rendered surface to verify). Still required: read the brief for names, the
-`mdl-deltas-card.md` row check, `mxcli check`, and the mxbuild gate. Anything that adds/alters
+dry run, and the check gate (`bin/warm-app.sh check <row>`). Anything that adds/alters
 a page, widget, or user-facing microflow is **not** trivial — treat as full-discipline when unsure.
 
 ## Workflow

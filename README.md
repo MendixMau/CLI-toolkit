@@ -353,13 +353,13 @@ What the builds taught:
 
 | | Mendix CLI route (numbers from 0.0.7-beta) | MDL route (mxcli) |
 |---|---|---|
-| Gate per row | `mendix check` median **10 s**; MxBuild median **37 s** | `exec.sh` chain **~18 s** per exec; full mxbuild 1–2 min. **Partly comparable** (other apps, machines) |
+| Gate per row | `mendix check` median **10 s**; MxBuild median **37 s** | `exec.sh` chain **~18 s** per exec; full mxbuild 1–2 min. **Partly comparable** (other apps, machines) (cut in this fork) |
 | Time per build-plan row | not measured per row (no transcripts) | **19 min** average, 41 max (one field run); 2–5 min after its pipeline modes. **Not comparable** |
 | Same-app cook-off | **137/137 rows, 12/12 tests in 602 min** (an earlier harness on the same engine). **Not comparable** with this release | stopped at row 121 of 147 after 10 h 50 min; 322 min after fixes. **Not comparable** with the current route |
 | Cost per build | not measured | not measured for a full build |
 | Mendix versions | 11.12, 11.16, 11.17, 11.18 from one binary | per mxbuild version |
 | Build and run | `mendix app build`, `mendix app run`: no Studio Pro, no Docker | mxbuild + Docker runtime |
-| Model writes | Scheme through MCP `read`/`apply`, native workflows | MDL scripts, `exec.sh` snapshot and rollback |
+| Model writes | Scheme through MCP `read`/`apply`, native workflows | MDL scripts, `exec.sh` snapshot and rollback (cut in this fork) |
 | Marketplace | **by hand** (no search or download) | `mxcli marketplace` |
 | Lint, unit tests | `bin/mendix-gate.sh lint <Module>` (the CLI's warnings and best practices, at module close); native testflows (`bin/mendix-gate.sh test`, 11.18+) | `mxcli lint`, `mxcli test` |
 | Page-audit, trace and DB-assertion rungs | **none**: LOOK, UI read-back | yes |
@@ -562,7 +562,7 @@ routing blocks of `CLAUDE.local.md`. Company conventions stay in your own reposi
 |---|---|
 | Validating the module-review loop itself (seeded-defect pass, recall/precision), choosing an improvement-register defect class, or arguing with an MR-n incident in module-review.md: the full narratives and the twelve-row anti-pattern table | `skills/module-review-detail.md` |
 | The review standard for any Mendix change: correctness, security (IDOR, over-permissive access), quality, UI, performance, docs and tests, config and logging, merge hygiene, ranked by ~8,500 real peer-review remarks; cite the section (C1, S1...) on every finding | `skills/review-checklists.md` |
-| An exec.sh guard refused a write (not a permission prompt), or building a module with mxcli — verified, iterative, coverage-checklist gated; on a refusal: commit, wait or stop, never FORCE_EXEC | `skills/iterative-build-loop.md` |
+| A guard, gate or lock refused a write or a commit, or building a module row by row: what to do on a refusal, Pipeline mode, coverage checklist | `skills/iterative-build-loop.md` |
 | Adding a second language, a language picker or a translation script — and the moment a language picker errors, shows a blank label or changes nothing: source language, enabled languages, the user's starting language, a switch a non-admin role can use | `skills/learned-multilingual-app.md` |
 | Stage 5 start, before the first module of any entry mode — one entity, flow, page, nav, demo user, journey and screenshot proven in the running app, so build/run/look/test are known to work before a module depends on them | `skills/walking-skeleton.md` |
 | Installing or updating the Mendix CLI, or a script says "mendix CLI: NOT FOUND" | `ham/INSTALL-CLI.md` |
@@ -678,7 +678,7 @@ Then filter by Role(s). A helper dispatched with a role stub (ba, architect, mdl
 | Stage 5, every time you create an entity or call a module security-ready: entity and grants land in the same apply, and ready means (role-matrix M) plus (access-view M) prove it, not a later security script | `skills/security-is-not-a-later-script.md` | 5 | lead, build, gate, review |
 | The first command of every session, and any time someone asks "where are we" or "what next" — one screen: stage, done/overdue, the ONE next action, from the instruments, never from memory | `bin/status.sh` | P,0,1,2,3,4,5,6,7 | every role |
 | Stage 5 start and every build row: the Mendix CLI loop (row script, read/apply, merge, save, gates, app start); claiming READY or done: close a module and Stage 6 with docs/progress/STAGE6-CLOSE.md, never a bare READY line (gate-check Stage 6 FAILs on it) | `skills/mendixcli-build-loop.md` | 5,6,7 | lead, build, gate, test, review |
-| Stages 5-7 on Mendix CLI, before opening any other skill there: which toolkit file fires when, and the Mendix CLI translation of a skill that names mxcli, MDL or exec.sh | `ROUTING-MENDIXCLI.md` | 5,6,7 | lead, build, gate, test, review |
+| Stages 5-7 on Mendix CLI, before opening any other skill there: which toolkit file fires when, and the Mendix CLI translation of a skill that names mxcli or MDL | `ROUTING-MENDIXCLI.md` | 5,6,7 | lead, build, gate, test, review |
 | Before the first row, before a helper, when a Mendix CLI call or app start fails oddly | `skills/mendixcli-gotchas.md` | 5,6,7 | lead, build, gate, test, review |
 | Stage 5 start for every flow that changes shared state, records who acts, uses REST, works offline or shows a calendar or time-based feed; its PROOF rows at Stage 6 close, rules 1, 8 and 9 are gate rows | `skills/mendixcli-app-rules.md` | 5,6 | lead, build, test, review |
 | Before writing any Scheme form (11.16 builds: Lisp) for the Mendix CLI server | `skills/mendixcli-idioms.md` | 5,6 | lead, build |

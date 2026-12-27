@@ -37,7 +37,7 @@ perfectly, and as three hundred lines of parser that states it worse.
 Two categories. Keep them physically separate and name them so.
 
 **Instrument** — a thin thing that *fetches a fact* and prints it. It has no opinion.
-`journey-runner.js` drives Playwright. `otel.js` fetches spans. `mxcli` queries the model.
+`journeys-run.js` drives Playwright. `mendix app check` reads the model.
 An instrument may report **fault** (I could not measure) but never **fail** (this is wrong).
 
 **Instruction** — a skill that says what the facts must look like, and what verdict follows.
@@ -56,7 +56,7 @@ prose.
 | `tests/e2e/*.js` | 16,173 |
 | `bin/*.sh` | 4,933 |
 | **total harness** | **21,106** |
-| of which: report formatting only (`report-normalize.js` + `report-render.js`) | 5,881 (28%) |
+| of which: report formatting only (`upstream/project-tests/e2e/report-normalize.js` + `upstream/project-tests/e2e/report-render.js`) | 5,881 (28%) |
 | the four skills the harness exists to serve | 1,101 |
 
 Two days of build time and several hundred dollars of context. **28% of the harness formats

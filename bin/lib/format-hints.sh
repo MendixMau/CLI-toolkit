@@ -48,10 +48,10 @@ EOF
       | 1 | BRIEF | Module brief — Rooms (architecture/modules/Rooms/module-brief.md) | — |
       | 2 | BUILD | Rooms domain model and access rules | 1 |
       | 3 | BUILD | Rooms pages | 2 |
-      | 4 | HARNESS | bin/verify-module.sh Rooms, then LOOK + CONFIRM (module-review.md) | 3 |
+      | 4 | HARNESS | bin/mendix-gate.sh build Rooms, then LOOK + CONFIRM (module-review.md) | 3 |
       | 5 | RUN | bin/gate-check.sh <project> 5 | 4 |
     Row ids are numbers (1, 01, 3a, 1.1), never R03. Kind is BRIEF, BUILD, PROVE, RUN or HARNESS. Owed: one
-    `verify-module.sh <Module>` row per module; the LAST numbered row is `gate-check.sh <project> 5`;
+    `bin/mendix-gate.sh build <Module>` row per module; the LAST numbered row is `gate-check.sh <project> 5`;
     every Depends-on number is a row of the plan. The first BRIEF row's module needs its brief:
     architecture/modules/<M>/module-brief.md, architecture/modules/<M>-brief.md, or '## Module brief — <M>' in the plan.
     Then a Decisions row in PROJECT.md: | 4 | Build plan approved | CONFIRMED | ... |

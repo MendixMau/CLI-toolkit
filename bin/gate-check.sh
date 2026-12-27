@@ -184,6 +184,7 @@ bugs_unfiled_line() {
 # Reads only the tiny state file the script writes (.claude/loop/security-check.last) - gate-check
 # never runs mxcli. A result recorded for an older model is reported as stale, not as clean.
 # Without the script in the project: silent.
+# check-dead-links: off (only for a project that still has bin/security-check.sh)
 security_check_line() {
   local d="$PROJECT_DIR" last v n a m cur
   last="$d/.claude/loop/security-check.last"
@@ -209,6 +210,7 @@ security_check_line() {
     echo "note: last clean access check $(sed -n 's/^date=//p' "$last" | head -1 | cut -c1-10); freshness unknown - re-run bin/security-check.sh"
   elif [ "$cur" != "$m" ]; then
     echo "note: the last clean access check is for an older model - re-run bin/security-check.sh"
+# check-dead-links: on
   fi
   return 0
 }
@@ -235,7 +237,7 @@ if [ -z "$REQUESTED_STAGE" ]; then
   # thing that enforces it; this line is so a reader of the dashboard sees it too.
   if [ -x "$PROJECT_DIR/bin/model-stamp.sh" ] && ! "$PROJECT_DIR/bin/model-stamp.sh" check -q 2>/dev/null; then
     echo "note: the model on disk is UNVERIFIED — it changed since the mxbuild gate last passed it here"
-    echo "      (or never passed it). ./bin/verify-model.sh runs the gate and stamps it; the pre-commit"
+    echo "      (or never passed it). ./bin/verify-model.sh runs the gate and stamps it; the pre-commit"  # (cut in this fork)
     echo "      hook refuses to commit model files until then."
   fi
 fi
@@ -754,11 +756,11 @@ stage_waiver() {
       esac ;;
     existing-app-change)
       case "$st" in
-        7) printf 'mode|not owed (mode: existing-app) — the app is live and stays live; there is no cutover (existing-app-change.md → Deliverables)\n'; return 0 ;;
+        7) printf 'mode|not owed (mode: existing-app) — the app is live and stays live; there is no cutover (upstream/skills/existing-app-change.md → Deliverables)\n'; return 0 ;;
       esac ;;
     a-la-carte)
       case "$st" in
-        [0-7]) printf 'mode|not owed (mode: a-la-carte) — no pipeline: audit or tooling use only (existing-app-assurance.md); declare another mode to run the stages\n'; return 0 ;;
+        [0-7]) printf 'mode|not owed (mode: a-la-carte) — no pipeline: audit or tooling use only (upstream/skills/existing-app-assurance.md); declare another mode to run the stages\n'; return 0 ;;
       esac ;;
   esac
   return 1
@@ -1018,7 +1020,7 @@ check_stage_1() {
       # Neither route above exists in this mode: there is no source to extract, only the live
       # model, and Stage 1 cannot be scoped until the user has named the change (existing-app
       # field run, 2026-09-22 — the generic hint pointed at an extractor the mode never runs).
-      echo "PENDING|no knowledge-base directory yet — existing app: this stage reads the live model (Path D, skills/existing-app-change.md), scoped to the change and its blast radius. Waiting on the change is a normal state: map the app first (analysis/app-report.html, skills/app-analysis.md), then scope when the user names the change"
+      echo "PENDING|no knowledge-base directory yet — existing app: this stage reads the live model (Path D, upstream/skills/existing-app-change.md), scoped to the change and its blast radius. Waiting on the change is a normal state: map the app first (analysis/app-report.html, upstream/skills/app-analysis.md), then scope when the user names the change"
       return
     fi
     echo "PENDING|no knowledge-base directory yet — migration: run the extraction pipeline; requirements-driven: build the KB from the document corpus per skills/kb-generation.md (Path B). Either way it lands at analysis/<source>/knowledge-base/"
@@ -3054,7 +3056,7 @@ check_build_ready() {
   if grep -qE "ui-preflight-pages|bin/mdl-rules\.sh|ROUTING-MENDIXCLI" "$PROJECT_DIR/CLAUDE.local.md" 2>/dev/null; then
     echo "  ✓ baseline routing references the UI-quality skills"
   else
-    echo "  ✗ baseline routing missing UI-quality rows (ui-preflight-pages.md or bin/mdl-rules.sh, module-review.md) — run bin/sync-project.sh"
+    echo "  ✗ baseline routing missing UI-quality rows (ROUTING-MENDIXCLI.md or ui-preflight-pages.md, module-review.md) — run bin/sync-project.sh"
     fails=$((fails+1))
   fi
 

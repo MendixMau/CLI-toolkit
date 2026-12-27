@@ -39,7 +39,7 @@ SCANNED=0
 # A file is listed here by basename. Keep the list short and justify every addition.
 is_exempt_macos_only() {
   case "$(basename "$1")" in
-    save-sp.sh|restart-sp.sh|check-sp-health.sh|_common.sh|exec.sh|doctor.sh|check-portability.sh) return 0 ;;
+    save-sp.sh|restart-sp.sh|check-sp-health.sh|_common.sh|exec.sh|doctor.sh|check-portability.sh) return 0 ;;  # (cut in this fork)
     *) return 1 ;;
   esac
 }

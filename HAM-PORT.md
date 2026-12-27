@@ -52,7 +52,7 @@ that no route is left dead.
 - **mxcli test and lint:** unit-test, lint-that-actually-runs, harness-architecture, learned-db-assertions.
 - **Studio Pro and local DB:** mpr-corruption-and-sp-load-errors, restart-sp-reopen-and-hang-detection,
   scriptable-sp-verification, learned-local-db-confusion, preview-over-hub-tunnel.
-- **project-bin (mxcli runners and their users):** exec.sh, context-pack, verify-module/model, app-facts,
+- **project-bin (mxcli runners and their users):** exec.sh, context-pack, verify-module/model, app-facts, (cut in this fork)
   conformance-check, graph-sweep, test-stack-up, lint-gate/trend, describe-baseline, test-scratch, app-restart,
   restart/save-sp, check-sp-health, page-scope, page-fidelity, check-page-shell, constants-audit, snapshot/restore-mpr,
   reload, coherence-cadence, build-plan-status, affected-tests, metrics-ledger/trend, script-owners, model-scope,
@@ -62,10 +62,10 @@ that no route is left dead.
   bug-logs/mxcli-bugs.md ledger (cut in this fork).
 - Kept although it names mxcli: `conversion-runbook.md`, with banners on Stage 5, 6, 7 and §4.
 - Merged from upstream but inert on this route (catch-up 2026-12-15; do not cite them as active): the
-  `look-ledger.sh` ledger and its Read hook (only exec.sh fed it; no skill names it and the hook is not installed since
+  `look-ledger.sh` ledger and its Read hook (only exec.sh fed it; no skill names it and the hook is not installed since (cut in this fork)
   2026-12-23, the gates still read an older project's ledger or summary), the `_common.sh` mxbuild multibyte fix
-  (`mxtk_build_tree_unmap`, an exec.sh build-tree path), the marketplace-ok cache key in `marketplace-check.sh`
-  (exec.sh's install gate reads the cache), and journey-runner's `textPresentIn`/`textAbsentIn` (journeys run through
+  (`mxtk_build_tree_unmap`, an exec.sh build-tree path), the marketplace-ok cache key in `marketplace-check.sh` (cut in this fork)
+  (exec.sh's install gate reads the cache), and journey-runner's `textPresentIn`/`textAbsentIn` (journeys run through (cut in this fork)
   `tests/lib.js`; `journey-proof.md` rung 2 carries the rule). The catch-up's `project-tests/e2e/` changes (design-audit,
   DEMO_PW-first login) went with the e2e engine (lean-2): review-agent judges 4c-4e unaided, and `project-bin/*.js`
   read `$DEMO_PW` only.
@@ -94,7 +94,7 @@ All of these passed:
   there after the server stopped.
 - `row.sh apply` was refused while the server ran.
 - Defer worked by URL port and by a holder on another port.
-- `app-run.sh` reached ready in 20 s with HTTP 200, then stopped.
+- `app-run.sh` reached ready in 20 s with HTTP 200, then stopped. (cut in this fork)
 - `mendix-gate.sh build` PASS in 35 s, project intact.
 - gate-check build-ready: the wiring rows passed. The content rows failed, which is expected on a blank project.
 
@@ -107,7 +107,7 @@ The smoke caught one trap: `add-entity!` needs a symbol name (MML5009). It is no
   restart, with a control), `run-microflow!`, one Playwright journey with `tests/lib.js`, `mendix-gate.sh check` and `build`.
 - **Still not tested:** macOS (the 2026-11-06 smoke above was the last run there); the page bundle loss after a warm rebuild
   (rc.10) on 11.16; Claude Code **interactive** approval flow of the project server (only `-p` was run); a helper branch with a
-  conflicting change (`merge!` with `'ours` / `'theirs` / `'keep-both`); `app-run.sh` on Linux. Git Bash / Windows. The claim that `Write()` deny rules are never matched comes from a Claude Code warning text seen once; it was not evidenced further, and the new `//abs` form of the `Edit()` rules was not tested against an edit attempt.
+  conflicting change (`merge!` with `'ours` / `'theirs` / `'keep-both`); `app-run.sh` on Linux. Git Bash / Windows. The claim that `Write()` deny rules are never matched comes from a Claude Code warning text seen once; it was not evidenced further, and the new `//abs` form of the `Edit()` rules was not tested against an edit attempt. (cut in this fork)
 - **mendixcli-pack.sh with a real module brief:** only its no-brief exit was run.
 - The rc.10 lines in the gotchas: Marketplace import checks, CE0108 false positives, the scheduled-event HOCON
   issue, the licence seats. All unverified on 11.16.
@@ -116,4 +116,4 @@ The smoke caught one trap: `add-entity!` needs a symbol name (MML5009). It is no
 - The init denies edits to the toolkit's skills/, agents/, bin/, project-bin/ and ham/, not its root files. So the
   night run can append its self-heal lines to CHANGELOG-HAM.md, and a skill fix shows up there as a request.
 - Remaining gate-check text and parts of README/CLAUDE.md still describe mxcli features (dashboards, stage 5 obligation
-  ledgers that read exec.sh output). Those checks report MANUAL or PENDING, not a false PASS.
+  ledgers that read exec.sh output). Those checks report MANUAL or PENDING, not a false PASS. (cut in this fork)

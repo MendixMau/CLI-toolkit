@@ -162,7 +162,7 @@ Each mapper is a single-concern transform from extracted JSON → Mendix-ready r
 microflow, page and entity rules to the BRD; the script-writing side was cut (see Folder Contents), so apply the rest of
 these decisions by hand when a BRD becomes a plan row:
 
-### entity-mapper.js
+### upstream/pipelines/outsystems/pipeline/generators/mappers/entity-mapper.js
 - Classifies `Binary Data` attributes as File (has FileName/MimeType companions), Image (name matches picture/photo/icon), or Blob (raw data)
 - File entities → `EXTENDS System.FileDocument`, drop Binary
 - Pure image entities → `EXTENDS System.Image`, drop Binary
@@ -170,7 +170,7 @@ these decisions by hand when a BRD becomes a plan row:
 - Maps OS system entities (`User`, `Group`, `Tenant`) to Mendix equivalents
 - Preserves the 8-field audit standard (IsActive, LockVersion, CreatedOn/By, ModifiedOn/By)
 
-### enumeration-mapper.js
+### upstream/pipelines/outsystems/pipeline/generators/mappers/enumeration-mapper.js
 - Converts Static Entity records to enumeration values
 - Preserves integer codes as caption metadata (Mendix enums are string keys)
 - Sequences with `IsAutoNumber=No` and 10000+ seeds → documents the drift-prevention intent
@@ -189,16 +189,16 @@ these decisions by hand when a BRD becomes a plan row:
 - Local Variables → NPE attributes (form backing object pattern)
 - OnInitialize → init microflow data source
 
-### structure-mapper.js
+### upstream/pipelines/outsystems/pipeline/generators/mappers/structure-mapper.js
 - Structure → Non-Persistent Entity (NPE)
 - Used as DTOs for SAP responses, search results, form backing objects
 - Named with `_Dto` suffix
 
-### service-api-mapper.js
+### upstream/pipelines/outsystems/pipeline/generators/mappers/service-api-mapper.js
 - ServiceAction → Published REST operation with HTTP method inference
 - Input/output parameter types mapped to JSON schema
 
-### timer-mapper.js
+### upstream/pipelines/outsystems/pipeline/generators/mappers/timer-mapper.js
 - Timer → Scheduled Event with interval + timezone metadata
 
 ---

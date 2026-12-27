@@ -43,9 +43,9 @@ Must-haves: bound
      1280 and unit tests per row. All three run journeys and one LOOK at module close
      (skills/iterative-build-loop.md § Pipeline mode). -->
 
-<!-- Gate mode: check (the default, also without this line) = bin/exec.sh runs \`mx check\` per
-     script and the full mxbuild at module close (every push in the high-quality pipeline mode)
-     and when Java/theme files change (mxcli's own advice). \`Gate mode: full\` = a full mxbuild on every exec. -->
+<!-- Gate mode: check (the default, also without this line) = the check gate after every row
+     (bin/warm-app.sh check, or bin/mendix-gate.sh check without a warm app) and bin/mendix-gate.sh build
+     (MxBuild) at module close and before a release (skills/mendixcli-build-loop.md, "When MxBuild runs"). -->
 
 <!-- The bold line above is a READOUT: bin/gate-check.sh rewrites it on every full run from the
      verdicts it just produced (first stage neither PASS nor WAIVED). Do not edit it by hand.
