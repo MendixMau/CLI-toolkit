@@ -147,11 +147,12 @@ design spec that would compete with `ds.css`); any CSS, Tailwind, React or `--st
 the landing-page patterns; its chart colours (chart series come from the `dataviz` palette);
 its spacing scale (the toolkit's is `design-spacing.md`, 8/16/24/32/48).
 
-**Record it** as a Stage 3 row in the `PROJECT.md` Decisions table, with the commit and rows so
-the direction can be reproduced:
-`| 3 | Design direction: <name> — ui-ux-pro-max @ 09170ee; colors.csv "<Product Type>", styles.csv "<Style ID>", typography.csv "<pairing>" | CONFIRMED | user, <date>: "<their words>" |`
+**Record it** in `PROJECT.md` as a line of its own, with the commit and rows so the direction can be
+reproduced:
+`Design direction: <name> — ui-ux-pro-max @ 09170ee; colors.csv "<Product Type>", styles.csv "<Style ID>", typography.csv "<pairing>" — CONFIRMED, user, <date>: "<their words>"`
 and repeat the source rows at the top of `design/brand.md`. On (b), record
-`| 3 | Design direction: Atlas defaults (ideation library offered, declined) | CONFIRMED | … |`.
+`Design direction: Atlas defaults (ideation library offered, declined) — CONFIRMED, user, <date>`.
+Never a `| 3 | … | CONFIRMED |` row: `gate-check.sh` reads any such row as the Stage 3 sign-off.
 
 **Ask the navigation layout in the same interview.** Top-bar nav vs side-nav (and similar
 high-level layout defaults) is a first-class design input, not a background rule: include it
@@ -295,11 +296,13 @@ page content and `assemble-prototype.js` hides it behind **Show bindings**. Draw
 role named there, with that role's menu.
 
 **Base stylesheet.** Do not write your own wireframe CSS. Copy the toolkit's grey low-fi sheet once
-(an existing copy is the project's: never overwrite it), then link it before the design system:
+(an existing copy is the project's: never overwrite it), then link it before the design system. From the
+project root; the first line finds a two-tree project's `app/design`:
 
 ```
-mkdir -p design/wireframes
-[ -f design/wireframes/wireframe.css ] || cp <toolkit>/templates/design/wireframe.css design/wireframes/
+D=design; [ -d design ] || [ ! -d app/design ] || D=app/design
+mkdir -p "$D/wireframes"
+[ -f "$D/wireframes/wireframe.css" ] || cp <toolkit>/templates/design/wireframe.css "$D/wireframes/"
 ```
 
 ```html
@@ -326,7 +329,8 @@ before the build started.*
 **Home-screen options.** For each role's home screen only, draw a second layout,
 `design/options/<Screen>.B.html` (linking `../wireframes/wireframe.css` and `../ds.css`): at most 1
 extra file per role. The user picks A or B at the Stage 3 gate; record
-`| 3 | Home layout, <role>: <A or B> — <why> | CONFIRMED | … |` in `PROJECT.md`, and a picked B
+`Home layout <role>: <A or B> — <why> — CONFIRMED` in `PROJECT.md`, a line of its own and never a
+`| 3 | … |` row (that reads as the Stage 3 sign-off), and a picked B
 replaces the wireframe (fix its two links) before the wireframes are frozen; then re-assemble. No
 options for a home screen drawn FAITHFUL from a screenshot (Step 2) or SUPPLIED (Step 2a), nor for
 `Build type: poc` (one approval stop). *Failure: one home layout was shown, and the disagreement came

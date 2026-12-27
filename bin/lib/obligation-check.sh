@@ -793,8 +793,9 @@ _ob_control_unrecorded() {
 # _ob_norubric (filter): drops the UX rubric counts (design-artifacts.md Step 3d item 5): "RUBRIC: 1 of 2 screens
 # pass" counts screens that passed, never what the pass covered. Text is dropped, not the line, so a one-line report
 # keeps its headline. LC_ALL=C: a split or non-UTF-8 byte must neither stop `[^<]*` nor abort BSD sed.
+_OB_RUBRIC_MK='(</?[A-Za-z][^>]*>|[*_`[:space:]])*'   # markup allowed before the colon: **RUBRIC**: , <b>RUBRIC</b>:
 _ob_norubric() {
-  LC_ALL=C sed -E 's#RUBRIC-FAIL:[^<]*##g; s#RUBRIC:[^0-9]{0,40}[0-9]+[[:space:]]*([Oo][Ff]|/)[[:space:]]*[0-9]+##g'
+  LC_ALL=C sed -E "s#RUBRIC-FAIL$_OB_RUBRIC_MK:[^<]*##g; s#RUBRIC$_OB_RUBRIC_MK:[^0-9]{0,40}[0-9]+[[:space:]]*([Oo][Ff]|/)[[:space:]]*[0-9]+##g"
 }
 _ob_has_denominator() {
   grep -qiE -- '[0-9]+[[:space:]]+of[[:space:]]+[0-9]+|[0-9]+[[:space:]]*/[[:space:]]*[0-9]+' \
@@ -1805,7 +1806,7 @@ mxtk_obligations_report() {
     [ "$ob" = "final-look" ] && needs_stamp=1
     [ "$ob" = "prototype-look" ] && [ "$sup_only" = 0 ] && needs_proto=1
     [ "$ob" = look ] && MXTK_OB_LOOK_READ=1
-    local total=0 done_n=0 waived_n=0 failed="" incomplete="" noctl="" negv pending="" faulted="" stale="" noproof="" unstamped="" noproto="" norun="" nomap="" nomap_all="" kshort="" why="" u hit reason stale_at proof_why candidates c newest
+    local total=0 done_n=0 waived_n=0 failed="" incomplete="" noctl="" negv pending="" faulted="" stale="" noproof="" unstamped="" noproto="" norun="" nomap="" nomap_all="" kshort="" why="" u hit="" reason stale_at proof_why candidates c newest=""
     local short="" assumed_acc="" is_login=0 login_file="" nologin="" nowfm="" wfm_n=0 wfm_m=0 diverge="" brief_note="" bf rdy applied
     while IFS= read -r u; do
       [ -n "$u" ] || continue
@@ -2121,7 +2122,7 @@ mxtk_obligations_report() {
       "$ob" "$kshort"
     # prototype-look only: a report with no UX rubric line is warned about. Never part of the verdict; reports
     # written before the rule stay valid.
-    if [ "$needs_proto" = 1 ] && [ -n "${hit:-$newest}" ] && ! grep -q 'RUBRIC:' "${hit:-$newest}" 2>/dev/null; then
+    if [ "$needs_proto" = 1 ] && [ -n "${hit:-$newest}" ] && ! LC_ALL=C grep -qE "RUBRIC$_OB_RUBRIC_MK:" "${hit:-$newest}" 2>/dev/null; then
       why="${hit:-$newest}"
       printf 'Obligation %-10s   WARN: %s has no "RUBRIC: N of M screens pass" line — score each screen against its brief (design-artifacts.md Step 3d); warn only\n' \
         "$ob" "${why##*/}"

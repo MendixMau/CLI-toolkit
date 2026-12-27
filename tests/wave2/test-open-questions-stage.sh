@@ -32,5 +32,12 @@ cat > "$P/analysis/sme-questions.md" <<'EOF'
 EOF
 [ "$("$SUT" "$P" --stage 1 --json | jq -r .blocking)" = "1" ] && ok "a project's own SB id without the Stage column still blocks Stage 1" || bad "plain SB row no longer blocks Stage 1"
 
+# A Stage cell only moves a question later when it reads "Stage N": anything else stays Stage 1 and still blocks it.
+for cell in "" "Stgae 3" "3" "Stage three"; do
+  P="$(mkproj bad-stage)"
+  printf '| ID | Question | Recommended | Status | Stage |\n|---|---|---|---|---|\n| SB-1 | Who reads the queue? | the lead | Unraised | %s |\n' "$cell" > "$P/analysis/sme-questions.md"
+  [ "$("$SUT" "$P" --stage 1 --json | jq -r .blocking)" = "1" ] && ok "Stage cell '$cell' still blocks Stage 1" || bad "Stage cell '$cell' does not block Stage 1"
+done
+
 printf '\ntest-open-questions-stage: %d passed, %d failed\n' "$PASS" "$FAIL"
 [ "$FAIL" -eq 0 ]

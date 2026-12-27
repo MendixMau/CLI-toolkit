@@ -45,9 +45,10 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
-const proto = require(path.join(__dirname, 'prototype-route.js'));
-
 const fail = msg => { console.error('assemble-prototype: ' + msg); process.exit(2); };
+if (!fs.existsSync(path.join(__dirname, 'prototype-route.js')))
+  fail('prototype-route.js is missing beside this script and nothing can be assembled without it. Restore it: sync-project.sh <project> --upgrade-bin prototype-route.js');
+const proto = require(path.join(__dirname, 'prototype-route.js'));
 
 const args = process.argv.slice(2);
 let designDir = 'design', wfDir = null, dsFile = null, outFile = null;
@@ -266,7 +267,11 @@ function screenSection(s) {
     body + '\n' + proto.endMarker(s.route) + '\n</section>\n';
 }
 
-const kit = proto.kitCss(wfDir);   // '' without the kit; a project's own wireframe.css is left alone
+// '' without the kit; a project's own wireframe.css is left alone. An older or locally edited helper has no
+// kitCss (sync keeps an edited one): warn, never crash.
+const kit = proto.kitCss ? proto.kitCss(wfDir) : '';
+if (!proto.kitCss) console.error('assemble-prototype: prototype-route.js beside this script has no kitCss (older or locally edited): ' +
+  'the wireframe kit is not inlined. Update it: sync-project.sh <project> --upgrade-bin prototype-route.js');
 let ds = '';
 if (fs.existsSync(dsFile)) ds = fs.readFileSync(dsFile, 'utf8');
 else console.error('assemble-prototype: no design system at ' + dsFile + ' - assembling without it (design-artifacts.md Step 1)');

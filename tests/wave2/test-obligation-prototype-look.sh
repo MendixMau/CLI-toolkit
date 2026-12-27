@@ -109,6 +109,13 @@ l="$(rub "$H48" "$R22")";    case "$l" in *PASS*) bad "4 of 8 then 2 of 2 read: 
 l="$(rub "$R22" 'RUBRIC-FAIL: list = c, 2 of 2 states missing')"
 case "$l" in *FAULT*DENOMINATOR*) ok "no widths headline, only rubric counts: FAULT" ;; *) bad "rubric count stood in for the headline: $l" ;; esac
 l="$(printf '%s\n' "$R11" "$HEAD8" "PROTOTYPE-SHA: $SHA" "$(printf '%s\n' "$PROOF" | head -4)" > "$REP"; line)"
+RMK="$l"
+for mk in '**RUBRIC**: 1 of 2 screens pass' '<b>RUBRIC</b>: 1 of 2 screens pass' '<p><strong>RUBRIC</strong> : 1 of 2 screens pass</p>'; do
+  l="$(rub "$mk" "$HEAD8")"; case "$l" in *PASS*) ok "markup before the colon is filtered: $mk" ;; *) bad "$mk read as a shortfall: $l" ;; esac
+  [ "$(warns)" -eq 0 ] && ok "...and counts as a RUBRIC line (no WARN)" || bad "WARN although RUBRIC is there: $mk"
+done
+l="$(rub '<b>RUBRIC-FAIL</b>: list = c, 1 of 9 states' "$HEAD8")"; case "$l" in *PASS*) ok "<b>RUBRIC-FAIL</b>: is filtered" ;; *) bad "RUBRIC-FAIL markup: $l" ;; esac
+l="$RMK"
 case "$l" in *FAULT*PROOF-OF-LOOK*) ok "rubric first does not lower the claimed screenshot count" ;; *) bad "4 proofs for 8 widths passed: $l" ;; esac
 printf '%s\nPROTOTYPE-SHA: %s\n%s\n' "$HEAD8" "$SHA" "$PROOF" > "$REP"
 
@@ -134,6 +141,10 @@ echo "== T8: a register waiver -> not owed =="
 printf '# PROJECT.md\n\nToolkit commit: none\nWaived obligation prototype-look: integration-only app, no screens\n' > "$P/PROJECT.md"
 l="$(line)"
 case "$l" in *PASS*"1 waived"*) ok "waived prototype-look reads PASS (1 waived)" ;; *) bad "expected waived, got: $l" ;; esac
+# The row before (final-look) leaves its report behind: a waived prototype-look must not warn about that file.
+printf '1 of 1 pages reviewed\nVALID AT: abc1234\n' > "$P/design/ui-reviews/final-look-2026-11-06.html"
+[ "$("$OBCHECK" "$P" 2>&1 | grep -c '^Obligation prototype-look .*WARN')" -eq 0 ] && ok "waived, with a final-look report on disk: no RUBRIC WARN" || bad "RUBRIC WARN names another row's report"
+rm -f "$P/design/ui-reviews/final-look-2026-11-06.html"
 
 echo "== T9: adopted above stage 3 -> ADOPTED =="
 printf '# PROJECT.md\n\nToolkit commit: none\nAdopted at stage: 5\n' > "$P/PROJECT.md"

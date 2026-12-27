@@ -81,5 +81,25 @@ done
 hasnt "no external reference in the sheet"        "$(cat "$K/design/wireframes/wireframe.css")" '@import'
 hasnt "no url() in the sheet"                     "$(cat "$K/design/wireframes/wireframe.css")" 'url('
 
+# ── an older, locally edited or missing prototype-route.js beside the two readers: a warning, never a crash ──
+# Two real ways to get there: `sync-project.sh <p> --only-bin process-map.js` on an older project, and a normal sync,
+# which refreshes these two and keeps an edited prototype-route.js. Both ended in "kitCss is not a function".
+PB="$(dirname "$SUT")"; FIXPM="$TOOLKIT/tests/wave2/fixtures/process-map"
+for h in old missing; do
+  B="$TMP/h-$h"; mkdir -p "$B/bin"; cp "$PB/assemble-prototype.js" "$PB/process-map.js" "$PB/process-map.template.html" "$B/bin/"
+  # old = the helper as it was before the kit: no kitCss function, no export
+  [ "$h" = missing ] || sed -e '/^function kitCss/,/^}/d' -e 's/kitCss, //' "$PB/prototype-route.js" > "$B/bin/prototype-route.js"
+  cp -R "$FIXPM/." "$B/p"; cp "$TOOLKIT/templates/design/wireframe.css" "$B/p/design/wireframes/"
+  node "$B/bin/process-map.js" anchor --project "$B/p" >/dev/null 2>&1
+  E="$(node "$B/bin/process-map.js" build --project "$B/p" 2>&1 >/dev/null)"; rc=$?
+  check "process-map builds with a helper that is $h" "$rc" "0"
+  has   "...and names the update" "$E" "--upgrade-bin prototype-route.js"
+  check "...in one line" "$(printf '%s\n' "$E" | grep -c 'kitCss')" "1"
+  E="$(cd "$B/p" && node "$B/bin/assemble-prototype.js" 2>&1 >/dev/null)"; rc=$?
+  if [ "$h" = old ]; then check "assemble-prototype assembles with an old helper" "$rc" "0"
+  else check "assemble-prototype without its helper stops with a message, no stack" "$rc" "2"; hasnt "...no stack trace" "$E" "    at "; fi
+  has   "...and names the update" "$E" "--upgrade-bin prototype-route.js"
+done
+
 printf '\ntest-assemble-prototype: %d passed, %d failed\n' "$PASS" "$FAIL"
 [ "$FAIL" -eq 0 ]
