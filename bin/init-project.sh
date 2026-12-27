@@ -5,6 +5,7 @@
 # no .mxcli/. Writes:
 #   intake.md, triage.md, PROJECT.md, docs/progress/RESUME.md   Stage P-0 scaffolds (same templates as upstream)
 #   CLAUDE.local.md            Wiring block + routing: runbook for P-4, Mendix CLI build loop for 5-7, baseline table
+#   .claude/skills/<guide>/    pointer skills for the on-demand guides named by #@stub in bin/lib/skill-routing.tsv
 #   .claude/agents/*.md        ba, architect (Stages P-4), build, gate, test (Sonnet), review (Opus), check (Haiku); placeholders filled
 #   .claude/settings.json      denies (force-push, pkill, secrets reads, toolkit edits, --no-verify) + BG wait ceiling 0
 #   .mcp.json                  server `mendix`: stdio, `bin/mendix-serve.sh mcp`, which starts the project's server on the first
@@ -48,6 +49,7 @@ TOOLKIT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 . "$TOOLKIT_ROOT/project-bin/mendix-java.sh"
 
 . "$SCRIPT_DIR/lib/skill-routing.sh"
+. "$SCRIPT_DIR/lib/guide-stubs.sh"
 . "$SCRIPT_DIR/lib/intake-template.sh"
 . "$SCRIPT_DIR/lib/triage-template.sh"
 . "$SCRIPT_DIR/lib/resume-template.sh"
@@ -335,6 +337,8 @@ for a in ba-agent architect-agent build-agent gate-agent test-agent review-agent
 done
 left=$(grep -ho '{{[A-Z_]*}}' "$PROJECT_DIR"/.claude/agents/*.md 2>/dev/null | grep -v DOUBLE_BRACE | sort -u | tr '\n' ' ' || true)
 [ -z "$left" ] || say "WARNING: unfilled agent placeholders: $left"
+# Skill stubs for the guides a build step runs into (bin/lib/guide-stubs.sh); an existing project gets them from sync.
+{ guide_stubs_sync "$PROJECT_DIR" || [ "$?" = 10 ] || echo "WARNING: could not write .claude/skills/"; } | sed 's/^/init: /'
 
 # ---------- 5. settings.json and .mcp.json (merge, never clobber) ----------
 require_py   # "$PY", never a bare interpreter name — a name on PATH is not an interpreter on Windows

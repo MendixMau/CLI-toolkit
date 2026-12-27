@@ -322,8 +322,16 @@ Every row is one of five kinds, sharing one numbering and one dependency graph. 
 | Step | the `scripts/<row>.scm` script, the command, or the harness to invoke |
 | Produces / Proves | the model artifact, or what a pass demonstrates |
 | Depends on | prior row number(s) |
-| **Skills** | required reading before authoring this row, from `bin/lib/skill-routing.tsv`. **`none` is a valid value but must be written** — blank is not. The module brief points here; it keeps no skills list of its own. |
+| **Skills** | required reading before authoring this row, from `bin/lib/skill-routing.tsv`. Fill it by row type (below). **`none` needs its reason: `none: <why no guide applies>`**; bare `none` or blank is a WARN of `bin/plan-render.sh`. The module brief points here; it keeps no skills list of its own. |
 | State | `built` / `partial` / `not built` / `blocked` |
+
+**Skills by row type.** Write what applies, at most 3, the first listed first; `bin/plan-render.sh` prints this same list for a
+row that names none and copies the cell into the helper's brief (its rules are the `#@row` lines of `bin/lib/skill-routing.tsv`):
+outside service → `rest-integration-first-time-right`; scheduled, batch or loop → `microflow-preflight`; workflow →
+`workflow-structure-rules`; PDF, Excel, SSO, e-mail → `marketplace-catalogue`; second language → `learned-multilingual-app`;
+entities → `security-is-not-a-later-script`; page → `ui-preflight-pages`; button that saves or starts something →
+`learned-popup-feedback-pattern`. *Failure this prevents (field build, 2026-12):* 8 of 17 BUILD rows said `none`; the
+nightly-job row was one, its script committed inside a loop, and that was the judge's one open P2.
 
 - **`BRIEF`** — writes no model. *Check the brief for this phase's module exists and covers this
   phase's rows; create it if absent, extend it if thin.* Exactly one per phase, always first.

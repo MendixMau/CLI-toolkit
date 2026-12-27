@@ -43,7 +43,10 @@
 #                   cannot be told it is credited to none and printed as `ambiguous:`. An `F009-UC01` no BRD has is
 #                   printed as unknown.
 #   3. briefs       docs/briefs/<row>.md, one per BUILD/FIX row or row with claims: the row, its claims, the access
-#                   cells naming what it produces, the tests naming its use cases, and the BRD fragments it claims —
+#                   cells naming what it produces, the tests naming its use cases, and the BRD fragments it claims, and
+#                   the SKILLS of the helper brief: the row's Skills cell, then the guides its row type asks for (`#@row`
+#                   lines of bin/lib/skill-routing.tsv), 3 at most; guides its role file has it read anyway are a line apart. A BUILD/FIX row that says `none` without a
+#                   reason, or nothing, is a WARN line —
 #                   capped at 2,000 words (fragments past the cap are listed with the jq line that prints them).
 #
 # NOT YET (first slice): a BRD is routed to a per-module ledger file only through the per-BRD directory form; the
@@ -108,6 +111,7 @@ NATIVE_BRDS="$(printf '%s\n' "$BRD_FILES" | while IFS= read -r _f; do [ -n "$_f"
 PROJECT_DIR="$(native_path "$PROJECT_DIR")" PLAN="$(native_path "$PLAN")" BRD_FILES="$NATIVE_BRDS" \
 CLAIMS_TSV="$(native_path "$TMPD/claims.tsv")" CLAIMS_DIAG="$(native_path "$TMPD/claims-diag.tsv")" \
 PAIRS="$(native_path "$TMPD/pairs.tsv")" TEST_PLAN="$TEST_PLAN" \
+ROUTING_TSV="$(native_path "$TK/bin/lib/skill-routing.tsv")" SKILL_ROOT="$(native_path "$TK")" \
 CHECK="$CHECK" ADOPT="$ADOPT" BRIEFS="$BRIEFS" "$PY" - <<'PY'
 import json, os, re, sys
 
@@ -238,7 +242,8 @@ for ln in plan_lines:
     if not rid or not re.match(r"^[A-Z][A-Z-]*$", kind): continue
     get = lambda n: cs[cols[n]] if n in cols and cols[n] < len(cs) else ""
     if rid not in rows: order.append(rid)
-    rows[rid] = dict(id=rid, kind=kind, step=get("step"), produces=get("produces"), line=ln, hdr=hdr, claims=[])
+    rows[rid] = dict(id=rid, kind=kind, step=get("step"), produces=get("produces"), line=ln, hdr=hdr, claims=[],
+                     skills=get("skills") if "skills" in cols else None)
 
 def find_row(t):
     t = clean(t)
@@ -623,6 +628,76 @@ def row_words(r):
         ws.add(t); ws.add(t.split(".")[-1])
     return ws
 
+# ---- skills: the plan row's Skills cell, then what its row type asks for (`#@row` lines of the routing table).
+# Field run (2026-12-27): 8 of 17 BUILD rows said `none`, no brief had a SKILLS section, and the nightly-job row's script
+# committed inside a loop, which the guide nobody named tells you not to do.
+guide_path, row_types, always = {}, [], set()   # always: baseline for the build helper, takes no slot
+for ln in (read(os.environ["ROUTING_TSV"]) or "").splitlines():
+    f = ln.split("\t")
+    if ln.startswith("#@row\t"):   # a broken line is render-routing.sh --check's to refuse; here it must not stop the briefs
+        try: row_types.append((f[1], re.compile(f[2]), [g.strip() for g in f[3].split(",")]))
+        except (re.error, IndexError) as e: print("  WARN: skipped a broken #@row line in %s: %s (%s)" % (os.environ["ROUTING_TSV"], f[1] if len(f) > 1 else ln, e))
+    elif not ln.startswith("#") and len(f) >= 7:
+        guide_path[f[0]] = f[1]
+        if f[5] == "baseline" and re.search(r"(^|,)(all|build)(,|$)", f[3]) and re.search(r"(^|,)(-|5)(,|$)", f[4]): always.add(f[0])
+SERVER_SKILL = re.compile(r"^mendix(-[a-z-]+)?$")
+def row_type_guides(r):
+    """[(guide, heading, row type)] in table order."""
+    txt = [r["step"], r["produces"]]
+    for c in r["claims"]:
+        e = elem_of(c)
+        if not c["brd"] or not e: continue
+        txt += ["claims:" + e[0], label(getpath(c["brd"]["data"], e))]
+    txt, out = "\n".join(txt), []
+    for typ, rx, gs in row_types:
+        if rx.search(txt): out += [tuple((g.split("§") + [""])[:2]) + (typ,) for g in gs]
+    return out
+def skill_cell(r):
+    """(guides named, server skills named, reason given for none, is it none or blank)"""
+    plain = clean(r["skills"] or "")
+    text = re.sub(r"^[-*\u2013\u2014\s]+", "", plain)            # "- name" is a list, a lone dash is none
+    m = re.match(r"(?:none|n/?a)\b[\s:;,.(\u2013\u2014-]*(.*?)\)?$", text, re.I | re.S)
+    names = [] if m else [t for t in re.findall(r"[a-z][a-z0-9-]+", text.lower()) if t in guide_path]
+    server = [] if m else [t for t in re.findall(r"mendix[a-z-]*", text.lower()) if SERVER_SKILL.match(t) and t not in guide_path]
+    dash = plain != text and not names and not server
+    empty = not text or bool(m) or dash
+    reason = m.group(1).strip() if m else text if dash else ""
+    return list(dict.fromkeys(names)), list(dict.fromkeys(server)), reason, empty
+def cell_section(r, g):
+    """The heading the plan row itself writes behind a guide: `guide` § heading"""
+    m = re.search(r"(?<![a-z0-9-])%s(?:\.md)?`?\s*\u00a7\s*([^,;`|<]+)" % re.escape(g), r["skills"] or "", re.I)
+    return m.group(1).strip() if m else ""
+def skills_section(r):
+    """The brief's SKILLS lines, and a warning for the plan's author or None."""
+    named, server, reason, empty = skill_cell(r)
+    fits = row_type_guides(r); known = {}
+    for t, _, gs in row_types:
+        for g in gs:
+            if "\u00a7" in g: known.setdefault(*g.split("\u00a7", 1))
+    for g, sec, _ in fits:
+        if sec: known[g] = sec
+    derived = [d for d in fits if d[0] not in named]
+    path = lambda g: "`<toolkit>/%s`" % guide_path.get(g, "skills/%s.md" % g)
+    def line(g, why):
+        sec = cell_section(r, g) or known.get(g, "")
+        return "- %s%s (%s)" % (path(g), " \u00a7 %s" % sec if sec else "", why)
+    pick = [(g, "the plan row names it") for g in named]
+    if not (empty and reason): pick += [(g, "row type: " + typ) for g, _, typ in derived]
+    seen = set(); pick = [x for x in pick if not (x[0] in seen or seen.add(x[0]))]
+    yours = [g for g, _ in pick if g in always]
+    out = [line(g, why) for g, why in pick if g not in always]
+    cut, out = out[3:], out[:3]
+    if server: out.append("- on the MCP server: %s" % ", ".join("`(skill '%s)`" % x for x in server))
+    if empty and reason: out = ["None, says the plan row: %s" % reason]
+    elif not out and not yours: out = ["None named, and no row type asks for one."]
+    if yours: out += ["", "Always yours, by your role file: " + ", ".join(path(g) for g in yours)]
+    if cut: out += ["", "Over the limit of 3, open only if you get stuck: " + ", ".join(re.search(r"`[^`]*`", x).group(0) for x in cut)]
+    out += ["", "`<toolkit>` is the Toolkit root in `CLAUDE.local.md`."]
+    warn = None
+    if empty and not reason and r["skills"] is not None and r["kind"] in ("BUILD", "FIX"):
+        warn = "%s: `%s`%s" % (r["id"], clean(r["skills"]) or "blank", " -> " + ", ".join("`%s`" % d[0] for d in derived[:3]) if derived else " -> no row type fits; write `none: <reason>`")
+    return out, warn
+
 nbrief, maxw, over = 0, 0, []
 if BRIEFS:
     bdir = os.path.join(P, "docs", "briefs")
@@ -643,6 +718,7 @@ if BRIEFS:
                        label(el) or (e[0] if e else "?"),
                        " · wildcard over %d leaves" % c["n"] if c["kind"] == "wildcard" else (" · " + c["kind"] if c["kind"] != "leaf" else "")
                        + (" · " + c["note"] if c["note"] else "")))
+        out += ["", "## Skills (at most 3; open each before you write)", ""] + skills_section(r)[0]
         out += ["", "## Access cells", ""]
         hits = 0
         for src, h, lines in access_tables:
@@ -675,7 +751,7 @@ if BRIEFS:
             piece = ["### %s /%s" % (c["brd"]["primary"], "/".join(e)), "", "```json", js, "```", ""]
             jq = "jq '.%s' %s" % ("".join("[%s]" % s if s.isdigit() else "[%s]" % json.dumps(s) for s in e), rel(c["brd"]["file"]))
             pw = len(" ".join(piece).split())
-            if words + pw > BUDGET - 60: left.append("- `%s`" % jq); continue
+            if words + pw > BUDGET - 80: left.append("- `%s`" % jq); continue
             out += piece; words += pw
         if left: out += ["Not inlined (%d-word budget); print each with:" % BUDGET, ""] + left + [""]
         body = "\n".join(out) + "\n"
@@ -694,6 +770,12 @@ print("plan-render: %s" % P)
 print("  plan: %s · %d rows (%d BUILD) · %d claim pointer(s) on %d row(s)" % (rel(PLAN), len(rows), nb, len(claims),
       sum(1 for r in rows.values() if r["claims"])))
 if nocl: print("  BUILD rows with no claims: %d of %d (%s)" % (len(nocl), nb, ", ".join(nocl[:20]) + (" …" if len(nocl) > 20 else "")))
+skill_warn = [w for w in (skills_section(rows[rid])[1] for rid in order) if w]
+if skill_warn:
+    print("  WARN: %d of %d BUILD/FIX rows have no Skills and no reason (a warning, nothing is blocked). By row type:" % (
+          len(skill_warn), sum(1 for r in rows.values() if r["kind"] in ("BUILD", "FIX"))))
+    for w in skill_warn: print("    row " + w)
+    print("    Write the guides in the Skills cell, or `none: <reason>` (skills/brd-to-build-plan.md, Row schema).")
 if orphan: print("  claims under no plan row: %d (first: %s)" % (len(orphan), orphan[0]["rowtxt"][:50]))
 if unresolved: print("  claims with no BRD: %d (%s)" % (len(unresolved), "; ".join("%s: %s" % (c["ptr"], c["note"]) for c in unresolved[:3])))
 diag = [l for l in open(os.environ["CLAIMS_DIAG"], encoding="utf-8") if l.strip()]

@@ -1,8 +1,8 @@
 # Helper brief — the whole start context of a dispatched helper
 
-<!-- One brief per helper task. The lead fills it by hand until `plan-render` (branch
-     lean/plan-render, not merged yet) generates it from the plan row; keep the six keys and their
-     order so the generator can replace this template without changing any reader.
+<!-- One brief per helper task. For a plan row, `bin/plan-render.sh` writes the row, its claims, the BRD
+     fragments and the SKILLS to `docs/briefs/<row>.md`: name that file under READ and copy its SKILLS here.
+     DONE-CHECK and REPORT are always yours. Keep the six keys and their order.
      Rules: skills/dispatching.md § "The helper brief". -->
 
 ROW: <row id and title, or "LOOK <Module>", "journeys <Module>", "fix round <review file>">

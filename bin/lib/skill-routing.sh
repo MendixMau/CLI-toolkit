@@ -166,6 +166,32 @@ _routing_stage_arm() {
   printf '%s' "${out% }"
 }
 
+# ── `#@` directives of the table: the Claude Code skill stubs, and the row types plan-render.sh reads ──
+#
+# _routing_stubs — one line per `#@stub` guide: name, path, trigger (its `#@short` line, else column 3 up to its first " — ").
+_routing_stubs() {
+  tr -d '\r' < "$MXTK_ROUTING_TSV" | awk -F'\t' '
+    $1 == "#@short" { short[$2] = $3; next }
+    $1 == "#@stub"  { stub[$2] = 1; next }
+    /^[ \t]*#/ || NF < 6 || $6 != "ondemand" { next }
+    { n++; name[n] = $1; path[n] = $2; w = $3; i = index(w, " — "); if (i) w = substr(w, 1, i - 1); when[n] = w }
+    END { for (k = 1; k <= n; k++) if (name[k] in stub)
+      printf "%s\t%s\t%s\n", name[k], path[k], (name[k] in short) ? short[name[k]] : when[k] }'
+}
+
+# `#@…` lines that name no on-demand row, come twice, lack a field or serve nothing: a typo there would drop a skill, or a brief's guide.
+routing_bad_directives() {
+  tr -d '\r' < "$MXTK_ROUTING_TSV" | awk -F'\t' '
+    /^#@/ { if ($1 == "#@row") { if (NF != 4 || $2 == "" || $3 == "" || $4 == "") print "#@row " $2 " (needs 4 fields: #@row, type, regex, guides; has " NF ")"; next }
+            if (($1 != "#@short" && $1 != "#@stub") || $2 == "" || ($1 == "#@short" && $3 == "")) { print $0 " (malformed)"; next }
+            if (($1 " " $2) in want) print $1 " " $2 " (twice)"
+            want[$1 " " $2] = $2; next }
+    !/^[ \t]*#/ && $6 == "ondemand" { have[$1] = 1 }
+    END { for (w in want) {
+            if (!(want[w] in have)) print w " (no on-demand row of that name)"
+            else if (!(("#@stub " want[w]) in want)) print w " (no #@stub line, so nothing uses it)" } }'
+}
+
 # routing_baseline_pack <stage> <root>
 #   Prints "words<TAB>files<TAB>paths" (space-separated paths) for the baseline-tier .md files
 #   a session at <stage> is expected to have read: rows whose stages column is "-" (every
