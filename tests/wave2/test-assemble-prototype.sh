@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # test-assemble-prototype.sh: ids and styles survive the assembly into prototype.html.
-# Ported from upstream PR #990: its #915 and #918 cases only (the full upstream fixture was cut from this fork).
+# Ported from upstream PR #990: its #915, #918 and wireframe-kit cases only (the full upstream fixture was cut from this fork).
 # Each names a defect the prototype had with exit 0: SVG arrowheads that vanished, a centred card drawn top-left.
 #
 # Usage: bash tests/wave2/test-assemble-prototype.sh [path-to-assemble-prototype.js]
@@ -54,6 +54,32 @@ has   "#915 a body <style> url(#X) is namespaced" "$UH" 'stroke: url(#arrow-demo
 has   "#918 the first rule after a head comment mentioning <style> is scoped" "$UH" 'section[data-route="comment"] .first-rule{display:flex'
 hasnt "#918 the comment text is not read as CSS" "$UH" 'below is drawing layout'
 has   "#918 a <!-- inside a <script> is kept (JS, not a comment)" "$UH" 'kept: JS, not an HTML comment'
+
+# ── the shipped low-fi sheet: a wireframe's <link> is not carried, so the file is inlined ──
+K="$TMP/kit"; mkdir -p "$K/design/wireframes"
+printf '.btn { min-height: 44px }\n' > "$K/design/ds.css"
+cp "$TOOLKIT/templates/design/wireframe.css" "$K/design/wireframes/wireframe.css"
+cat > "$K/design/wireframes/Home.html" <<'WF'
+<html><head><title>Start</title><link rel="stylesheet" href="wireframe.css"><link rel="stylesheet" href="../ds.css"></head>
+<body><main><h1>Start</h1></main></body></html>
+WF
+( cd "$K" && node "$SUT" >/dev/null 2>&1 )
+KH="$(cat "$K/design/prototype.html" 2>/dev/null)"
+check "wireframe.css inlined exactly once"        "$(count "$KH" '<style data-proto-wireframe>')" "1"
+case "$KH" in *'<style data-proto-wireframe>'*'<style data-proto-ds>'*) ok "wireframe.css comes before ds.css, so ds.css wins" ;; *) bad "wireframe.css comes before ds.css" "order wrong" ;; esac
+hasnt "no wireframe.css file: no extra style block" "$UH" 'data-proto-wireframe'
+hasnt "the sheet holds no tag text"               "$(cat "$K/design/wireframes/wireframe.css")" '<'
+for case_ in own other; do
+  C="$TMP/kit-$case_"; mkdir -p "$C/design/wireframes"; echo '/* ds */' > "$C/design/ds.css"
+  if [ "$case_" = own ]; then echo '.row{}' > "$C/design/wireframes/wireframe.css"; href=wireframe.css
+  else cp "$TOOLKIT/templates/design/wireframe.css" "$C/design/wireframes/my-wireframe.css"; href=my-wireframe.css; fi
+  printf '<html><head><link rel="stylesheet" href="%s"></head><body><h1>Start</h1></body></html>\n' "$href" > "$C/design/wireframes/Home.html"
+  ( cd "$C" && node "$SUT" >/dev/null 2>&1 )
+  [ -f "$C/design/prototype.html" ] || bad "$case_: prototype written" ""
+  hasnt "$case_ stylesheet is not the kit: no style block" "$(cat "$C/design/prototype.html" 2>/dev/null)" '<style data-proto-wireframe>'
+done
+hasnt "no external reference in the sheet"        "$(cat "$K/design/wireframes/wireframe.css")" '@import'
+hasnt "no url() in the sheet"                     "$(cat "$K/design/wireframes/wireframe.css")" 'url('
 
 printf '\ntest-assemble-prototype: %d passed, %d failed\n' "$PASS" "$FAIL"
 [ "$FAIL" -eq 0 ]

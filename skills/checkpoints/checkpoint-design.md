@@ -81,6 +81,10 @@ or desktop-first. Use that to set the recommended option.
 
 **Record as:** `PROJECT.md` → `## Decisions` → `Platform target:`
 
+**At the Stage 3 ✋ gate, once screens are drawn:** ask the user to pick home-screen layout A or B per role that has a `design/options/` file (`design-artifacts.md` Step 3 → "Home-screen options").
+
+**Same gate:** ask for approval of the whole prototype, listing each `RUBRIC-FAIL` screen; record `Screens approved:` as in `conversion-runbook.md`, Stage 3 Gate.
+
 ---
 
 ## Open Question

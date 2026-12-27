@@ -294,6 +294,44 @@ home or a singleton. The `wf-` prefix makes the block annotation, so the LOOK do
 page content and `assemble-prototype.js` hides it behind **Show bindings**. Draw the screen as the
 role named there, with that role's menu.
 
+**Base stylesheet.** Do not write your own wireframe CSS. Copy the toolkit's grey low-fi sheet once
+(an existing copy is the project's: never overwrite it), then link it before the design system:
+
+```
+mkdir -p design/wireframes
+[ -f design/wireframes/wireframe.css ] || cp <toolkit>/templates/design/wireframe.css design/wireframes/
+```
+
+```html
+<link rel="stylesheet" href="wireframe.css">
+<link rel="stylesheet" href="../ds.css">
+```
+
+Mark up with the classes Mendix renders, so each element maps to a widget: `btn btn-primary` /
+`btn-default`, `card`, `form-group` > `control-label` + `form-control`, `table`, `badge`, `alert alert-*`,
+`pagination`, `row` > `col-md-*`, and `region-topbar`, then `div.wf-shell` > `nav.region-sidebar` +
+`main.region-content`. Keep the sheet's first line (its marker): the assembler and the process map
+recognise the sheet by it. *Failure: each drawing agent wrote its own CSS, and the screens differed
+before the build started.*
+
+**Wireframe checklist** — each drawn screen, before it is handed on:
+
+- Page scaffold: one H1 in a header block (`design-spacing.md` §3).
+- Spacing: gaps on the 8/16/24/32/48 scale; sections carry `spacing-outer-bottom-large` (`design-spacing.md` §2).
+- One visually dominant primary action, and what the user came for is seen first (`module-review.md` 4d, row 1).
+- Each distinct content block is its own `card` (`ui-preflight-pages.md`, "Block separation").
+- Forms show validation feedback; every write shows its response (`ui-preflight-pages.md`, "Validation feedback", "Response after a write").
+- Nothing overflows at 390 px (`must-haves.md` row 7).
+
+**Home-screen options.** For each role's home screen only, draw a second layout,
+`design/options/<Screen>.B.html` (linking `../wireframes/wireframe.css` and `../ds.css`): at most 1
+extra file per role. The user picks A or B at the Stage 3 gate; record
+`| 3 | Home layout, <role>: <A or B> — <why> | CONFIRMED | … |` in `PROJECT.md`, and a picked B
+replaces the wireframe (fix its two links) before the wireframes are frozen; then re-assemble. No
+options for a home screen drawn FAITHFUL from a screenshot (Step 2) or SUPPLIED (Step 2a), nor for
+`Build type: poc` (one approval stop). *Failure: one home layout was shown, and the disagreement came
+after the build.*
+
 Every wireframe also carries a **binding annotation** the build loop will check:
 
 | Source field / element | Mendix widget | Datasource | Required | Read-only | Conditional |
@@ -314,7 +352,8 @@ Three conventions make a screen assemble:
 
 1. **A route.** Put `data-route="order-list"` on the screen's `<body>`. Without it the route is
    the kebab-cased filename (`OrderList.html` becomes `order-list`). The screen named `index` or
-   `home` is where the prototype opens; otherwise the first file by name.
+   `home` is where the prototype opens; otherwise the first file by name. Give the main role's home
+   screen `data-route="home"`. *Failure: a field prototype opened on a detail page, first by alphabet.*
 2. **Real navigation.** Every link or button that goes to another screen is an
    `<a href="#/detail">` (or `href="OrderDetail.html"`, which the assembler rewrites to the
    route). A button that navigates nowhere is exactly the dead end Step 3b exists to catch, and a
@@ -339,7 +378,7 @@ node project-bin/assemble-prototype.js            # reads design/wireframes/*.ht
 
 Re-run it after every wireframe edit; never edit `prototype.html` by hand (the next run
 overwrites it). The output is deterministic, so a diff of it shows exactly which screens changed.
-It inlines `ds.css` once, lists every route in a small screen index, and hides the annotation
+It inlines `wireframe.css` and `ds.css` once, lists every route in a small screen index, and hides the annotation
 apparatus (`wf-*` blocks, `table.bind`) behind a **Show bindings** toggle so a reviewer sees the
 screen, and a builder can still see the checklist.
 
@@ -425,13 +464,22 @@ overflowing its card by 17-18 px at phone width, while each wireframe screenshot
 4. Write `design/ui-reviews/prototype-look-<YYYY-MM-DD>.html`. First line: `N of M screen-widths
    captured` (M = screens x 4). Then `PROTOTYPE-SHA: <the sha256>` and one
    `PROOF-OF-LOOK: <route>@<width> = <screenshot path>` per screen-width (each file at least 10 KB).
+5. **UX rubric:** score every screen against its brief in `design/screen-briefs.md` (no such file:
+   against its BRD use case, and say so in the report). A screen passes only if all six hold:
+   (a) the user's goal shows first; only the brief's primary action, if any, dominates
+   (`module-review.md` 4d, row 1); (b) page type matches the brief; (c) every state the brief
+   lists is drawn; (d) sample data is realistic, as many rows as the brief says (no lorem, no
+   `Item 1`); (e) where the brief says many records: search, filter or paging; (f) labels use the
+   user's words, not field names. After the lines of item 4, add `RUBRIC: N of M screens pass` and,
+   per failing screen, `RUBRIC-FAIL: <route> = <rows failed, short reason>`.
 
 `gate-check.sh` reads PENDING until this report exists, and STALE once its hash is not the
 current prototype's, so any re-assembly is looked at again. Wireframes with no assembled
 `design/prototype.html` read PENDING too, not N/A: assemble it (`node project-bin/assemble-prototype.js
 design`) and look. All four field builds of 2026-12 drew wireframes, never assembled them, and read
 N/A, so the wireframes themselves were never judged. N/A only when there are no wireframes. "0 found of N measured" is
-a pass; a count with no denominator is not.
+a pass; a count with no denominator is not. A report with no `RUBRIC:` line only draws a WARN. The
+`RUBRIC-FAIL` screens go into the Stage 3 ✋ question (`conversion-runbook.md`, Stage 3 Gate).
 
 **Freeze the wireframes at the sign-off.** With the Stage 3 answer, write `Wireframes frozen:
 <commit>` in PROJECT.md (the commit holding the signed-off set; without the line the set at the
@@ -522,7 +570,10 @@ design/
   ds.css                       ← token + component CSS (linked by showcase + all wireframes)
   design-system.html           ← annotated showcase (links ds.css; not the token source)
   wireframes/
+    wireframe.css              ← low-fi base, copied from the toolkit's templates/design/ (Step 3)
     <Screen>.html              ← one per surface, with wf-contract block, binding-annotation table, data-route, #/route links (the SOURCE)
+  options/
+    <Screen>.B.html            ← second home layout per role, until the user picks (Step 3)
   prototype.html               ← assembled by project-bin/assemble-prototype.js from wireframes/ + ds.css; clickable, never hand-edited
   screenshots/                 ← source screenshots copied in (tier-1 ground truth)
 

@@ -658,7 +658,10 @@ const outFile = outArg ? path.resolve(outArg) : path.join(designDir, embed ? 'pr
 const protoFile = model.prototype ? rel(model.prototype) : path.join(designDir, 'prototype.html');
 const protoHref = fs.existsSync(protoFile) ? path.relative(path.dirname(outFile), protoFile).split(path.sep).join('/') : '';
 const dsFile = model.ds ? rel(model.ds) : path.join(designDir, 'ds.css');
-const dsCss = fs.existsSync(dsFile) ? fs.readFileSync(dsFile, 'utf8') : '';
+// The wireframe kit (design-artifacts.md Step 3) goes first, as the wireframes link it: their <link>s
+// are stripped below. Only the toolkit's marked file; a project's own wireframe.css is left alone.
+const kit = require(path.join(__dirname, 'prototype-route.js')).kitCss(wfDir);
+const dsCss = (kit ? kit + '\n' : '') + (fs.existsSync(dsFile) ? fs.readFileSync(dsFile, 'utf8') : '');
 
 // strip <script> from wireframes: thumbnails are pictures, and sandboxed frames could not run them anyway
 const usedPages = new Set(Object.keys(pageToSteps));

@@ -31,6 +31,9 @@
 //   * "Show bindings" toggles the annotation apparatus (wf-* blocks, table.bind/.bt, .anno),
 //     hidden by default so the reviewer sees the screen and not the build checklist
 //   * a screen index lists every route; ds.css is inlined once, not per screen
+//   * <wireframes>/wireframe.css, when it carries the kit marker (the toolkit's low-fi base,
+//     templates/design/, copied in by design-artifacts.md Step 3; optional), is inlined once
+//     BEFORE ds.css, because a wireframe's <link>s are not carried
 //   * a screen's id="X" is namespaced to id="<route>--X" (see namespaceIds below); a screen's
 //     inline <script>'s top-level `function name(){}` is namespaced onto
 //     `window.__proto['<route>'].name` and its `on*="name(...)"` handler attributes are rewritten
@@ -263,6 +266,7 @@ function screenSection(s) {
     body + '\n' + proto.endMarker(s.route) + '\n</section>\n';
 }
 
+const kit = proto.kitCss(wfDir);   // '' without the kit; a project's own wireframe.css is left alone
 let ds = '';
 if (fs.existsSync(dsFile)) ds = fs.readFileSync(dsFile, 'utf8');
 else console.error('assemble-prototype: no design system at ' + dsFile + ' - assembling without it (design-artifacts.md Step 1)');
@@ -337,6 +341,7 @@ const out = '<!doctype html>\n' +
   '     edit design/wireframes/<Screen>.html and re-run. Each <section data-route> is one screen. -->\n' +
   '<html lang="en"><head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
   '<title>Prototype</title>\n' +
+  (kit ? '<style data-proto-wireframe>\n' + kit + '\n</style>\n' : '') +
   (ds ? '<style data-proto-ds>\n' + ds + '\n</style>\n' : '') +
   '<style data-proto-chrome>' + CHROME_CSS + '</style>\n' +
   '</head>\n<body data-default-route="' + esc(def) + '">\n' +
