@@ -237,7 +237,8 @@ the BRD names = P1. Evidence: one shot per step, `works-<nn>-<role>-<step>.png`.
    the client API in the browser console (`mx.data.action` on the microflow, `mx.data.commit` of a changed status
    on an object the page holds), each next to its positive control. A refused write that the UI merely hides = P1.
    Reads too: ask for the right user's record ids and file addresses as the other user (`unhappy-path-reference.md`,
-   "Reads by id"); data beyond that user's own screens = P1.
+   "Reads by id"), for every stored entity that user's role can read, children included: `N of M entities` per role; data beyond that
+   user's own screens = P1.
 3. **Race**: two sessions on one record (approve twice, submit twice). Double effect = P1.
 4. **Parity with the mxcli route**: fill the table below, `ran in this build` with the evidence path. Refresh the
    upstream list first when `refs/upstream/master` exists (`git show refs/upstream/master:skills/conversion-runbook.md
@@ -294,6 +295,7 @@ finish = P1 in `works` too; a visible error dialog in a take = P2.
    Failure: a judge read the model default (demo accounts off) and passed a package whose Default.conf held
    `"Core.DemoAccounts" = "true"`, `"Integration.ApiKey" = dev-key` and `DTAPMode = D`.
 5. **Security level** production, `(security-view)`; access rules on every persistent entity (N of M).
+   `python3 bin/model-impact.py access <app-dir>` lists the rules that lack a condition of the entity they lead to: try each by id as that role.
 
 ## Output
 
@@ -324,6 +326,30 @@ a page or flow a take shows -> `video`. In doubt it is touched. On the new
 package always: demo data and the main process (`works`), every earlier P1 and P2, security checks 3 and 4. A carried check keeps its evidence, its
 `denominator` ending `(carried from <commit>)`. *Failure: the second round after three
 small fixes repeated all six aspects, about 40 minutes. Its one new fault was in `ui`, which the change to the theme touches.*
+
+**Only tests changed: judge only the findings those tests concern.** That is the case when this prints `ONLY TESTS CHANGED`, never by
+anyone's reading of the diff:
+
+```sh
+git diff --name-only --no-renames <earlier judged commit> <new commit> > <run-dir>/changed.txt &&
+  ! grep -vE '^(tests|docs|reports|design/ui-reviews)/|^(PROJECT\.md|CHANGELOG-HAM\.md|architecture/build-plan\.md)$' <run-dir>/changed.txt &&
+  echo 'ONLY TESTS CHANGED'
+```
+
+Any path printed instead (model, theme, Java, script, setting, source, or one not named here), or a git error: this paragraph does not
+apply, and the paragraph above brings every area the change touches back in. Otherwise the app is the one already judged:
+1. Run on your own runtime each test id the test diff adds or changes, every test that uses a changed shared test file (helper, users,
+   mock, data, runner; which use it unclear: all), and the `rerun` of every open finding under `testing` or that names one of them.
+   Every other open finding stays open as written: nothing in the app changed that could close it.
+2. Read the test diff, and `git diff --summary <earlier> <new> -- tests docs` (deleted files, a file turned into a link). **Count M again** from the plan at the new commit, never
+   the earlier report's: a plan row, test id or assertion removed, skipped or loosened is a new `testing` finding, graded as an id never
+   run, and closes nothing. Run security check 3 on the diff.
+3. A change in `tests/demo-coverage-skip.tsv` owes the demo data check again; a decision added or changed, wherever the
+   project keeps them (`PROJECT.md`, `docs/progress/DECISIONS.md`, a close file, `docs/`), or a line of the build plan other than a State
+   cell, owes the check that uses it.
+4. All else carries over, the four "always" items above included, `(carried from <commit>)`. No new video.
+
+*Failure: the first round had two P1s, both about tests; the app did not change, and the second round judged all of it again.*
 
 **A serious finding blocks, whatever the verdict line says**, in auto mode too. Serious = a P1, or a P1 or P2 under `security`.
 Commit `docs/judge/judge.json` to the build: `gate-check.sh <project> 6` FAILs while its newest report has one open. It closes with

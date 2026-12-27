@@ -39,7 +39,8 @@ Cases, each a row that cites a requirement or house rule, each on the main path 
 2. Double submit on a create, submit or approve; count rows.
 3. Wrong role and wrong owner, sent straight to `/xas/`, next to the positive control as the right user: actions and
    commits (`mx.data.action`, `mx.data.commit`), and **reads**: collect the record ids the right user's screens receive,
-   ask for them as the other user (`retrieve_by_ids`, `/file?guid=<id>`; recipe: `unhappy-path-reference.md`).
+   ask for them as the other user (`retrieve_by_ids`, `/file?guid=<id>`; recipe: `unhappy-path-reference.md`), for every
+   entity that user's role can read, children included: `N of M entities`.
    *Failure: the screens were closed to a Limited member, who still read settings, templates and files by id.*
 4. Stale second tab: one record in two tabs, change it in tab 2, then save or act in tab 1. Refused with a message, never
    overwritten. *Failure: the old tab's action silently replaced the newer state.*

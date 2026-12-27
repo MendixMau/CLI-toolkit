@@ -671,6 +671,15 @@ minutes.
 | `ModuleB.Widget` | entity | `ModuleB.User` | read `*`, write `(Status)` |
 | `ModuleB.Widget` | entity | `ModuleB.Admin` | create, delete, read `*`, write `*` |
 
+**A child carries its parent's conditions.** Where a role reads an entity only in some states or only its own records, write that
+condition in the Access level cell, and write it again on every entity that shows something of it: its lines, its files, and the
+record a line points to. A child without it needs the reason in its cell. *Failure: a contact read inspections "when Approved or
+Closed", and `ChecklistQuestion` "of visible answers"; the built rule on the question left the state out, so a contact saw
+findings before the approval.* **The condition goes inside the same path**: `[M.A_C/M.A[State = 'Approved']/M.A_User = '[%CurrentUser%]']`.
+In a bracket of its own, `[M.A_C/M.A/State = 'Approved'][M.A_C/M.A/M.A_User = …]`, each bracket may be met by a different record: one
+approved record of anybody opens it. Once built, `python3 bin/model-impact.py access <app-dir>` lists the rules that lack a condition of the
+entity they lead to: a report, it blocks nothing; answer each line with a fix or a reason.
+
 **Roll-up check (here in the build plan):** for each user role, trace its composed module roles
 (`(role-matrix 'Module)`, `(security-view)`) and confirm every element that role must reach has a grant in some module's
 table. A gap in the roll-up = a silently inaccessible element.

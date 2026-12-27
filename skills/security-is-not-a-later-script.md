@@ -103,6 +103,7 @@ Field run (earlier engine): eight failed gates, grants written for the page's ow
    employee association and say where its value is used (`mendixcli-app-rules.md` rule 10, review row S2).
 7. Does the built model match the build plan's role-to-access table — and if not deliberately,
    is the deviation written down?
+8. Does each child's rule carry its parent's state and owner conditions? `python3 bin/model-impact.py access <app-dir>` lists those lacking one.
 
 ## On `create`/`delete` rights
 

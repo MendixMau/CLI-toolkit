@@ -5,6 +5,8 @@ and bin/warm-app.sh test.
   model-impact.py inventory <app-dir> [--module M[,M2]]      pages to look at, as JSON (stdout)
   model-impact.py testflows <app-dir>                         the testflows on disk, one qualified name per line
                                                               (excluded and Marketplace ones left out)
+  model-impact.py access <app-dir> [--all]                    entities each user role can read, and access rules that lack
+                                                              a condition of the entity they lead to; a report, exit 0
   model-impact.py diff <base-app-dir> <head-app-dir> [--files changed.txt] [--scss-diff scss.diff --scss-root <dir>]
   model-impact.py git <project-root> <base-ref>               diff the working tree against <base-ref>
                                                               (git archive of the base model; changed files and
@@ -29,6 +31,13 @@ Rules (skills/fast-look.md "What --changed may skip"):
     interaction  an on-change / on-enter / on-leave flow reaches a changed flow
     action       only a button flow reaches a changed flow — that is journeys, not LOOK
   must_review = render + interaction. login.html alone adds the signed-out sign-in page only (unit theme.login).
+access (2026-12-27, read by skills/unhappy-path-testing.md case 3 and security-is-not-a-later-script.md): for every user
+role, each rule that lets it read an entity is compared with that role's rules on the entities the rule's XPath passes
+through, and, when the rule has no limit of its own, on the entities it refers to. It asks, it does not judge: a limit can be
+meant to differ. It does not see: a child whose rule has another limit and only refers to the parent (--all lists those), a
+child with no condition that the parent refers to (master data looks the same), an equal condition on another path to the
+same entity, System entities, access given in microflows. Field run: the trial app where a judge found a contact reading answers of
+unapproved inspections, 3 rules listed, 1 the leak, 2 meant; 0.8 s.
 Pre-existing defects on unchanged pages are never re-found by this: the module close and the final LOOK stay full.
 
 Exit: 0 ok · 2 usage / unreadable model.
@@ -203,6 +212,223 @@ def inventory(app, modules=None):
 def testflows(app):
     return sorted(u['qname'] for u in tree(app).values() if u['type'] == 'Microflows$Testflow' and u['hash'] is not None
                   and not u['doc'].get('Excluded') and not u['appstore'])
+
+
+# ---------- access: what each role can read, and a rule that misses its parent's condition ----------
+# Conditions are kept as clauses that must all hold; a clause is a set of alternatives (key, operator, value, lists). The key
+# names the last entity of the path, not the way to it, so two different ways to one entity count as the same condition.
+# lists = the to-many steps the path took, by position in the text: every path through a list is its own "there is one", so two
+# conditions hold for the same record only when they share that step ([A[x]/y], not [A/x][A/y]).
+_XP = re.compile(r"""\s*(?:('(?:[^'])*'|"(?:[^"])*")|(\[%.*?%\])|(!=|<=|>=|[=<>/\[\](),|+*])|(-?\d+(?:\.\d+)?(?![\w.]))|([A-Za-z_][\w.-]*))""")
+
+
+MOST, TRIES = 256, 20000      # clauses kept per rule (also the depth of fits), and steps spent on one comparison
+
+
+def xpath_clauses(text, entity, many=lambda *step: True):
+    """(clauses, {entity a positive path passes through: the lists on the way}) of an access rule's XPath. ValueError when it cannot be read."""
+    toks, i, text = [], 0, text.strip()
+    while i < len(text):
+        m = _XP.match(text, i)
+        if not m: raise ValueError('cannot read "%s"' % text[i:i + 30])
+        q, tok, op, num, name = m.groups(); i = m.end()
+        if q is not None: toks.append(('v', q[1:-1]))
+        elif tok or num: toks.append(('v', tok or num))
+        else: toks.append(('o', op) if op else ('n', name))
+    toks.append(('e', '')); pos = [0]; seen = {}
+
+    def peek(k=0): return toks[min(pos[0] + k, len(toks) - 1)]
+    def eat(v):
+        if peek()[1] != v or peek()[0] == 'v': raise ValueError('expected "%s", got "%s"' % (v, peek()[1]))
+        pos[0] += 1
+    def word(v): return peek() == ('n', v)
+    def anyof(a, b):                                                # (A and B) or C = (A or C) and (B or C)
+        if len(a) * len(b) > MOST: raise ValueError('too many alternatives')
+        return [x | y for x in a for y in b]
+
+    def expr(ctx, pol):
+        c = conj(ctx, pol)
+        while word('or'): pos[0] += 1; c = anyof(c, conj(ctx, pol))
+        return c
+
+    def conj(ctx, pol):
+        c = comp(ctx, pol)
+        while word('and'): pos[0] += 1; c = c + comp(ctx, pol)
+        return c
+
+    def comp(ctx, pol):
+        if peek() == ('o', '('):
+            pos[0] += 1; c = expr(ctx, pol); eat(')'); return c
+        if word('not') and peek(1) == ('o', '('):
+            pos[0] += 2; c = expr(ctx, False); eat(')')
+            flat = [next(iter(x)) for x in c if len(x) == 1]
+            if len(c) == len(flat) == 1 and flat[0][1] in ('=', '!='):   # not(A = 'x') is A != 'x'; on a path through a list it is not
+                k, o, v, _ = flat[0]
+                if k.split('.')[:2] == ctx[0].split('.'): return [frozenset([(k, '!=' if o == '=' else '=', v, ctx[1])])]
+            return [frozenset([('not(%s)' % ' and '.join(sorted(show(x) for x in c)), '', '', ctx[1])])]
+        key, extra, way = operand(ctx, pol)
+        if peek()[0] == 'o' and peek()[1] in ('=', '!=', '<', '>', '<=', '>='):
+            o = peek()[1]; pos[0] += 1; val, more, way2 = operand(ctx, pol)
+            return extra + more + [frozenset([(key, o, val, max(way, way2, key=len))])]
+        if key.startswith('~'): return extra + [frozenset([(key[1:], 'exists', '', way)])]
+        return extra + [frozenset([(key, '=', 'true', way)])]
+
+    def operand(ctx, pol):
+        kind, v = peek()
+        if kind == 'v': pos[0] += 1; return v, [], ctx[1]
+        if kind != 'n': raise ValueError('unexpected "%s"' % v)
+        if peek(1) == ('o', '('):                                       # a function: true(), contains(Name, 'x')
+            pos[0] += 2; args, extra, way = [], [], ctx[1]
+            while peek() != ('o', ')'):
+                a, e, w = operand(ctx, pol); args.append(a); extra += e; way = max(way, w, key=len)
+                if peek() == ('o', ','): pos[0] += 1
+            pos[0] += 1
+            return (v if v in ('true', 'false') else '%s(%s)' % (v, ', '.join(args))), extra, way
+        if v == 'empty': pos[0] += 1; return v, [], ctx[1]
+        (cur, way), extra, last, key, back = ctx, [], None, None, False
+        while True:
+            kind, v = peek()
+            if kind != 'n': raise ValueError('unexpected "%s" in a path' % v)
+            pos[0] += 1
+            if '.' not in v: key = last if v == 'id' and last else cur + '.' + v      # Assoc/Entity/id = X is Assoc = X
+            elif last and key == last:                                                # association, then its entity
+                if many(cur, last, back): way += (pos[0],)
+                cur, key = v, '~' + v
+                if pol: seen.setdefault(v, set()).add(way)
+            else: last = key = v; back = False
+            while peek() == ('o', '['):
+                pos[0] += 1
+                if word('reversed'): back = True; pos[0] += 1; eat('('); eat(')')
+                else: extra += expr((cur, way), pol)
+                eat(']')
+            if peek() != ('o', '/'): return key, extra, way
+            pos[0] += 1
+
+    out = []
+    while peek()[0] != 'e': eat('['); out += expr((entity, ()), True); eat(']')
+    seen.pop(entity, None)
+    return out, seen
+
+
+def show(clause):
+    return ' or '.join(sorted({' '.join(x for x in a[:3] if x) for a in clause}))
+
+
+def covers(child, parent):
+    """True when a child clause is as strict as the parent's: each of its alternatives satisfies one of the parent's."""
+    return all(any(a[:3] == b[:3] or (a[0] == b[0] and a[1] == '=' and b[1] == '!=' and a[2] != b[2]) for b in parent) for a in child)
+
+
+def shared(x, y):
+    n = 0
+    while n < min(len(x), len(y)) and x[n] == y[n]: n += 1
+    return n
+
+
+def fits(case, limit, way, left, got=()):
+    """True when the conditions of one case hold together for one record of the limited entity, reached over the lists in way."""
+    if not limit: return True
+    left[0] -= len(case) * len(limit[0]) * (len(got) + 1)
+    if left[0] < 0: raise OverflowError
+    return any(covers([a], [b]) and shared(a[3], way) == min(len(a[3]), len(way))
+               and all(shared(a[3], a2[3]) >= min(len(a[3]), len(a2[3]), len(way) + shared(b[3], b2[3])) for a2, b2 in got if shared(b[3], b2[3]))
+               and fits(case, limit[1:], way, left, got + ((a, b),)) for a in case for b in limit[0])
+
+
+def together(clauses, limits, ways):
+    """True when every case in which the child rule holds satisfies one whole rule of the limited entity.
+    OverflowError when that takes more than TRIES steps: the caller names the rule, it never passes it."""
+    cases, left = {frozenset()}, [TRIES]
+    for c in clauses:
+        cases = {d | n for d in cases for n in ([d] if d & c else [frozenset([a]) for a in c])}
+        left[0] -= len(cases)
+        if left[0] < 0: raise OverflowError
+    return all(any(fits(case, l, w, left) for l in limits for w in ways) for case in cases)
+
+
+SPLIT = 'conditions in separate brackets over a list: may hold for different records'
+
+
+def access(app):
+    U = tree(app); ents, by_id, links, notes, up, assoc = {}, {}, [], [], {}, {}
+    proj = next((u['doc'] for u in U.values() if u['type'] == 'Security$ProjectSecurity'), {})
+    dms = [u for u in U.values() if u['type'] == 'DomainModels$DomainModel']
+    for u in dms:
+        for e in items(u['doc'].get('Entities')):
+            q = by_id[e['$ID']] = '%s.%s' % (u['module'], e['Name']); up[q] = (e.get('MaybeGeneralization') or {}).get('Generalization')
+    for u in dms:
+        for a in items(u['doc'].get('Associations')) + items(u['doc'].get('CrossAssociations')):
+            x, y = by_id.get(a.get('ParentPointer')), a.get('Child') or by_id.get(a.get('ChildPointer'))
+            links.append((x, y)); assoc['%s.%s' % (u['module'], a['Name'])] = (x, a.get('Type') == 'Reference', a.get('Owner') == 'Both')
+
+    def many(entity, name, back):
+        """Can this step reach more than one record? Not from the owner of a reference, nor over a one-to-one."""
+        if name not in assoc: return name not in ('System.owner', 'System.changedBy')
+        owner, single, both = assoc[name]
+        while entity and entity != owner: entity = up.get(entity)
+        return not (single and (both or (entity and not back)))
+
+    for u in dms:
+        for e in items(u['doc'].get('Entities')):
+            q = by_id[e['$ID']]; g = e.get('MaybeGeneralization') or {}
+            ents[q] = dict(own=not u['appstore'], persistable=g.get('Persistable', True), rules=[])
+            for n, r in enumerate(items(e.get('AccessRules'))):
+                rights = [r.get('DefaultMemberAccessRights')] + [m.get('AccessRights') for m in items(r.get('MemberAccesses'))]
+                if not any(x in ('ReadOnly', 'ReadWrite') for x in rights): continue
+                x = r.get('XPathConstraint') or ''
+                try: cl, via = xpath_clauses(x, q, many)
+                except ValueError as err: cl, via = None, {}; notes.append('NOT READ, compare by hand: %s rule %d: %s' % (q, n + 1, err))
+                ents[q]['rules'].append(dict(n=n + 1, roles={m for m in r.get('AllowedModuleRoles') or [] if isinstance(m, str)}, clauses=cl, via=via))
+
+    def stored(q, n=0):
+        e = ents.get(q)
+        if e is None or n > 20: return True                             # System entities are stored
+        return stored(up[q], n + 1) if up[q] else bool(e['persistable'])
+
+    roles = {r['Name']: {m for m in r.get('ModuleRoles') or [] if isinstance(m, str)} for r in items(proj.get('UserRoles'))}
+    reads, found, closed = {}, {}, {}
+    for role, mods in sorted(roles.items()):
+        mine = lambda q: [r for r in ents.get(q, {}).get('rules', []) if r['roles'] & mods]
+        reads[role] = sorted(q for q, e in ents.items() if stored(q) and mine(q))
+        for q in reads[role]:
+            if not ents[q]['own']: continue
+            for r in mine(q):
+                if r['clauses'] is None: continue
+                loose = not any(all(not a[0].startswith('not(') for a in k) for k in r['clauses'])   # no limit of its own
+                for p in sorted(set(r['via']) | {b for a, b in links if a == q and b and b != q}):
+                    limits = mine(p); near = p in r['via'] or loose
+                    if not limits and near and p in ents: closed.setdefault(p, set()).add(role)
+                    if not limits or any(not l['clauses'] for l in limits): continue   # not readable, not limited, or not read
+                    try:
+                        if together(r['clauses'], [l['clauses'] for l in limits], r['via'].get(p) or {()}): continue
+                        known = True
+                    except OverflowError:
+                        known = False; x = 'Not compared, too many alternatives, do it by hand: %s rule %d with %s' % (q, r['n'], p)
+                        if x not in notes: notes.append(x)
+                    miss = min(([c for c in l['clauses'] if not any(covers(k, c) for k in r['clauses'])] for l in limits), key=len)
+                    for c in [show(c) for c in miss] or [SPLIT] * known:
+                        f = found.setdefault((q, r['n'], c), dict(roles=set(), parents=set(), shown=False))
+                        f['roles'].add(role); f['parents'].add(p)
+                        # a rule that only refers to the limited entity and has a limit of its own is mostly right: --all shows it
+                        f['shown'] |= near
+    if closed: notes.append('Not compared, the role cannot read the entity a rule leads to: ' + ', '.join('%s (%s)' % (p, ', '.join(sorted(x))) for p, x in sorted(closed.items())))
+    reads = {role: [q + ('' if ents[q]['own'] else ' (Marketplace)') for q in qs] for role, qs in reads.items()}
+    return reads, found, notes
+
+
+def access_report(app, every=False):
+    reads, found, notes = access(app)
+    print('Stored entities each user role can read, for the read-by-id test (its M; System entities are not listed, add them by hand):')
+    for role, qs in reads.items(): print('  %s: %d: %s' % (role, len(qs), ', '.join(qs) or 'none'))
+    out = {k: f for k, f in found.items() if every or f['shown']}
+    print('\nAccess rules that lack a condition of an entity they lead to: %d. Ask of each: is it meant?' % len(out))
+    for (q, n, c), f in sorted(out.items()):
+        print('  %s rule %d (%s)%s: %s' % (q, n, ', '.join(sorted(f['roles'])), '' if c == SPLIT else ' lacks', c))
+        print('      set on ' + ', '.join(sorted(f['parents'])))
+    if len(out) < len(found): print('  %d more where the rule has a limit of its own and only refers to the entity: --all' % (len(found) - len(out)))
+    for x in notes: print('  ' + x)
+    print('  Never listed, also with --all: an entity that a limited entity refers to, when its own rule has no condition, does not lead there,'
+          ' or only inside not(); rules on Marketplace entities; what microflows hand out.')
 
 
 # ---------- diff ----------
@@ -464,6 +690,8 @@ def main(a):
         out = inventory(a[1], mods)
     elif len(a) >= 2 and a[0] == 'testflows':
         print('\n'.join(testflows(a[1]))); return 0
+    elif len(a) >= 2 and a[0] == 'access':
+        access_report(a[1], '--all' in a); return 0
     elif len(a) >= 3 and a[0] == 'diff':
         files = []; sd = ''
         if '--files' in a:
