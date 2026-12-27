@@ -1684,6 +1684,15 @@ if [ "$WIRED" -eq 1 ] && [ -e "$PROJECT_DIR/.git" ] \
    && git -C "$PROJECT_DIR" ls-files --error-unmatch .claude/progress-report-sessions.txt >/dev/null 2>&1; then
   echo "Note: .claude/progress-report-sessions.txt is already tracked by git; untrack it with: git rm --cached .claude/progress-report-sessions.txt"
 fi
+# The copy a refresh keeps of a progress report made by hand: cost, hours, sub-agent descriptions.
+if [ "$WIRED" -eq 1 ] && [ -e "$PROJECT_DIR/.git" ] \
+   && ! git -C "$PROJECT_DIR" check-ignore -q --no-index .claude/progress-report-by-hand-2.html 2>/dev/null; then
+  _gi_l='/.claude/progress-report-by-hand*.html'
+  if [ "$DRY_RUN" -eq 1 ]; then echo "Would add: $_gi_l to .gitignore (progress report made by hand)"; CHANGES=$((CHANGES + 1))
+  elif mxtk_gitignore_ensure "$PROJECT_DIR/.gitignore" "$_gi_l" '' '# Copies of a progress report made by hand (cost, hours, sub-agent descriptions)' "$_gi_l"; then
+    echo "Added: $_gi_l to .gitignore (progress report made by hand)"; CHANGES=$((CHANGES + 1))
+  else echo "Note: git does not ignore .claude/progress-report-by-hand*.html — check $PROJECT_DIR/.gitignore for a later '!' line, or that it can be written."; fi
+fi
 
 # ── Mendix CLI route: the files a fresh clone lacks (HAM kit, field round 3) ─────────────────
 # A fresh-clone reproducibility test of an unattended build: .mendix-port is gitignored (each checkout

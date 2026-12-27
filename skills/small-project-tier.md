@@ -64,6 +64,7 @@ not a ceiling. Exceeding one silently is the defect.
 | 3 | wireframes | one per screen | unchanged: one per screen, ≤ 8 by the bound |
 | 3 | opt-in artifacts | offered at close-out | not offered unless CAC-3's Q3 flags workflow or integration scope |
 | 4 | `build-plan.md` | | ≤ 12 numbered scripts; §9 regression ledger stays |
+| 4 | `progress-report.html` | | unchanged: `row-close.sh` and a full gate run write it, no work for you. (Small-app mode has no build plan and no report.) |
 | 4 | module brief | one per module, written when its build starts | **a `## Module brief — <M>` section of `build-plan.md`**, Build steps = the plan's rows (`module-brief.md`); the gate, the `brief` obligation and the artifact check read the section |
 | 4 | coverage ledger | per module | the single-file form `architecture/coverage-ledger.md` (`coverage-ledger.md` → "Where the ledger lives") |
 | 5 | `improvement-register.html` | render | **waived**: `Waived artifact improvement-register-html: small tier — the .md is the register` |

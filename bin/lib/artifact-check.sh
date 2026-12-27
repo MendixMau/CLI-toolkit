@@ -176,6 +176,9 @@ _art_waiver_set() {
   case "$st" in P) lst=p ;; esac
   _art_lc "waived artifact $id"
   _art_kv_get "$_ART_LC" && { _ART_WAIVER_REASON="$_ART_KV_VAL"; return 0; }
+  # The page's own switch is a decision too; it needs no second line.
+  [ "$id" = progress-report ] && _art_kv_get "progress report" \
+    && case "$_ART_KV_VAL" in [Oo][Ff][Ff]*) _ART_WAIVER_REASON="PROJECT.md says Progress report: off"; return 0 ;; esac
   _art_lc "waived stage $lst"
   _art_kv_get "$_ART_LC" \
     && { _ART_WAIVER_REASON="with its whole stage (Waived stage $st: $_ART_KV_VAL)"; return 0; }

@@ -9,7 +9,7 @@
 #             end, gate, loops). Start is the row's first gate run unless --start says; loops counts its check and build runs.
 #   3. plan   the row's State cell in architecture/build-plan.md becomes `built`; no other cell changes.
 #   4. commit `Row <row>: <what>` with the trailers of `bin/row.sh trailer <row>`, holding those three files and the paths you
-#             name, nothing else: never `git add -A`, and what others have staged stays staged and out of the commit.
+#             name (and the progress report when git tracks it), nothing else: never `git add -A`, and what others have staged stays staged and out of the commit.
 # <what> is --note, else the plan's Produces cell. -m adds a paragraph (a CR id, an attribution line); repeat it for more.
 #
 # <row> is the plan's id, or the name of one of its scripts (refused when more than one row lists that script).
@@ -252,6 +252,19 @@ fi
 [ "${#all[@]}" -gt 0 ] || { echo "row-close: nothing to commit"; exit 0; }
 if [ "$dry" = 1 ]; then
   echo "row-close: would commit \"$subject\" ($(printf '%s' "$trailer" | tr '\n' ' ' | cut -c1-200)) with: ${all[*]}"; echo "row-close: dry run, nothing written"; exit 0
+fi
+# The progress report counts this row before the commit, so page and plan agree in it. It never stops the close.
+# Only a page without session data is added: one made by hand holds cost, hours and sub-agent descriptions.
+page=architecture/progress-report.html
+if [ "$added" = 0 ] && [ -f "$plan" ] && [ -f "$self/progress-report.py" ] && [ -f "$self/_common.sh" ]; then
+  [ ! -f "$page" ] || { mkdir -p "$tmp/was/architecture" && cp -p "$page" "$tmp/was/$page"; }
+  write+=("$page")
+  ( . "$self/_common.sh" >/dev/null 2>&1; require_py >/dev/null 2>&1; "$PY" -I "$self/progress-report.py" "$root" --refresh ) 2>&1 >/dev/null </dev/null | tail -n 1
+  if [ -n "$(g ls-files -- "$page" | head -1)" ] && dirty "$page" && ! inside "$page" \
+     && grep -q '^<!-- session-data: none -->' "$page"; then all+=("$page"); fi
+fi
+if inside "$page" && [ -f "$page" ] && dirty "$page" && ! grep -q '^<!-- session-data: none -->' "$page"; then
+  echo "row-close: WARNING: $page is in this commit through a path you named, and it may hold session data (cost, hours, sub-agent descriptions)" >&2
 fi
 # New files only get an entry (git add -N): the commit below takes the content of these paths and of nothing else.
 g ls-files --others --exclude-standard -- "${all[@]}" > "$tmp/new"
