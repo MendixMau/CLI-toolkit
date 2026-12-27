@@ -499,11 +499,11 @@ acceptance: 0 errors in `bin/warm-app.sh check 26`, and the journeys that name i
 
 | # | Kind | Step | Produces / Proves | Depends on | Skills | State |
 |---|---|---|---|---|---|---|
-| 31 | HARNESS | the judge: fresh `judge-agent` on the release commit | verdict DEMO-READY | 30 | `build-judge` | not built |
+| 31 | HARNESS | the judge: fresh `judge-agent` on the release commit | verdict DEMO-READY | 30 | `build-judge` | built |
 
 | # | Kind | Step | Produces / Proves | Depends on | Skills | State |
 |---|---|---|---|---|---|---|
-| 32 | RUN | `gate-check.sh . 5` | every Stage 5 obligation discharged: 0 PENDING | 31 | none | not built |
+| 32 | RUN | `gate-check.sh . 5` | every Stage 5 obligation discharged: 0 PENDING | 31 | none | built |
 
 ## Role-to-access table
 

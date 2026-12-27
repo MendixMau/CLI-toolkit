@@ -1,0 +1,419 @@
+# judge round 2, commit fc27a50, package sha256 43ab508d0127d479078bafcea476fa33caf0ac1178350b13c41ed2496680f700
+## what changed since b921ec0 (files, shots left out)
+app bin run scripts sources RUN.md .gitignore changed files: 0
+PROJECT.md
+tests/demo-coverage-skip.tsv
+tests/faults.js
+tests/journey-times.json
+tests/journeys.js
+tests/race/race.js
+tests/results.jsonl
+## build
+GATE build PASS (56s)
+release strip: etc/StudioPro.conf: DTAPMode D -> P; admin password removed; debugger password removed
+release strip: etc/configurations/Default.conf: dev MicroflowConstants setting removed; DTAPMode D -> P; dev session setting(s) removed (SessionTimeout 60000, ClusterManagerActionInterval 10000)
+release strip: production-clean (DTAPMode P, no dev constant overrides, no dev session timeout, no admin or debugger password from the model)
+PASS package starts in production mode: runtime started on 51765, / answered 200, every constant resolved
+PASS no debugger: /debugger/ answered 404
+PASS no demo seed: no demo/seed constant is true in the package, no seed line in the start log
+PASS dev admin password refused for MxAdmin (401); the production password signs in (200)
+GATE package start PASS (production mode; stopped)
+package: /tmp/mendix-gate.gc7Pu8/app.zip
+
+real	1m17.552s
+user	0m58.200s
+sys	0m3.945s
+## secrets
+tracked files: 2129; commits: 39
+files holding the demo password: 0
+history lines with the demo password: 0
+private keys / known token shapes in files: 0
+same in last 50 commits: 0
+literal assignments (value hidden):
+== run1/etc/StudioPro.conf
+runtime {
+  params {
+    DTAPMode = P
+    ScheduledEventExecution = "SPECIFIED"
+    MyScheduledEvents = "FoodSafety.SCE_Lab_Synchronise,FoodSafety.SCE_Daily_Process"
+    CACertificates = ""
+    ClientCertificates = ""
+    ClientCertificatePasswords = ***
+    HashAlgorithm = "BCRYPT:12"
+  }
+}
+logging = [
+  {
+    name = MySubscriber
+    type = console
+    autoSubscribe = INFO
+    levels {
+    }
+  }
+]
+== run1/etc/constants/variables.conf
+runtime.params.MicroflowConstants {
+  "FoodSafety.DemoMode" = ${?CONSTANTS_FOODSAFETY_DEMOMODE}
+  "FoodSafety.DemoPassword" = ***
+  "FeedbackModule.LocalStorageKey" = ${?CONSTANTS_FEEDBACKMODULE_LOCALSTORAGEKEY}
+  "FeedbackModule.ClientIdentifier" = ${?CONSTANTS_FEEDBACKMODULE_CLIENTIDENTIFIER}
+}
+== run1/etc/constants/defaults.conf
+runtime.params.MicroflowConstants {
+  "FoodSafety.DemoMode" = "false"
+  "FoodSafety.DemoPassword" = ***
+  "FeedbackModule.LocalStorageKey" = mxfeedback-form-data
+  "FeedbackModule.ClientIdentifier" = "Feedback Module 4.0.2"
+}
+== run1/etc/configurations/Default.conf
+runtime.params {
+  DatabaseType = HSQLDB
+  DatabaseName = default
+}
+admin {
+  port = 8090
+  addresses = [ localhost ]
+}
+runtime {
+  http {
+    port = 8080
+    addresses = [ "*" ]
+  }
+  params {
+    ApplicationRootUrl = "http://localhost:8080/"
+  }
+}
+runtime.params.MicroflowConstants {
+}
+runtime.params {
+  DatabaseType = HSQLDB
+  DatabaseName = default
+  DTAPMode = P
+}
+runtime.params.Headers {
+}
+runtime.opentelemetry {
+}
+runtime.http.port = 38681
+admin.port = 58081
+admin.adminPassword = ***
+runtime.params.ApplicationRootUrl = "http://localhost:38681/"
+## J-02 model read
+(read (dry-run) (revisions 0 0) (value ((FoodSafety.SUB_Daily_Process (8 commit) (11 retrieve) (13 commit) (21 commit)) (FoodSafety.SUB_Lab_Synchronise (5 retrieve)))))
+## diagnostics, security
+## 01:59 UTC: the machine was restarted; the first runtimes and the unfinished coverage count were dropped, everything below is from new fresh starts after 02:00 UTC
+## demo data per role, fresh start of the release package
+demo-coverage: 95 of 95 menu pages checked as 17 of 17 roles on a fresh demo start; 0 empty of 202 lists. VALID AT fc27a50
+base: http://localhost:42941 · run: 2026-12-27T02:03:07.688Z
+fresh start: yes — started 2026-12-27T02:02:24Z (bin/judge-app.sh, empty database), 0 test steps since
+allowed-empty: inspector (inspector.ravi) Start (home) (gridMySamples) — the two demo samples are Completed and Sent, none needs attention
+allowed-empty: inspector (inspector.ravi) Conflicts (gridOwnConflicts) — only elke, bjorn and hugo have a conflict in the demo data
+allowed-empty: inspectorConflict (inspector.elke) Start (home) (gridMyInspections) — no demo inspection is planned or running for this user
+allowed-empty: inspectorConflict (inspector.elke) Start (home) (gridMyReported) — the only reported demo action (A-0004) belongs to inspector.ravi
+allowed-empty: inspectorConflict (inspector.elke) Start (home) (gridMySamples) — the two demo samples are Completed and Sent, none needs attention
+allowed-empty: inspectorSouth (inspector.tomas) Start (home) (gridMyReported) — the only reported demo action (A-0004) belongs to inspector.ravi
+allowed-empty: inspectorSouth (inspector.tomas) Start (home) (gridMySamples) — the two demo samples are Completed and Sent, none needs attention
+allowed-empty: inspectorSouth (inspector.tomas) Conflicts (gridOwnConflicts) — only elke, bjorn and hugo have a conflict in the demo data
+allowed-empty: inspectorNew (inspector.yuna) Start (home) (gridMyInspections) — no demo inspection is planned or running for this user
+allowed-empty: inspectorNew (inspector.yuna) Start (home) (gridMyReported) — the only reported demo action (A-0004) belongs to inspector.ravi
+allowed-empty: inspectorNew (inspector.yuna) Start (home) (gridMySamples) — the two demo samples are Completed and Sent, none needs attention
+allowed-empty: inspectorNew (inspector.yuna) Conflicts (gridOwnConflicts) — only elke, bjorn and hugo have a conflict in the demo data
+allowed-empty: lead (lead.amara) Start (home) (gridSubmitted) — the only submitted demo inspection (I-0007) is in the South district
+allowed-empty: lead (lead.amara) Start (home) (gridSecond) — no demo penalty waits for a second approval
+allowed-empty: lead (lead.amara) Conflicts (gridOwnConflicts) — only elke, bjorn and hugo have a conflict in the demo data
+allowed-empty: leadConflict (lead.bjorn) Start (home) (gridSubmitted) — the only submitted demo inspection (I-0007) is in the South district
+allowed-empty: leadConflict (lead.bjorn) Start (home) (gridSecond) — no demo penalty waits for a second approval
+allowed-empty: leadSouth (lead.celia) Start (home) (gridNoInspector) — the only demo inspection without inspector (I-0005) is in the North district
+allowed-empty: leadSouth (lead.celia) Start (home) (gridRequests) — the only pending demo request (A-0003) is in the North district
+allowed-empty: leadSouth (lead.celia) Start (home) (gridSecond) — no demo penalty waits for a second approval
+allowed-empty: leadSouth (lead.celia) Conflicts (gridOwnConflicts) — only elke, bjorn and hugo have a conflict in the demo data
+allowed-empty: leadSouth2 (lead.dario) Start (home) (gridNoInspector) — the only demo inspection without inspector (I-0005) is in the North district
+allowed-empty: leadSouth2 (lead.dario) Start (home) (gridRequests) — the only pending demo request (A-0003) is in the North district
+allowed-empty: leadSouth2 (lead.dario) Start (home) (gridSecond) — no demo penalty waits for a second approval
+allowed-empty: leadSouth2 (lead.dario) Conflicts (gridOwnConflicts) — only elke, bjorn and hugo have a conflict in the demo data
+allowed-empty: legal (legal.fenna) Start (home) (gridMyDrafts) — the demo data has no draft penalty
+allowed-empty: legal (legal.fenna) Conflicts (gridOwnConflicts) — only elke, bjorn and hugo have a conflict in the demo data
+allowed-empty: legalConflict (legal.hugo) Start (home) (gridMyDrafts) — the demo data has no draft penalty
+allowed-empty: contactNone (contact.quinn) My establishments (home) (establishmentList) — contact.quinn has no establishment; the page says so
+allowed-empty: auditor (auditor.selma) Laboratory log (gridLabLog) — the laboratory log is empty after loading
+allowed-empty: auditor2 (auditor.viktor) Laboratory log (gridLabLog) — the laboratory log is empty after loading
+allowed-empty: admin (admin.wanda) Laboratory log (gridLabLog) — the laboratory log is empty after loading
+allowed-empty: admin2 (admin.zeno) Laboratory log (gridLabLog) — the laboratory log is empty after loading
+items: inspector (inspector.ravi) Start (home) gridMyInspections=1 gridMyReported=1 gridMySamples=0 currentUserList=1
+items: inspector (inspector.ravi) Establishments gridEstablishments=4 currentUserList=1
+items: inspector (inspector.ravi) Inspections gridInspections=5 currentUserList=1
+items: inspector (inspector.ravi) Corrective actions gridActions=5 currentUserList=1
+items: inspector (inspector.ravi) Conflicts gridOwnConflicts=0 currentUserList=1
+items: inspectorConflict (inspector.elke) Start (home) gridMyInspections=0 gridMyReported=0 gridMySamples=0 currentUserList=1
+items: inspectorConflict (inspector.elke) Establishments gridEstablishments=4 currentUserList=1
+items: inspectorConflict (inspector.elke) Inspections gridInspections=4 currentUserList=1
+items: inspectorConflict (inspector.elke) Corrective actions gridActions=5 currentUserList=1
+items: inspectorConflict (inspector.elke) Conflicts gridOwnConflicts=1 currentUserList=1
+items: inspectorSouth (inspector.tomas) Start (home) gridMyInspections=1 gridMyReported=0 gridMySamples=0 currentUserList=1
+items: inspectorSouth (inspector.tomas) Establishments gridEstablishments=3 currentUserList=1
+items: inspectorSouth (inspector.tomas) Inspections gridInspections=4 currentUserList=1
+items: inspectorSouth (inspector.tomas) Corrective actions gridActions=5 currentUserList=1
+items: inspectorSouth (inspector.tomas) Conflicts gridOwnConflicts=0 currentUserList=1
+items: inspectorNew (inspector.yuna) Start (home) gridMyInspections=0 gridMyReported=0 gridMySamples=0 currentUserList=1
+items: inspectorNew (inspector.yuna) Establishments gridEstablishments=3 currentUserList=1
+items: inspectorNew (inspector.yuna) Inspections gridInspections=2 currentUserList=1
+items: inspectorNew (inspector.yuna) Corrective actions gridActions=5 currentUserList=1
+items: inspectorNew (inspector.yuna) Conflicts gridOwnConflicts=0 currentUserList=1
+items: lead (lead.amara) Start (home) gridSubmitted=0 gridNoInspector=1 gridRequests=1 gridSecond=0 currentUserList=1
+items: lead (lead.amara) Dashboard currentUserList=1
+items: lead (lead.amara) Establishments gridEstablishments=4 currentUserList=1
+items: lead (lead.amara) Inspections gridInspections=6 currentUserList=1
+items: lead (lead.amara) Corrective actions gridActions=5 currentUserList=1
+items: lead (lead.amara) Penalties gridPenalties=1 currentUserList=1
+items: lead (lead.amara) Conflicts gridOwnConflicts=0 currentUserList=1
+items: leadConflict (lead.bjorn) Start (home) gridSubmitted=0 gridNoInspector=1 gridRequests=1 gridSecond=0 currentUserList=1
+items: leadConflict (lead.bjorn) Dashboard currentUserList=1
+items: leadConflict (lead.bjorn) Establishments gridEstablishments=4 currentUserList=1
+items: leadConflict (lead.bjorn) Inspections gridInspections=4 currentUserList=1
+items: leadConflict (lead.bjorn) Corrective actions gridActions=5 currentUserList=1
+items: leadConflict (lead.bjorn) Penalties gridPenalties=1 currentUserList=1
+items: leadConflict (lead.bjorn) Conflicts gridOwnConflicts=1 currentUserList=1
+items: leadSouth (lead.celia) Start (home) gridSubmitted=1 gridNoInspector=0 gridRequests=0 gridSecond=0 currentUserList=1
+items: leadSouth (lead.celia) Dashboard currentUserList=1
+items: leadSouth (lead.celia) Establishments gridEstablishments=3 currentUserList=1
+items: leadSouth (lead.celia) Inspections gridInspections=4 currentUserList=1
+items: leadSouth (lead.celia) Corrective actions gridActions=5 currentUserList=1
+items: leadSouth (lead.celia) Penalties gridPenalties=2 currentUserList=1
+items: leadSouth (lead.celia) Conflicts gridOwnConflicts=0 currentUserList=1
+items: leadSouth2 (lead.dario) Start (home) gridSubmitted=1 gridNoInspector=0 gridRequests=0 gridSecond=0 currentUserList=1
+items: leadSouth2 (lead.dario) Dashboard currentUserList=1
+items: leadSouth2 (lead.dario) Establishments gridEstablishments=3 currentUserList=1
+items: leadSouth2 (lead.dario) Inspections gridInspections=4 currentUserList=1
+items: leadSouth2 (lead.dario) Corrective actions gridActions=5 currentUserList=1
+items: leadSouth2 (lead.dario) Penalties gridPenalties=2 currentUserList=1
+items: leadSouth2 (lead.dario) Conflicts gridOwnConflicts=0 currentUserList=1
+items: legal (legal.fenna) Start (home) gridMyDrafts=0 gridProposed=1 currentUserList=1
+items: legal (legal.fenna) Establishments gridEstablishments=7 currentUserList=1
+items: legal (legal.fenna) Inspections gridInspections=6 currentUserList=1
+items: legal (legal.fenna) Corrective actions gridActions=10 currentUserList=1
+items: legal (legal.fenna) Penalties gridPenalties=3 currentUserList=1
+items: legal (legal.fenna) Conflicts gridOwnConflicts=0 currentUserList=1
+items: legalConflict (legal.hugo) Start (home) gridMyDrafts=0 gridProposed=1 currentUserList=1
+items: legalConflict (legal.hugo) Establishments gridEstablishments=7 currentUserList=1
+items: legalConflict (legal.hugo) Inspections gridInspections=5 currentUserList=1
+items: legalConflict (legal.hugo) Corrective actions gridActions=7 currentUserList=1
+items: legalConflict (legal.hugo) Penalties gridPenalties=2 currentUserList=1
+items: legalConflict (legal.hugo) Conflicts gridOwnConflicts=1 currentUserList=1
+items: contactOliver (contact.oliver) My establishments (home) currentUserList=1 establishmentList=2
+items: contactPetra (contact.petra) My establishments (home) currentUserList=1 establishmentList=3
+items: contactNone (contact.quinn) My establishments (home) currentUserList=1 establishmentList=0
+items: auditor (auditor.selma) Dashboard (home) currentUserList=1
+items: auditor (auditor.selma) Administration currentUserList=1
+items: auditor (auditor.selma) Establishments gridEstablishments=7 currentUserList=1
+items: auditor (auditor.selma) Inspections gridInspections=10 currentUserList=1
+items: auditor (auditor.selma) Corrective actions gridActions=10 currentUserList=1
+items: auditor (auditor.selma) Penalties gridPenalties=3 currentUserList=1
+items: auditor (auditor.selma) Checklist gridVersions=3 currentUserList=1
+items: auditor (auditor.selma) Conflicts gridConflicts=3 currentUserList=1
+items: auditor (auditor.selma) Laboratory log gridLabLog=0 currentUserList=1
+items: auditor (auditor.selma) Audit trail gridAudit=1 currentUserList=1
+items: auditor2 (auditor.viktor) Dashboard (home) currentUserList=1
+items: auditor2 (auditor.viktor) Administration currentUserList=1
+items: auditor2 (auditor.viktor) Establishments gridEstablishments=7 currentUserList=1
+items: auditor2 (auditor.viktor) Inspections gridInspections=10 currentUserList=1
+items: auditor2 (auditor.viktor) Corrective actions gridActions=10 currentUserList=1
+items: auditor2 (auditor.viktor) Penalties gridPenalties=3 currentUserList=1
+items: auditor2 (auditor.viktor) Checklist gridVersions=3 currentUserList=1
+items: auditor2 (auditor.viktor) Conflicts gridConflicts=3 currentUserList=1
+items: auditor2 (auditor.viktor) Laboratory log gridLabLog=0 currentUserList=1
+items: auditor2 (auditor.viktor) Audit trail gridAudit=1 currentUserList=1
+items: admin (admin.wanda) Administration (home) currentUserList=1
+items: admin (admin.wanda) Establishments gridEstablishments=7 currentUserList=1
+items: admin (admin.wanda) Checklist gridVersions=3 currentUserList=1
+items: admin (admin.wanda) Conflicts gridAdminConflicts=3 currentUserList=1
+items: admin (admin.wanda) Laboratory log gridLabLog=0 currentUserList=1
+items: admin (admin.wanda) Audit trail gridAudit=1 currentUserList=1
+items: admin2 (admin.zeno) Administration (home) currentUserList=1
+items: admin2 (admin.zeno) Establishments gridEstablishments=7 currentUserList=1
+items: admin2 (admin.zeno) Checklist gridVersions=3 currentUserList=1
+items: admin2 (admin.zeno) Conflicts gridAdminConflicts=3 currentUserList=1
+items: admin2 (admin.zeno) Laboratory log gridLabLog=0 currentUserList=1
+items: admin2 (admin.zeno) Audit trail gridAudit=1 currentUserList=1
+RESULT: PASS
+## main process, own script, release package
+PASS 1 admin.wanda: link Petra to Corner Deli [works-01-admin.wanda-link-Petra-to-Corner-Deli.png]
+PASS 2 lead.amara: plan inspection for today with Elke [works-02-lead.amara-plan-inspection-for-today-with-Elke.png]
+PASS 3 inspector.elke: open it from Start and start it [works-03-inspector.elke-open-it-from-Start-and-start-it.png]
+PASS 4 inspector.elke: submit refused while unanswered (unhappy) [works-04-inspector.elke-submit-refused-while-unanswered-unhappy-.png]
+PASS 5 inspector.elke: answer Q3 Non-compliant with remark, others Compliant [works-05-inspector.elke-answer-Q3-Non-compliant-with-remark-othe.png]
+PASS 6 inspector.elke: take a sample and hand it in [works-06-inspector.elke-take-a-sample-and-hand-it-in.png]
+PASS 7 inspector.elke: submit: 73 of 83 is 88.0, B [works-07-inspector.elke-submit-73-of-83-is-88-0-B.png]
+PASS 8 lead.amara: approve not possible while the sample is Sent [works-08-lead.amara-approve-not-possible-while-the-sample-is.png]
+PASS 9 lead.amara: synchronise: FAIL lowers to 78.0, C [works-09-lead.amara-synchronise-FAIL-lowers-to-78-0-C.png]
+PASS 10 lead.amara: return without a reason is refused (unhappy) [works-10-lead.amara-return-without-a-reason-is-refused-unhap.png]
+PASS 11 lead.amara: approve: two actions, deadlines 2 and 10 working days [works-11-lead.amara-approve-two-actions-deadlines-2-and-10-w.png]
+PASS 12 lead.amara: follow-up planned 14 days later; establishment C [works-12-lead.amara-follow-up-planned-14-days-later-establis.png]
+PASS 13 contact.petra: sees the result on a phone and reports the Major action [works-13-contact.petra-sees-the-result-on-a-phone-and-reports-t.png]
+PASS 14 inspector.elke: verifies from Start [works-14-inspector.elke-verifies-from-Start.png]
+PASS 15 admin.wanda: daily processing 4 working days ahead [works-15-admin.wanda-daily-processing-4-working-days-ahead.png]
+PASS 16 legal.fenna: creates a draft penalty of 400, motivates, proposes [works-16-legal.fenna-creates-a-draft-penalty-of-400-motivates.png]
+PASS 17 legal.hugo: approves from Start (below 1,000: one approval) [works-17-legal.hugo-approves-from-Start-below-1-000-one-appr.png]
+PASS 18 contact.petra: sees the penalty; reports the overdue action [works-18-contact.petra-sees-the-penalty-reports-the-overdue-act.png]
+PASS 19 lead.amara: rejects without reason is refused, then verifies [works-19-lead.amara-rejects-without-reason-is-refused-then-v.png]
+PASS 20 legal.fenna: settles; the inspection closes [works-20-legal.fenna-settles-the-inspection-closes.png]
+   5 lines: 27 Dec 2026 02:12 system Inspection I-0011 Closed Approved Closed | 27 Dec 2026 02:11 lead.amara Inspection I-0011 Approved Submitted Approved Rating C | 27 Dec 2026 02:11 inspector.elke Inspection I-0011 Submitted In progress Submitted Final s | 27 Dec 2026 02:10 inspector.elke Inspection I-0011 Started Planned In progress Checklist v | 27 Dec 2026 02:10 lead.amara Inspection I-0011 Planned Planned Routine for E-007 on 2026-1
+PASS 21 auditor.selma: audit trail shows every event of the inspection once [works-21-auditor.selma-audit-trail-shows-every-event-of-the-ins.png]
+works: 21 of 21 steps PASS; records I-0011 S-0003 P-0004 A-0011 A-0012
+
+real	2m24.734s
+user	0m7.822s
+sys	0m2.208s
+## package without an env file
+# package with no env file
+demo password inspector.ravi HTTP 401
+demo password inspector.elke HTTP 401
+demo password inspector.tomas HTTP 401
+demo password inspector.yuna HTTP 401
+demo password lead.amara HTTP 401
+demo password lead.bjorn HTTP 401
+demo password lead.celia HTTP 401
+demo password lead.dario HTTP 401
+demo password legal.fenna HTTP 401
+demo password legal.hugo HTTP 401
+demo password contact.oliver HTTP 401
+demo password contact.petra HTTP 401
+demo password contact.quinn HTTP 401
+demo password auditor.selma HTTP 401
+demo password auditor.viktor HTTP 401
+demo password admin.wanda HTTP 401
+demo password admin.zeno HTTP 401
+model default MxAdmin HTTP 401
+CONTROL random password of this start MxAdmin HTTP 200
+# demo runtime, control
+CONTROL demo password auditor.viktor HTTP 200
+wrong password auditor.viktor HTTP 401
+## anonymous
+GET / 200 1856
+GET /login.html 200 2044
+GET /rest/ 404 0
+GET /rest-doc/ 404 0
+GET /odata/ 404 0
+GET /api/ 404 0
+GET /api-doc/ 404 0
+GET /xas/ 401 0
+GET /file 401 0
+GET /debugger/ 404 0
+GET /ws-doc/ 404 0
+GET /p/audit 301 0
+POST /xas/ get_session_data {"type":"exception","result":560,"description":"Invalid JSONRequest JSONObject[\"params\"] not found.","errorId":"9f08cbb0"} 560
+{} 401
+## audit trail, filter on record kind, by hand
+[
+  'All',
+  'Establishment',
+  'Contact link',
+  'Conflict of interest',
+  'Checklist version',
+  'Inspection',
+  'Sample',
+  'Corrective action',
+  'Extension request',
+  'Penalty',
+  'Holiday',
+  'Settings',
+  'Daily processing',
+  'CSV export',
+  'Demo data'
+]
+[]
+## reads by id
+captured reads 35
+lead.amara reads replayed 35 answered 200: 33 leaks: none
+contact.oliver reads replayed 35 answered 200: 26 leaks: none
+contact.petra reads replayed 35 answered 200: 27 leaks: none
+inspector.ravi reads replayed 35 answered 200: 30 leaks: none
+inspector.tomas reads replayed 35 answered 200: 31 leaks: none
+admin.wanda reads replayed 35 answered 200: 22 leaks: none
+legal.hugo reads replayed 35 answered 200: 33 leaks: none
+CONTROL lead.celia gets I-0010,A-0008,P-0002,S-0001
+390 overflow 0
+## conflict records, control
+reads that hold the conflicts 1
+auditor.selma gets 1 of 1
+lead.amara gets 0 of 1
+contact.oliver gets 0 of 1
+inspector.ravi gets 0 of 1
+legal.hugo gets 0 of 1
+## planned tests, development start of fc27a50 on 8080, 02:10 to 02:43 UTC
+T-37 ran beside the others in its own network namespace (port 8080 free there); the runner was stopped after T-36 and T-38, T-39, T-40 were started with their planned commands. The runner therefore printed no closing line; the counts below are read from the results of this run.
+T-01 {'PASS': 5}
+T-02 {'PASS': 4}
+T-03 {'PASS': 3}
+T-04 {'PASS': 6}
+T-05 {'PASS': 4}
+T-06 {'PASS': 4}
+T-07 {'PASS': 1}
+T-08 {'PASS': 7}
+T-09 {'PASS': 3}
+T-10 {'PASS': 7}
+T-11 {'PASS': 2}
+T-12 {'PASS': 6}
+T-13 {'PASS': 3}
+T-14 {'PASS': 5}
+T-15 {'PASS': 4}
+T-16 {'PASS': 3}
+T-17 {'PASS': 4}
+T-18 {'PASS': 6}
+T-19 {'PASS': 5}
+T-20 {'PASS': 3}
+T-21 {'PASS': 4}
+T-22 {'PASS': 3}
+T-23 {'PASS': 7}
+T-24 {'PASS': 4}
+T-25 {'PASS': 4}
+T-26 {'PASS': 5}
+T-27 {'PASS': 25}
+T-28 {'PASS': 5}
+T-29 {'PASS': 3}
+T-30 {'PASS': 9}
+T-31 {'PASS': 2}
+T-32 {'PASS': 10}
+T-33 {'PASS': 25}
+T-34 {'PASS': 13}
+T-35 {'PASS': 4}
+T-36 {'PASS': 2}
+T-37 {'PASS': 1}
+T-39 {'PASS': 4}
+T-40 {'PASS': 9}
+ids 39 without a red 39 race rounds {'PASS': 24}
+## last lane
+== bash bin/warm-app.sh test FoodSafety
+warm-app: applied reload in 4 s — http://localhost:8080
+GATE test PASS: 5 passed, 0 failed, 0 errors (FoodSafety, warm app, 1s)
+exit 0
+Sun Dec 27 02:39:53 UTC 2026
+== bash tests/daily2.sh
+{"row":"T-39","scenario":"daily","step":"the flow of the 02:00 event: today, by system, four changes and one run line","result":"PASS","evidence":"","defect":""}
+{"row":"T-39","scenario":"daily","step":"a second run on the same day changes nothing","result":"PASS","evidence":"","defect":""}
+{"row":"T-39","scenario":"laboratory","step":"with the setting off the 10-minute event calls nothing","result":"PASS","evidence":"","defect":""}
+{"row":"T-39","scenario":"laboratory","step":"with the setting on it fetches and records the result, by system","result":"PASS","evidence":"","defect":""}
+daily2: PASS
+exit 0
+Sun Dec 27 02:40:31 UTC 2026
+== bash tests/fresh.sh T-40
+T-40: 9 PASS, 0 not passed
+exit 0
+Sun Dec 27 02:42:56 UTC 2026
+## T-37
+  ok   without DEMO_PW: a reason, no READY, exit 1
+  ok   stop when nothing runs: exit 0
+  ok   start with --keep-data and no data: READY after 112 s
+  ok   the demo data is there
+  17 users
+  ok   every demo user can sign in, a wrong password is refused
+  ok   a new conflict can be saved
+  ok   restart over a running app with --keep-data: READY after 91 s
+  ok   the change is still there, the demo data was not loaded twice
+  ok   start over a running app: READY after 101 s
+  ok   the change is gone, the demo data is back
+  ok   the demo password is in no file or log
+  ok   stop: exit 0, port free
+  ok   the data is kept after stop
+T-37 PASS
+exit 0
+Sun Dec 27 02:33:46 UTC 2026

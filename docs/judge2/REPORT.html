@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Build judge — SafePlate</title>
+<!-- Template for bin/judge-report.js (skills/build-judge.md). The renderer replaces {{APP}} and the JUDGE:BODY
+     comment; everything else is the shared shell. Tokens: the toolkit's stage-surface set (as in bin/brd-report.sh);
+     a project with design/design-system.html may restyle, never drop, the verdict colours. -->
+<style>
+  :root {
+    --bg: #f8fafc; --surface: #ffffff; --ink: #1e293b; --ink-soft: #64748b; --ink-faint: #94a3b8;
+    --line: #e2e8f0; --accent: #0f4c81;
+    --pass-bg: #dcfce7; --pass-ink: #166534; --fail-bg: #fee2e2; --fail-ink: #991b1b;
+    --warn-bg: #fef3c7; --warn-ink: #92400e;
+    --radius: 10px;
+    --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --mono: ui-monospace, 'SF Mono', Menlo, monospace;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font); background: var(--bg); color: var(--ink); line-height: 1.55; padding: 40px 16px 80px; }
+  .wrap { max-width: 1040px; margin: 0 auto; }
+  h1 { font-size: 28px; letter-spacing: -0.02em; }
+  h2 { font-size: 19px; margin: 40px 0 12px; letter-spacing: -0.01em; }
+  p { margin: 8px 0; }
+  .lede { color: var(--ink-soft); font-size: 15px; margin-top: 8px; }
+  code, .mono { font-family: var(--mono); font-size: 12.5px; }
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; background: var(--surface); border: 1px solid var(--line);
+          border-radius: var(--radius); overflow: hidden; font-size: 13.5px; }
+  th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { background: var(--ink); color: #e2e8f0; font-weight: 600; font-size: 12px; }
+  tr:last-child td { border-bottom: none; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .verdict { margin: 24px 0; padding: 18px 22px; border-radius: var(--radius); font-size: 20px; font-weight: 700; }
+  .verdict small { display: block; font-size: 13px; font-weight: 400; margin-top: 4px; }
+  .verdict-pass { background: var(--pass-bg); color: var(--pass-ink); border: 1px solid var(--pass-ink); }
+  .verdict-fail { background: var(--fail-bg); color: var(--fail-ink); border: 1px solid var(--fail-ink); }
+  .v { display: inline-block; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em;
+       padding: 1px 8px; border-radius: 999px; white-space: nowrap; }
+  .g-excellent, .g-good, .r-pass, .r-yes { background: var(--pass-bg); color: var(--pass-ink); }
+  .g-fair, .s-P2, .r-not-run, .r-n-a, .r-partial { background: var(--warn-bg); color: var(--warn-ink); }
+  .g-poor, .s-P1, .r-fail, .r-no { background: var(--fail-bg); color: var(--fail-ink); }
+  .s-P3, .g-unmeasured { background: #eef2f7; color: var(--ink-soft); }
+  .note { font-size: 12.5px; color: var(--warn-ink); }
+  .ev a { display: inline-block; margin-right: 8px; font-family: var(--mono); font-size: 12px; }
+  .shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+  .shots figure { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px; }
+  .shots img { width: 100%; height: auto; display: block; border-radius: 6px; }
+  .shots figcaption { font-family: var(--mono); font-size: 11px; color: var(--ink-soft); margin-top: 6px; word-break: break-all; }
+  video { width: 100%; max-width: 640px; border-radius: var(--radius); border: 1px solid var(--line); background: #000; }
+  .videos { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Build judge — SafePlate</h1>
+<p class="lede">Judged 2026-12-27T02:43:00Z at commit <code>fc27a50</code>, package sha256 <code>43ab508d0127d479…</code> on own release package on its own ports with its own laboratory mock (demo data, main process, security); own development start from the same commit on port 8080 for the planned tests by independent build judge, round 2, did not build, test or review the app. Rubric: skills/build-judge.md. Bar: every aspect at least good and 0 P1.</p>
+<div class="verdict verdict-pass">DEMO-READY<small>JUDGE VERDICT: DEMO-READY — 0 P1, 1 P2 · ui excellent, architecture good, works excellent, testing excellent, video excellent, security excellent</small></div>
+<h2>Aspects</h2><div class="scroll"><table><tr><th>Aspect</th><th>Grade</th><th class="num">P1</th><th class="num">P2</th><th class="num">P3</th><th>Checks</th><th>Summary</th></tr>
+<tr><td>UI</td><td><span class="v g-excellent">excellent</span></td><td class="num">0</td><td class="num">0</td><td class="num">2</td><td><div><span class="v r-pass">PASS</span> Wireframe match at 1280, 900 and 390 px — <b>38 of 38 built pages at 3 widths; 37 of 38 have a wireframe (Settings_View has none); 0 wireframes without a page (carried from b921ec0)</b></div><div><span class="v r-pass">PASS</span> Craft checklist — <b>38 of 38 pages, 0 P2, 2 P3 (carried from b921ec0)</b></div><div><span class="v r-pass">PASS</span> Sign-in page at 1280 and 390 — <b>2 of 2 widths, own name and colours (carried from b921ec0)</b></div><div><span class="v r-n-a-no-reference">N/A: no reference</span> Reference comparison — <b>0 (carried from b921ec0)</b></div></td><td>Every page follows its wireframe; state, deadline and next step come first; the inspection works on 768 to 1024 px with large answer buttons.</td></tr>
+<tr><td>Architecture</td><td><span class="v g-good">good</span></td><td class="num">0</td><td class="num">1</td><td class="num">0</td><td><div><span class="v r-pass">PASS</span> Module split and briefs — <b>1 of 1 planned module, 1 of 1 module brief, 0 orphan modules (carried from b921ec0)</b></div><div><span class="v r-pass">PASS</span> Domain model — <b>20 of 20 stored entities, 0 calculated attributes used in lists, 45 indexes, largest entity 15 attributes (carried from b921ec0)</b></div><div><span class="v r-fail">FAIL</span> Microflows — <b>2 of 2 flows of J-02 read again, the loop findings are still there; 144 microflows scanned in round 1 (carried from b921ec0)</b></div><div><span class="v r-pass">PASS</span> Security model — <b>18 of 20 stored entities have role rules, all read-only; the other 2 are technical and readable by nobody (carried from b921ec0)</b></div><div><span class="v r-pass">PASS</span> Integration — <b>2 of 2 laboratory calls: limit 5 s, 4 attempts, same request id on every retry; the contract has no authentication (carried from b921ec0)</b></div></td><td>One module with folders as the blueprint plans, all stored entities read-only for every role, indexes on list filters, one short laboratory client with a time limit. One daily flow commits inside its loops.</td></tr>
+<tr><td>Does it work</td><td><span class="v g-excellent">excellent</span></td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td><div><span class="v r-pass">PASS</span> Demo data per role — <b>95 of 95 menu pages as 17 of 17 users right after the start; 202 lists, 33 of them empty, each with a reason that matches sources/README.md, 0 unexplained</b></div><div><span class="v r-pass">PASS</span> Main process — <b>21 of 21 steps, 7 users, on the release package</b></div><div><span class="v r-pass">PASS</span> Unhappy variants — <b>4 of 4: submit with open questions, approve with an unfinished sample, return without a reason; reject without a reason in T-15</b></div></td><td>The whole chain from planning to a settled penalty and a closed inspection was done again on the new package by seven real users, with the values of the specification.</td></tr>
+<tr><td>Testing</td><td><span class="v g-excellent">excellent</span></td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td><div><span class="v r-pass">PASS</span> Re-run of TEST-PLAN — <b>40 of 40 planned tests run, 40 PASS</b></div><div><span class="v r-pass">PASS</span> Role probes — <b>T-27: 24 of 24 steps and T-32, wrong user refused and right user succeeds; 35 captured reads replayed as 7 other users: no foreign inspection, action, penalty or sample, control read those 4 kinds; conflict records: 0 of 4 other users, control auditor 1 of 1</b></div><div><span class="v r-pass">PASS</span> Race — <b>24 of 24: 3 fresh starts x 8 rules, one effect each (T-33)</b></div><div><span class="v r-pass">PASS</span> Parity — <b>17 of 17 instruments have an equivalent, a reason or N/A</b></div><div><span class="v r-pass">PASS</span> Fault classes — <b>9 of 9 classes: stale tab T-28, two sessions T-33, browser Back T-29, empty database T-34 (6 of 6 roles), bad input T-26 and T-35, direct address T-30, 390 px (contact steps, overflow 0), delete scope T-31, package settings (own start without env file)</b></div></td><td>All 40 planned tests ran on this commit and passed, the red filter test of round 1 and the proofs that need the development server included.</td></tr>
+<tr><td>Demo video</td><td><span class="v g-excellent">excellent</span></td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td><div><span class="v r-pass">PASS</span> Takes recorded — <b>6 of 6 takes, 88 of 88 steps (carried from b921ec0)</b></div><div><span class="v r-pass">PASS</span> No error dialog in a take — <b>first, late (5 s before the end) and last frames of 6 of 6 takes looked at; the end state itself is asserted by the steps (carried from b921ec0)</b></div></td><td>6 takes of the chain with real users, one of them unhappy.</td></tr>
+<tr><td>Security and secrets</td><td><span class="v g-excellent">excellent</span></td><td class="num">0</td><td class="num">0</td><td class="num">1</td><td><div><span class="v r-pass">PASS</span> Anonymous — <b>12 of 12 addresses and the session call give no data; control: a signed-in user gets data</b></div><div><span class="v r-n-a-the-app-publishes-none">N/A: the app publishes none</span> Published services — <b>0 (carried from b921ec0)</b></div><div><span class="v r-pass">PASS</span> Secrets — <b>2,129 of 2,129 files and 39 of 39 commits searched, 0 hits; 2 of 2 own constants without a value in the package</b></div><div><span class="v r-pass">PASS</span> Release package — <b>DTAPMode P, no constant override, no administrator or debugger password; without an env file 17 of 17 demo users and the default administrator are refused, control 200</b></div><div><span class="v r-pass">PASS</span> Security level — <b>production level, no guest role, 20 of 20 stored entities (carried from b921ec0)</b></div></td><td>Nothing without signing in, no published service, no secret in the repository, a clean package.</td></tr>
+</table></div>
+<h2>Findings (4)</h2>
+<div class="scroll"><table><tr><th>Id</th><th>Sev</th><th>Aspect</th><th>Finding</th><th>Expected</th><th>Evidence</th><th>Re-run</th></tr>
+<tr><td class="mono">J-02</td><td><span class="v s-P2">P2</span></td><td>architecture</td><td><b>Daily processing commits and retrieves inside its loops (still open)</b><br><span class="mono">FoodSafety.SUB_Daily_Process: commits at steps 8, 13 and 21, a database read for each action at step 11; SUB_Lab_Synchronise reads each sample again at step 5</span></td><td>build-judge.md, architecture check 3: no commit in a loop, no retrieve per iteration; collect the changes and commit the lists once</td><td class="ev"><a href="evidence.log">docs/judge2/evidence.log</a></td><td class="mono">(loop-pitfalls &#39;FoodSafety.SUB_Daily_Process)</td></tr>
+<tr><td class="mono">J-04</td><td><span class="v s-P3">P3</span></td><td>ui</td><td><b>At 900 px the End conflict button is cut off at the right edge</b><br><span class="mono">Conflict_Overview as administrator</span></td><td>whole button inside the card; administrators work at 1440 px, where it is whole</td><td class="ev"><a href="../judge/shots/ui-Conflict_Overview-900.png">docs/judge/shots/ui-Conflict_Overview-900.png</a></td><td class="mono">open Conflicts at 900 px as admin.wanda</td></tr>
+<tr><td class="mono">J-05</td><td><span class="v s-P3">P3</span></td><td>ui</td><td><b>At 390 px a record number breaks over two lines (I-, 0004)</b><br><span class="mono">Action_Detail, line under the title</span></td><td>record numbers stay whole</td><td class="ev"><a href="../judge/shots/compare-390-01.jpg">docs/judge/shots/compare-390-01.jpg</a></td><td class="mono">open A-0004 at 390 px</td></tr>
+<tr><td class="mono">J-06</td><td><span class="v s-P3">P3</span></td><td>security</td><td><b>The administrator role also carries the system administrator roles and may manage all roles</b><br><span class="mono">user role Administrator: System.Administrator, Administration.Administrator, manage all roles</span></td><td>SPEC.md section 1: managing users is not in scope; no menu item leads there and direct client reads are blocked, so this is least privilege only</td><td class="ev"><a href="../judge/evidence.log">docs/judge/evidence.log</a></td><td class="mono">(security-view)</td></tr>
+</table></div>
+<h2>Parity with the mxcli route (17 instruments)</h2>
+<div class="scroll"><table><tr><th>Upstream Stage 6 instrument</th><th>Mendix CLI equivalent</th><th>Ran in this build</th><th>Evidence</th></tr>
+<tr><td>journey-runner.js, named-controls.js</td><td>tests/journeys.js, tests/lib.js step()</td><td><span class="v r-yes-40-of-40-planned-tests-40-pass">yes, 40 of 40 planned tests, 40 PASS</span></td><td class="ev"><a href="evidence.log">docs/judge2/evidence.log</a></td></tr>
+<tr><td>DB assertions (OQL)</td><td>read back as a second role</td><td><span class="v r-yes">yes</span></td><td class="ev"><a href="evidence.log">docs/judge2/evidence.log</a></td></tr>
+<tr><td>OTel trace</td><td>none on this route</td><td><span class="v r-not-available">NOT AVAILABLE</span></td><td class="ev"></td></tr>
+<tr><td>unhappy-path-testing.md</td><td>T-26 to T-35</td><td><span class="v r-yes-t-26-to-t-35">yes, T-26 to T-35</span></td><td class="ev"><a href="evidence.log">docs/judge2/evidence.log</a></td></tr>
+<tr><td>exactly-once.js</td><td>tests/race/race.js (T-33)</td><td><span class="v r-yes">yes</span></td><td class="ev"><a href="evidence.log">docs/judge2/evidence.log</a></td></tr>
+<tr><td>link-proxy.js</td><td>mock modes slow, failing, reject (T-09, T-10)</td><td><span class="v r-yes">yes</span></td><td class="ev"><a href="evidence.log">docs/judge2/evidence.log</a></td></tr>
+<tr><td>monkey.js</td><td>N/A: on demand</td><td><span class="v r-no">no</span></td><td class="ev"></td></tr>
+<tr><td>page-audit.js</td><td>the LOOK</td><td><span class="v r-not-available-screenshots-of-38-pages-carried-from-b921ec0">NOT AVAILABLE; screenshots of 38 pages (carried from b921ec0)</span></td><td class="ev"><a href="../judge/shots/compare-1280-01.jpg">docs/judge/shots/compare-1280-01.jpg</a></td></tr>
+<tr><td>full-app-walkthrough.js</td><td>aspect 3 of this report</td><td><span class="v r-yes-21-of-21">yes, 21 of 21</span></td><td class="ev"><a href="evidence.log">docs/judge2/evidence.log</a></td></tr>
+<tr><td>module-review app-wide</td><td>final look of the build</td><td><span class="v r-own-look-instead-0-p1-carried-from-b921ec0">own look instead, 0 P1 (carried from b921ec0)</span></td><td class="ev"><a href="../judge/shots/compare-1280-01.jpg">docs/judge/shots/compare-1280-01.jpg</a></td></tr>
+<tr><td>wiring sweep</td><td>unused documents</td><td><span class="v r-yes-0-unused-carried-from-b921ec0">yes, 0 unused (carried from b921ec0)</span></td><td class="ev"><a href="../judge/evidence.log">docs/judge/evidence.log</a></td></tr>
+<tr><td>verify-module.sh, review-module.sh</td><td>mendix-gate.sh build, review-view, role-matrix</td><td><span class="v r-yes-carried-from-b921ec0">yes (carried from b921ec0)</span></td><td class="ev"><a href="../judge/evidence.log">docs/judge/evidence.log</a></td></tr>
+<tr><td>mxcli test unit tests</td><td>TEST_ testflows (T-38)</td><td><span class="v r-yes-t-38">yes, T-38</span></td><td class="ev"><a href="evidence.log">docs/judge2/evidence.log</a></td></tr>
+<tr><td>mxcli-reports.sh pre-release</td><td>diagnostics</td><td><span class="v r-yes-0-errors-carried-from-b921ec0">yes, 0 errors (carried from b921ec0)</span></td><td class="ev"><a href="../judge/evidence.log">docs/judge/evidence.log</a></td></tr>
+<tr><td>security S-check</td><td>aspect 6</td><td><span class="v r-yes">yes</span></td><td class="ev"><a href="evidence.log">docs/judge2/evidence.log</a></td></tr>
+<tr><td>report.json, test-report.html</td><td>tests/results.jsonl</td><td><span class="v r-yes">yes</span></td><td class="ev"><a href="evidence.log">docs/judge2/evidence.log</a></td></tr>
+<tr><td>demo-polish.js</td><td>bin/judge-video.js</td><td><span class="v r-yes-carried-from-b921ec0">yes (carried from b921ec0)</span></td><td class="ev"><a href="../judge/video/">docs/judge/video/</a></td></tr>
+</table></div>
+<h2>Demo videos (6)</h2>
+<div class="videos">
+<figure><video controls preload="metadata" src="../judge/video/1-lead-plans.webm"></video><figcaption class="mono"><a href="../judge/video/1-lead-plans.webm">docs/judge/video/1-lead-plans.webm</a> 1,031,774 bytes · <a href="../judge/video/1-lead-plans.mp4">1-lead-plans.mp4</a></figcaption></figure>
+<figure><video controls preload="metadata" src="../judge/video/2-inspector-inspects.webm"></video><figcaption class="mono"><a href="../judge/video/2-inspector-inspects.webm">docs/judge/video/2-inspector-inspects.webm</a> 2,310,182 bytes · <a href="../judge/video/2-inspector-inspects.mp4">2-inspector-inspects.mp4</a></figcaption></figure>
+<figure><video controls preload="metadata" src="../judge/video/3-lead-approves.webm"></video><figcaption class="mono"><a href="../judge/video/3-lead-approves.webm">docs/judge/video/3-lead-approves.webm</a> 791,259 bytes · <a href="../judge/video/3-lead-approves.mp4">3-lead-approves.mp4</a></figcaption></figure>
+<figure><video controls preload="metadata" src="../judge/video/4-contact-reports.webm"></video><figcaption class="mono"><a href="../judge/video/4-contact-reports.webm">docs/judge/video/4-contact-reports.webm</a> 760,624 bytes · <a href="../judge/video/4-contact-reports.mp4">4-contact-reports.mp4</a></figcaption></figure>
+<figure><video controls preload="metadata" src="../judge/video/5-legal-approves.webm"></video><figcaption class="mono"><a href="../judge/video/5-legal-approves.webm">docs/judge/video/5-legal-approves.webm</a> 583,656 bytes · <a href="../judge/video/5-legal-approves.mp4">5-legal-approves.mp4</a></figcaption></figure>
+<figure><video controls preload="metadata" src="../judge/video/6-unhappy-return-without-reason.webm"></video><figcaption class="mono"><a href="../judge/video/6-unhappy-return-without-reason.webm">docs/judge/video/6-unhappy-return-without-reason.webm</a> 852,098 bytes · <a href="../judge/video/6-unhappy-return-without-reason.mp4">6-unhappy-return-without-reason.mp4</a></figcaption></figure>
+</div>
+<h2>Screenshots (2)</h2><div class="shots"><figure><a href="../judge/shots/ui-Conflict_Overview-900.png"><img loading="lazy" src="../judge/shots/ui-Conflict_Overview-900.png" alt=""></a><figcaption>docs/judge/shots/ui-Conflict_Overview-900.png</figcaption></figure><figure><a href="../judge/shots/compare-390-01.jpg"><img loading="lazy" src="../judge/shots/compare-390-01.jpg" alt=""></a><figcaption>docs/judge/shots/compare-390-01.jpg</figcaption></figure></div>
+</div>
+</body>
+</html>

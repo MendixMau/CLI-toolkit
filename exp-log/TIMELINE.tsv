@@ -44,3 +44,6 @@ start	end	step	note
 2026-12-27T01:40:43Z	2026-12-27T01:44:34Z	test full run	b921ec0: 40 of 40 ran, 36 PASS, 4 red by test faults, fixed and rerun: 4 of 4 PASS
 2026-12-27T01:44:34Z	2026-12-27T01:44:55Z	test full run	correction: T-33 had one red round of 24 (UC-09 hand in), the script ended green; 35 of 40 PASS in that run
 2026-12-27T01:44:55Z	2026-12-27T01:53:06Z	test rerun	T-13 T-24 T-26 T-32 T-33 on b921ec0: 5 of 5 PASS, race 24 of 24 rounds
+2026-12-27T01:53:06Z	2026-12-27T01:53:58Z	judge 2	fresh judge started on fc27a50 (app b921ec0)
+2026-12-27T01:53:58Z	2026-12-27T02:43:31Z	judge 2	fc27a50: DEMO-READY, 0 P1, 1 P2, 3 P3; 40 of 40 tests PASS in its own run
+2026-12-27T02:43:31Z	2026-12-27T02:44:19Z	gate	gate-check 6: RELEASE CANDIDATE (auto-mode), 17 assumed decisions wait for a person

@@ -4,7 +4,7 @@
 
 ## Where we are
 
-SafePlate is built: 25 of 25 use cases, 17 build rows, one module (`FoodSafety`). Stage 6 is being closed; its proofs
+SafePlate is built: 25 of 25 use cases, 17 build rows, one module (`FoodSafety`). Stage 6 is a release candidate (auto-mode); its proofs
 are in `docs/progress/STAGE6-CLOSE.md`, the position is what
 `/root/Mendix/ham-toolkit/bin/gate-check.sh . 6` prints. Interview mode is auto: 17 decisions are ASSUMED and wait for a person.
 

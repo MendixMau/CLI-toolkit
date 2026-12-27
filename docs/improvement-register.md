@@ -35,7 +35,7 @@
 | 2026-12-27 | FoodSafety | final look 2 | layout | P3 | Start: 900: the menu of team lead Celia Marchetti still wraps, with only Conflicts on the second line; the auditor's menu also takes two lines | open, small |
 | 2026-12-27 | FoodSafety | final look 2 | layout | P3 | Start: all widths: an unknown address still gives the standard box "Information" on top of the home page | open, small |
 | 2026-12-27 | FoodSafety | judge 1 | test | P1 | J-01: T-24 could not open the record kind filter; the filter itself works | test corrected, T-24 PASS on b921ec0 |
-| 2026-12-27 | FoodSafety | judge 1 | test | P1 | J-07: T-38, T-34 and T-39 not run in full by the judge, the port was in use | second judge with the port free |
+| 2026-12-27 | FoodSafety | judge 1 | test | P1 | J-07: T-38, T-34 and T-39 not run in full by the judge, the port was in use | closed: the second judge ran all 40, 40 PASS |
 | 2026-12-27 | FoodSafety | judge 1 | architecture | P2 | J-02: `SUB_Daily_Process` commits and reads per record in its loop, `SUB_Lab_Synchronise` reads each sample again | open: each change needs its own audit line and state check, tens of records a day |
 | 2026-12-27 | FoodSafety | judge 1 | content | P3 | J-03: skip file for empty demo lists not in the form the count reads | `tests/demo-coverage-skip.tsv` rewritten, 33 lines |
 | 2026-12-27 | FoodSafety | judge 1 | layout | P3 | J-04: End conflict cut off at the right edge at 900 | open, small |

@@ -15,3 +15,6 @@ pre-judge: works 16 of 16, ui 38 of 38, testing 3 of 3, 0 P1, commit b9f6ed4
 re-run: full b9f6ed4, fix b921ec0 (shared: theme, menu script, column widths, hand-in time of a sample -> every page and the laboratory flow, because the theme is on all pages), ran T-01, T-02, T-03, T-04, T-05, T-06, T-07, T-08, T-09, T-10, T-11, T-12, T-13, T-14, T-15, T-16, T-17, T-18, T-19, T-20, T-21, T-22, T-23, T-24, T-25, T-26, T-27, T-28, T-29, T-30, T-31, T-32, T-33, T-34, T-35, T-36, T-37, T-38, T-39, T-40, LOOK all 38 pages again (final-look-2026-12-27.html), commit b921ec0
 
 GATE package start PASS (b921ec0, production mode, no debugger, no demo data without the demo constants).
+
+judge J-01 (b921ec0): fixed, T-24
+Judge round 2 (`docs/judge2/REPORT.html`, commit fc27a50, app unchanged since b921ec0): DEMO-READY, 0 P1, 1 P2 (J-02, architecture, open), 3 P3 open; 40 of 40 planned tests PASS in the judge's own run; demo data 95 of 95 menu pages as 17 of 17 users.
