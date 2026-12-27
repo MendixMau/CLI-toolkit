@@ -7,7 +7,9 @@ usage: progress-report.py PROJECT_DIR [--out FILE] [--toolkit DIR] [--rates FILE
 It writes architecture/progress-report.html in the project. bin/gate-check.sh (a full run) and bin/row-close.sh call it
 with --refresh: silent, only with an architecture/build-plan.md, never when PROJECT.md says `Progress report: off`, never
 over a page this script did not write, no write when only the time stamps would change, and always exit 0 (a failure is
-one line on stderr). Run it by hand without --refresh. It replaces the older architecture/build-plan.html.
+one line on stderr). A --refresh never opens a session log and writes no cost, active hours, prompt counts or sub-agent
+descriptions, because row-close.sh commits the page when git tracks it. Only a run by hand (without --refresh) shows them;
+it warns when git tracks the page, and the next --refresh replaces that page by one without them. It replaces the older architecture/build-plan.html.
 
 Reads, never writes, the project folder (PROJECT.md, index.html, architecture/build-plan.json),
 the toolkit artifact manifest (bin/lib/artifact-manifest.tsv) and, when present, the Claude Code
@@ -2071,6 +2073,7 @@ def render(proj, info, gate, manifest, arts, main, agents, rates, bp, an, adv, t
     gen = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     w("<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>")
     w("<!-- generated-by: project-bin/progress-report.py -->")
+    if args.refresh: w("<!-- session-data: none -->")   # row-close.sh commits only a page with this line
     w("<title>Progress report: %s</title><style>%s</style></head><body>" % (esc(info["name"]), CSS))
     # One group of section links (issue #479): the bar without JavaScript. With JavaScript the tab bar replaces them
     # (body.tabbed hides the plain links). The current stage is in the header line below, and the #stage-N card
@@ -2395,7 +2398,7 @@ def render(proj, info, gate, manifest, arts, main, agents, rates, bp, an, adv, t
     direct = "progress-report.py &lt;project&gt; " + (" ".join("--session-log <code>%s</code>" % esc(x) for x in args.session_log) if args.session_log else "--logs-dir &lt;dir&gt;")
     w("<li><b>Inputs.</b> Project folder: <code>%s</code> (the project root). Session log(s) (%s): %s. Rates file: %s. To regenerate with the same inputs: <code>%s</code>, or <code>%s</code>.</li>" % (esc(proj), how, logs_txt, rates_txt, regen, direct))
     w("</ul>")
-    w("<div class=note id=rebuildnote data-stamp>A full gate-check run and row-close.sh refresh this page. By hand: python3 project-bin/progress-report.py &lt;project&gt; (in the toolkit). Setting in PROJECT.md: Progress report: off, ask or auto (now %s). Generated %s.</div></details></footer></section></div></div></main>" % (esc(info["setting"]), gen))
+    w("<div class=note id=rebuildnote data-stamp>A full gate-check run and row-close.sh refresh this page, without session logs. By hand, with them: python3 project-bin/progress-report.py &lt;project&gt; (in the toolkit). Setting in PROJECT.md: Progress report: off, ask or auto (now %s). Generated %s.</div></details></footer></section></div></div></main>" % (esc(info["setting"]), gen))
     w(JS)
     w("<script id=agelabel>%s</script>" % AGE_JS)
     if args.reload:
@@ -2411,13 +2414,18 @@ def refresh_due(proj, page):
     if re.search(r"^[ \t>*_-]*Progress report[*_]*:[*_ \t]*off\b", read(os.path.join(proj, "PROJECT.md")), re.M | re.I): return False
     return not os.path.isfile(page) or "progress-report.py" in read(page)
 
+def tracked(page):
+    try: return subprocess.run(["git", "-C", os.path.dirname(os.path.abspath(page)), "ls-files", "--error-unmatch", "--", os.path.basename(page)],
+                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=20).returncode == 0
+    except Exception: return False
+
 def same_but_stamps(proj, page, new):
     """True when a rewrite would only move the time stamps, so the working tree stays clean. A plan or row script newer than
     the page still gets a write: bin/status.sh reads the page's age."""
     if not os.path.isfile(page): return False
     src = [os.path.join(proj, "architecture", "build-plan.md")] + glob.glob(os.path.join(proj, "scripts", "**", "*.scm"), recursive=True)
     if any(os.path.getmtime(f) > os.path.getmtime(page) for f in src if os.path.isfile(f)): return False
-    body = lambda t: [l for l in t.splitlines() if "data-stamp" not in l]
+    body = lambda t: [l for l in re.sub(r"<script id=autoreload>.*?</script>", "", t, flags=re.S).splitlines() if "data-stamp" not in l]
     return body(read(page)) == body(new)
 
 def main_():
@@ -2452,6 +2460,7 @@ def main_():
         if getattr(a, _k, None): setattr(a, _k, fix_msys(getattr(a, _k)))
     a.session_log = [fix_msys(x) for x in a.session_log]
     proj = os.path.abspath(os.path.expanduser(fix_msys(a.project)))
+    if a.refresh: a.no_log = True; a.session_log = []
     a.outdir = os.path.dirname(os.path.abspath(a.out)) if a.out else os.path.join(proj, "architecture")
     out_path = a.out or os.path.join(a.outdir, REPORT_FILE)
     if a.refresh and not refresh_due(proj, out_path): return
@@ -2489,7 +2498,8 @@ def main_():
     a.ledgers = None
     if not a.has_log:
         a.ledgers = load_ledgers(proj)
-        a.log_note = "No Claude Code session log was found for this project folder on this machine." if not a.no_log else "Session logs were not read."
+        if a.refresh and a.ledgers: a.ledgers["phases"] = []   # minutes and tokens per phase: by hand only
+        a.log_note = "No Claude Code session log was found for this project folder on this machine." if not a.no_log else "Session logs were not read%s." % (" (an automatic refresh never does; run progress-report.py by hand for them, and do not commit that page)" if a.refresh else "")
     ledger_t = [os.path.getmtime(f) for f in (os.path.join(proj, ".claude", "loop", "metrics-ledger.tsv"), os.path.join(proj, "docs", "BUILD-LOG.md")) if os.path.isfile(f)]
     log_t = max(main["times"] + [x for g in agents for x in g["times"]] or [0])
     a.last_act = max(ledger_t + [log_t] or [0])
@@ -2508,7 +2518,11 @@ def main_():
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
     with open(tmp, "w", encoding="utf-8") as f: f.write(out)
     os.replace(tmp, out_path)
-    if not a.refresh: print("wrote", out_path, len(out), "bytes")
+    if a.refresh: return
+    print("wrote", out_path, len(out), "bytes")
+    if (a.has_log or (a.ledgers and a.ledgers["phases"])) and tracked(out_path):
+        print("progress report: WARNING: git tracks this page and it now holds session data (time, tokens, cost, sub-agent descriptions). "
+              "Do not commit it: the next full gate-check run replaces it by a page without them, or use --out for a copy elsewhere.", file=sys.stderr)
 
 if __name__ == "__main__":
     if "--refresh" not in sys.argv[1:]: main_()

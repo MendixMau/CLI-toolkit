@@ -60,5 +60,49 @@ printf '<pre class="mermaid"><svg></svg></pre>\n' > "$P/architecture/blueprint.h
 printf '<pre class="mermaid">flowchart LR</pre><script>mermaid.initialize({})</script>\n' > "$P/architecture/other.html"
 bash "$ROOT/bin/gate-check.sh" "$P" > "$T/g" 2>&1; grep -q 'Diagrams:' "$T/g" && bad "a drawn page is named" || ok "drawn pages are not named"
 
+# --- session logs: a run by hand shows their figures; an automatic refresh never does, and no row commit holds them
+export GIT_CONFIG_GLOBAL="$T/gitconfig" GIT_CONFIG_NOSYSTEM=1; git config --global user.name t; git config --global user.email t@t
+Q="$T/logged"; mkdir -p "$Q"; cp -R "$P/PROJECT.md" "$P/architecture" "$P/bin" "$Q/"; rm -f "$Q/architecture/"*.html
+for f in row-close.sh row.sh _claims.sh _common.sh; do cp "$ROOT/project-bin/$f" "$Q/bin/"; done
+P="$Q"; R="$P/architecture/progress-report.html"; plan built built
+sed 's/^| 3 | BUILD | `scripts\/02-shared.scm`/| 3 | PROVE | the lock holds/; s/| built |$/| not built |/' "$P/architecture/build-plan.md" > "$T/pl"; cp "$T/pl" "$P/architecture/build-plan.md"
+Qr="$(cd "$P" && pwd -P)"; L="$CLAUDE_CONFIG_DIR/projects/$(printf '%s' "$Qr" | sed 's/[^A-Za-z0-9]/-/g')"; mkdir -p "$L/plantedsession/subagents"
+"$PY" -I - "$(native_path "$L")" "$(native_path "$Qr")" <<'EOF'
+import json, sys, time, os
+d, cwd = sys.argv[1:]; now = time.time() - 7200
+ts = lambda s: time.strftime("%Y-%m-%dT%H:%M:%S.000Z", time.gmtime(now + s))
+base = {"cwd": cwd, "sessionId": "plantedsession", "version": "1"}
+def asst(i, s, content): return dict(base, type="assistant", uuid="u%d" % i, timestamp=ts(s), message={"id": "m%d" % i, "role": "assistant", "model": "planted-model", "content": content,
+    "usage": {"input_tokens": 1234567, "output_tokens": 7654, "cache_read_input_tokens": 10, "cache_creation_input_tokens": 10}})
+rows = [dict(base, type="user", uuid="u0", timestamp=ts(0), message={"role": "user", "content": "PLANTED prompt"}),
+        asst(1, 60, [{"type": "tool_use", "id": "t1", "name": "Task", "input": {"description": "PLANTED errand", "prompt": "x", "subagent_type": "general-purpose"}}]),
+        dict(base, type="user", uuid="u2", timestamp=ts(400), message={"role": "user", "content": [{"type": "tool_result", "tool_use_id": "t1", "content": "ok"}]}),
+        asst(3, 3000, [{"type": "text", "text": "done"}])]
+open(os.path.join(d, "plantedsession.jsonl"), "w").write("".join(json.dumps(r) + "\n" for r in rows))
+sub = os.path.join(d, "plantedsession", "subagents")
+open(os.path.join(sub, "agent-a1.jsonl"), "w").write("".join(json.dumps(dict(r, isSidechain=True, agentId="a1")) + "\n" for r in (asst(11, 70, []), asst(12, 390, []))))
+json.dump({"description": "PLANTED errand", "agentType": "general-purpose", "toolUseId": "t1"}, open(os.path.join(sub, "agent-a1.meta.json"), "w"))
+EOF
+figures() { grep -oiE 'PLANTED|plantedsession|Your prompts|Waiting for you|active hours|estimated cost' "$@" | sort | uniq -c | tr -s ' \n' ' '; }
+C="$P/.claude/progress-report-sessions.txt"
+byhand() { "$PY" -I "$ROOT/project-bin/progress-report.py" "$(native_path "$P")" 2>&1; }
+(cd "$P" && git init -q && git add PROJECT.md architecture bin && git commit -qm base)
+out="$(byhand)"; case "$(figures "$R")" in *PLANTED*) [ -s "$C" ] && ! printf '%s' "$out" | grep -q WARNING ;; *) false ;; esac \
+  && ok "by hand: the planted log is on the page; no warning while git does not track it" || bad "by hand: '$(figures "$R")' $out"
+git -C "$P" add architecture/progress-report.html; out="$(byhand)"
+printf '%s' "$out" | grep -q 'WARNING: git tracks this page' && ok "by hand on a tracked page: warned" || bad "no warning: $out"
+rm -f "$C"; refresh >/dev/null
+[ -z "$(figures "$R")" ] && [ "$(built)" = "0 of 3 plan rows built" ] && [ ! -e "$C" ] && ok "a refresh replaces it by a page without the figures and writes no session cache" || bad "refresh: '$(figures "$R")' '$(built)'"
+refresh --session-log "$(native_path "$L")" >/dev/null; [ -z "$(figures "$R")" ] && ok "a refresh ignores --session-log too" || bad "refresh read a named log"
+git -C "$P" add architecture; git -C "$P" commit -qm page
+byhand >/dev/null; rm -f "$C"; out="$(cd "$P" && bash bin/row-close.sh 3 --note "lock holds" 2>&1)"; git -C "$P" show HEAD > "$T/show"; git -C "$P" show HEAD:architecture/progress-report.html > "$T/inhead"
+[ "$(git -C "$P" log -1 --format=%s)" = "Row 3: lock holds" ] && grep -q '^+.*1 of 3 plan rows built' "$T/show" && [ -z "$(figures "$T/show" "$T/inhead")" ] && [ ! -e "$C" ] \
+  && ok "row-close: the commit holds the new count and nothing of the log" || bad "row-close: $out '$(figures "$T/show")'"
+echo 'Progress report: off' >> "$P/PROJECT.md"; plan built built; sed 's/^| 3 | BUILD | `scripts\/02-shared.scm`/| 3 | PROVE | the lock holds/; /^| 3 /s/| built |$/| not built |/' "$P/architecture/build-plan.md" > "$T/pl"; cp "$T/pl" "$P/architecture/build-plan.md"
+byhand >/dev/null; out="$(cd "$P" && bash bin/row-close.sh 3 --note "again" 2>&1)"
+[ "$(git -C "$P" log -1 --format=%s)" = "Row 3: again" ] && [ -z "$(git -C "$P" show --name-only --format= HEAD | grep progress-report)" ] && ok "a hand-made page the refresh did not replace is left out of the commit" || bad "off + by hand: $out"
+bash "$ROOT/bin/init-project.sh" "$T/new" >/dev/null 2>&1 </dev/null; [ -e "$T/new/.git" ] || git -C "$T/new" init -q
+git -C "$T/new" check-ignore -q .claude/progress-report-sessions.txt && ok "a new project ignores the session cache" || bad "a new project would commit the session cache"
+
 echo "pass=$PASS fail=$FAIL"
 [ "$FAIL" -eq 0 ]

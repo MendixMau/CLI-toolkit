@@ -28,6 +28,12 @@ try { ({ chromium } = require(process.env.PLAYWRIGHT_PATH || find('playwright') 
 catch { die('no Playwright. Run: npm i -D playwright && npx playwright install chromium   (in the project\'s tests/)'); }
 const BLOCK = /<pre class=(["'])mermaid\1[^>]*>([\s\S]*?)<\/pre>/g;
 const text = s => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
+// Mermaid shrinks a picture to the text column. One wider than WIDE keeps its own size instead, and the figure scrolls.
+const WIDE = 900;
+const readable = svg => svg.replace(/<svg[^>]*>/, t => {
+  const w = +(t.match(/viewBox="\S+ \S+ (\S+) /) || [])[1];
+  return w > WIDE ? t.replace(/\swidth="[^"]*"/, ` width="${Math.ceil(w)}"`).replace(/max-width:\s*[^;"]*;?/, 'max-width: none;') : t;
+});
 (async () => {
   const browser = await chromium.launch(); let bad = 0;
   try {
@@ -36,12 +42,14 @@ const text = s => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/
     await page.evaluate(() => window.mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: 'neutral', flowchart: { htmlLabels: false } }));
     for (const f of pages) {
       const html = fs.readFileSync(f, 'utf8'); const out = []; let n = 0, drawn = 0;
+      // An SVG's id is the scope of its styles, so a second run must not reuse one that is in the page already.
+      let id = Math.max(0, ...[...html.matchAll(/<svg[^>]*?\sid="d(\d+)"/g)].map(m => +m[1]));
       for (const m of html.matchAll(BLOCK)) {
         n++; const r = await page.evaluate(async ([id, src]) => {
           try { return { svg: (await window.mermaid.render(id, src)).svg }; } catch (e) { return { err: String(e && e.message || e) }; }
-        }, [`d${n}`, text(m[2])]);
+        }, [`d${++id}`, text(m[2])]);
         if (r.err) { bad++; console.error(`render-diagrams: ${path.basename(f)} diagram ${n}: ${r.err.split('\n').slice(0, 4).join(' / ')}`); out.push(m[0]); continue; }
-        drawn++; out.push(`<figure class="diagram" style="margin:16px 0;overflow-x:auto">${r.svg}<details><summary>Diagram source</summary><pre>${m[2]}</pre></details></figure>`);
+        drawn++; out.push(`<figure class="diagram" style="margin:16px 0;overflow-x:auto">${readable(r.svg)}<details><summary>Diagram source</summary><pre>${m[2]}</pre></details></figure>`);
       }
       if (drawn) { let i = 0; fs.writeFileSync(f, html.replace(BLOCK, () => out[i++])); }
       console.log(`render-diagrams: ${path.basename(f)}: ${drawn} of ${n} diagram(s) drawn`);

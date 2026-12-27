@@ -409,6 +409,8 @@ done
 # .env (any local secret a person keeps there) never reaches git (upstream #893; same line sync-project.sh adds).
 # The demo password itself is DEMO_PW in the session environment only (mendixcli-build-loop.md, "Demo passwords").
 mxtk_gitignore_ensure "$gi" ".env" "# Local secrets — never committed" ".env" || true
+# The progress report's session cache holds absolute session-log paths (same line sync-project.sh adds).
+mxtk_gitignore_ensure "$gi" "/.claude/progress-report-sessions.txt" "# Machine-local progress report session cache (absolute session-log paths)" "/.claude/progress-report-sessions.txt" || true
 # Per-machine allow-list: it holds this machine's toolkit path.
 for l in .claude/settings.local.json .claude/.mxtk-permissions-added-local.json "*.bak-permissions-install" "*.bak-autoapprove-install" .mxtk/; do
   mxtk_gitignore_ensure "$gi" "$l" "$l" || true

@@ -254,12 +254,14 @@ if [ "$dry" = 1 ]; then
   echo "row-close: would commit \"$subject\" ($(printf '%s' "$trailer" | tr '\n' ' ' | cut -c1-200)) with: ${all[*]}"; echo "row-close: dry run, nothing written"; exit 0
 fi
 # The progress report counts this row before the commit, so page and plan agree in it. It never stops the close.
+# Only a page without session data is added: one made by hand holds cost, hours and sub-agent descriptions.
 page=architecture/progress-report.html
 if [ "$added" = 0 ] && [ -f "$plan" ] && [ -f "$self/progress-report.py" ] && [ -f "$self/_common.sh" ]; then
   [ ! -f "$page" ] || { mkdir -p "$tmp/was/architecture" && cp -p "$page" "$tmp/was/$page"; }
   write+=("$page")
   ( . "$self/_common.sh" >/dev/null 2>&1; require_py >/dev/null 2>&1; "$PY" -I "$self/progress-report.py" "$root" --refresh ) 2>&1 >/dev/null </dev/null | tail -n 1
-  if [ -n "$(g ls-files -- "$page" | head -1)" ] && dirty "$page" && ! inside "$page"; then all+=("$page"); fi
+  if [ -n "$(g ls-files -- "$page" | head -1)" ] && dirty "$page" && ! inside "$page" \
+     && grep -q '^<!-- session-data: none -->' "$page"; then all+=("$page"); fi
 fi
 # New files only get an entry (git add -N): the commit below takes the content of these paths and of nothing else.
 g ls-files --others --exclude-standard -- "${all[@]}" > "$tmp/new"
