@@ -43,7 +43,7 @@ Smoke set: T-04, T-08, T-09, T-19
 | T-35 | FoodSafety | fault | bash tests/badevent.sh | Class 14, BR-33, UC-10: a malformed, an unknown and a duplicate event between two good ones | Administrator | synchronise against a stub | both good results are recorded | |
 | T-36 | FoodSafety | restart | bash tests/restart.sh | sources/README.md: data survives stop and start with --keep-data | TeamLead | stop, start, read back | without the flag the change is gone | |
 | T-37 | FoodSafety | health | bash tests/contract.sh | sources/README.md run contract from a clean copy | all six | start, sign in as each demo user, stop | a wrong password is refused | |
-| T-38 | FoodSafety | testflow | bash bin/warm-app.sh test FoodSafety | BR-08, BR-17, BR-18, BR-21, BR-36 worked examples as TEST_ flows | none | calculations | each flow fails when its expected value is changed | |
+| T-38 | FoodSafety | testflow | bash bin/warm-app.sh test FoodSafety | BR-08, BR-12, BR-17, BR-18, BR-21, BR-36 worked examples as TEST_ flows | none | calculations | each flow fails when its expected value is changed | |
 | T-39 | FoodSafety | fault | bash tests/daily2.sh | UC-23, BR-41 to BR-44 and BR-34: the scheduled runs use the current date and the user name system | none | scheduled event flows | the audit line reads system | |
 
 fault class 7: the LOOK at 390 of the module close.

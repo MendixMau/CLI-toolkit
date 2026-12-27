@@ -514,6 +514,16 @@
      "click": "btnChange"
     }
    ]
+  },
+  "FoodSafety.Settings_View": {
+   "roles": [
+    "auditor"
+   ],
+   "steps": [
+    {
+     "go": "settings-view"
+    }
+   ]
   }
  }
 }
