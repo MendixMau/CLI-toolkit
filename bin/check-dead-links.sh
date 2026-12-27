@@ -56,7 +56,7 @@ PROJECT_SIDE = {"tests/" + n for n in ("lib.js results.jsonl journeys.js journey
                 "integrity.js demo-coverage-skip.tsv restart.sh helpers.js final-unhappy.js").split()}
 # Bare script names that are no toolkit file: a project's own, a tool's, or an example in prose.
 NOT_OURS = set("""lib.js helpers.js look.js integrity.js final-unhappy.js restart.sh project.config.js run-all-seeds.sh
-    Next.js Node.js mermaid.js metro.config.js search.py install.sh x.js M.P.js checker.sh common.sh patch.py serve.sh
+    Next.js Node.js mermaid.js mermaid.min.js metro.config.js search.py install.sh x.js M.P.js checker.sh common.sh patch.py serve.sh
     create-app.js cutover-walkthrough.sh discover-widgets.js discover.js e2e-db-smoke.js e2e-demo.js e2e-01-empty-submit.js
     e2e-02-partial-fill.js e2e-03-happy-path.js e2e-04-robustness.js login_i18n.js blank-fix.sh ham-run.sh mx-platform.sh
     journey-compile.js Atlas_Core.Atlas_SideBar.js""".split())

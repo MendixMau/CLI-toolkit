@@ -4438,6 +4438,17 @@ else
   # Same discipline again: the checker failing is not the project passing.
   printf 'Artifacts: FAULT — bin/lib/artifact-check.sh missing from %s; no artifact was checked\n' "$TOOLKIT_DIR"
 fi
+# A diagram nobody can see: a page with Mermaid source and nothing in it that draws it. The artifact check above only sees
+# that the page exists. Report only: no verdict and no exit code depends on it.
+for _dg in "$PROJECT_DIR"/architecture/*.html "$PROJECT_DIR"/architecture/*/*.html "$PROJECT_DIR"/design/*.html; do
+  [ -f "$_dg" ] || continue
+  grep -qE "class=[\"']mermaid[\"']" "$_dg" 2>/dev/null || continue
+  grep -qiE '<script[^>]*mermaid|mermaid\.(initialize|run|init|render)' "$_dg" && continue
+  _dn="$(grep -oE "class=[\"']mermaid[\"'][^>]*>[[:space:]]*(<svg)?" "$_dg" | grep -vc '<svg')"
+  [ "${_dn:-0}" -gt 0 ] || continue
+  _dr="${_dg#"$PROJECT_DIR"/}"
+  echo "Diagrams: NOT DRAWN — $_dr shows $_dn diagram(s) as source text. Run: node $TOOLKIT_DIR/bin/render-diagrams.js $_dr   (report only, no gate depends on it)"
+done
 
 # ---------------------------------------------------------------------------
 # Interaction model — the Stage-3 facts over design/interaction-model.md (#291).
@@ -5113,14 +5124,6 @@ HTML_TAIL
   fi
 fi
 
-# The build plan page rides along with the board, under the same rule (only when this run is
-# allowed to write HTML). Before 2026-10-06 nothing but a hand-run --html refreshed it, so the
-# page a project wrote at Stage 4 never changed again. --refresh never touches a page that
-# build-plan-status.sh did not generate, and writes nothing when there is no build-plan.md.
-if [ "$WRITE_HTML" = "1" ] && [ -f "$TOOLKIT_DIR/project-bin/build-plan-status.sh" ]; then
-  bash "$TOOLKIT_DIR/project-bin/build-plan-status.sh" "$PROJECT_DIR" --refresh >/dev/null 2>&1 || true
-fi
-
 # ---------------------------------------------------------------------------
 # "## Current stage" in the register — a readout, never hand-advanced.
 #
@@ -5246,6 +5249,20 @@ if { [ "$WRITE_HTML" = "1" ] || [ "$_single_query" = "1" ]; } && [ -n "$REGISTER
   fi
   fi
 fi
+# The progress report rides along with the board, under the same rule (only when this run is allowed to write HTML).
+# Without it the page a project wrote at Stage 4 never changed again: a finished build of 27 rows still read "0 of 27".
+# The script decides whether a page is due (a build plan, not `Progress report: off`, not somebody else's page); a
+# failure is one line here and changes no verdict. After the Current stage line above, which the page shows.
+if [ "$WRITE_HTML" = "1" ] && [ -f "$PROJECT_DIR/architecture/build-plan.md" ] && [ -f "$TOOLKIT_DIR/project-bin/progress-report.py" ]; then
+  . "$TOOLKIT_DIR/bin/lib/portable.sh"
+  if _pr_py="$(resolve_py)"; then
+    "$_pr_py" -I "$(native_path "$TOOLKIT_DIR/project-bin/progress-report.py")" "$(native_path "$PROJECT_DIR")" \
+      --toolkit "$(native_path "$TOOLKIT_DIR")" --refresh 2>&1 >/dev/null | tail -n 1
+  else
+    echo "progress report: page not updated (no working Python 3)"
+  fi
+fi
+
 # Stale readout (#767) — on EVERY run, after any rewrite above (so a full run that just refreshed
 # the line says nothing). Warn-only: a stage query, a blocked run or a --no-html run keeps the old
 # line and is told so; nothing refuses on it.

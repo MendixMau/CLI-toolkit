@@ -2,9 +2,12 @@
 """Progress report: one self-contained HTML page for a conversion project, stages P to 6.
 
 usage: progress-report.py PROJECT_DIR [--out FILE] [--toolkit DIR] [--rates FILE] [--fragment FILE]
-                         [--logs-dir DIR] [--session-log PATH ...] [--no-log]
+                         [--logs-dir DIR] [--session-log PATH ...] [--no-log] [--refresh]
 
-Run it by hand from the toolkit; it writes architecture/progress-report.html in the project. It replaces the older architecture/build-plan.html.
+It writes architecture/progress-report.html in the project. bin/gate-check.sh (a full run) and bin/row-close.sh call it
+with --refresh: silent, only with an architecture/build-plan.md, never when PROJECT.md says `Progress report: off`, never
+over a page this script did not write, no write when only the time stamps would change, and always exit 0 (a failure is
+one line on stderr). Run it by hand without --refresh. It replaces the older architecture/build-plan.html.
 
 Reads, never writes, the project folder (PROJECT.md, index.html, architecture/build-plan.json),
 the toolkit artifact manifest (bin/lib/artifact-manifest.tsv) and, when present, the Claude Code
@@ -2094,7 +2097,7 @@ def render(proj, info, gate, manifest, arts, main, agents, rates, bp, an, adv, t
         howto = (" To use a log from another place pass it with <code>--session-log &lt;path&gt;</code> (a .jsonl file, or a folder of them, for example <code>~/.claude/projects/&lt;slug&gt;/</code>), then regenerate: <code>python3 project-bin/progress-report.py &lt;project&gt; --session-log &lt;path&gt;</code>.") if not args.no_log else ""
         ledgers = (" Build runs below come from the exec log (%s); tokens and cost need a session log." % ", ".join("<code>%s</code>" % esc(x) for x in args.ledgers["sources"])) if args.ledgers else ""
         how_parts.append("<p><b>No session log.</b>%s%s%s</p>" % (looked, howto, ledgers))
-    if how_parts: w("<details class=how id=how><summary>How this was measured</summary>%s</details>" % "".join(how_parts))
+    if how_parts: w("<details class=how id=how data-stamp><summary>How this was measured</summary>%s</details>" % "".join(how_parts))
     gloss_ix = len(H); w("")   # filled at the end, from the words the finished page really uses
     if not L:
         w("<p class=nolog>%s Time, token and cost figures are not shown; everything else is (the how-to for pointing at a log is under How this was measured).</p>" % esc(args.log_note))
@@ -2102,7 +2105,7 @@ def render(proj, info, gate, manifest, arts, main, agents, rates, bp, an, adv, t
     if not L and args.ledgers and args.ledgers["phases"]: render_ledgers(PERF.append, args.ledgers)
     w("<section class=tab id=tab-overview>")
     cl_ = info["current_line"] or "Current stage unknown"
-    cl_head, cl_tail = (re.split(r"\s+[-,]\s+(?=gates passed)", cl_, 1) + [""])[:2]   # the headline and the gate list read as two lines, not one bold block
+    cl_head, cl_tail = (re.split(r"\s+[-,]\s+(?=gates passed)", cl_, maxsplit=1) + [""])[:2]   # the headline and the gate list read as two lines, not one bold block
     w("<div class='card' style='margin-top:14px'><div class=hd><h3><a href='#stage-%s'>%s</a></h3><span class=sub>%d of 8 gates passed%s</span></div>%s" % (info["current"] or "P", esc(cl_head), npass, (", %d waived" % sum(1 for s_ in STAGES if states[s_] == "waived")) if "waived" in states.values() else "", ("<div class=sub>%s</div>" % esc(cl_tail[0].upper() + cl_tail[1:])) if cl_tail else ""))
     w("<div class='bar big ok' style='margin:8px 0' title='mean of the stage bars that are not waived'><i style='width:%.0f%%'></i></div>" % overall)
     w("<div class=sub>Overall progress %.0f%%: mean of the stage bars below, waived stages left out (passed stage = 100, current stage = promised artifacts present, Stage 5 = plan rows built).</div></div>" % overall)
@@ -2392,7 +2395,7 @@ def render(proj, info, gate, manifest, arts, main, agents, rates, bp, an, adv, t
     direct = "progress-report.py &lt;project&gt; " + (" ".join("--session-log <code>%s</code>" % esc(x) for x in args.session_log) if args.session_log else "--logs-dir &lt;dir&gt;")
     w("<li><b>Inputs.</b> Project folder: <code>%s</code> (the project root). Session log(s) (%s): %s. Rates file: %s. To regenerate with the same inputs: <code>%s</code>, or <code>%s</code>.</li>" % (esc(proj), how, logs_txt, rates_txt, regen, direct))
     w("</ul>")
-    w("<div class=note id=rebuildnote data-stamp>Rebuild: python3 project-bin/progress-report.py &lt;project&gt; (in the toolkit). Setting in PROJECT.md: Progress report: off, ask or auto (now %s). Generated %s.</div></details></footer></section></div></div></main>" % (esc(info["setting"]), gen))
+    w("<div class=note id=rebuildnote data-stamp>A full gate-check run and row-close.sh refresh this page. By hand: python3 project-bin/progress-report.py &lt;project&gt; (in the toolkit). Setting in PROJECT.md: Progress report: off, ask or auto (now %s). Generated %s.</div></details></footer></section></div></div></main>" % (esc(info["setting"]), gen))
     w(JS)
     w("<script id=agelabel>%s</script>" % AGE_JS)
     if args.reload:
@@ -2401,6 +2404,21 @@ def render(proj, info, gate, manifest, arts, main, agents, rates, bp, an, adv, t
     H[gloss_ix] = glossary_html("\n".join(H))
     out = scrub_paths("\n".join(H), proj, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     return out.replace("\u2014", " - ").replace("\u2013", " - ")
+
+def refresh_due(proj, page):
+    """--refresh: is there a plan to report on, does the project want the page, and is the page ours to write?"""
+    if not os.path.isfile(os.path.join(proj, "architecture", "build-plan.md")): return False
+    if re.search(r"^[ \t>*_-]*Progress report[*_]*:[*_ \t]*off\b", read(os.path.join(proj, "PROJECT.md")), re.M | re.I): return False
+    return not os.path.isfile(page) or "progress-report.py" in read(page)
+
+def same_but_stamps(proj, page, new):
+    """True when a rewrite would only move the time stamps, so the working tree stays clean. A plan or row script newer than
+    the page still gets a write: bin/status.sh reads the page's age."""
+    if not os.path.isfile(page): return False
+    src = [os.path.join(proj, "architecture", "build-plan.md")] + glob.glob(os.path.join(proj, "scripts", "**", "*.scm"), recursive=True)
+    if any(os.path.getmtime(f) > os.path.getmtime(page) for f in src if os.path.isfile(f)): return False
+    body = lambda t: [l for l in t.splitlines() if "data-stamp" not in l]
+    return body(read(page)) == body(new)
 
 def main_():
     if "--print-name" in sys.argv: print(REPORT_FILE); return
@@ -2428,6 +2446,7 @@ def main_():
     ap.add_argument("--session-log", action="append", default=[], metavar="PATH", help="session log to use instead of discovery: a .jsonl file or a folder of them; repeatable")
     ap.add_argument("--session-cache", help="discovery cache file (default <project>/.claude/progress-report-sessions.txt)")
     ap.add_argument("--no-log", action="store_true", help="skip session log discovery")
+    ap.add_argument("--refresh", action="store_true", help="for gate-check and row-close: quiet, only when there is a build plan and something changed")
     a = ap.parse_args()
     for _k in ("out", "fragment", "phase_detail", "plan_json", "logs_dir", "session_cache", "toolkit"):
         if getattr(a, _k, None): setattr(a, _k, fix_msys(getattr(a, _k)))
@@ -2435,6 +2454,7 @@ def main_():
     proj = os.path.abspath(os.path.expanduser(fix_msys(a.project)))
     a.outdir = os.path.dirname(os.path.abspath(a.out)) if a.out else os.path.join(proj, "architecture")
     out_path = a.out or os.path.join(a.outdir, REPORT_FILE)
+    if a.refresh and not refresh_due(proj, out_path): return
     tk = a.toolkit or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     if not os.path.isfile(os.path.join(tk, "bin", "lib", "artifact-manifest.tsv")):
         tk = ""
@@ -2442,6 +2462,10 @@ def main_():
             m = re.search(r"^\s*(?:export\s+)?(?:MXTK_TOOLKIT_DIR|TOOLKIT_DIR|MXCLI_TOOLKIT)\s*=\s*[\"']?([^\"'\n]+)", read(f), re.M)
             if m and os.path.isfile(os.path.join(os.path.expanduser(m.group(1)), "bin", "lib", "artifact-manifest.tsv")):
                 tk = os.path.expanduser(m.group(1)); break
+        if not tk:   # the line bin/init-project.sh writes: `Toolkit: <path> (Mendix CLI fork, branch ...)`
+            m = re.search(r"^[ \t>*_-]*Toolkit[*_]*:[*_ \t]*(.+?)[ \t]*(?:\(Mendix CLI fork.*)?$", read(os.path.join(proj, "PROJECT.md")), re.M)
+            t = os.path.expanduser(fix_msys(m.group(1).strip("`"))) if m else ""
+            if t and os.path.isfile(os.path.join(t, "bin", "lib", "artifact-manifest.tsv")): tk = t
     info = load_project(proj); gate = load_gate_index(proj)
     reconcile_gates(info, gate)
     WAIVED.update(info["waived"])
@@ -2479,11 +2503,15 @@ def main_():
               "wins": [], "sig": {}, "idle": [], "minutes": [], "buckets": {}, "mctx": [], "t0": 0, "t1": 0}
         adv, tot, peak = [], zero(), 0
     out = render(proj, info, gate, manifest, arts, main, agents, rates, bp, an, adv, tot, peak, a)
+    if a.refresh and same_but_stamps(proj, out_path, out): return
     tmp = out_path + ".tmp.%d" % os.getpid()
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
     with open(tmp, "w", encoding="utf-8") as f: f.write(out)
     os.replace(tmp, out_path)
-    print("wrote", out_path, len(out), "bytes")
+    if not a.refresh: print("wrote", out_path, len(out), "bytes")
 
 if __name__ == "__main__":
-    main_()
+    if "--refresh" not in sys.argv[1:]: main_()
+    else:
+        try: main_()
+        except Exception as e: print("progress report: page not updated (%s: %s)" % (type(e).__name__, str(e).split("\n")[0][:200]), file=sys.stderr)

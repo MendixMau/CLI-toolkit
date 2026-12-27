@@ -98,7 +98,7 @@ TK_COMMIT_NOW="$(git -C "$TOOLKIT_ROOT" rev-parse --short HEAD 2>/dev/null || ec
 
 # --- scripts and gates ----------------------------------------------------------------------
 MDL_DIR="$PROJECT_DIR/mdlsource"
-N_SCRIPTS=0; N_DONE=0
+N_SCRIPTS=0; N_DONE=0; DONE_WORD='done-'
 if [ -d "$MDL_DIR" ]; then
   N_SCRIPTS="$(find "$MDL_DIR" -name '*.mdl' -not -path '*/gallery/*' | wc -l | tr -d ' ')"
   N_DONE="$(find "$MDL_DIR" -name 'done-*.mdl' | wc -l | tr -d ' ')"
@@ -110,8 +110,9 @@ if [ "$N_SCRIPTS" = 0 ] && [ -d "$PROJECT_DIR/scripts" ]; then
   N_SCRIPTS="$(find "$PROJECT_DIR/scripts" -name '*.scm' | wc -l | tr -d ' ')"
   [ "$N_SCRIPTS" -gt 0 ] && CLI_ROUTE=1
   if [ -f "$PROJECT_DIR/architecture/build-plan.md" ]; then
-    N_DONE="$(grep -E '^\| [0-9]+ \| (BUILD|BRIEF|RUN|PROVE|HARNESS) \|' "$PROJECT_DIR/architecture/build-plan.md" | grep -cE '\| DONE[^|]*\|[[:space:]]*$')"
+    N_DONE="$(grep -E '^\| [0-9]+ \| (BUILD|BRIEF|RUN|PROVE) \|' "$PROJECT_DIR/architecture/build-plan.md" | grep -ciE '\| *(done|built|complete|verified|proven|passed)[^|]*\|[[:space:]]*$')"
   fi
+  DONE_WORD="plan row(s) built"
 fi
 BUILD_LOG="$PROJECT_DIR/docs/BUILD-LOG.md"
 LAST_FAIL=""; N_PASS=0
@@ -140,18 +141,20 @@ NOT_DONE_PASS="$(printf '%s\n' "$STALL_LIST" | sed '/^$/d' | head -3 | tr '\n' '
 # so. Several gate-passes and ZERO done- is a stall, not a backlog.
 DONE_STALL=""
 [ "$N_DONE" -eq 0 ] && [ "$N_STALL" -ge 3 ] && DONE_STALL="done- stalled: $N_STALL gate-pass, 0 done-"
-# the progress report (or an older build-plan.html) older than the newest mdlsource/ change reads as a plan nobody is building.
+# the progress report (or an older build-plan.html) older than the newest row script reads as a plan nobody is building.
 BP_STALE=""
 BP_HTML="$PROJECT_DIR/architecture/progress-report.html"
 [ -f "$BP_HTML" ] || BP_HTML="$PROJECT_DIR/architecture/build-plan.html"  # pre-progress-report projects
-if [ -f "$BP_HTML" ] && [ -d "$MDL_DIR" ] && git -C "$PROJECT_DIR" rev-parse --git-dir >/dev/null 2>&1; then
-  _mdl_ts="$(git -C "$PROJECT_DIR" log -1 --format=%ct -- mdlsource 2>/dev/null)"
+_bp_src=mdlsource; [ "$CLI_ROUTE" = 1 ] && _bp_src=scripts
+if [ -f "$BP_HTML" ] && [ -d "$PROJECT_DIR/$_bp_src" ] && git -C "$PROJECT_DIR" rev-parse --git-dir >/dev/null 2>&1; then
+  _mdl_ts="$(git -C "$PROJECT_DIR" log -1 --format=%ct -- "$_bp_src" 2>/dev/null)"
   # Commit time when the page is tracked (a fresh clone resets every mtime); mtime only for an
-  # untracked, locally generated page.
+  # untracked or changed page: the gate refreshed it and nobody committed it yet.
   _bp_ts="$(git -C "$PROJECT_DIR" log -1 --format=%ct -- "${BP_HTML#"$PROJECT_DIR"/}" 2>/dev/null)"
+  [ -z "$(git -C "$PROJECT_DIR" status --porcelain -- "${BP_HTML#"$PROJECT_DIR"/}" 2>/dev/null)" ] || _bp_ts=""
   [ -n "$_bp_ts" ] || _bp_ts="$(stat -c %Y "$BP_HTML" 2>/dev/null || stat -f %m "$BP_HTML" 2>/dev/null)"
   case "$_mdl_ts$_bp_ts" in ''|*[!0-9]*) : ;; *)
-    [ "$_bp_ts" -lt "$_mdl_ts" ] && BP_STALE="$(basename "$BP_HTML") STALE (older than the newest mdlsource/ commit; bin/progress-report.py writes it again)" ;;
+    [ "$_bp_ts" -lt "$_mdl_ts" ] && BP_STALE="$(basename "$BP_HTML") STALE (older than the newest $_bp_src/ commit; a full gate-check run writes it again)" ;;
   esac
 fi
 # Agent slots still unfilled (#211) — by design until each agent's stage starts, never invisible.
@@ -386,7 +389,7 @@ if [ "$BRIEF" = 1 ]; then
   [ -n "$POS_BANNER" ] && echo "⚠       $POS_BANNER"
   echo "WHERE   $NAME · $STAGE_LINE${ENTRY:+ · $ENTRY}${ADOPTED:+ · joined at $ADOPTED} · mode $PMODE"
   [ -n "$ROUND_LINE" ] && echo "ROUND   $ROUND_LINE"
-  echo "STATE   scripts $N_SCRIPTS written / $N_PASS gate-pass / $N_DONE done- · modules opened $MOD_OPENED${SKELETON:+ · skeleton $SKELETON} · UNSYNCED $UNSYNCED · open questions $OPEN_Q${MANUAL:+ · $MANUAL}${APPMAP:+ · $APPMAP}"
+  echo "STATE   scripts $N_SCRIPTS written / $N_PASS gate-pass / $N_DONE $DONE_WORD · modules opened $MOD_OPENED${SKELETON:+ · skeleton $SKELETON} · UNSYNCED $UNSYNCED · open questions $OPEN_Q${MANUAL:+ · $MANUAL}${APPMAP:+ · $APPMAP}"
   [ -n "$WATCH" ] && echo "WATCH   $WATCH"
   echo "NEXT    $NEXT"
   exit 0
@@ -396,7 +399,7 @@ printf '%s\n\n' "$TK"
 [ -n "$CWD_NOTE" ] && printf 'CWD       %s\n' "$CWD_NOTE"
 [ -n "$POS_BANNER" ] && printf '⚠ %s\n\n' "$POS_BANNER"
 [ -n "$ROUND_LINE" ] && printf 'ROUND     %s\n' "$ROUND_LINE"
-printf 'DONE      scripts: %s written, %s gate-pass, %s done-  ·  modules opened: %s%s\n' "$N_SCRIPTS" "$N_PASS" "$N_DONE" "$MOD_OPENED" "${SKELETON:+  ·  skeleton proven $SKELETON}"
+printf 'DONE      scripts: %s written, %s gate-pass, %s %s  ·  modules opened: %s%s\n' "$N_SCRIPTS" "$N_PASS" "$N_DONE" "$DONE_WORD" "$MOD_OPENED" "${SKELETON:+  ·  skeleton proven $SKELETON}"
 printf 'OVERDUE   %s%s  ·  UNSYNCED markers: %s  ·  open questions: %s\n' "$DOCTOR" "${COH:+  ·  $COH}" "$UNSYNCED" "$OPEN_Q"
 [ -n "$MANUAL" ] && printf '          %s (docs/manual-steps.md)\n' "$MANUAL"
 [ -n "$APPMAP" ] && printf '          %s (old map: the script that refreshes it, bin/app-facts.sh, is not in this toolkit)\n' "$APPMAP"  # (cut in this fork)
