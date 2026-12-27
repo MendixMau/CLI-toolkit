@@ -101,8 +101,36 @@ byhand >/dev/null; rm -f "$C"; out="$(cd "$P" && bash bin/row-close.sh 3 --note 
 echo 'Progress report: off' >> "$P/PROJECT.md"; plan built built; sed 's/^| 3 | BUILD | `scripts\/02-shared.scm`/| 3 | PROVE | the lock holds/; /^| 3 /s/| built |$/| not built |/' "$P/architecture/build-plan.md" > "$T/pl"; cp "$T/pl" "$P/architecture/build-plan.md"
 byhand >/dev/null; out="$(cd "$P" && bash bin/row-close.sh 3 --note "again" 2>&1)"
 [ "$(git -C "$P" log -1 --format=%s)" = "Row 3: again" ] && [ -z "$(git -C "$P" show --name-only --format= HEAD | grep progress-report)" ] && ok "a hand-made page the refresh did not replace is left out of the commit" || bad "off + by hand: $out"
+# --- the figures of a replaced page are kept: the session logs may be gone by then
+K="$P/.claude/progress-report-by-hand"; cp "$T/reg" "$P/PROJECT.md"; rm -f "$K"*; git -C "$P" add -A; git -C "$P" commit -qm state
+rm -f "$P/.git/info/exclude"; byhand >/dev/null; cp "$R" "$T/hand"; mv "$CLAUDE_CONFIG_DIR/projects" "$T/gone"
+out="$(refresh)"; cmp -s "$K.html" "$T/hand" && [ -z "$(figures "$R")" ] && [ "$(printf '%s\n' "$out" | grep -c 'is now .claude/progress-report-by-hand.html')" = 1 ] \
+  && ok "a page made by hand is copied before a refresh replaces it, and one line says where" || bad "no copy: '$out'"
+git -C "$P" status --porcelain --untracked-files=all | grep -q by-hand && bad "git shows the copy in a project without the ignore line" || ok "git does not see the copy in a project without the ignore line"
+cp "$T/hand" "$R"; refresh >/dev/null; [ -s "$K.html" ] && [ ! -e "$K-2.html" ] && ok "the same page again: no second copy" || bad "a second copy of the same page"
+{ sed '/generated-by/d' "$T/hand"; echo '<p>my note</p>'; } > "$R"; cp "$R" "$T/hand2"; out="$(refresh)"
+cmp -s "$K.html" "$T/hand" && cmp -s "$K-2.html" "$T/hand2" && printf '%s' "$out" | grep -q 'by-hand-2.html' && ok "another page: a second copy, the first untouched, no generated-by comment needed" || bad "numbered copy: '$out'"
+cp "$T/hand" "$R"; mv "$P/.claude" "$T/dot"; : > "$P/.claude"; out="$(refresh)"
+cmp -s "$R" "$T/hand" && [ "$(printf '%s\n' "$out" | grep -c 'page not updated')" = 1 ] && ok "the copy fails: the page stays, one line" || bad "copy failed but: '$out'"
+rm -f "$P/.claude"; mv "$T/dot" "$P/.claude"
+cp "$T/hand2" "$R"; echo x >> "$R"; printf '!.claude/*\n' > "$P/.gitignore"; out="$(refresh)"
+[ ! -e "$K-3.html" ] && printf '%s' "$out" | grep -q 'git does not ignore' && tail -1 "$R" | grep -qx x && ok "git would show the copy: none is made, the page stays" || bad "exposed copy: '$out'"
+rm -f "$P/.gitignore" "$P/.git/info/exclude"; echo note > "$P/.claude/note.md"
+sed '/^| 3 /s/| built |$/| not built |/' "$P/architecture/build-plan.md" > "$T/pl"; cp "$T/pl" "$P/architecture/build-plan.md"
+out="$(cd "$P" && bash bin/row-close.sh 3 --note "named" .claude architecture 2>&1)"; f="$(git -C "$P" show --name-only --format= HEAD)"
+[ "$(git -C "$P" log -1 --format=%s)" = "Row 3: named" ] && [ -s "$K-3.html" ] && printf '%s' "$f" | grep -q '.claude/note.md' && ! printf '%s' "$f" | grep -q by-hand && ! printf '%s' "$out" | grep -q 'row-close: WARNING' \
+  && ok "row-close .claude in such a project: the copy is not in the commit" || bad "row-close .claude: $out / $f"
+echo 'Progress report: off' >> "$P/PROJECT.md"; sed '/^| 3 /s/| built |$/| not built |/' "$P/architecture/build-plan.md" > "$T/pl"; cp "$T/pl" "$P/architecture/build-plan.md"; cp "$T/hand" "$R"
+out="$(cd "$P" && bash bin/row-close.sh 3 --note "warned" architecture 2>&1)"
+[ "$(git -C "$P" log -1 --format=%s)" = "Row 3: warned" ] && printf '%s' "$out" | grep -q 'WARNING: architecture/progress-report.html' && ok "row-close architecture with a page made by hand: warned, not refused" || bad "named folder: $out"
+
 bash "$ROOT/bin/init-project.sh" "$T/new" >/dev/null 2>&1 </dev/null; [ -e "$T/new/.git" ] || git -C "$T/new" init -q
 git -C "$T/new" check-ignore -q .claude/progress-report-sessions.txt && ok "a new project ignores the session cache" || bad "a new project would commit the session cache"
+ign() { git -C "$T/new" check-ignore -q .claude/progress-report-by-hand.html && git -C "$T/new" check-ignore -q .claude/progress-report-by-hand-2.html; }
+ign && ok "a new project ignores the copies" || bad "a new project would commit the copies"
+grep -v by-hand "$T/new/.gitignore" > "$T/gi"; cp "$T/gi" "$T/new/.gitignore"; ign && bad "the ignore line is not what does it"
+bash "$ROOT/bin/sync-project.sh" "$T/new" > "$T/s1" 2>&1; ign && [ "$(grep -c 'by-hand\*' "$T/new/.gitignore")" = 1 ] && bash "$ROOT/bin/sync-project.sh" "$T/new" > "$T/s2" 2>&1; [ "$(grep -c '^/.claude/progress-report-by-hand' "$T/new/.gitignore")" = 1 ] \
+  && ok "sync adds the line once" || bad "sync: $(grep by-hand "$T/s1")"
 
 echo "pass=$PASS fail=$FAIL"
 [ "$FAIL" -eq 0 ]

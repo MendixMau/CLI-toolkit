@@ -263,6 +263,9 @@ if [ "$added" = 0 ] && [ -f "$plan" ] && [ -f "$self/progress-report.py" ] && [ 
   if [ -n "$(g ls-files -- "$page" | head -1)" ] && dirty "$page" && ! inside "$page" \
      && grep -q '^<!-- session-data: none -->' "$page"; then all+=("$page"); fi
 fi
+if inside "$page" && [ -f "$page" ] && dirty "$page" && ! grep -q '^<!-- session-data: none -->' "$page"; then
+  echo "row-close: WARNING: $page is in this commit through a path you named, and it may hold session data (cost, hours, sub-agent descriptions)" >&2
+fi
 # New files only get an entry (git add -N): the commit below takes the content of these paths and of nothing else.
 g ls-files --others --exclude-standard -- "${all[@]}" > "$tmp/new"
 lit=(); for p in "${all[@]}"; do lit+=(":(literal)$p"); done   # not --literal-pathspecs: git hands that on to the hooks, whose own globs then match nothing
