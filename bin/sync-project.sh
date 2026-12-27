@@ -56,6 +56,7 @@ AGENTS="$MXTK_AGENTS"
 # in one command is how facts-lock.sh reached 1 of 6 projects and agent-roles.md reached 1.
 # Now it is rendered from bin/lib/skill-routing.tsv and rewritten IN PLACE between markers.
 . "$SCRIPT_DIR/lib/skill-routing.sh"
+. "$SCRIPT_DIR/lib/guide-stubs.sh"
 
 # Starlark lint rules. Same "missing -> install, drifted -> report, never blind-overwrite"
 # contract as the crash net, plus one case the crash net does not have: `mxcli init` can
@@ -1309,7 +1310,10 @@ if [ -f "$PROJECT_DIR/CLAUDE.local.md" ]; then
 else
   _routing_owner="$PROJECT_DIR/CLAUDE.md"
 fi
-if [ -f "$_routing_owner" ] && ! grep -q "query-the-model" "$_routing_owner"; then
+# The probe is the table's first baseline skill, never a fixed name: query-the-model went on demand and every fresh
+# project was then told it lacked the set (2026-12-27).
+_routing_probe="$(routing_rows | awk -F'\t' '$6 == "baseline" && $2 ~ /^skills\// && !f { print $2; f = 1 }')"
+if [ -f "$_routing_owner" ] && [ -n "$_routing_probe" ] && ! grep -qF -- "$_routing_probe" "$_routing_owner"; then
   warn "$(basename "$_routing_owner") does not reference the Baseline routing set — audit it per bootstrap-project.md."
 fi
 
@@ -1582,6 +1586,14 @@ if [ "$WIRED" -eq 1 ]; then
   # The Codex and Gemini CLI hooks follow the same consent as the Claude Code ones below: no profile, a WARN only.
   _wa="$(printf '%s\n' "$_wa" | sed -n 's/^WARN: //p')"
   [ -z "$_wa" ] || warn "$_wa"
+fi
+
+# ── .claude/skills: one skill per `#@stub` guide, for the main session ────────────────────────
+# bin/lib/guide-stubs.sh owns the rules (a skill of the project's own is kept and named).
+if [ "$WIRED" -eq 1 ]; then
+  _gs=0; guide_stubs_sync "$PROJECT_DIR" "$DRY_RUN" || _gs=$?
+  [ "$_gs" -ne 10 ] || CHANGES=$((CHANGES + 1))
+  [ "$_gs" -ne 1 ] || warn "could not write the guide skills under .claude/skills/. Everything else in this sync stands."
 fi
 
 # ── Per-harness auto-run allow-list: report only, never write ────────────────────────────

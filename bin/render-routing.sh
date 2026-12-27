@@ -293,6 +293,57 @@ if [ "$BASELINE_WORDS" -gt "$BASELINE_BUDGET" ]; then
   fi
 fi
 
+# Directives of the table (2026-12-27): the skill stubs fit what a 200K window leaves them, and the `#@row` lines
+# plan-render.sh reads name real guides and headings and compile.
+. "$SCRIPT_DIR/lib/guide-stubs.sh"
+GUIDE_BAD="$(routing_bad_directives)"
+_add_bad() { GUIDE_BAD="$GUIDE_BAD${GUIDE_BAD:+
+}$1"; }
+STUBS=0; STUB_CHARS=0
+while IFS=$'\t' read -r _n _p _w; do
+  [ -n "$_n" ] || continue
+  [ -n "$_w" ] || _add_bad "#@stub $_n has no trigger"
+  STUBS=$((STUBS + 1)); STUB_CHARS=$((STUB_CHARS + ${#_n} + ${#_w} + 5))   # "- name: description" and its newline
+done <<EOF
+$(_routing_stubs)
+EOF
+# `#@row` lines: each guide is a row of the table and its § text starts a heading of that file.
+_rowlines="$(grep '^#@row' "$MXTK_ROUTING_TSV" | tr -d '\r' || true)"
+while IFS=$'\t' read -r _d _typ _rx _gs; do
+  [ -n "$_gs" ] || continue
+  while IFS= read -r _g; do
+    _n="${_g%%§*}"; _sec=""; case "$_g" in *§*) _sec="${_g#*§}" ;; esac
+    _p="$(routing_rows | awk -F'\t' -v n="$_n" '$1 == n && !f { print $2; f = 1 }')"
+    if [ -z "$_p" ]; then _add_bad "#@row $_typ names no guide of the table: $_n"
+    elif [ -n "$_sec" ] && [ -f "$ROOT/$_p" ] && ! grep '^##* ' "$ROOT/$_p" | sed 's/^#* //' | awk -v s="$_sec" 'index($0, s) == 1 { f = 1 } END { exit !f }'; then
+      _add_bad "#@row $_typ: $_p has no heading starting \"$_sec\""
+    fi
+  done <<EOF
+$(printf '%s\n' "$_gs" | tr ',' '\n' | sed 's/^ *//')
+EOF
+done <<EOF
+$_rowlines
+EOF
+# ... and each regex compiles in the language that runs it.
+if [ -n "$_rowlines" ]; then
+  . "$SCRIPT_DIR/lib/portable.sh"
+  if PY="$(resolve_py)"; then
+    _rx_bad="$(printf '%s\n' "$_rowlines" | PYTHONUTF8=1 "$PY" -c '
+import re, sys
+for l in sys.stdin.read().splitlines():
+    f = l.split("\t")
+    if len(f) < 3: continue
+    try: re.compile(f[2])
+    except re.error as e: print("#@row %s: the regex does not compile (%s)" % (f[1], e))' | tr -d '\r')"
+    [ -z "$_rx_bad" ] || _add_bad "$_rx_bad"
+  else _add_bad "no Python found, so the #@row regexes were not compiled (plan-render.sh needs one too)"; fi
+fi
+[ "$STUB_CHARS" -le "$MXTK_STUB_BUDGET_CHARS" ] || _add_bad "the skill stubs take $STUB_CHARS characters of the listing, budget $MXTK_STUB_BUDGET_CHARS: drop a #@stub line"
+if [ -n "$GUIDE_BAD" ]; then
+  echo "BROKEN DIRECTIVE(s) in bin/lib/skill-routing.tsv:"
+  printf '%s\n' "$GUIDE_BAD" | sed 's/^/    /'
+fi
+
 STALE_EXEMPT="$(routing_stale_exemptions "$ROOT")"
 if [ -n "$STALE_EXEMPT" ]; then
   echo "STALE EXEMPTION(s) in bin/lib/routing-exempt.tsv (a dead exemption can silently swallow a future orphan):"
@@ -309,7 +360,7 @@ if [ "$MODE" = "check" ] && [ -r "$ROOT/bin/lib/obligation-check.sh" ]; then
 fi
 
 if [ "$MODE" = "check" ]; then
-  if [ -n "$DRIFTED" ] || [ -n "$UNWIRED" ] || [ -n "$ORPHANS" ] || [ -n "$STALE_EXEMPT" ] || [ -n "$BAD_TIER" ] || [ -n "$BAD_AGENT" ] || [ -n "$OVER_BUDGET" ]; then
+  if [ -n "$DRIFTED" ] || [ -n "$UNWIRED" ] || [ -n "$ORPHANS" ] || [ -n "$STALE_EXEMPT" ] || [ -n "$BAD_TIER" ] || [ -n "$BAD_AGENT" ] || [ -n "$OVER_BUDGET" ] || [ -n "$GUIDE_BAD" ]; then
     echo ""
     [ -n "$DRIFTED" ] && echo "drifted:$DRIFTED — hand-edited inside the markers, or the table moved."
     [ -n "$UNWIRED" ] && echo "unwired:$UNWIRED — add a <!-- ROUTING:BEGIN <view> --> block."
@@ -318,10 +369,12 @@ if [ "$MODE" = "check" ]; then
     [ -n "$BAD_TIER" ] && echo "unknown tier(s) — see UNKNOWN TIER above; the skill renders into no surface at all."
     [ -n "$BAD_AGENT" ] && echo "unknown agent(s) — see UNKNOWN AGENT above; the skill renders into no agent stub."
     [ -n "$OVER_BUDGET" ] && echo "baseline over budget — $OVER_BUDGET; see BASELINE OVER BUDGET above."
+    [ -n "$GUIDE_BAD" ] && echo "broken directive(s) — see BROKEN DIRECTIVE above: a skill or a brief would miss its guide."
     echo "Fix the TABLE, then run: $0    (never hand-edit inside the markers)"
     exit 2
   fi
   echo "Routing surfaces in sync with the table; all skills routed or exempted. Baseline: $BASELINE_WORDS words (budget $BASELINE_BUDGET)."
+  echo "Skill stubs: $STUBS, $STUB_CHARS characters of the Claude Code listing (budget $MXTK_STUB_BUDGET_CHARS)."
   # Per-stage breakdown: what a session actually reads at each stage is the every-stage rows
   # plus that stage's own rows, not the whole baseline tier at once (routing_baseline_pack,
   # shared with bin/gate-check.sh's ADVISORY line so both report the same number).

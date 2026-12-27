@@ -91,7 +91,7 @@ picks the row up. That is the whole procedure — there is no second list to rem
 | Writing BRDs, especially several in parallel — "build" before the fan-out, "check" before any BRD is called done | `bin/facts-lock.sh` | ba | 2 | baseline |
 | Reviewing what the BRDs actually say — the Stage 2 surface, for BRDs from any source. Reads every knowledge base at once, and keeps a section that is absent-because-not-applicable apart from one that is absent-because-expected | `bin/brd-report.sh` | ba | 2 | ondemand |
 | Building any module — before the first script. The mdl-agent's single per-module input | `skills/module-brief.md` | ba,build | 4,5 | baseline |
-| Validating a new stack pipeline's extraction quality | `skills/qa-loop-goal-pattern.md` | ba | 0,6 | ondemand |
+| Validating a new stack pipeline's extraction quality | `skills/qa-loop-goal-pattern.md` | ba | 0,1 | ondemand |
 | Writing or enriching a BRD JSON | `skills/brd-generation.md` | ba | 2 | ondemand |
 | Validating BRDs against the code and document KB | `skills/brd-validation.md` | ba | 2 | ondemand |
 | Turning BRDs plus architecture into a numbered, dependency-ordered build plan | `skills/brd-to-build-plan.md` | architect | 3,4 | ondemand |

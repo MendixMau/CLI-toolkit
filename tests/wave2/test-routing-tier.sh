@@ -46,6 +46,7 @@ R="$TMP/repo"
 mkdir -p "$R/bin/lib" "$R/skills" "$R/agents"
 cp "$SUT" "$R/bin/render-routing.sh"
 cp "$LIB" "$R/bin/lib/skill-routing.sh"
+cp "$(dirname "$LIB")/guide-stubs.sh" "$R/bin/lib/guide-stubs.sh"
 chmod +x "$R/bin/render-routing.sh"
 
 # Two baseline rows: an anchor that never moves, and the probe skill this test demotes.
