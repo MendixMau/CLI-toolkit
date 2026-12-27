@@ -46,6 +46,12 @@ const byIds = (page, ids) => send(page, { action: 'retrieve_by_ids', params: { i
 ```
 
 1. As the right user, walk every screen the other user may not open; collect the ids. Say how many, and of which entities.
+   **M is every stored entity the other user's role can read**: `python3 bin/model-impact.py access <app-dir>` prints the list per
+   role (read from the saved model, no Mendix CLI; `<app-dir>` holds the `.mpr`). For each one take a record this user must not
+   see, one per reason: another owner, and **each state that hides the parent**. No such record: make one. Report
+   `N of M entities`, the missing ones by name. *Failure: a contact could not read an unapproved inspection or its answers, but
+   did read the checklist question behind each non-compliant answer. The test asked for the inspection only, and all 57 checks
+   were green.*
 2. Positive control: the right user gets the records back by id, and `/file?guid=<id>` answers 200 for a file.
 3. As the other role, and as another user of the same role: the same ids, the same file addresses, and the right user's
    recorded `/xas/` requests sent again. Anything beyond what this user's own screens show is a P1.
