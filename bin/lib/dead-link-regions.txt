@@ -1,0 +1,11 @@
+# dead-link-regions.txt: the "check-dead-links: off (...)" regions a script may have. Read by a default run of bin/check-dead-links.sh.
+# One file per line: <file> <number of regions>, each closed by "check-dead-links: on"; or <file> end: one region, open to the
+# end of the file. A file that is not here, more regions than listed, or an open region without `end` is a problem.
+bin/app-report.sh end
+bin/doctor.sh 9
+bin/gate-check.sh 1
+bin/lib/file-bugs.py end
+bin/lib/install-lint-rules.sh end
+bin/lib/sec014-notice.sh end
+bin/sync-project.sh 2
+project-bin/_common.sh 1

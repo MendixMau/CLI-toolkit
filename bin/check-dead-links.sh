@@ -26,8 +26,8 @@
 # names with * < $ { (patterns), a name built from a variable ($DIR/x.sh: code, not an order), and
 #   - a line with the marker "(cut in this fork)": it names a removed file ON PURPOSE. The marker blinds its WHOLE line.
 #   - in a script, the lines from "check-dead-links: off (<reason>)" to "check-dead-links: on", or to the end of the
-#     file: code that only runs in a project that still has the old files. The skipped lines are printed per file, and
-#     a default run fails when there are more than MAX_OFF.
+#     file: code that only runs in a project that still has the old files. The skipped lines are printed per file. A
+#     default run fails on a region bin/lib/dead-link-regions.txt does not list, and on one that is never closed.
 # The other way round is a problem too: `upstream/<path>` when that path is in this toolkit, and a marked line whose
 # files are all here. Both appear when a removed file comes back.
 # Out of scope on purpose: ROUTING-MENDIXCLI.md, LEAN.md, HAM-PORT.md's own cut table lines, ham/MXCLI-TRANSLATIONS.md.
@@ -71,9 +71,8 @@ MARK = "(cut in this fork)"
 TOK = re.compile(r'(?<![\w/.<$*{}%~-])(?:\./)?((?:[A-Za-z0-9_.-]+/)*[A-Za-z0-9_][A-Za-z0-9_.-]*\.(?:sh|js|py|md|tsv|json|html|star))(?![\w*<{-])')
 DOC_TOP = ("bin", "project-bin", "project-tests", "skills", "tests", "templates", "pipelines", "process", "agents", "ham", "bug-logs")
 SCR_TOP = ("bin", "project-bin", "skills", "agents", "process", "bug-logs")
-# Lines that all "off" regions together may skip in a default run. A new or longer region goes red until this number is
-# raised in the same change, where a reviewer sees it; a shorter one: lower it.
-MAX_OFF = 3368
+# The regions a default run accepts, per file. Counted in regions, not lines: an edit inside a region changes nothing.
+LISTED = dict(l.split() for l in open("bin/lib/dead-link-regions.txt", encoding="utf-8") if l.strip() and not l.startswith("#"))
 WHOLE = sys.argv[1] == "all"
 bad = n = 0; off = {}
 def missing(t, scr):
@@ -90,10 +89,10 @@ def report(f, i, what):
     global bad
     print("%s:%d %s" % (f, i, what)); bad += 1
 for f in sys.argv[2:]:
-    scr = f.endswith(SCRIPT); skip = False
+    scr = f.endswith(SCRIPT); skip = False; regions = []
     for i, line in enumerate(open(f, encoding="utf-8", errors="replace"), 1):
         if scr:
-            if "check-dead-links: off (" in line: skip = True
+            if "check-dead-links: off (" in line: skip = True; regions.append(i)
             elif "check-dead-links: on" in line: skip = False
             if skip: off[f] = off.get(f, 0) + 1; continue
             if re.match(r"\s*(?:#|//|\*|/\*)", line): continue
@@ -108,10 +107,12 @@ for f in sys.argv[2:]:
         for t, m in found:
             n += 1
             if m: report(f, i, t)
+    if WHOLE and regions:
+        want = LISTED.get(f, "0"); most = 1 if want == "end" else int(want)
+        if len(regions) > most: report(f, regions[most], "off region %d, %d listed for this file. Fix the text, or list the region in bin/lib/dead-link-regions.txt and say why" % (len(regions), most))
+        if skip and want != "end": report(f, regions[-1], "this off region is never closed: add a line with check-dead-links: on")
 total = sum(off.values())
 for f in sorted(off, key=off.get, reverse=True): print("  skipped by its own off marker: %5d line(s) in %s" % (off[f], f))
-if WHOLE and total > MAX_OFF:
-    print("check-dead-links: the off markers skip %d lines, %d allowed. Fix the text, or raise MAX_OFF in this script and say why." % (total, MAX_OFF)); bad += 1
 print("check-dead-links: %d name(s) checked in %d file(s), %d problem(s), %d line(s) skipped" % (n, len(sys.argv) - 2, bad, total))
 sys.exit(1 if bad else 0)
 PY
