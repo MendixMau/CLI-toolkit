@@ -170,7 +170,7 @@ EOF
   # 64 owed page rows piled up unseen in one field build because nothing printed the number.
   # Advisory; one awk, and none for a non-UI exec.
   if [ "${MXTK_LOOK_COUNT:-0}" = 1 ]; then
-    if [ -s "$OWED" ]; then _look_join count; else echo "  LOOK owed: 0 (no page built through exec.sh yet)"; fi
+    if [ -s "$OWED" ]; then _look_join count; else echo "  LOOK owed: 0 (no page built yet)"; fi
   fi
   return 0
 }
@@ -320,7 +320,7 @@ LOOK_FINDINGS
     # a shot older than the page's last build shows the previous build: not evidence, so UNREACHED
     [ -z "$why" ] && [ -s "$SHOTS" ] && shot="$(awk -F'\t' -v p="$p" -v since="${since:-0}" '$3 == p && $5+0 >= since+0 { s=$4; j=$6; n=$7 } END { if (s != "") print s "\t" j " step " n }' "$SHOTS")"
     if [ -n "$shot" ]; then n_open=$((n_open+1)); printf 'OPEN\t%s\t%s\t(journey %s)\n' "$p" "${shot%%	*}" "${shot#*	}"
-    else n_un=$((n_un+1)); printf 'UNREACHED\t%s\tno journey step reached it: write a short gap-fill journey (the first steps of a journey that gets there, ending on a step whose ui.ready is a widget of this page), or run page-audit.js for it\n' "$p"; fi
+    else n_un=$((n_un+1)); printf 'UNREACHED\t%s\tno journey step reached it: write a short gap-fill journey (the first steps of a journey that gets there, ending on a step whose ui.ready is a widget of this page), or capture it with bin/look-capture.js\n' "$p"; fi
   done <<LOOKSHOTS_PAGES
 $owed_rows
 LOOKSHOTS_PAGES
@@ -419,7 +419,7 @@ cmd_summary() {
   if [ -s "$OWED" ]; then
     printf '%s\n' "$out" | awk -F'\t' '$1=="as-of" { print "look ledger: " $3 ", " $4 ", " $5 " (as of " $2 ")" }'
   else
-    echo "look ledger: NOT MEASURED — no $OWED (no page built through exec.sh in this checkout)"
+    echo "look ledger: NOT MEASURED — no $OWED (no page built in this checkout)"
   fi
   return 0
 }

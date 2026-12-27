@@ -82,7 +82,7 @@ NON-BUILDABLE table, so a leaf that was deliberately deferred or descoped shows 
 reviewing the derived file and committing it to the canonical path with reasons filled in is what
 upgrades the project to level 1.
 
-Note for `conformance-check.sh` specifically: a derived ledger carries no `acceptance` cells, and
+A derived ledger carries no `acceptance` cells, and
 conformance measures precisely those. So at level 2 conformance still reports NOT MEASURED (rc 3)
 rather than inventing acceptance commands.
 

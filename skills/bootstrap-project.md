@@ -2,7 +2,7 @@
 **Applies to:** any mxcli project.
 **Purpose:** Assemble a new mxcli-powered project's `CLAUDE.md` from this toolkit's standardized Baseline routing plus that project's own, genuinely project-specific facts — so a new project starts with the same discipline `a Java/Angular analysis project` had to retrofit, instead of discovering the gap after microflows already exist with no annotations.
 **Companion skills:** `agent-roles.md` (the natural next step once `CLAUDE.md` exists — generates the project's `.claude/agents/{mdl,gate,test}-agent.md`).
-**Source:** Written after finding `a Java/Angular analysis project`'s `CLAUDE.md` never routed to `learned-microflow-patterns.md` despite the toolkit having the rule — a gap that existed because nothing generated that project's routing table against a standard.
+**Source:** Written after finding `a Java/Angular analysis project`'s `CLAUDE.md` never routed to `upstream/skills/learned-microflow-patterns.md` despite the toolkit having the rule — a gap that existed because nothing generated that project's routing table against a standard.
 
 ---
 
@@ -85,7 +85,7 @@ From the toolkit's `README.md` "When to use which skill" table, include only the
 - **Any migration, regardless of source** → `migration-pipeline.md`, `source-triage.md` (also Baseline, but worth restating in context), `brd-generation.md`, `brd-validation.md`, `modularize-domain.md`, `architecture-blueprint.md`, `design-artifacts.md`, `brd-to-build-plan.md`, `iterative-build-loop.md`
 - **No legacy source (requirements-driven or POC)** → likely none of the migration-pipeline rows; the project probably only needs Baseline plus mxcli's own bundled `.ai-context/skills/` (which this toolkit doesn't own or duplicate)
 
-Don't include a row "just in case" — an unused situational row is noise the same way an over-annotated microflow is noise (see `learned-microflow-patterns.md`).
+Don't include a row "just in case" — an unused situational row is noise the same way an over-annotated microflow is noise (see `upstream/skills/learned-microflow-patterns.md`).
 
 ---
 
@@ -102,7 +102,7 @@ Only write the file after confirmation.
 
 ## Step 5: Hand Off to `agent-roles.md`
 
-Once `CLAUDE.md` exists and correctly routes to `learned-microflow-patterns.md`, the project is ready for `agent-roles.md` to generate `.claude/agents/{mdl,gate,test}-agent.md` — that skill's Step 1 ("read the target project first") now has a reliable `CLAUDE.md` to read.
+Once `CLAUDE.md` exists and correctly routes to the toolkit's skills, the project is ready for `agent-roles.md` to generate `.claude/agents/{mdl,gate,test}-agent.md` — that skill's Step 1 ("read the target project first") now has a reliable `CLAUDE.md` to read.
 
 ---
 
@@ -110,7 +110,7 @@ Once `CLAUDE.md` exists and correctly routes to `learned-microflow-patterns.md`,
 
 - **Copying an existing project's `CLAUDE.md` as a starting template.** Carries over that project's stale, project-specific facts (the concrete case: `a Java/Angular analysis project`'s `CLAUDE.md` still says "mxcli is in the project root, use `./mxcli`" — wrong, it's a global binary — and that exact wrong instruction would silently propagate into any project bootstrapped from a copy of it).
 - **Improvising the Baseline table from memory instead of copying it from the toolkit's README.** Reintroduces the inconsistency-across-projects problem "Baseline routing" was written to eliminate.
-- **Copying a skill's own table into `CLAUDE.md`** — e.g. pasting `learned-mdl-preflight.md`'s write-mode table in whole. A copy goes stale the day the skill changes; point at the skill instead. Same reasoning as routing the Baseline table itself: when `CLAUDE.local.md` exists, `CLAUDE.md` gets a pointer, never a second copy of anything the toolkit already owns.
+- **Copying a skill's own table into `CLAUDE.md`** — e.g. pasting `upstream/skills/learned-mdl-preflight.md`'s write-mode table in whole. A copy goes stale the day the skill changes; point at the skill instead. Same reasoning as routing the Baseline table itself: when `CLAUDE.local.md` exists, `CLAUDE.md` gets a pointer, never a second copy of anything the toolkit already owns.
 - **Including every situational skill "just in case."** Produces a `CLAUDE.md` nobody reads closely, the same failure mode as over-annotating a microflow.
 - **Writing the file without a sign-off checkpoint.** A wrong mxcli invocation style or communication-style assumption baked into `CLAUDE.md` on day one is expensive precisely because every later session trusts it.
 - **Treating this as a one-time-per-project skill.** Re-run Step 1–2 whenever the toolkit's Baseline table changes (a `git pull` brought in a new baseline-worthy skill) — an existing project's `CLAUDE.md` goes stale the same way `a Java/Angular analysis project`'s did.

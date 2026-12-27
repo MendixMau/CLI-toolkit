@@ -1,6 +1,6 @@
 # Skill: Journey-Proof — end-to-end verification that can be shown to fail
 
-**Applies to:** Mendix CLI 11.16. Runner: the project's `tests/lib.js` `step()` (login, xas-checked logout, `shot`). The old `journey-runner.js` and OQL/OTel rungs are not available; the method and verdict rules below still hold.
+**Applies to:** Mendix CLI 11.16. Runner: the project's `tests/lib.js` `step()` (login, xas-checked logout, `shot`). The OQL and OTel rungs are not available; the method and verdict rules below still hold.
 
 **When to use:** at the end of a module, when you need to answer *"is this built and correct?"*
 for a human who will not read your logs. Also whenever an instrument reports green and you cannot
@@ -24,7 +24,7 @@ journey; it also lists the places where this spec and the runner currently disag
 **What is shipped here: rungs 1–5 only.** Every rung, mutant, trap and pipeline stage below has been
 run on real work and watched going red. That is the whole of the claim.
 
-> **Rungs 6 and 7 — UI/design quality (`design-audit.js`, cut from this fork) — are NOT part of this
+> **Rungs 6 and 7 — UI/design quality (`upstream/project-tests/e2e/design-audit.js`, cut from this fork) — are NOT part of this
 > skill.** The LOOK judges that. Do not cite rungs 6–7 in a gate, a module brief or a report as though they were available here
 > (why: `journey-proof-detail.md` JP-1).
 >
@@ -106,22 +106,19 @@ and is not walked. Without the headers it would show up as a seed INVALID. Journ
 headers run in file order, as before.
 
 **APP-DOWN is not FAIL (#285).** In one field run a rebuild took the runtime down mid-suite, and every later journey FAILed as if its feature
-were broken. Probe `baseUrl` before each journey: 3 tries, 5 s apart. Any HTTP
-answer below 500 counts as up.
+were broken. `bin/journeys-run.js` does not probe for this. When several journeys in a row fail, open
+`baseUrl` first: any HTTP answer below 500 counts as up. Then record it by hand:
 
-- **Down before a journey:** an `APP-DOWN` line. The journey is recorded `INVALID` with
-  `appDown: true` and is not walked.
-- **Down after a journey:** that journey's FAIL rows are flagged `[APP-DOWN after this journey …]`
-  and keep FAIL, because the app may have died of what the journey found.
+- **Down before a journey:** that journey is `INVALID`, reason `APP-DOWN`, not a FAIL.
+- **Down after a journey:** its FAIL rows keep FAIL, with `APP-DOWN after this journey` beside them,
+  because the app may have died of what the journey found.
 
-The summary names both lists. Restart the app and rerun only those journeys.
+Restart the app and rerun only those journeys.
 
-**A hung journey is a named FAIL, never a wait.** Race each journey against a timeout (default 120 s,
-set per run; 0 turns it off and the run header says so). `project-bin/journeys-lib.js` has no timeout
-built in, so a runner you write wraps each journey (for example `Promise.race` with a timer, reading
-`JOURNEY_TIMEOUT_S`). On expiry the row `<id>: TIMEOUT` is FAIL with "runtime not serving / journey
-TIMEOUT" (and whether `baseUrl` still answers), the journeys after it are INVALID `<id>: precondition`
-"NOT RUN", the findings are written, and the run exits non-zero. Rerun only those. Why: one hung journey held a
+**A hung journey is a named FAIL, never a wait.** `bin/journeys-run.js` stops a journey after
+`JOURNEY_TIMEOUT_MS` (default 900000, 15 min; 0 turns it off) and records a FAIL
+`timeout: journey ran over … ms`; journeys that depend on it are SKIPPED. Set it lower for a normal
+batch, for example `JOURNEY_TIMEOUT_MS=120000`. Rerun only the journeys it names. Why: one hung journey held a
 run about 10 min; a healthy batch of 3 or 4 journeys took 244 s at most. **Keep journeys narrow:** one
 journey per user goal and per reached page. A long journey that walks five screens turns one defect into
 a timeout and hides which screen failed; split it, and let `requires`/`leaves` order the pieces.
@@ -145,8 +142,8 @@ its own fixture still needs a reset/seed journey that `leaves` that state again.
    across the per-role runs. *Field case 2026-10-12 (#281):* the ring showed on landing for
    3 of 3 roles on one app while its 3 UX asserts stayed green. They clicked the page body
    first and counted only inset box-shadows.
-2. **When a journey resets or reloads demo data: tag it `"resetsData": true`.** The runner prints
-   the tagged journeys at start. Refuse them in any run between a rehearsal and a recording, and
+2. **When a journey resets or reloads demo data: say so in its title and in its TEST-PLAN row.** The runner
+   has no tag for it. Do not run them in any run between a rehearsal and a recording, and
    record or snapshot the state first. *Field case 2026-10-12 (#279):* one suite run between
    rehearsal and recording wiped one app's seeded state, and that app never appeared in the film.
 3. **When a fix changes a displayed fact (a status, a count, a label): assert the old text is

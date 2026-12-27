@@ -79,6 +79,6 @@ module close. The causes were the old engine's; the lesson (find the machinery f
 ## Related
 
 `iterative-build-loop.md` (the loop this precedes) · `ui-loop.md` (the look) · `testing-shape.md`
-(what the journey must be able to do) · `cloud-dev-environment.md` (the container setup the
+(what the journey must be able to do) · `upstream/skills/cloud-dev-environment.md` (the container setup the
 skeleton proves).
 `mendixcli-gotchas.md` and `mendixcli-idioms.md` apply to the skeleton script too.

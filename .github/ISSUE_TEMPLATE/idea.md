@@ -5,7 +5,7 @@ title: "[idea] "
 labels: kind/idea, lane/direct, needs/triage
 ---
 
-<!-- docs/RELEASE-PROCESS.md lane 3 (Issue). No client data: no client/vendor/person names,
+<!-- upstream/docs/RELEASE-PROCESS.md lane 3 (Issue). No client data: no client/vendor/person names,
      codenames, internal hosts, or real local paths anywhere below. -->
 
 **The idea:**

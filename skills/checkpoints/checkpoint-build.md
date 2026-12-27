@@ -1,7 +1,7 @@
 # CAC-5 — Build Plan Checkpoint
 
 **Fires after:** Design sign-off (design-artifacts.md complete)
-**Feeds into:** `brd-to-build-plan.md` + Phase 7 MDL generation
+**Feeds into:** `brd-to-build-plan.md` + the Stage 5 row scripts (`mendixcli-build-loop.md`)
 **Template:** See `checkpoint-template.md` for format rules.
 
 ---
@@ -13,7 +13,7 @@ This checkpoint fires at the close of Stage 4. Open the message with the generat
 → "Stage close-out and stage open"). It carries the plan, brief and ledger as produced (or
 PENDING), every Stage-4 decision, everything still open going into the build, the Stage-4
 gate line in plain words, and the Stage-5 open: what the build does and how it is worked
-and tested (snapshot → exec → mxbuild gate → happy path per script; build, gate, prove, LOOK
+and tested (dry run → `apply` → save → check gate → commit per row; MxBuild, journeys and LOOK
 per module with the denominator stated; live checklist in chat throughout), the governing
 skills and instruments, and the optional artifacts on offer. The brainstorm below then
 starts from a reader who knows where the project stands.
@@ -29,15 +29,15 @@ Pull from all `.mx-brd.json` files and design decisions:
 ## What's Next
 
 `brd-to-build-plan.md` turns `.mx-brd.json` + design decisions into a dependency-ordered,
-numbered build plan (which layer1 scripts first, which microflows before which pages).
-Phase 7 MDL generation follows the build plan strictly — no ad-hoc ordering.
+numbered build plan (entities with their access first, which microflows before which pages).
+The Stage 5 row scripts follow the build plan strictly — no ad-hoc ordering.
 
 ---
 
 ## Brainstorm First (before any predefined question)
 
 This checkpoint opens with a **divergent conversation** about build scope. Present the
-module/script map from the build plan with rough effort per module, then genuinely discuss:
+module/row map from the build plan with rough effort per module, then genuinely discuss:
 
 - Build everything in the plan, or a subset first? What ordering delivers value soonest?
 - Anything to add that the plan missed, or to defer/kill now that you see the full list?
@@ -49,41 +49,47 @@ predefined questions below to record it, and quote any Stage-3/4 decisions being
 
 ## Predefined Questions
 
-### Q1 — MDL layer strategy
+### Q1 — Row script strategy
 
 **When to ask:** Always.
 
-**How to generate options:** Count entities + enumerations (layer1), microflows (layer2), pages
-(layer3). If page count > 5, suggest generating pages in batches.
+**How to generate options:** Count entities + enumerations, microflows and pages in the build plan. If
+one module has more than 5 pages, suggest page rows in batches.
 
-**Hard rule regardless of the answer:** this question decides the *drafting unit within a phase*,
-never the gate cadence. MDL for phase N is drafted only after phase N−1 has passed its full gate
-(exec.sh mxbuild gate + SP reopen + happy-path verification) — no option below authorizes writing
-all scripts upfront. See `brd-to-build-plan.md` ("The build plan contains no scripts").
+**Hard rule regardless of the answer:** this question decides the *order and drafting unit within a
+phase*, never the gate cadence. A row script (`scripts/<row>.scm`) is dry-run, applied, saved and passed
+by the check gate before the next row that depends on it; MxBuild, the journeys and the LOOK run at
+module close. Scripts for phase N are drafted only after phase N−1 passed its gate — no option below
+authorizes writing all scripts upfront. See `brd-to-build-plan.md` ("The build plan contains no scripts").
 
-> "We have [N] entities, [M] microflows, [P] pages to generate. Within each phase, how should we approach MDL drafting?"
-> - A) Phase-by-phase in dependency order — draft + exec + verify each phase before drafting the next *(recommended — default)*
-> - B) Layer by layer with review between — generate layer1, validate, then layer2, then layer3
-> - C) Feature-by-feature — complete one BRD end-to-end before moving to the next
+> "We have [N] entities, [M] microflows, [P] pages to build. Within each phase, how should we order the row scripts?"
+> - A) In dependency order — entities with their access, then microflows, then pages *(recommended — default)*
+> - B) Feature by feature — one use case from entity to page to journey, then the next; something to click sooner, more forward stubs
+> - C) In dependency order, with a stop for your review after the entities and again after the microflows
 
-**Record as:** `PROJECT.md` → `## Decisions` → `MDL generation strategy:`
+**Record as:** `PROJECT.md` → `## Decisions` → `Row script strategy:`
 
 ---
 
-### Q2 — Security setup timing
+### Q2 — Who may do what, before the first row
 
-**When to ask:** When security level in BRDs is Production or Prototype (not Off/Demo).
+**When to ask:** Always when the app has a login. **Skip if:** the BRDs mark security as Off (a throwaway
+demo without roles); record `Security: off (demo)` with the reason.
 
-**Skip if:** All BRDs have security marked as Demo or Off (POC-only, no role enforcement needed yet).
+**Not a question: when security is built.** A script that creates an entity, a microflow or a page sets
+its access in the same `apply`, and every module role is mapped to a user role before the module closes
+(`security-is-not-a-later-script.md`). Do not offer "security last": it once gave 12 errors and a page
+nobody could read.
 
-**How to generate options:** Check which module roles and user roles were defined in BRDs.
+**How to generate options:** Put the plan's role-to-access table (Step 6) in the message: user roles
+across, entities and pages down, and mark each row the BRDs do not settle.
 
-> "Security roles are defined for [N] modules. When should we wire up security?"
-> - A) Layer 1 — create roles and grants immediately after domain model *(recommended — catch issues early)*
-> - B) Last — build everything first, add security as a final step
-> - C) Per-feature — add security immediately after each feature's MDL is complete
+> "These are the [N] user roles and what each may see and change. Is this right?"
+> - A) Yes, build it like this *(recommended when no row is marked)*
+> - B) Change these rows: [the marked rows, one line each]
+> - C) A role is missing, or one is not needed — name it
 
-**Record as:** `PROJECT.md` → `## Decisions` → `Security setup timing:`
+**Record as:** `PROJECT.md` → `## Decisions` → `Security roles:` (the plan's table stays the one copy of the detail)
 
 ---
 
@@ -152,8 +158,8 @@ At build end ask "full run now?", a confirmation, not a decision.
 
 ```
 PROJECT.md → ## Decisions:
-  MDL generation strategy: [phase-by-phase / layer-by-layer / feature-by-feature]
-  Security setup timing: [layer1 / last / per-feature]
+  Row script strategy: [dependency order / feature by feature / dependency order with review stops]
+  Security roles: [confirmed as in the plan's role-to-access table / changed: … / off (demo): reason]
   Deadline: [date or 'none']
   Priority feature: [name or 'none']
   Optional artifacts: [none for Stage 5 | one "Opt-in artifact <id>: <why>" line per artifact taken]

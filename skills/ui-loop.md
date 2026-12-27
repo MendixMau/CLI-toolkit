@@ -214,7 +214,7 @@ you have before acting on it.
   - `project-bin/check-design-portability.sh` — greps `ds.css`/theme for units and selectors
     that cannot match what Mendix emits (`rem` against the real root, `table`/`th`/`td`
     selectors, positional `nth-child` rows). Run before porting, and at the Stage-3 gate.
-  - No Mendix CLI equivalent for `check-page-shell.sh` and `page-fidelity.js` (they read the old page text). Compare
+  - No script compares a page with its wireframe here. Compare
     `(page-view 'M.P)` with the wireframe by eye: column, layout and nav, one H1, headings, actions.
   - `learned-stylegallery.md` § "The Mendix DOM contract" and § "Every class states its
     carrier" — the same class can render correctly on one widget and half-apply on another

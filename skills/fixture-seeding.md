@@ -94,7 +94,7 @@ Write the use case in three sentences first (who, what they do, what they see). 
   a bigint `(short_id << 48) | (sequence << 7) | rand7`: `short_id` from
   `mendixsystem$entityidentifier`, the sequence advanced in the same transaction (`demo-data.md`).
   Never write an id as a literal or a uuid. A hand-minted id that skips the sequence collides with
-  rows the app creates later, and a stale `short_id` paints blank grid rows (`mxcli-bugs.md`,
+  rows the app creates later, and a stale `short_id` paints blank grid rows (`upstream/bug-logs/mxcli-bugs.md`,
   Platform behaviours D and Methodology lessons #11). Guard each insert with `WHERE NOT EXISTS` on
   the business key (`e2e-harness-base.md`); rebuild from an empty frozen copy.
 

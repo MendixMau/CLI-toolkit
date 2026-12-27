@@ -37,8 +37,36 @@ T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
 sed -n '/upstream\/process\//p' "$ROOT/skills/conversion-runbook.md" > "$T/up.md"; sed 's|upstream/||g' "$T/up.md" > "$T/cut.md"
 echo 'read `existing-app-change.md`' > "$T/bare.md"
 [ -s "$T/up.md" ] && bash "$ROOT/bin/check-dead-links.sh" "$T/up.md" >/dev/null 2>&1 && ok "upstream/<path> passes" || bad "upstream/<path> passes"
-for f in cut bare; do
-  bash "$ROOT/bin/check-dead-links.sh" "$T/$f.md" >/dev/null 2>&1; [ $? = 1 ] && ok "$f citation is red" || bad "$f citation is red"
+# Bare script names, and text a script prints. A comment, a marked line and an off region are not orders.
+printf 'run `build-plan-status.sh`\n' > "$T/script.md"
+printf 'echo "run bin/build-plan-status.sh --html"\n' > "$T/printed.sh"
+printf 'print("run verify-module.sh")\n' > "$T/printed.py"
+{ printf '# was verify-module.sh\n'; printf 'echo "exec.sh is gone" # (cut in this fork)\n'
+  printf '# check-dead-links: off (old projects)\n'; printf 'echo "exec.sh"\n# check-dead-links: on\n'; } > "$T/quiet.sh"
+bash "$ROOT/bin/check-dead-links.sh" "$T/quiet.sh" >/dev/null 2>&1 && ok "comment, marker and off region are quiet" || bad "comment, marker or off region is red"
+printf 'echo "run exec.sh"\n' >> "$T/quiet.sh"
+bash "$ROOT/bin/check-dead-links.sh" "$T/quiet.sh" >/dev/null 2>&1; [ $? = 1 ] && ok "the scan resumes after the off region" || bad "the off region never ends"
+printf 'run `gate-check.sh` and `bin/row.sh`\n' > "$T/good.md"
+bash "$ROOT/bin/check-dead-links.sh" "$T/good.md" >/dev/null 2>&1 && ok "names that exist pass" || bad "a name that exists is red"
+# A file that came back: upstream/<it>, and a marker on a line whose files are all here.
+printf 'read `upstream/skills/poc-build.md`\n' > "$T/back.md"
+printf '`bin/gate-check.sh` (cut in this fork)\n' > "$T/marked.md"
+printf '`bin/gate-check.sh`, `exec.sh` (cut in this fork)\n' > "$T/mixed.md"
+bash "$ROOT/bin/check-dead-links.sh" "$T/mixed.md" >/dev/null 2>&1 && ok "a marked line that names a removed file passes" || bad "a needed marker is red"
+bash "$ROOT/bin/check-dead-links.sh" | grep -q 'skipped by its own off marker: .* in bin/doctor.sh' && ok "skipped lines are printed per file" || bad "skipped lines are not printed"
+mkdir -p "$T/kit"; cp -R "$ROOT"/. "$T/kit/" 2>/dev/null; rm -rf "$T/kit/.git"
+K="$T/kit/bin"; kit() { out="$(bash "$K/check-dead-links.sh" 2>&1)"; rc=$?; }
+region='# check-dead-links: off (new)\necho "exec.sh"\n'; on='# check-dead-links: on\n'
+printf "$region$on" > "$K/new-region.sh"; kit
+[ $rc = 1 ] && case "$out" in *"bin/new-region.sh:1 off region 1, 0 listed"*) true ;; *) false ;; esac && ok "a region in an unlisted file is red" || bad "an unlisted region: rc=$rc"
+rm "$K/new-region.sh"; cp "$K/gate-check.sh" "$T/gc"; printf "$region$on" >> "$K/gate-check.sh"; kit
+[ $rc = 1 ] && case "$out" in *"off region 2, 1 listed"*) true ;; *) false ;; esac && ok "one region more than listed is red" || bad "an extra region: rc=$rc"
+grep -v 'check-dead-links: on' "$T/gc" > "$K/gate-check.sh"; kit
+[ $rc = 1 ] && case "$out" in *"never closed"*) true ;; *) false ;; esac && ok "an unclosed region is red" || bad "an unclosed region: rc=$rc"
+awk '{ print } /check-dead-links: off \(/ { print "echo one more line" }' "$T/gc" > "$K/gate-check.sh"; echo 'echo one more line' >> "$K/app-report.sh"; kit
+[ $rc = 0 ] && ok "more lines inside listed regions stay green" || bad "a longer region is red: $(printf '%s' "$out" | grep -v skipped | head -3)"
+for f in back.md marked.md cut.md bare.md script.md printed.sh printed.py; do
+  bash "$ROOT/bin/check-dead-links.sh" "$T/$f" >/dev/null 2>&1; [ $? = 1 ] && ok "$f citation is red" || bad "$f citation is red"
 done
 
 echo "pass=$PASS fail=$FAIL"

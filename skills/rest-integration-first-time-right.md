@@ -85,7 +85,7 @@ Rules that hold on any engine:
   as literal `$Var` text passes check and build. Read the call back and test it.
 - Pass the response body to the import through a declared String variable, not by member expression.
 - **Custom error handlers never go inside a loop.** A retry loop calls a sub-microflow that holds the
-  attempt (`learned-microflow-patterns.md`, per-row isolation).
+  attempt (`upstream/skills/learned-microflow-patterns.md`, per-row isolation).
 - A handler you did not write may be filled in for you (rollback swallows the exception). Write the handler,
   read it back with `(microflow-view 'Mod.ACT_Route_Search)`.
 
@@ -117,9 +117,9 @@ a number is the fast one, and it is the only one that catches the §0 range trap
 `items × 100 + totalItems` so every failure is a different number: `-1` root never instantiated (range
 flag), `200` pagination branch unbound, `2` items branch unbound, `202` correct.
 
-No Mendix CLI equivalent for the old `mxcli test` runner and its `@test` annotations. Run the test microflow
-once from a page button or the seed flow, then read the result in the running app (lib.js `step()` and a
-screenshot). Keep it out of the shipped module once it is proven.
+Run it as a testflow: one `assert` on the returned number, then `bin/warm-app.sh test <Module>`
+(form and pitfalls: `mendixcli-gotchas.md`, "Testflows are the unit rung"). A testflow stays in the module
+as the regression test; a throwaway test microflow does not ship.
 
 ---
 
@@ -158,7 +158,7 @@ the three states apart, where an empty result cannot (2026-09-16, an app-replace
 
 ## Related
 
-- `rest-between-mendix-apps.md` (if present in the project): when both ends are your own Mendix apps, the
+- `upstream/skills/rest-between-mendix-apps.md` (if present in the project): when both ends are your own Mendix apps, the
   contract, consumer honesty (stale, "as of", one owner per fact) and the cross-app test ladder
 - `learned-constants-and-secrets.md` Step 1: the call needs Basic or OAuth 2.0. From Mendix 11.18 the
   Authentication document (beta) defines it once, and its secrets stay out of committed files

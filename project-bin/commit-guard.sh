@@ -70,7 +70,7 @@ pre-commit)
     printf '%s\n' "$out" | tail -30 >&2
     if [ "$rc" = 1 ]; then say "commit refused: the model has errors. Fix them, save, commit again."
     else say "commit refused: the check could not run here (above). Fix that, then commit again."; fi
-    say "To commit it anyway, once, and say so: MODEL_UNVERIFIED_OK=1 git commit ..."
+    say "Only if the person says so for this commit: MODEL_UNVERIFIED_OK=1 git commit ..."
     exit 1
   done <<< "$apps"
   exit 0 ;;
@@ -88,7 +88,7 @@ pre-push)
   [ -n "$hit" ] || exit 0
   override "failed its last full build" && exit 0
   say "push refused: the newest full build failed ($(printf '%s' "$row" | cut -f1), row $(printf '%s' "$row" | cut -f2))."
-  say "Fix it and run: bin/mendix-gate.sh build <row>. To save unfinished work on a branch: MODEL_UNVERIFIED_OK=1 git push ..."
+  say "Fix it and run: bin/mendix-gate.sh build <row>. To save unfinished work on a branch, if the person agrees: MODEL_UNVERIFIED_OK=1 git push ..."
   exit 1 ;;
 
 *) echo "usage: bin/commit-guard.sh pre-commit | pre-push   (called by .git/hooks)" >&2; exit 2 ;;

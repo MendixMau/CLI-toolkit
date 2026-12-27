@@ -20,7 +20,7 @@ sign-in passwords never printed).
 | 11 | `(run-microflow! 'MyFirstModule.SeedItem)` | PASS | `(finished (ms 18.65))` |
 | 12 | `mendix-postgres-run.sh` boot 1 / boot 2, same database (issue #11) | PASS | recorded by the PR for #11 (`ham/DB-PERSISTENCE.md`) |
 
-Not run: interactive Claude Code approval of the project server; `merge!` with a conflict; `app-run.sh`; macOS.
+Not run: interactive Claude Code approval of the project server; `merge!` with a conflict; `app-run.sh`; macOS. (cut in this fork)
 
 ## Learnings L-16..L-25
 

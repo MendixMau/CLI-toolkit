@@ -80,8 +80,8 @@ one call pulled in.
 **Parallel by default for work that never touches the model; one writer per `.mpr`.**
 Dispatch these as one batch, not one after another: wireframes (one agent per screen, after the
 design system exists), BRD drafts (`bin/facts-lock.sh`, `brd-generation.md`), journey drafts,
-follow-up docs, page review and defect diagnosis against the running app (read-only), and MDL
-scripts for the ready set drafted as text (wireframe-built pages excepted, below). Exactly one agent per `.mpr` applies scripts to it (`exec.sh`) and owns
+follow-up docs, page review and defect diagnosis against the running app (read-only), and row
+scripts for the ready set drafted as text (wireframe-built pages excepted, below). Exactly one agent per `.mpr` applies scripts to it (`bin/row.sh apply`) and owns
 its running app (a multi-app project has one writer per app); parallel authors hand over scripts,
 never a model.
 - Shared parts (access grants, navigation, theme/SCSS, seed data) get one named owner before the

@@ -50,4 +50,4 @@ Per step, in order:
 The log is the artifact: which steps were confirmed, which verified, which declined, when.
 Write it where the consuming check expects it (for cutover, next to `PROJECT.md`), and
 name that consumer in the script's header — an artifact without a reader is the
-design-audit.js lesson.
+upstream/project-tests/e2e/design-audit.js lesson.

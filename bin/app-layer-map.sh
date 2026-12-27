@@ -65,7 +65,7 @@ PROJECT="$(cd "$PROJECT" 2>/dev/null && pwd)" || { echo "app-layer-map: no such 
 [ -n "$OUT" ]   || OUT="$PROJECT/analysis/app-layer-map.html"
 
 if [ ! -f "$FACTS/dependencies.json" ]; then
-  echo "app-layer-map: no $FACTS/dependencies.json. Run bin/app-facts.sh in the project first" >&2
+  echo "app-layer-map: no $FACTS/dependencies.json. The script that makes it, bin/app-facts.sh, is not in this toolkit; see skills/mendixcli-existing-app.md" >&2  # (cut in this fork)
   exit 2
 fi
 
@@ -520,7 +520,7 @@ if ladder:
              '<b>Cumulative</b> sets aside this row and every row above it. Reading down the table is '
              'reading an untangling backlog in the order that shrinks the tangle fastest, which is not '
              'necessarily the order that is cheapest to build: weight and ref kinds decide that, and '
-             'skills/layering-review.md decides which one this project wants.</p>')
+             'upstream/skills/layering-review.md decides which one this project wants.</p>')
     p.append(table(["module", "upward edges", "refs", "tangle if only this is cut",
                     "cumulative largest", "cumulative tangles"],
                    [[r["module"], r["edges"], r["weight"], r["largest_tangle_if_only_this"],

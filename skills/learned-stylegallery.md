@@ -61,7 +61,7 @@ is *visibly convincing*: the brand colors land, the app stops looking like bare 
 the session concludes the design system is installed. Measured (a field run,
 2026-08-28): every page across four screens referenced `ds.css` component classes, the
 palette step had run, and **zero** of those classes existed in `main.scss` — the whole app rendered
-unstyled for the entire build, confirmed as 5 pages FAIL on `design-audit.js`'s
+unstyled for the entire build, confirmed as 5 pages FAIL on `upstream/project-tests/e2e/design-audit.js`'s
 never-promoted check. A visible palette change is evidence of exactly one thing: the palette.
 The port is a separate, manual pass (§ "ds.css → SCSS Porting Rules" below), and it is done
 only when the self-audit diff below prints nothing undocumented.
@@ -161,7 +161,7 @@ port, scoped to that page/module rather than promoted into the shared design sys
 Genuine annotation markup must never reach a real page, but a real, page-specific layout class like
 `.detail-grid` looks the same from its name, and its fix is the opposite: add the class's rule to the
 theme. Don't blindly delete such a class without checking which case it is. No instrument in this fork
-sorts the two (`design-audit.js`, cut in lean-2, put both in one bucket): the LOOK decides per class.
+sorts the two (`upstream/project-tests/e2e/design-audit.js`, cut in lean-2, put both in one bucket): the LOOK decides per class.
 
 ---
 

@@ -24,7 +24,7 @@ P="$1"; shift
 rc=0
 for a in "$@"; do
   f="$P/.claude/agents/$a.md"
-  if [ ! -f "$f" ]; then echo "$a: no stub at .claude/agents/$a.md — a general-purpose agent would run (bin/init-agents.sh $P)"; continue; fi
+  if [ ! -f "$f" ]; then echo "$a: no stub at .claude/agents/$a.md — a general-purpose agent would run (bin/init-project.sh $P)"; continue; fi
   ph="$(mxtk_placeholders "$f")"
   if [ -n "$ph" ]; then
     printf '%s\n' "$ph" | while IFS="$(printf '\t')" read -r _f _n _names; do

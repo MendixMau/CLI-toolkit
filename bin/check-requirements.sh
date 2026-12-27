@@ -2,11 +2,11 @@
 # check-requirements.sh — can this project run the verification loop?
 #
 # Answers one question per requirement and, with --fix, installs the ones that can be
-# installed. Run it before the loop; verify-module.sh's rung 0 only checks the stack.
+# installed. Run it before the first journeys run.
 #
 # WHY MOST THINGS DO NOT NEED INSTALLING
 # Skills are read in place from $MXTK_ROOT and never copied. Shell helpers resolve through
-# _common.sh tier 3 (walk up from $PWD for the .mpr, stopping at the project folder) plus verify-module.sh's _tool search
+# _common.sh tier 3 (walk up from $PWD for the .mpr, stopping at the project folder) plus the search order
 # (project bin -> script dir -> toolkit), so the shared copy works from inside any wired
 # project. That leaves exactly one thing that must physically exist in the repo: tests/lib.js,
 # because node resolves require() paths relative to the file.
@@ -96,10 +96,10 @@ fi
 # (MXCLI_CONTAINER_CLI, else docker — Docker Desktop, colima, OrbStack — else podman).
 _ctr="${MXCLI_CONTAINER_CLI:-}"; [ -n "$_ctr" ] || { command -v docker >/dev/null 2>&1 && _ctr=docker; } || { command -v podman >/dev/null 2>&1 && _ctr=podman; }
 if [ -n "$_ctr" ] && "$_ctr" info >/dev/null 2>&1; then
-  ok "container runtime" "$_ctr responding (optional: mxcli docker, Jaeger)"
+  ok "container runtime" "$_ctr responding (optional: Jaeger)"
 else
-  ok "container runtime" "${_ctr:-none} not responding — fine: the app runs with mxcli run --local"
-  note "Jaeger trace assertions need one; test-stack-up.sh starts the app on the local lane without it"
+  ok "container runtime" "${_ctr:-none} not responding — fine: the app runs without one: bin/warm-app.sh up"
+  note "only Jaeger trace assertions need one"
 fi
 
 # --- the work itself ---------------------------------------------------------------------
@@ -109,7 +109,7 @@ jn=$(ls "$ROOT"/journeys/*.journey.json 2>/dev/null | wc -l | tr -d ' ')
 
 echo
 if [ "$miss" -eq 0 ]; then
-  echo "READY — $fixed fixed. Run: $MXTK_ROOT/project-bin/verify-module.sh <Module>"
+  echo "READY — $fixed fixed. Run: node bin/journeys-run.js --module <Module>"
   exit 0
 fi
 echo "NOT READY — $miss requirement(s) missing${FIX:+ after --fix}."

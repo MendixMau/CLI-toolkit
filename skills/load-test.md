@@ -26,7 +26,7 @@ The recipe skips correlation entirely:
 ```
 1. Playwright logs a real persona in and opens the page      (helpers.js login, navTo)
 2. record every POST to /xas/ while the page loads           (page.on('request'))
-3. probe: fire each recorded call once, read Jaeger          (otel.js capture)
+3. probe: fire each recorded call once, read Jaeger          (upstream/project-tests/e2e/otel.js capture)
    → which microflow did it run, does it write?
 4. replay the chosen call with that session's cookie and the
    token: mx.session.sessionData.csrftoken (Mendix 11 has no

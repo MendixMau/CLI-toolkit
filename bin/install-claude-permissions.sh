@@ -195,7 +195,7 @@ _script_rules() {  # $1 = directory, $2... = prefixes ("./bin/", "bash bin/", ..
   for f in "$dir"/*.sh; do
     [ -f "$f" ] || continue
     n="${f##*/}"
-    case "$n" in exec.sh|*[\*\ \(\)]*) continue ;; esac  # exec.sh: cut on this fork, never allowed
+    case "$n" in exec.sh|*[\*\ \(\)]*) continue ;; esac  # exec.sh: (cut in this fork), never allowed
     # Scripts that record a person's decision about what the agent may do keep prompting: an
     # allow rule would let an agent widen its own permissions (`--profile full` adds a bare
     # `Bash`). init-project.sh is one of them: it runs the harness installer with the profile
@@ -269,7 +269,9 @@ DENY=(
 # profile gets these, `wrappers` included. They carry no machine path, so they are shared. One
 # glob per writer covers every spelling: ./bin/, bin/, bash bin/, and the toolkit's absolute path.
 DECISION_ASK=()
-for _s in exec-approval.sh interview-mode.sh permission-profile.sh; do
+_dec=(exec-approval.sh)  # (cut in this fork)
+_dec+=(interview-mode.sh permission-profile.sh)
+for _s in "${_dec[@]}"; do
   DECISION_ASK+=( "Bash(*$_s*--set*)" "Bash(*$_s*--clear*)" )
 done
 ASK=( "${DECISION_ASK[@]}" )
@@ -308,8 +310,8 @@ if [ "$PROFILE" = full ]; then
 fi
 
 # This fork ships no session-check.sh, so the hook is silent where the file is absent (init installs it since 2026-12-23).
-SESSION_HOOK="[ ! -f bin/session-check.sh ] || bash bin/session-check.sh || true"
-SESSION_HOOK_OLD="bash bin/session-check.sh || true"
+SESSION_HOOK="[ ! -f bin/session-check.sh ] || bash bin/session-check.sh || true"  # (cut in this fork)
+SESSION_HOOK_OLD="bash bin/session-check.sh || true"  # (cut in this fork)
 # The look hook runs from the project root, not from the cwd of whoever did the Read (#446). The
 # old form, `bash bin/look-ledger.sh seen || true`, exited 127 from any other cwd (a subagent in
 # a private copy, a shell in app/javasource) and `|| true` hid it: 30 pages owed, 1 seen.

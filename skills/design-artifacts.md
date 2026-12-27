@@ -240,9 +240,9 @@ target; Stage 3 maps it rather than drawing a second, drifting copy.
 2. Write `design/wireframes/PAGE-MAP.tsv`, one row per page: `<PageName><TAB><path>`. The path
    resolves against `design/wireframes/`, so a supplied file reads
    `Orders_List<TAB>../../prototypes/orders/list.html` (a route form, `…prototype.html#/<route>`,
-   works too). `check-page-shell.sh`, `page-fidelity.js` (given the mapped file) and
-   `ui-preflight-pages.md` Step 1 then treat the mapped prototype as the page's wireframe.
-3. A supplied design-system stylesheet seeds Step 1 (`mxcli theme create <name> --from <css>`);
+   works too). `ui-preflight-pages.md` Step 1 and the module LOOK then treat the mapped
+   prototype as the page's wireframe.
+3. A supplied design-system stylesheet seeds Step 1 (copy its values into `theme/web/custom-variables.scss` by hand);
    do not invent tokens next to it.
 4. Buildability pass as `poc-build.md` step 3: each interactive element BUILDABLE or
    REDESIGNED/DEVIATION, 0 unchecked; deviations go to the Stage 3 sign-off.
@@ -250,7 +250,7 @@ target; Stage 3 maps it rather than drawing a second, drifting copy.
    to Step 3b. Step 3d's LOOK runs over the supplied prototype.
 
 **Done when:** "N of N inventoried screens mapped" (every page a row, every row's file on disk:
-`check-page-shell.sh` reports a stale row), and the deviation list is in the sign-off. *Failure
+list the files the map names and check that each exists), and the deviation list is in the sign-off. *Failure
 (field run, 2026-11): prototypes supplied for every screen, none mapped; ~78 pages built against no
 target, missing whole sections the prototypes show.*
 
@@ -290,7 +290,7 @@ Each wireframe is assembled from Step 1's components — never restyled from scr
 
 The value is the qualified entity (`Module.Entity`, a trailing `(note)` allowed) or `none — <reason>`,
 in exactly that form (a later gate parses the line). `none` is a statement, not a blank: it says the page is a list, a
-home or a singleton. The `wf-` prefix makes the block annotation, so `page-fidelity.js` does not score it as
+home or a singleton. The `wf-` prefix makes the block annotation, so the LOOK does not count it as
 page content and `assemble-prototype.js` hides it behind **Show bindings**. Draw the screen as the
 role named there, with that role's menu.
 
@@ -299,12 +299,12 @@ Every wireframe also carries a **binding annotation** the build loop will check:
 | Source field / element | Mendix widget | Datasource | Required | Read-only | Conditional |
 |---|---|---|---|---|---|
 
-This table *is* the build checklist `iterative-build-loop.md` Step 3 extracts. Getting widget type right here (combobox vs textbox, enum vs string) saves an `ALTER PAGE REPLACE` later.
+This table *is* the build checklist `iterative-build-loop.md` Step 3 extracts. Getting widget type right here (combobox vs textbox, enum vs string) saves replacing the widget later.
 
 ### Screens link to each other, and assemble into one clickable prototype
 
 The per-screen files stay the **source**: two agents can draw two screens in parallel without a
-merge conflict, and every check (`check-page-shell.sh`, `page-fidelity.js`) reads one screen at a
+merge conflict, and every check (the pre-flight, the LOOK) reads one screen at a
 time. What a stakeholder reviews is the **assembled output**, `design/prototype.html`: every
 screen in one page, switched by hash route, so a flow can be clicked instead of read. A project
 that hand-built such a page found the review markedly better than twenty separate files, and

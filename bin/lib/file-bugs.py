@@ -1,3 +1,4 @@
+# check-dead-links: off (the engine of an upstream script; nothing in this fork files bugs with it)
 """file-bugs.py: engine behind bin/file-bugs.sh (see that file for the contract).
 
 Reads <project>/docs/bugs.jsonl, redacts, searches the target repo for duplicates, and either

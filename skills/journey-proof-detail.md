@@ -8,10 +8,10 @@ the `journey-proof.md` section it came from; the text is verbatim.
 
 ## JP-1 — Header — why rungs 6 and 7 are not shipped
 
-This fork has no `design-audit.js` at all (cut with the e2e engine): the independent LOOK judges UI and design
+This fork has no `upstream/project-tests/e2e/design-audit.js` at all (cut with the e2e engine): the independent LOOK judges UI and design
 quality (`module-review.md` stage 4). The upstream reasoning, verbatim:
 
-> **Rungs 6 and 7 — UI/design quality (`design-audit.js`) — are deliberately NOT part of this
+> **Rungs 6 and 7 — UI/design quality (`upstream/project-tests/e2e/design-audit.js`) — are deliberately NOT part of this
 > skill.** They exist, they are written, and they pass their own `--positive-control`; what they have
 > not done is go red on real work that a human then agreed was a real defect. Until that happens they
 > stay in the personal toolkit and out of the shared pipeline, because promoting an instrument on a

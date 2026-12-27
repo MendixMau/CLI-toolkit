@@ -771,7 +771,7 @@ if [ -d "$AGENT_DIR" ]; then
     fi
   done
 else
-  echo "Note: no .claude/agents/ here — run bin/init-agents.sh $PROJECT_DIR if sessions run from this directory."
+  echo "Note: no .claude/agents/ here — run bin/init-project.sh $PROJECT_DIR if sessions run from this directory."
 fi
 # Name the slots still unfilled (#211). Informational, not a warning: a stub is MEANT to stay
 # unfilled until its stage starts (agent-roles.md), so --strict must not fail an early-stage
@@ -834,17 +834,20 @@ _ci_rewrite_line() {   # $1=file  $2=old-line  $3=new-line
 f="$PROJECT_DIR/CLAUDE.md"
 if [ -f "$f" ]; then
   _CI_OLD1='- After the user approves, write the MDL to a script file, validate it, and execute it silently.'
-  _CI_NEW1='- Unless exec approval resolves to `ask` (`bin/exec-approval.sh <project-root>`), write the MDL to a script file, validate it, execute it through `bin/exec.sh`, and report what ran — no approval round-trip.'
+  _CI_DEAD1='- Unless exec approval resolves to `ask` (`bin/exec-approval.sh <project-root>`), write the MDL to a script file, validate it, execute it through `bin/exec.sh`, and report what ran — no approval round-trip.'  # (cut in this fork)
   _CI_OLD2='> Shall I go ahead?'
-  _CI_NEW2='> Running it now through bin/exec.sh (exec approval: auto — say "ask before exec" to switch).'
+  _CI_DEAD2='> Running it now through bin/exec.sh (exec approval: auto — say "ask before exec" to switch).'  # (cut in this fork)
+  # DEAD = what this block itself wrote until 2026-12-27: two scripts this fork does not have. Repaired on sync.
+  _CI_NEW1='- Write the change as a row script, dry-run it, apply it, run the check gate, and report what ran (`skills/mendixcli-build-loop.md`, "One row"). No approval round-trip per write.'
+  _CI_NEW2='> Running it now: dry run, apply, check gate (say "ask before you write" to be asked first).'
   _ci_hit=0
-  _ci_rewrite_line "$f" "$_CI_OLD1" "$_CI_NEW1" && _ci_hit=1
-  _ci_rewrite_line "$f" "$_CI_OLD2" "$_CI_NEW2" && _ci_hit=1
+  for _ci_l in "$_CI_OLD1" "$_CI_DEAD1"; do _ci_rewrite_line "$f" "$_ci_l" "$_CI_NEW1" && _ci_hit=1; done
+  for _ci_l in "$_CI_OLD2" "$_CI_DEAD2"; do _ci_rewrite_line "$f" "$_ci_l" "$_CI_NEW2" && _ci_hit=1; done
   if [ "$_ci_hit" -eq 1 ]; then
     if [ "$DRY_RUN" -eq 1 ]; then
-      echo "Would rewrite: CLAUDE.md Communication Style — ask-every-time exec example replaced with the exec-approval auto default"
+      echo "Would rewrite: CLAUDE.md Communication Style — the old write example replaced with the row loop of this toolkit"
     else
-      echo "Rewrote: CLAUDE.md Communication Style — ask-every-time exec example replaced with the exec-approval auto default."
+      echo "Rewrote: CLAUDE.md Communication Style — the old write example replaced with the row loop of this toolkit."
     fi
     CHANGES=$((CHANGES + 1))
   fi
@@ -1200,6 +1203,7 @@ fi
 # CLAUDE.md). A file no script produced is a file no script should rewrite (the report-only
 # rule at the top of this script); the row is reported with the exact replacement instead.
 if [ -f "$CL" ]; then
+  # check-dead-links: off (retires rows an mxcli project still carries)
   LEDGER_ROWS_NOW="$(grep -c "^|.*$LEDGER_ROW_RE" "$CL" 2>/dev/null || true)"; LEDGER_ROWS_NOW="${LEDGER_ROWS_NOW:-0}"
   if [ "$LEDGER_ROWS_BEFORE" -gt 0 ] && [ "$LEDGER_ROWS_NOW" -eq 0 ]; then
     # 2d's block rewrite already carried the new row in.
@@ -1247,6 +1251,7 @@ if [ -f "$PROJECT_DIR/CLAUDE.md" ] && grep -Eq "$DECLARE_OBJECT_RE" "$PROJECT_DI
        "declaration). Fix: commit first, re-run \`mxcli init\` with the current binary, then" \
        "re-run the bootstrap-project.md merge. sync does not edit this row — see" \
        "BUG-DRAFT-stale-init-claude-md-declare-object in bug-logs/mxcli-bugs.md."
+  # check-dead-links: on
 fi
 
 # --- 3. Baseline routing / runbook-first wiring -----------------------------------------
@@ -1350,7 +1355,11 @@ fi
 # drift warning can say WHAT was missed instead of only how many lines differ. Deliberately a flat
 # case statement, not a new registry: add one line per fix worth calling out by name, nothing more.
 # Empty output means "no specific fix to name" — the generic diff-stat warning still fires.
+# Every note is about a copy from the mxcli route. A project without bin/exec.sh never had one, so its hand-edited
+# _common.sh is simply edited: no note. exec.sh is not in this toolkit, so a note names --upgrade-bin _common.sh only.
 known_fix_note() {
+  [ -f "$PROJECT_DIR/bin/exec.sh" ] || return 0
+# check-dead-links: off (notes on the old copies of an mxcli project; returns above without bin/exec.sh)
   case "$1" in
     model-stamp.sh)
       # Keyed on GIT_WORK_TREE: the fixed script pins it (with GIT_DIR/GIT_INDEX_FILE) before
@@ -1363,19 +1372,20 @@ known_fix_note() {
     _common.sh)
       if grep -q '_mxtk_has_model' "$PROJECT_DIR/bin/_common.sh" 2>/dev/null \
          && ! grep -q 'mxtk_mx_check_to_mxbuild' "$PROJECT_DIR/bin/_common.sh" 2>/dev/null; then
-        echo "bin/_common.sh predates the SPEED fixes (toolkit, 2026-10-29, Windows field reports): it has no quick 'mx check' gate, so every model change runs a full mxbuild (80-130 s per change on a Windows laptop). Upgrade BOTH: --upgrade-bin _common.sh --upgrade-bin exec.sh."; return
+        echo "bin/_common.sh predates the SPEED fixes (toolkit, 2026-10-29, Windows field reports): it has no quick 'mx check' gate, so every model change runs a full mxbuild (80-130 s per change on a Windows laptop). Upgrade: --upgrade-bin _common.sh (exec.sh: from the upstream toolkit)."; return
       fi
       if ! grep -q '_mxtk_has_model' "$PROJECT_DIR/bin/_common.sh" 2>/dev/null; then
         echo "bin/_common.sh predates the MULTI-APP ROOT fix (#420, toolkit, 2026-10-20): in a multi-app folder (apps/<X>/X.mpr) its root search climbed to the first ancestor holding any .mpr, so ledgers, stamps and lint landed in another folder. A hand-edited copy also holds back every older script that depends on it. Take just this file (your copy is backed up): $0 $PROJECT_DIR --only-bin _common.sh --upgrade-bin _common.sh"
       fi
       if grep -q 'mxtk_ensure_mxbuild' "$PROJECT_DIR/bin/_common.sh" 2>/dev/null \
          && ! grep -q 'mxtk_model_version' "$PROJECT_DIR/bin/_common.sh" 2>/dev/null; then
-        echo "bin/_common.sh predates the VERSION-MISMATCH FALSE GREEN fix (toolkit, 2026-09-27, field project): find_mxbuild picked the NEWEST mxbuild, which refuses a model of another Mendix version (exit 3, reason in errors[], problems[] empty), and the gate counted that as 0 errors — 29 of 29 execs logged 'mxbuild clean' on one machine and a CE0066 shipped. Now: the mxbuild matching the model's _ProductVersion is preferred, and a non-zero exit with 0 problems is unverified, never clean. Upgrade BOTH: --upgrade-bin _common.sh --upgrade-bin exec.sh (and verify-model.sh)."; return
+        echo "bin/_common.sh predates the VERSION-MISMATCH FALSE GREEN fix (toolkit, 2026-09-27, field project): find_mxbuild picked the NEWEST mxbuild, which refuses a model of another Mendix version (exit 3, reason in errors[], problems[] empty), and the gate counted that as 0 errors — 29 of 29 execs logged 'mxbuild clean' on one machine and a CE0066 shipped. Now: the mxbuild matching the model's _ProductVersion is preferred, and a non-zero exit with 0 problems is unverified, never clean. Upgrade: --upgrade-bin _common.sh (exec.sh and verify-model.sh: from the upstream toolkit)."; return
       fi
       if ! grep -q 'mxtk_ensure_mxbuild' "$PROJECT_DIR/bin/_common.sh" 2>/dev/null; then
-        echo "bin/_common.sh predates the GATE-MUST-RUN fix (toolkit, 2026-09-17): mxtk_ensure_mxbuild downloads a missing mxbuild through ./mxcli, on any machine or cloud container, so exec.sh can refuse to write when the gate cannot run instead of writing unverified. Also missing native_path (Windows errors-file fix, 2026-09-15) if this copy is older still. Upgrade BOTH: --upgrade-bin _common.sh --upgrade-bin exec.sh."; return
+        echo "bin/_common.sh predates the GATE-MUST-RUN fix (toolkit, 2026-09-17): mxtk_ensure_mxbuild downloads a missing mxbuild through ./mxcli, on any machine or cloud container, so exec.sh can refuse to write when the gate cannot run instead of writing unverified. Also missing native_path (Windows errors-file fix, 2026-09-15) if this copy is older still. Upgrade: --upgrade-bin _common.sh (exec.sh: from the upstream toolkit)."; return
       fi
-      echo "bin/_common.sh predates the WINDOWS MXBUILD GATE fix (toolkit, 2026-08-25). This is where find_sp_app/find_mxbuild, JAVA_HOME resolution and mxtk_platform actually live — exec.sh only calls them. So upgrading exec.sh ALONE does not deliver the fix, and grepping exec.sh for mxtk_platform reports 0 even on a fully patched project: grep _common.sh instead. Without this file the mxbuild gate is skipped on every Windows exec and nothing checks your builds. Upgrade BOTH: --upgrade-bin _common.sh --upgrade-bin exec.sh." ;;
+      grep -q 'mxtk_platform' "$PROJECT_DIR/bin/_common.sh" 2>/dev/null && return 0   # has every marker above and this one: edited, not old
+      echo "bin/_common.sh predates the WINDOWS MXBUILD GATE fix (toolkit, 2026-08-25). This is where find_sp_app/find_mxbuild, JAVA_HOME resolution and mxtk_platform actually live — exec.sh only calls them. So upgrading exec.sh ALONE does not deliver the fix, and grepping exec.sh for mxtk_platform reports 0 even on a fully patched project: grep _common.sh instead. Without this file the mxbuild gate is skipped on every Windows exec and nothing checks your builds. Upgrade: --upgrade-bin _common.sh (exec.sh: from the upstream toolkit)." ;;
     exec.sh)
       if grep -q 'fail_rc' "$PROJECT_DIR/bin/exec.sh" 2>/dev/null \
          && ! grep -q 'gate_kind_decide' "$PROJECT_DIR/bin/exec.sh" 2>/dev/null; then
@@ -1401,6 +1411,7 @@ known_fix_note() {
         echo "bin/exec.sh predates the GATE-MUST-RUN fix (toolkit, 2026-09-17): a missing mxbuild is downloaded, a gate that still cannot run REFUSES the write (ALLOW_UNVERIFIED=1 to override), and a passing gate writes the verification stamp the pre-commit hook checks. Without it every exec on a machine with no mxbuild is applied unverified — on any OS, cloud containers included. Needs the matching _common.sh (mxtk_ensure_mxbuild): --upgrade-bin _common.sh --upgrade-bin exec.sh."; return
       fi
       echo "bin/exec.sh predates two fixes worth naming. (1) The WINDOWS MXBUILD GATE (toolkit, 2026-08-25): find_sp_app/find_mxbuild and JAVA_HOME resolution were macOS-only, so under Git Bash the gate block was skipped entirely and every exec on a Windows machine went UNVERIFIED — it reported 'skipped', not a false pass, but a skip nobody acts on is the same outcome. (2) The MODULE-BRIEF GUARD (toolkit, 2026-08-25): refuses a write to a module with no module-brief.md (or no '## Module brief — <M>' section in the build plan), overridable with FORCE_EXEC=1. Strongly recommended upgrade on Windows — without (1) nothing checks your builds. NOTE: (1) mostly lives in _common.sh, so upgrade that too or the fix is incomplete." ;;
+# check-dead-links: on
   esac
 }
 

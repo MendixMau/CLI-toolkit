@@ -42,7 +42,7 @@ ROOT="${PROJECT_ROOT:-$(pwd)}"
 
 # The e2e engine files an older toolkit installed into tests/e2e/ (none are installed now). They are left out of the scan;
 # a name missing here is only a false NOTE on such a leftover file.
-ENGINE=" config.js helpers.js settle.js otel.js journey-runner.js named-controls.js journey-runner.selftest.js journey-rung4-scope.test.js monkey.js monkey.selftest.js page-audit.js page-audit-rules.js design-audit.js full-app-walkthrough.js report-normalize.js report-render.js review-report.js demo-polish.js demo-polish.selftest.js scope-ensure.js project.config.js project.config.template.js link-proxy.js exactly-once.js link-proxy.selftest.js "
+ENGINE=" config.js helpers.js settle.js otel.js journey-runner.js named-controls.js journey-runner.selftest.js journey-rung4-scope.test.js monkey.js monkey.selftest.js page-audit.js page-audit-rules.js design-audit.js full-app-walkthrough.js report-normalize.js report-render.js review-report.js demo-polish.js demo-polish.selftest.js scope-ensure.js project.config.js project.config.template.js link-proxy.js exactly-once.js link-proxy.selftest.js "  # (cut in this fork)
 
 files=()
 for d in tests e2e acceptance; do
@@ -67,10 +67,10 @@ for f in ${files[@]+"${files[@]}"}; do
     own=$((own+1)); out="${out}own-sign-out	$rel	signs out its own way; the harness's logout() is measured (measured-claims.md §4)
 "
   elif grep -qE "/logout" "$f"; then
-    flagged=$((flagged+1)); out="${out}get-logout-only	$rel	a GET to /logout leaves the server session alive; use helpers.js logout() (xas logout)
+    flagged=$((flagged+1)); out="${out}get-logout-only	$rel	a GET to /logout leaves the server session alive; use tests/lib.js logout() (xas logout)
 "
   else
-    flagged=$((flagged+1)); out="${out}no-sign-out	$rel	signs in and never signs out: each run holds a session until timeout (trial cap); require tests/e2e/helpers.js
+    flagged=$((flagged+1)); out="${out}no-sign-out	$rel	signs in and never signs out: each run holds a session until timeout (trial cap); use login and logout of tests/lib.js
 "
   fi
 done

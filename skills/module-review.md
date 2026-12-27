@@ -30,7 +30,7 @@ An `MR-n` tag names the section of `module-review-detail.md` that holds the full
             Deep form when an instrument is green and you cannot say what would have made
             it red: journey-proof.md
             Module close also reads the test strategy recorded in PROJECT.md `## Test strategy`
-            (ask the developer once if it is empty). No affected-tests.sh on Mendix CLI:
+            (ask the developer once if it is empty). No affected-tests script on Mendix CLI:
             choose the lane by what the merged branch changed (UI-only vs logic), per testing-shape.md.
 4. LOOK     THE INTELLIGENCE CHECK — a human-equivalent pass over every screen in
             the module. Is it logical? Does it look right? Does it match our design?
@@ -150,7 +150,7 @@ For each page, ask and answer in writing:
   a render bug, not missing data. Confirm the binding in `(page-view 'M.P)`, then treat a persistent blank as P1.
 - **`N of N` filters show their preset on first load** — lazy loading hides it.
 - **`N of N` widgets inserted into an existing container fully visible** — theme-pinned row
-  heights cover them (`learned-detection-gaps.md`).
+  heights cover them (`upstream/skills/learned-detection-gaps.md`).
 - **Submit every New/Edit form with required fields empty.** A visible validation message must
   appear. A 4xx/5xx with no user-facing feedback is high-severity silent failure, not a pass.
 - **Can I get back?** Without the browser's Back button, per `design-spacing.md` §3 crumbs.

@@ -120,7 +120,7 @@ if [ -d "$PROJECT_DIR/bug-logs" ]; then
     done
   done
   if [ -s "$TMP" ]; then
-    { front_matter "bug" "bug-log entries in $PROJECT_NAME not found (by heading) in bug-logs/mxcli-bugs.md — verify each against the toolkit log before filing; heading match is a heuristic"
+    { front_matter "bug" "bug-log entries in $PROJECT_NAME — check each against skills/mendixcli-gotchas.md and ham/VENDOR-ISSUES.md before filing"
       cat "$TMP"; } > "$BUGS_OUT"
     FOUND_BUGS=1; WROTE=$((WROTE + 1))
     echo "  wrote ${BUGS_OUT#$TOOLKIT_ROOT/}"
@@ -271,7 +271,7 @@ if [ -s "$METRICS_LEDGER" ]; then
   WROTE=$((WROTE + 1))
   echo "  wrote ${METRICS_OUT#$TOOLKIT_ROOT/}"
 else
-  echo "  metrics: no .claude/loop/metrics-ledger.tsv (project predates the metrics ledger, or exec.sh never ran)"
+  echo "  metrics: no .claude/loop/metrics-ledger.tsv (only a project from the mxcli toolkit keeps one)"
 fi
 
 # ---- 6. Mendix CLI route: FINDINGS.md and CHANGELOG-HAM.md (#5) ----------------------------
@@ -361,6 +361,6 @@ elif [ "$WROTE" -gt 0 ]; then
   echo "  cd $TOOLKIT_ROOT && git add contrib/inbox && git commit -- contrib/inbox && open a PR"
 else
   echo "Nothing to harvest — either everything already traveled, or this project stores its"
-  echo "learnings somewhere this script does not look (tell triage; see CONTRIBUTING.md lane 1)."
+  echo "learnings somewhere this script does not look (tell the maintainer in a toolkit issue)."
 fi
 exit 0

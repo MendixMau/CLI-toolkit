@@ -1,6 +1,6 @@
 ---
 name: mendixcli-build-loop
-description: The Stage 5-7 execution loop of this fork on Mendix CLI 11.16 - per-row Scheme scripts (Lisp in the 11.16 builds), MCP read/apply, merge and save by the lead, the mendix app check and MxBuild gates, app start, tests and close. Replaces the mxcli exec.sh/MDL flow. Read at Stage 5 start and keep it open; the lead's whole Stage 5-7 path.
+description: The Stage 5-7 execution loop of this fork on Mendix CLI 11.16 - per-row Scheme scripts (Lisp in the 11.16 builds), MCP read/apply, merge and save by the lead, the mendix app check and MxBuild gates, app start, tests and close. Replaces the mxcli/MDL flow. Read at Stage 5 start and keep it open; the lead's whole Stage 5-7 path.
 ---
 
 # The build loop on Mendix CLI (Stages 5 to 7)
@@ -50,8 +50,9 @@ a lead that only dispatches is the bottleneck. So:
 **A tool without subagents** (or one you do not trust with them): be the lead, one role at a time. Before you act as the
 builder, tester or gate, read `agents/<role>-agent.md`; build the rows in plan order, no helper branches. The review runs
 in a fresh session that gets the plan and the app, not your account of them. Git checks the model in every tool:
-`bin/commit-guard.sh` refuses a commit whose check fails and a push after a failed build. `MODEL_UNVERIFIED_OK=1`
-passes it once; say so in the chat.
+`bin/commit-guard.sh` refuses a commit whose check fails and a push after a failed build. Any guard that
+refuses: commit, wait, or stop and report; never work around it. `MODEL_UNVERIFIED_OK=1` passes one commit, only when
+the person says so for that commit.
 
 Read `mendixcli-app-rules.md` with this file at Stage 5 start: its BUILD lines go into the row scripts of every
 flow that changes shared state, uses REST, works offline or shows a calendar.
@@ -275,7 +276,7 @@ the LOOK is written (`module-review.md`), never a number alone. The full table w
 
 ## Not on this path (cut from the fork, do not look for them)
 
-mxcli, MDL, `exec.sh`, `mdlsource/`, `mxcli check/lint/describe/docker/run/oql/test`, `.mxcli/`, catalog.db,
-Studio Pro live edit or reopen, `snapshot-mpr.sh`/`restore-mpr.sh` (git is the history; an apply is one transaction),
-`learned-mdl-preflight.md`, `mdl-rules.sh`, the MDL cookbooks, `mxcli-bugs.md`. A skill that still
+mxcli, MDL, `upstream/project-bin/exec.sh`, `mdlsource/`, `mxcli check/lint/describe/docker/run/oql/test`, `.mxcli/`, catalog.db,
+Studio Pro live edit or reopen, `upstream/project-bin/snapshot-mpr.sh`/`upstream/project-bin/restore-mpr.sh` (git is the history; an apply is one transaction),
+`upstream/skills/learned-mdl-preflight.md`, `upstream/bin/mdl-rules.sh`, the MDL cookbooks, `upstream/bug-logs/mxcli-bugs.md`. A skill that still
 mentions one of them: follow its method, ignore that command, use the translation in `ROUTING-MENDIXCLI.md`.

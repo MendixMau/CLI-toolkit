@@ -94,7 +94,7 @@ Not on a timer, and not only at a token threshold. **At a work boundary**, which
 
 The first three are visible in git: list the gates, `.mpr` commits and plan changes since the
 last checkpoint entry (`git log --since=<last checkpoint>`). (The hook that kept a pending-writes
-ledger for this, `work-boundary.sh` / `close-task.sh`, was cut in lean-2: 0 of 7 field builds
+ledger for this, `work-boundary.sh` / `close-task.sh`, was cut in lean-2: 0 of 7 field builds (cut in this fork)
 installed it.)
 
 ---

@@ -92,7 +92,7 @@ if [ "$ACTION" = "--explain" ]; then
   echo "profile: $PROFILE"
   echo "from: $SOURCE"
   case "$PROFILE" in
-    wrappers) echo "effect: only the toolkit's wrappers (exec.sh, bin/*.sh, mxcli, mx) run unprompted." ;;
+    wrappers) echo "effect: only the toolkit's wrappers (bin/*.sh, the mendix MCP tools, mx) run unprompted." ;;
     project)  echo "effect: wrappers + edits inside the project folder + test/npm/docker/git-commit commands run unprompted." ;;
     full)     echo "effect: everything runs unprompted on this machine (settings.local.json), except the deny/ask rules." ;;
   esac
