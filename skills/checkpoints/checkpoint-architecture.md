@@ -27,7 +27,7 @@ Pull from validated `F{NNN}.brd.json` files:
 
 ## What's Next
 
-`modularize-domain.md` maps feature BRDs to Mendix module boundaries — this is NOT a 1:1 mapping.
+`modularize-domain.md` decides the Mendix module boundaries from business capabilities, size and users — BRDs do NOT map 1:1 to modules.
 These decisions set module names, cross-module associations and the Common module strategy before `.mx-brd.json` files are written.
 
 ---
@@ -38,15 +38,15 @@ These decisions set module names, cross-module associations and the Common modul
 
 **When to ask:** Always.
 
-**How to generate options:** Count entities per BRD and cross-BRD associations.
-- If all BRDs have isolated entities: suggest feature-module-per-BRD
-- If many cross-BRD associations: suggest a Common domain module
-- If one BRD is much larger: suggest splitting it
+**How to generate options:** Run `modularize-domain.md` Steps 1 and 2 first. The business
+capabilities are the candidates; size, then users, decide which ones stay. Never count BRDs or
+features: three BRDs on the same data are one module. Show each proposed module with its
+capability, entity count and user group, and recommend the split those criteria give.
 
-> "Given [N] features with [M] cross-module associations, how should we structure the Mendix modules?"
-> - A) One module per feature ([Auth, Accounts, Transactions]) *(recommended — matches BRD boundaries)*
-> - B) One module per feature + a Common module for shared entities ([Auth.User] is shared)
-> - C) Single module for POC — simplest, refactor later
+> "The app has [N] business capabilities, [E] entities and [U] user groups. I propose [M] modules: [Inspections (12 entities, inspectors), Penalties (6, legal team)]. How should we structure the Mendix modules?"
+> - A) The proposed split: [module list with the reason for each] *(recommended)*
+> - B) Fewer modules: merge [the two closest candidates], because [shared data or users]
+> - C) One module plus folders: only when no candidate earns its own boundary; past about 15 to 20 entities, record the reason
 
 **Record as:** `PROJECT.md` → `## Decisions` → `Module structure:`
 
@@ -62,7 +62,7 @@ referenced by Accounts and Transactions).
 **How to generate options:** Show which entity is shared and by how many modules.
 
 > "[Auth.User] is referenced by [N] modules. How should cross-module access work?"
-> - A) Direct association (Mendix cross-module CREATE ASSOCIATION) *(recommended for POC)*
+> - A) Direct association (a cross-module association) *(recommended for POC)*
 > - B) Duplicate a lightweight UserRef entity in each module — looser coupling, more data
 > - C) Expose via OData/REST between modules — needed only for multi-app architecture
 

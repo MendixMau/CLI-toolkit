@@ -123,7 +123,7 @@ microflow-loop-antipatterns	skills/microflow-loop-antipatterns.md	Reading what l
 qa-loop-goal-pattern	skills/qa-loop-goal-pattern.md	Validating a new stack pipeline's extraction quality	ba	0,6	ondemand	requirements
 brd-generation	skills/brd-generation.md	Writing or enriching a BRD JSON	ba	2	ondemand	requirements
 brd-validation	skills/brd-validation.md	Validating BRDs against the code and document KB	ba	2	ondemand	requirements
-modularize-domain	skills/modularize-domain.md	Deciding how many modules an app gets, before the blueprint or the first new module: five criteria, over-split signals, one module plus folders as default	architect	3	ondemand	architecture
+modularize-domain	skills/modularize-domain.md	Deciding how many modules an app gets, before the blueprint or the first new module: candidates from the business capabilities, five criteria, over- and under-split signals, one module plus folders as fallback	architect	3	ondemand	architecture
 architecture-blueprint	skills/architecture-blueprint.md	Diagramming target architecture — module defs, wiring, fit-gap, marketplace, security, NFRs, integrations	architect	3	ondemand	architecture
 marketplace-catalogue	skills/marketplace-catalogue.md	Writing a fit-gap row, or about to hand-build an LLM call, AI agent, embeddings, SSO, Kafka/events, PDF, Excel import/export, encryption, chart or e-mail capability: which Marketplace component covers it and when Build is acceptable	architect,build	3,5	ondemand	architecture
 design-artifacts	skills/design-artifacts.md	Designing the brand and ONE ANNOTATED WIREFRAME PER SCREEN before building pages — the design system alone is half the deliverable	architect	3	ondemand	design
@@ -164,6 +164,7 @@ learned-css-that-never-applied	skills/learned-css-that-never-applied.md	A CSS/SC
 security-is-not-a-later-script	skills/security-is-not-a-later-script.md	Stage 5, every time you create an entity or call a module security-ready: entity and grants land in the same apply, and ready means (role-matrix M) plus (access-view M) prove it, not a later security script	lead,build,gate,review	5	baseline	build/security
 gate-check-file-locations	skills/gate-check-file-locations.md	gate-check.sh reports a Stage 0 file not found that plainly exists — ANALYSIS_BASE falls back to project root until Stage 1; move the file, do not debug the script	ba,gate	0	ondemand	diagnose
 test-result-audit	skills/test-result-audit.md	End of any build+test cycle that wrote docs/report.json — did the testing itself hold up, not just get filed; one level up from finding-disposition	test,review	5,6	ondemand	verify
+learned-skill-scope-delta	skills/learned-skill-scope-delta.md	Tracking scope delta between the BRD and the built state	review	6	ondemand	verify
 finding-disposition	skills/finding-disposition.md	Any report from a test/review run is about to be published — no report ends without a disposition for every finding	test,review,gate	5,6	ondemand	verify
 wizard-walkthrough	skills/wizard-walkthrough.md	Handing the human a batch of steps only they can perform (Stage 7 cutover, browser-only GitHub settings) — generate a paced confirm-and-verify walkthrough script instead of a prose checklist; hypothesis under trial, no field run yet	gate,review	P,7	experimental	verify
 # THE skill-routing table — the single source of truth for every routing surface.
@@ -255,6 +256,15 @@ measured-claims	skills/measured-claims.md	Before citing ANY behavioural claim ab
 tool-output-is-not-ground-truth	skills/tool-output-is-not-ground-truth.md	Any time an exit code, a tool's output or a subagent's report is about to become a stated finding — verify before you conclude	all	-	ondemand	diagnose
 platform-link	skills/platform-link.md	At project birth (before the first build script) and any time a model needs a platform home: creating the Team Server app, adopting an existing GitHub-born model into it without rewriting history, or deploying; also when the Platform SDK returns 403, git rejects the PAT, a deploy cannot be triggered from a PAT, or the app turns out to be a Free App	all	P,5,6,7	ondemand	build
 source-triage	skills/source-triage.md	Stage 0, filling triage.md: deciding whether to extract at all (migration mode, or a corpus with extractable structure), before any BRD gets generated — the triage.md scaffold and gate-check's Stage 0 line both point here	ba	0	ondemand	source
+assess-migration	skills/assess-migration.md	Assessing or planning a migration up front, before any pipeline is chosen	ba	0	ondemand	source
+migration-pipeline	skills/migration-pipeline.md	Running the extraction pipeline	ba	0,1	ondemand	source
+migrate-general	skills/migrate-general.md	Migrating from a stack that has no dedicated pipeline	ba	0	ondemand	source
+migrate-outsystems	skills/migrate-outsystems.md	Migrating an OutSystems app	ba	0	ondemand	source
+source-os11	skills/source-os11.md	Understanding OutSystems 11 source	ba	0,1	ondemand	source
+os-xml-schema	skills/os-xml-schema.md	Reading the OutSystems XML export schema	ba	0,1	ondemand	source
+source-node-express-react	skills/source-node-express-react.md	Understanding Node/Express+React source, its layout assumptions and its gaps	ba	0,1	ondemand	source
+extractor-quality-loop	skills/extractor-quality-loop.md	Validating an extractor's output before its BRDs are trusted	ba	0,1	ondemand	source
+corpus-extraction-integrity	skills/corpus-extraction-integrity.md	Extracting structured requirements from a large delivered document corpus into per-scope knowledge-base files	ba	P,0,1	ondemand	requirements
 image-transcription	skills/image-transcription.md	Images to read listed by images-to-md or the documents index — describe each unique picture once, into its own file, before Stage 2 closes	all	0,1,2	ondemand	source
 bootstrap-project	skills/bootstrap-project.md	Generating a new project's CLAUDE.md — baseline routing plus project-specific facts	ba	P	ondemand	spine
 document-discovery	skills/document-discovery.md	Scanning or classifying an unstructured document folder	ba	0,1	ondemand	source
