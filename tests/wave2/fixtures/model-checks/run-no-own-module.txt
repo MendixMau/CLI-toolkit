@@ -1,3 +1,4 @@
 "app-rule 9: COMPUTED 0 of 0 attributes that a flow or page filters or sorts on have no index"
-"loops: COMPUTED 0 of 0 flows with a loop (0 flows read) write or query per iteration: 0 commit, 0 delete, 0 retrieve, 0 call to a flow that commits"
+"loops: COMPUTED 0 of 0 flows with a loop (0 flows read) write or query per iteration: 0 commit, 0 delete, 0 retrieve, 0 call to a flow that commits or deletes"
 "modules: "
+"not read: MyFirstModule (marked Imported, not from the Marketplace)"

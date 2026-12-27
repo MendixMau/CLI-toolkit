@@ -2,8 +2,9 @@
 # Usage: bash tests/wave2/test-model-checks.sh [toolkit-root]
 # project-bin/mendix-gate.sh model-checks on both layouts, against captured CLI output (fixtures/model-checks/CAPTURE.md), and
 # what bin/gate-check.sh Stage 6 makes of its file. A stand-in CLI prints the captures. Offline, ~10 s.
-#   M1-M9  the gate: counts, file, BLIND in each way it can be blind, no GATE-LOG row, lint keeps its exit code
-#   G1-G6  gate-check 6: computed replaces the handwritten app-rule 9 line; BLIND, stale or missing never does
+# The stand-in refuses a run without --dry-run (exit 7), so every case also proves the run needs no write lock.
+#   M1-M12 the gate: counts, file, BLIND in each way it can be blind, no GATE-LOG row, lint keeps its exit code
+#   G1-G11 gate-check 6: computed replaces the handwritten app-rule 9 line; BLIND, stale, cut or edited never does
 set -uo pipefail
 TK="${1:-$(cd "$(dirname "$0")/../.." && pwd)}"
 FX="$(cd "$(dirname "$0")" && pwd)/fixtures"
@@ -20,9 +21,11 @@ case "$1 ${2:-}" in
   "app check") case " $* " in *" --help "*) echo "  -b, --best-practice" ;; *) cat "$CL_FX/cli-0.9/check-lint.txt" ;; esac ;;
   "script run")
     [ -f "$4" ] || exit 3
+    case " $* " in *" --dry-run "*) ;; *) cat "$CL_FX/model-checks/run-locked.err" >&2; exit 7 ;; esac  # as beside a live server
     case "${CL_MODE:-ok}" in
       ok) cat "$CL_FX/model-checks/run.txt" ;;
       crlf) sed "s/\$/$(printf '\r')/" "$CL_FX/model-checks/run.txt" ;;
+      notread) cat "$CL_FX/model-checks/run-not-read.txt" ;;
       none) cat "$CL_FX/model-checks/run-no-own-module.txt" ;;
       fuel) cat "$CL_FX/model-checks/run-fuel.err" >&2; exit 64 ;;
       cut) head -5 "$CL_FX/model-checks/run.txt" ;;
@@ -39,13 +42,15 @@ for lay in . app apps/Hub; do
   printf 'Orders\0' > "$P/$lay/mprcontents/a b/a.mxunit"
   f="$P/$R"; [ "$lay" = apps/Hub ] && f="$P/docs/progress/model-checks-Hub.txt"
   out="$(G ok "$P" model-checks)"; rc=$?
-  [ $rc = 0 ] && grep -q '^app-rule 9: COMPUTED 2 of 3 ' <<<"$out" && grep -q '^  NO INDEX MyFirstModule.Ticket.Code: filter in ' <<<"$out" && grep -q '^loops: COMPUTED 1 of 2 .*1 commit, 0 delete, 1 retrieve, 1 call' <<<"$out" \
+  [ $rc = 0 ] && grep -q '^app-rule 9: COMPUTED 2 of 4 ' <<<"$out" && grep -q '^  NO INDEX MyFirstModule.Ticket.Code: filter in ' <<<"$out" && grep -q '^loops: COMPUTED 2 of 3 .*1 commit, 0 delete, 1 retrieve, 2 call' <<<"$out" \
     && ok "M1[$lay] both counts and the names, findings are exit 0" || bad "M1[$lay] (rc $rc)" "$out"
-  head -1 "$f" 2>/dev/null | grep -qE "^model-checks [0-9-]+ [0-9:]+ model [0-9]+-[0-9]+ .*App\.mpr$" && grep -q '^app-rule 9: COMPUTED 2 of 3 ' "$f" && ! grep -qF "$P" "$f" \
+  head -1 "$f" 2>/dev/null | grep -qE "^model-checks [0-9-]+ [0-9:]+ model [0-9]+-[0-9]+ body [0-9]+-[0-9]+ .*App\.mpr$" && grep -q '^app-rule 9: COMPUTED 2 of 4 ' "$f" && ! grep -qF "$P" "$f" \
     && ok "M2[$lay] ${f##*/}: model checksum, relative path, the lines without quotes" || bad "M2[$lay]" "$(cat "$f" 2>&1)"
-  out="$(G fuel "$P" model-checks)"; rc=$?
+  cp "$f" "$WORK/good"; out="$(G fuel "$P" model-checks)"; rc=$?
+  [ $rc = 2 ] && grep -q '^app-rule 9: BLIND ' <<<"$out" && cmp -s "$f" "$WORK/good" && ok "M10[$lay] BLIND: said, exit 2, the good result of the same model stays" || bad "M10[$lay] (rc $rc)" "$out"
+  printf 'changed' >> "$P/$lay/mprcontents/a b/a.mxunit"; out="$(G fuel "$P" model-checks)"; rc=$?
   [ $rc = 2 ] && grep -q '^app-rule 9: BLIND .*exit 64.*used all its fuel' "$f" && grep -q '^loops: BLIND ' "$f" && ! grep -q COMPUTED "$f" \
-    && ok "M3[$lay] a failing run: exit 2, BLIND written over the older result" || bad "M3[$lay] (rc $rc)" "$out"
+    && ok "M3[$lay] a failing run: exit 2, BLIND written over the result of an older model" || bad "M3[$lay] (rc $rc)" "$out"
   [ "$(grep -c . "$P/docs/progress/GATE-LOG.tsv")" = 1 ] && ok "M4[$lay] no GATE-LOG row" || bad "M4[$lay]" "$(cat "$P/docs/progress/GATE-LOG.tsv")"
 done
 for c in "none:no module of its own" "cut:no complete result"; do
@@ -53,7 +58,9 @@ for c in "none:no module of its own" "cut:no complete result"; do
   [ $rc = 2 ] && grep -q "^app-rule 9: BLIND .*${c#*:}" <<<"$out" && ok "M5 ${c%%:*}: BLIND" || bad "M5 ${c%%:*} (rc $rc)" "$out"
 done
 out="$(G crlf "$P" model-checks)"; [ $? = 0 ] && ! grep -q "$(printf '\r')" "$f" && ok "M6 CR LF from mendix.exe is read" || bad "M6" "$out"
-out="$(G ok "$P" lint Orders)"; rc=$?; [ $rc = 0 ] && grep -q '^model-checks: app-rule 9: COMPUTED 2 of 3' <<<"$out" && ok "M7 lint runs it too" || bad "M7 (rc $rc)" "$out"
+out="$(G ok "$P" lint Orders)"; rc=$?; [ $rc = 0 ] && grep -q '^model-checks: app-rule 9: COMPUTED 2 of 4' <<<"$out" && ! grep -q 'not read: none' <<<"$out" && ok "M7 lint runs it too" || bad "M7 (rc $rc)" "$out"
+out="$(G notread "$P" lint Orders)"; grep -q '^model-checks: not read: PartsLib ' <<<"$out" && grep -q '^not read: PartsLib ' "$f" && ok "M11 a module marked imported, not from the Marketplace, is named (brief output and file)" || bad "M11" "$out"
+out="$(G none "$P" model-checks)"; grep -q '^app-rule 9: BLIND .*not read: MyFirstModule ' <<<"$out" && ok "M12 no own module: BLIND names what was skipped" || bad "M12" "$out"
 rm "$P/bin/model-checks.scm"; out="$(G ok "$P" lint Orders)"; rc=$?; [ $rc = 0 ] && grep -q '^model-checks: app-rule 9: BLIND no bin/model-checks.scm' <<<"$out" && ok "M8 lint without the script: BLIND said, exit code its own" || bad "M8 (rc $rc)" "$out"
 grep -q ' model-checks.scm ' "$TK/bin/lib/install-manifest.sh" && ok "M9 in the install manifest (init and sync copy it)" || bad "M9"
 
@@ -76,9 +83,17 @@ HAND='app-rule 9: PASS 6 indexes for 6 XPath filter attributes
 close "";      S6; want "G1 no computed file, no line: still owed, and the message names the command" 3 "bin/mendix-gate.sh model-checks (no docs/progress/model-checks.txt)"
 close "$HAND"; S6; want "G2 an older project's handwritten line still passes, marked as by hand" 0 "app-rule 9 by hand, not read from the model"
 G ok "$D" model-checks >/dev/null
-close "";      S6; want "G3 computed, no handwritten line: passes with the counts (2 without an index hold nothing)" 0 "read from the model: COMPUTED 2 of 3 attributes"
+close "";      S6; want "G3 computed, no handwritten line: passes with the counts (2 without an index hold nothing)" 0 "read from the model: COMPUTED 2 of 4 attributes"
 close "$HAND"; S6; want "G4 computed beats a handwritten PASS" 0 "(the handwritten app-rule 9 line is not used)"
-G fuel "$D" model-checks >/dev/null
+close 'app-rule 9: FAIL Total has no index
+'; S6; want "G7 a handwritten FAIL still counts beside a computed result" 1 "app-rule line(s) 9 in STAGE6-CLOSE.md are not"
+G notread "$D" model-checks >/dev/null
+close "";      S6; want "G8 Stage 6 names the modules not read" 0 "not read: PartsLib"
+G ok "$D" model-checks >/dev/null; cp "$D/$R" "$WORK/good"
+sed 's/COMPUTED 2 of 4/COMPUTED 0 of 4/' "$WORK/good" > "$D/$R"; S6; want "G9 an edited count is not used" 3 "was changed after the tool wrote it"
+for l in loops modules "not read"; do grep -v "^$l: " "$WORK/good" > "$D/$R"; S6; want "G10 no '$l:' line: not used" 3 "is not complete"; done
+sed "s/\$/$(printf '\r')/" "$WORK/good" > "$D/$R"; S6; want "G11 a checkout with CR LF is still read" 0 "read from the model: COMPUTED 2 of 4"
+rm "$D/$R"; G fuel "$D" model-checks >/dev/null
 close "";      S6; want "G5 BLIND is not a pass" 3 "BLIND the script run ended with exit 64"
 G ok "$D" model-checks >/dev/null; echo two > "$D/app/mprcontents/a.mxunit"; g commit -qam change
 close "";      S6; want "G6 the model changed after the run: not used" 3 "is of an older model"

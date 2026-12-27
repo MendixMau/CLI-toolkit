@@ -2531,9 +2531,10 @@ s6_model_sum() {
 # it is now, else "NO|<why>"; then a handwritten app-rule 9 line counts as it always did. Producer: bin/mendix-gate.sh
 # model-checks, run by itself at the end of `lint` (module close) and of a passing release build. Real incident (two
 # builds, 2026-12): the handwritten lines said "27 for 27" and "45 indexes, one for every attribute"; 2 of 22 and 1 of 25 had none.
-# Report only: a count above 0 is shown, it holds nothing.
+# Report only: a count above 0 is shown, it holds nothing. A result without every line, or whose lines are not the ones the
+# tool wrote (`body` checksum, line 1), is not used: a guard against accidents, not against intent.
 s6_model_checks() {
-  local m f app l9 lo sum all="" n=0 a
+  local m f app l9 lo nr body sum all="" n=0 a
   for m in "$PROJECT_DIR"/*.mpr "$PROJECT_DIR"/app/*.mpr "$PROJECT_DIR"/apps/*/*.mpr; do
     [ -f "$m" ] || continue
     case "$m" in
@@ -2542,11 +2543,16 @@ s6_model_checks() {
     esac
     n=$((n+1)); f="docs/progress/$f"
     [ -s "$PROJECT_DIR/$f" ] || { echo "NO|no $f"; return; }
-    l9="$(tr -d '\r' < "$PROJECT_DIR/$f" | grep '^app-rule 9: ' | head -1)"; lo="$(tr -d '\r' < "$PROJECT_DIR/$f" | grep '^loops: ' | head -1)"
+    body="$(tr -d '\r' < "$PROJECT_DIR/$f")"
+    l9="$(grep '^app-rule 9: ' <<<"$body" | head -1)"; lo="$(grep '^loops: ' <<<"$body" | head -1)"; nr="$(grep '^not read: ' <<<"$body" | head -1)"
     case "$l9" in "app-rule 9: COMPUTED "*) ;; *) echo "NO|$f says ${l9:-nothing about app-rule 9}"; return ;; esac
-    sum="$(tr -d '\r' < "$PROJECT_DIR/$f" | sed -n '1s/.* model \([0-9]*-[0-9]*\) .*/\1/p')"
+    { grep -q '^loops: COMPUTED ' <<<"$lo" && grep -q '^modules: ' <<<"$body" && [ -n "$nr" ]; } || { echo "NO|$f is not complete"; return; }
+    sum="$(sed -n '1s/.* body \([0-9]*-[0-9]*\) .*/\1/p' <<<"$body")"
+    [ "$sum" = "$(sed 1d "$PROJECT_DIR/$f" | tr -d '\r' | cksum | awk '{print $1 "-" $2}')" ] || { echo "NO|$f was changed after the tool wrote it"; return; }
+    sum="$(sed -n '1s/.* model \([0-9]*-[0-9]*\) .*/\1/p' <<<"$body")"
     [ "$sum" = "$(s6_model_sum "$m")" ] || { echo "NO|$f is of an older model"; return; }
     all="$all${all:+; }${app:+$app: }${l9#app-rule 9: }; $lo"
+    [ "$nr" = "not read: none" ] || all="$all; $nr"
   done
   if [ "$n" = 0 ]; then echo "NO|no .mpr found"; else echo "OK|$all"; fi
 }
@@ -2748,8 +2754,8 @@ if bad and mode != "prejudge":
 missing, badstatus = [], []
 for n in (1, 8, 9):
     v = rows.get(n)
-    if n == 9 and computed.startswith("OK|"):   # read from the model: the handwritten line is not needed and not used
-        continue
+    if n == 9 and computed.startswith("OK|") and (v is None or re.match(r"(?:PASS|N/A|COMPUTED)\b", v, re.I)):
+        continue   # read from the model: no line is needed, and a handwritten PASS adds nothing; a handwritten FAIL still counts
     if v is None:
         missing.append(n)
     elif re.match(r"PASS\b.{4,}", v, re.I) or re.match(r"N/A\b.{9,}", v, re.I) or (re.match(r"partial", v, re.I) and accepted(n)):
@@ -2767,7 +2773,7 @@ if missing:
         "8 (committed config: demo mode off, no keys) and 9 (index per XPath filter attribute) are gate rows. "
         "Add 'app-rule N: PASS <test id and evidence>' or 'app-rule N: N/A <reason>' for each%s"
         % (", ".join("app-rule %d" % n for n in missing),
-           "; app-rule 9 is not written by hand: run bin/mendix-gate.sh model-checks (%s)" % computed[3:] if 9 in missing else ""))
+           "; app-rule 9 is computed: run bin/mendix-gate.sh model-checks (%s), and write it by hand only if that stays BLIND" % computed[3:] if 9 in missing else ""))
 
 # --- test ids named in STAGE6-CLOSE.md are fresh PASS runs of the final build
 # An older "unhappy-path-testing:" line (per-module unhappy proof, dropped 2026-12-15) is accepted and ignored: the ids
