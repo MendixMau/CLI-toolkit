@@ -25,7 +25,7 @@ grep -q 'NOT READ' "$WORK/out" && bad "A5 a rule could not be read" "$(grep 'NOT
 "$PY" "$PB/model-impact.py" access "$WORK/app" --all | grep -q 'lead to: 15\.' && ok "A6 --all lists all 15" || bad "A6 --all"
 
 cat > "$WORK/v.py" <<'P'
-import contextlib, importlib.util, io, sys
+import contextlib, importlib.util, io, sys, time
 s = importlib.util.spec_from_file_location('mi', sys.argv[1]); mi = importlib.util.module_from_spec(s); s.loader.exec_module(mi)
 real = mi.tree
 def run(entity, role, xpath):
@@ -51,6 +51,10 @@ t = run('ChecklistQuestion', 'Contact', nest); case('V1b the condition inside th
 t = run('ChecklistQuestion', 'Contact', lambda x: "[%s and %s]" % (x[1:-1], STATE + OK)); case('V1c the same split written with "and" is listed', SPLIT in t, t)
 t = run('ChecklistQuestion', 'Contact', lambda x: "[%s or %s]" % (nest(x)[1:-1], nest(x)[1:-1])); case('V1d "or" of two whole paths is not listed', 'ChecklistQuestion rule 3' not in t, t)
 t = run('Penalty', 'Contact', lambda x: x + "[FoodSafety.Penalty_Inspection/FoodSafety.Inspection/State = 'Approved']"); case('V1e separate brackets over a single reference are one record: not listed', 'Penalty rule 4 (Contact)' not in t, t)
+for n in (4, 7):                                                       # n whole paths, each with its own state: 3^n clauses, the leak among them
+    many = lambda x: '[%s]' % ' or '.join(x[1:-1].replace('Answer_Inspection/FoodSafety.Inspection', "Answer_Inspection/FoodSafety.Inspection[State = 'S%d']" % i) for i in range(n))
+    t0 = time.time(); t = run('ChecklistQuestion', 'Contact', many); s = time.time() - t0
+    case('V1f %d whole paths: ends within 10 s, the rule named, not passed' % n, s < 10 and 'ChecklistQuestion rule 3' in t, '%.1f s\n%s' % (s, t)); sys.stderr.write('%d paths %.2f s\n' % (n, s))
 t = run('ChecklistQuestion', 'Contact', lambda x: x + "[%s/State = 'Closed' or %s/State = 'Submitted']" % (STATE, STATE)); case('V2 a wider condition is listed', Q in t, t)
 t = run('ChecklistQuestion', 'Contact', lambda x: x + "[not(%s/State = 'Approved')]" % STATE); case('V3 the opposite condition is listed', Q in t, t)
 t = run('Answer', 'Contact', ''); case('V4 a child with no condition under a limited parent is listed', 'Answer rule 6 (Contact) lacks: FoodSafety.Inspection.State' in t, t)

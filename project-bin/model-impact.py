@@ -222,6 +222,9 @@ def testflows(app):
 _XP = re.compile(r"""\s*(?:('(?:[^'])*'|"(?:[^"])*")|(\[%.*?%\])|(!=|<=|>=|[=<>/\[\](),|+*])|(-?\d+(?:\.\d+)?(?![\w.]))|([A-Za-z_][\w.-]*))""")
 
 
+MOST, TRIES = 256, 20000      # clauses kept per rule (also the depth of fits), and steps spent on one comparison
+
+
 def xpath_clauses(text, entity, many=lambda *step: True):
     """(clauses, {entity a positive path passes through: the lists on the way}) of an access rule's XPath. ValueError when it cannot be read."""
     toks, i, text = [], 0, text.strip()
@@ -239,7 +242,9 @@ def xpath_clauses(text, entity, many=lambda *step: True):
         if peek()[1] != v or peek()[0] == 'v': raise ValueError('expected "%s", got "%s"' % (v, peek()[1]))
         pos[0] += 1
     def word(v): return peek() == ('n', v)
-    def anyof(a, b): return [x | y for x in a for y in b]          # (A and B) or C = (A or C) and (B or C)
+    def anyof(a, b):                                                # (A and B) or C = (A or C) and (B or C)
+        if len(a) * len(b) > MOST: raise ValueError('too many alternatives')
+        return [x | y for x in a for y in b]
 
     def expr(ctx, pol):
         c = conj(ctx, pol)
@@ -320,21 +325,25 @@ def shared(x, y):
     return n
 
 
-def fits(case, limit, way, got=()):
+def fits(case, limit, way, left, got=()):
     """True when the conditions of one case hold together for one record of the limited entity, reached over the lists in way."""
     if not limit: return True
+    left[0] -= len(case) * len(limit[0]) * (len(got) + 1)
+    if left[0] < 0: raise OverflowError
     return any(covers([a], [b]) and shared(a[3], way) == min(len(a[3]), len(way))
                and all(shared(a[3], a2[3]) >= min(len(a[3]), len(a2[3]), len(way) + shared(b[3], b2[3])) for a2, b2 in got if shared(b[3], b2[3]))
-               and fits(case, limit[1:], way, got + ((a, b),)) for a in case for b in limit[0])
+               and fits(case, limit[1:], way, left, got + ((a, b),)) for a in case for b in limit[0])
 
 
 def together(clauses, limits, ways):
-    """True when every case in which the child rule holds satisfies one whole rule of the limited entity."""
-    cases = {frozenset()}
+    """True when every case in which the child rule holds satisfies one whole rule of the limited entity.
+    OverflowError when that takes more than TRIES steps: the caller names the rule, it never passes it."""
+    cases, left = {frozenset()}, [TRIES]
     for c in clauses:
         cases = {d | n for d in cases for n in ([d] if d & c else [frozenset([a]) for a in c])}
-        if len(cases) > 4096: return False                              # too many to try: ask
-    return all(any(fits(case, l, w) for l in limits for w in ways) for case in cases)
+        left[0] -= len(cases)
+        if left[0] < 0: raise OverflowError
+    return all(any(fits(case, l, w, left) for l in limits for w in ways) for case in cases)
 
 
 SPLIT = 'conditions in separate brackets over a list: may hold for different records'
@@ -390,9 +399,14 @@ def access(app):
                     limits = mine(p); near = p in r['via'] or loose
                     if not limits and near and p in ents: closed.setdefault(p, set()).add(role)
                     if not limits or any(not l['clauses'] for l in limits): continue   # not readable, not limited, or not read
-                    if together(r['clauses'], [l['clauses'] for l in limits], r['via'].get(p) or {()}): continue
+                    try:
+                        if together(r['clauses'], [l['clauses'] for l in limits], r['via'].get(p) or {()}): continue
+                        known = True
+                    except OverflowError:
+                        known = False; x = 'Not compared, too many alternatives, do it by hand: %s rule %d with %s' % (q, r['n'], p)
+                        if x not in notes: notes.append(x)
                     miss = min(([c for c in l['clauses'] if not any(covers(k, c) for k in r['clauses'])] for l in limits), key=len)
-                    for c in [show(c) for c in miss] or [SPLIT]:
+                    for c in [show(c) for c in miss] or [SPLIT] * known:
                         f = found.setdefault((q, r['n'], c), dict(roles=set(), parents=set(), shown=False))
                         f['roles'].add(role); f['parents'].add(p)
                         # a rule that only refers to the limited entity and has a limit of its own is mostly right: --all shows it
@@ -413,7 +427,8 @@ def access_report(app, every=False):
         print('      set on ' + ', '.join(sorted(f['parents'])))
     if len(out) < len(found): print('  %d more where the rule has a limit of its own and only refers to the entity: --all' % (len(found) - len(out)))
     for x in notes: print('  ' + x)
-    print('  Never listed, also with --all: an entity with no condition that a limited entity refers to, and what microflows hand out.')
+    print('  Never listed, also with --all: an entity that a limited entity refers to, when its own rule has no condition, does not lead there,'
+          ' or only inside not(); rules on Marketplace entities; what microflows hand out.')
 
 
 # ---------- diff ----------
