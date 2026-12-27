@@ -269,7 +269,9 @@ DENY=(
 # profile gets these, `wrappers` included. They carry no machine path, so they are shared. One
 # glob per writer covers every spelling: ./bin/, bin/, bash bin/, and the toolkit's absolute path.
 DECISION_ASK=()
-for _s in exec-approval.sh interview-mode.sh permission-profile.sh; do  # (cut in this fork)
+_dec=(exec-approval.sh)  # (cut in this fork)
+_dec+=(interview-mode.sh permission-profile.sh)
+for _s in "${_dec[@]}"; do
   DECISION_ASK+=( "Bash(*$_s*--set*)" "Bash(*$_s*--clear*)" )
 done
 ASK=( "${DECISION_ASK[@]}" )

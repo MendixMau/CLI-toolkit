@@ -65,7 +65,7 @@ PROJECT="$(cd "$PROJECT" 2>/dev/null && pwd)" || { echo "app-layer-map: no such 
 [ -n "$OUT" ]   || OUT="$PROJECT/analysis/app-layer-map.html"
 
 if [ ! -f "$FACTS/dependencies.json" ]; then
-  echo "app-layer-map: no $FACTS/dependencies.json. The script that makes it, bin/app-facts.sh, is (cut in this fork); see skills/mendixcli-existing-app.md" >&2
+  echo "app-layer-map: no $FACTS/dependencies.json. The script that makes it, bin/app-facts.sh, is not in this toolkit; see skills/mendixcli-existing-app.md" >&2  # (cut in this fork)
   exit 2
 fi
 

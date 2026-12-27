@@ -399,7 +399,7 @@ printf '%s\n\n' "$TK"
 printf 'DONE      scripts: %s written, %s gate-pass, %s done-  ·  modules opened: %s%s\n' "$N_SCRIPTS" "$N_PASS" "$N_DONE" "$MOD_OPENED" "${SKELETON:+  ·  skeleton proven $SKELETON}"
 printf 'OVERDUE   %s%s  ·  UNSYNCED markers: %s  ·  open questions: %s\n' "$DOCTOR" "${COH:+  ·  $COH}" "$UNSYNCED" "$OPEN_Q"
 [ -n "$MANUAL" ] && printf '          %s (docs/manual-steps.md)\n' "$MANUAL"
-[ -n "$APPMAP" ] && printf '          %s (old map: the script that refreshes it, bin/app-facts.sh, is (cut in this fork))\n' "$APPMAP"
+[ -n "$APPMAP" ] && printf '          %s (old map: the script that refreshes it, bin/app-facts.sh, is not in this toolkit)\n' "$APPMAP"  # (cut in this fork)
 [ -n "$OB_PENDING" ] && printf '          obligations pending: %s\n' "$OB_PENDING"
 [ -n "$LAST_FAIL" ] && printf '          last gate FAILED: %s\n' "$LAST_FAIL"
 [ -n "$WATCH" ] && printf 'WATCH     %s\n' "$WATCH"

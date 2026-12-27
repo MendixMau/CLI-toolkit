@@ -48,7 +48,16 @@ printf 'echo "run exec.sh"\n' >> "$T/quiet.sh"
 bash "$ROOT/bin/check-dead-links.sh" "$T/quiet.sh" >/dev/null 2>&1; [ $? = 1 ] && ok "the scan resumes after the off region" || bad "the off region never ends"
 printf 'run `gate-check.sh` and `bin/row.sh`\n' > "$T/good.md"
 bash "$ROOT/bin/check-dead-links.sh" "$T/good.md" >/dev/null 2>&1 && ok "names that exist pass" || bad "a name that exists is red"
-for f in cut.md bare.md script.md printed.sh printed.py; do
+# A file that came back: upstream/<it>, and a marker on a line whose files are all here.
+printf 'read `upstream/skills/poc-build.md`\n' > "$T/back.md"
+printf '`bin/gate-check.sh` (cut in this fork)\n' > "$T/marked.md"
+printf '`bin/gate-check.sh`, `exec.sh` (cut in this fork)\n' > "$T/mixed.md"
+bash "$ROOT/bin/check-dead-links.sh" "$T/mixed.md" >/dev/null 2>&1 && ok "a marked line that names a removed file passes" || bad "a needed marker is red"
+bash "$ROOT/bin/check-dead-links.sh" | grep -q 'skipped by its own off marker: .* in bin/doctor.sh' && ok "skipped lines are printed per file" || bad "skipped lines are not printed"
+mkdir -p "$T/kit"; cp -R "$ROOT"/. "$T/kit/" 2>/dev/null; rm -rf "$T/kit/.git"
+printf '# check-dead-links: off (new)\necho "exec.sh"\n' > "$T/kit/bin/new-region.sh"
+bash "$T/kit/bin/check-dead-links.sh" >/dev/null 2>&1; [ $? = 1 ] && ok "a new skipped region is red" || bad "a new skipped region passes unseen"
+for f in back.md marked.md cut.md bare.md script.md printed.sh printed.py; do
   bash "$ROOT/bin/check-dead-links.sh" "$T/$f" >/dev/null 2>&1; [ $? = 1 ] && ok "$f citation is red" || bad "$f citation is red"
 done
 

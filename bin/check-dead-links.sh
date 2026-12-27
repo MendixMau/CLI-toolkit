@@ -11,7 +11,7 @@
 # Usage: bin/check-dead-links.sh [file ...]   default: the front-door docs, docs/TRY-HAM.md, the issue and PR templates,
 #        every .md under skills/ agents/ templates/ ham/ (#35), and every script and table under bin/ project-bin/
 #        templates/. A file argument is read as a script when it ends .sh .js .py .tsv .awk, else as a doc.
-# Exit:  0 every cited file exists · 1 at least one is missing (each printed as file:line name) · 2 bad invocation
+# Exit:  0 every cited file exists · 1 at least one is missing or named as gone while it is here (each printed as file:line name) · 2 bad invocation
 #
 # In a doc every line counts. In a script or table only lines that are not a comment: what it prints, or writes into a
 # project, is an order too. Three kinds of name are checked:
@@ -26,19 +26,23 @@
 # names with * < $ { (patterns), a name built from a variable ($DIR/x.sh: code, not an order), and
 #   - a line with the marker "(cut in this fork)": it names a removed file ON PURPOSE. The marker blinds its WHOLE line.
 #   - in a script, the lines from "check-dead-links: off (<reason>)" to "check-dead-links: on", or to the end of the
-#     file: code that only runs in a project that still has the old files. The number of skipped lines is printed.
+#     file: code that only runs in a project that still has the old files. The skipped lines are printed per file, and
+#     a default run fails when there are more than MAX_OFF.
+# The other way round is a problem too: `upstream/<path>` when that path is in this toolkit, and a marked line whose
+# files are all here. Both appear when a removed file comes back.
 # Out of scope on purpose: ROUTING-MENDIXCLI.md, LEAN.md, HAM-PORT.md's own cut table lines, ham/MXCLI-TRANSLATIONS.md.
 set -uo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # shellcheck disable=SC1091
 . "$ROOT/bin/lib/portable.sh"
 require_py
-FILES=()
+FILES=(); SCOPE=named
 if [ $# -gt 0 ]; then
   for a in "$@"; do case "$a" in /*) FILES+=("$a") ;; *) FILES+=("$PWD/$a") ;; esac; done
 fi
 cd "$ROOT" || exit 2
 if [ ${#FILES[@]} -eq 0 ]; then
+  SCOPE=all
   FILES=(CLAUDE.md README.md CONVERSION-RUNBOOK.md ROUTING.md HAM-PORT.md docs/TRY-HAM.md)
   while IFS= read -r f; do FILES+=("$f"); done < <(
     find skills agents templates ham .github -name '*.md' ! -name MXCLI-TRANSLATIONS.md | sort
@@ -46,7 +50,7 @@ if [ ${#FILES[@]} -eq 0 ]; then
       ! -name check-dead-links.sh | sort)
 fi
 for f in "${FILES[@]}"; do [ -f "$f" ] || { echo "check-dead-links: no such file: $f" >&2; exit 2; }; done
-"$PY" -I - "${FILES[@]}" <<'PY'
+"$PY" -I - "$SCOPE" "${FILES[@]}" <<'PY'
 import os, re, sys
 PROJECT_SIDE = {"tests/" + n for n in ("lib.js results.jsonl journeys.js journey-times.json users.json look.js look-recipes.json "
                 "integrity.js demo-coverage-skip.tsv restart.sh helpers.js final-unhappy.js").split()}
@@ -67,7 +71,11 @@ MARK = "(cut in this fork)"
 TOK = re.compile(r'(?<![\w/.<$*{}%~-])(?:\./)?((?:[A-Za-z0-9_.-]+/)*[A-Za-z0-9_][A-Za-z0-9_.-]*\.(?:sh|js|py|md|tsv|json|html|star))(?![\w*<{-])')
 DOC_TOP = ("bin", "project-bin", "project-tests", "skills", "tests", "templates", "pipelines", "process", "agents", "ham", "bug-logs")
 SCR_TOP = ("bin", "project-bin", "skills", "agents", "process", "bug-logs")
-bad = n = off_lines = 0
+# Lines that all "off" regions together may skip in a default run. A new or longer region goes red until this number is
+# raised in the same change, where a reviewer sees it; a shorter one: lower it.
+MAX_OFF = 3368
+WHOLE = sys.argv[1] == "all"
+bad = n = 0; off = {}
 def missing(t, scr):
     """None: not a name this check knows; else True (missing) or False (resolves)."""
     parts = t.split("/"); base = parts[-1]
@@ -78,21 +86,32 @@ def missing(t, scr):
     if base.endswith((".sh", ".js", ".py")): return base not in HAVE and base not in NOT_OURS
     if base in CUT: return base not in HAVE
     return None
-for f in sys.argv[1:]:
-    scr = f.endswith(SCRIPT); off = False
+def report(f, i, what):
+    global bad
+    print("%s:%d %s" % (f, i, what)); bad += 1
+for f in sys.argv[2:]:
+    scr = f.endswith(SCRIPT); skip = False
     for i, line in enumerate(open(f, encoding="utf-8", errors="replace"), 1):
         if scr:
-            if "check-dead-links: off (" in line: off = True
-            elif "check-dead-links: on" in line: off = False
-            if off: off_lines += 1; continue
+            if "check-dead-links: off (" in line: skip = True
+            elif "check-dead-links: on" in line: skip = False
+            if skip: off[f] = off.get(f, 0) + 1; continue
             if re.match(r"\s*(?:#|//|\*|/\*)", line): continue
-        if MARK in line: continue
-        for t in sorted(set(TOK.findall(line))):
-            m = missing(t, scr)
-            if m is None: continue
+        toks = sorted(set(TOK.findall(line)))
+        for t in toks:   # the file came back: the pointer to the other repository is the dead order now
+            here = t[len("upstream/"):] if t.startswith("upstream/") else ""
+            if "/" in here and os.path.exists(here): n += 1; report(f, i, "%s: %s is in this toolkit, drop upstream/" % (t, here))
+        found = [(t, m) for t, m in ((t, missing(t, scr)) for t in toks) if m is not None]
+        if MARK in line:
+            if found and not any(m for _, m in found): report(f, i, "%s: every file this line names is here, drop the marker %s" % (found[0][0], MARK))
+            continue
+        for t, m in found:
             n += 1
-            if m: print("%s:%d %s" % (f, i, t)); bad += 1
-print("check-dead-links: %d name(s) checked in %d file(s), %d missing%s" % (
-    n, len(sys.argv) - 1, bad, "; %d line(s) of old-project code skipped by its own off marker" % off_lines if off_lines else ""))
+            if m: report(f, i, t)
+total = sum(off.values())
+for f in sorted(off, key=off.get, reverse=True): print("  skipped by its own off marker: %5d line(s) in %s" % (off[f], f))
+if WHOLE and total > MAX_OFF:
+    print("check-dead-links: the off markers skip %d lines, %d allowed. Fix the text, or raise MAX_OFF in this script and say why." % (total, MAX_OFF)); bad += 1
+print("check-dead-links: %d name(s) checked in %d file(s), %d problem(s), %d line(s) skipped" % (n, len(sys.argv) - 2, bad, total))
 sys.exit(1 if bad else 0)
 PY

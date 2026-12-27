@@ -62,10 +62,11 @@ that no route is left dead.
   bug-logs/mxcli-bugs.md ledger (cut in this fork).
 - Kept although it names mxcli: `conversion-runbook.md`, with banners on Stage 5, 6, 7 and §4.
 - Merged from upstream but inert on this route (catch-up 2026-12-15; do not cite them as active): the
-  `look-ledger.sh` ledger and its Read hook (only exec.sh fed it; no skill names it and the hook is not installed since (cut in this fork)
-  2026-12-23, the gates still read an older project's ledger or summary), the `_common.sh` mxbuild multibyte fix
-  (`mxtk_build_tree_unmap`, an exec.sh build-tree path), the marketplace-ok cache key in `marketplace-check.sh` (cut in this fork)
-  (exec.sh's install gate reads the cache), and journey-runner's `textPresentIn`/`textAbsentIn` (journeys run through (cut in this fork)
+  `look-ledger.sh` ledger and its Read hook
+  (only exec.sh fed it) (cut in this fork);
+  no skill names it and the hook is not installed since 2026-12-23, the gates still read an older project's ledger or summary), the `_common.sh` mxbuild multibyte fix
+  (`mxtk_build_tree_unmap`, a build-tree path of the old exec script), the marketplace-ok cache key in `marketplace-check.sh`
+  (the old exec script's install gate reads the cache), and journey-runner's `textPresentIn`/`textAbsentIn` (journeys run through
   `tests/lib.js`; `journey-proof.md` rung 2 carries the rule). The catch-up's `project-tests/e2e/` changes (design-audit,
   DEMO_PW-first login) went with the e2e engine (lean-2): review-agent judges 4c-4e unaided, and `project-bin/*.js`
   read `$DEMO_PW` only.
