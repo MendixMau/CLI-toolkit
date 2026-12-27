@@ -35,5 +35,6 @@ async function one() {
   };
   await Promise.all([north(), south()]);   // two lanes: 5 of the 6 seats of the trial licence
 }
+let red = 0; const log = console.log; console.log = (...a) => { if (/"result":"(FAIL|SKIPPED)"/.test(String(a[0]))) red++; log(...a); };
 (async () => { const rounds = +(process.argv[2] || 3);
-  for (round = 1; round <= rounds; round++) { db.seed(); await X.lab('reset', {}); await H.start(); await one(); await H.stop(); } })();
+  for (round = 1; round <= rounds; round++) { db.seed(); await X.lab('reset', {}); await H.start(); await one(); await H.stop(); } log(`race: ${red ? red + ' red' : 'PASS'}`); process.exit(red ? 1 : 0); })().catch(e => { log('race: ' + e.message); process.exit(1); });

@@ -66,6 +66,8 @@ Unit flows: TEST_Date_WorkingDays, TEST_Score_Examples, TEST_Penalty_Example, TE
 | 4 | ✋ StyleGallery module: no; design/design-system.html is the showcase | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-26T21:20:03Z; rejected: a gallery module in the app. Cost if wrong: none |
 | 4 | ✋ Build order: domain and security, shared logic, demo data, administration, inspections, enforcement, operations | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-26T21:20:03Z; rejected: penalties before inspections. Cost if wrong: none, planning only |
 | 4 | ✋ Rubric against the specification: the demo data is exactly that of sources/README.md; a list it leaves empty says so and gets a line in tests/demo-coverage-skip.tsv | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-26T21:20:30Z; rejected: extra demo records the specification does not name. Cost if wrong: one seed flow |
+| 5 | Build closed: 17 of 17 build rows, 25 of 25 use cases, check 0 errors, 38 of 38 pages looked at with 0 P1 and 0 P2 | RECORDED | evidence: docs/progress/STAGE6-CLOSE.md, docs/progress/GATE-LOG.tsv |
+| 6 | GATE package start PASS on b921ec0: production mode, no debugger, no demo data without the demo constants | RECORDED | evidence: docs/progress/STAGE6-CLOSE.md |
 
 ## Change log
 

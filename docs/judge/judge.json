@@ -1,0 +1,532 @@
+{
+ "app": "SafePlate",
+ "commit": "b921ec0",
+ "packageSha256": "a3c898c9e799ccfb177e8403957ecd88b93ceb99c28758f8de00e655b8c33e5c",
+ "judged": "2026-12-27",
+ "judge": "independent build judge, did not build the app",
+ "base": "own runtimes of the release package, ports chosen by bin/judge-app.sh; own laboratory mocks on 9092 to 9095",
+ "aspects": [
+  {
+   "id": "ui",
+   "name": "UI",
+   "grade": "excellent",
+   "summary": "Every page follows its wireframe; state, deadline and next step come first; the inspection works on 768 to 1024 px with large answer buttons.",
+   "checks": [
+    {
+     "name": "Wireframe match at 1280, 900 and 390 px",
+     "result": "PASS",
+     "denominator": "38 of 38 built pages at 3 widths; 37 of 38 have a wireframe (Settings_View has none); 0 wireframes without a page",
+     "evidence": [
+      "docs/judge/shots/compare-1280-01.jpg",
+      "docs/judge/shots/compare-1280-02.jpg",
+      "docs/judge/shots/compare-1280-03.jpg",
+      "docs/judge/shots/compare-1280-04.jpg",
+      "docs/judge/shots/compare-1280-05.jpg",
+      "docs/judge/shots/compare-1280-06.jpg",
+      "docs/judge/shots/compare-1280-07.jpg",
+      "docs/judge/shots/compare-1280-08.jpg",
+      "docs/judge/shots/compare-1280-09.jpg",
+      "docs/judge/shots/compare-1280-10.jpg",
+      "docs/judge/shots/compare-390-01.jpg",
+      "docs/judge/shots/compare-390-02.jpg",
+      "docs/judge/shots/compare-390-03.jpg",
+      "docs/judge/shots/compare-390-04.jpg",
+      "docs/judge/shots/compare-390-05.jpg",
+      "docs/judge/shots/compare-390-06.jpg",
+      "docs/judge/shots/compare-390-07.jpg",
+      "docs/judge/shots/compare-900-01.jpg",
+      "docs/judge/shots/compare-900-02.jpg",
+      "docs/judge/shots/compare-900-03.jpg",
+      "docs/judge/shots/compare-900-04.jpg",
+      "docs/judge/shots/compare-900-05.jpg",
+      "docs/judge/shots/compare-900-06.jpg",
+      "docs/judge/shots/compare-900-07.jpg",
+      "docs/judge/shots/compare-900-08.jpg",
+      "docs/judge/shots/compare-900-09.jpg",
+      "docs/judge/shots/compare-900-10.jpg",
+      "docs/judge/shots/Penalty_Edit-1280.png",
+      "docs/judge/shots/Penalty_Edit-900.png",
+      "docs/judge/shots/Penalty_Edit-390.png"
+     ]
+    },
+    {
+     "name": "Craft checklist",
+     "result": "PASS",
+     "denominator": "38 of 38 pages, 0 P2, 2 P3",
+     "evidence": [
+      "docs/judge/shots/ui-Conflict_Overview-900.png",
+      "docs/judge/shots/menu-open-390.png",
+      "docs/judge/evidence.log"
+     ]
+    },
+    {
+     "name": "Sign-in page at 1280 and 390",
+     "result": "PASS",
+     "denominator": "2 of 2 widths, own name and colours",
+     "evidence": [
+      "docs/judge/shots/signin-1280.png",
+      "docs/judge/shots/signin-390.png"
+     ]
+    },
+    {
+     "name": "Reference comparison",
+     "result": "N/A: no reference",
+     "denominator": "0",
+     "evidence": [
+      "docs/judge/evidence.log"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "architecture",
+   "name": "Architecture",
+   "grade": "good",
+   "summary": "One module with folders as the blueprint plans, all stored entities read-only for every role, indexes on list filters, one short laboratory client with a time limit. One daily flow commits inside its loops.",
+   "checks": [
+    {
+     "name": "Module split and briefs",
+     "result": "PASS",
+     "denominator": "1 of 1 planned module, 1 of 1 module brief, 0 orphan modules",
+     "evidence": [
+      "docs/judge/evidence.log"
+     ]
+    },
+    {
+     "name": "Domain model",
+     "result": "PASS",
+     "denominator": "20 of 20 stored entities, 0 calculated attributes used in lists, 45 indexes, largest entity 15 attributes",
+     "evidence": [
+      "docs/judge/evidence.log"
+     ]
+    },
+    {
+     "name": "Microflows",
+     "result": "FAIL",
+     "denominator": "144 microflows scanned, 2 application flows with a loop finding (SUB_Daily_Process, SUB_Lab_Synchronise) and 1 demo-data flow",
+     "evidence": [
+      "docs/judge/evidence.log"
+     ]
+    },
+    {
+     "name": "Security model",
+     "result": "PASS",
+     "denominator": "18 of 20 stored entities have role rules, all read-only; the other 2 are technical and readable by nobody",
+     "evidence": [
+      "docs/judge/evidence.log"
+     ]
+    },
+    {
+     "name": "Integration",
+     "result": "PASS",
+     "denominator": "2 of 2 laboratory calls: limit 5 s, 4 attempts, same request id on every retry; the contract has no authentication",
+     "evidence": [
+      "docs/judge/evidence.log"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "works",
+   "name": "Does it work",
+   "grade": "excellent",
+   "summary": "The whole chain from planning to a settled penalty and a closed inspection was done by seven real users, with the values of the specification.",
+   "checks": [
+    {
+     "name": "Demo data per role",
+     "result": "PASS",
+     "denominator": "95 of 95 menu pages as 17 of 17 users right after the start; 33 empty lists, all left empty by sources/README.md ('and nothing else') and all with an explaining sentence (J-03)",
+     "evidence": [
+      "docs/judge/evidence.log"
+     ]
+    },
+    {
+     "name": "Main process",
+     "result": "PASS",
+     "denominator": "21 of 21 steps, 7 users: link, plan, start, answer, sample, submit, result, approve, report, verify, daily processing, penalty, approval, settlement, closing, audit trail",
+     "evidence": [
+      "docs/judge/shots/works-01-admin.wanda-link-Petra-to-Corner-Deli.jpg",
+      "docs/judge/shots/works-02-lead.amara-plan-inspection-for-today-with-Elke.jpg",
+      "docs/judge/shots/works-03-inspector.elke-open-it-from-Start-and-start-it.jpg",
+      "docs/judge/shots/works-04-inspector.elke-submit-refused-while-unanswered-unhappy-.jpg",
+      "docs/judge/shots/works-05-inspector.elke-answer-Q3-Non-compliant-with-remark-othe.jpg",
+      "docs/judge/shots/works-06-inspector.elke-take-a-sample-and-hand-it-in.jpg",
+      "docs/judge/shots/works-07-inspector.elke-submit-73-of-83-is-88-0-B.jpg",
+      "docs/judge/shots/works-08-lead.amara-approve-not-possible-while-the-sample-is.jpg",
+      "docs/judge/shots/works-09-lead.amara-synchronise-FAIL-lowers-to-78-0-C.jpg",
+      "docs/judge/shots/works-10-lead.amara-return-without-a-reason-is-refused-unhap.jpg",
+      "docs/judge/shots/works-11-lead.amara-approve-two-actions-deadlines-2-and-10-w.jpg",
+      "docs/judge/shots/works-12-lead.amara-follow-up-planned-14-days-later-establis.jpg",
+      "docs/judge/shots/works-13-contact.petra-sees-the-result-on-a-phone-and-reports-t.jpg",
+      "docs/judge/shots/works-14-inspector.elke-verifies-from-Start.jpg",
+      "docs/judge/shots/works-15-admin.wanda-daily-processing-4-working-days-ahead.jpg",
+      "docs/judge/shots/works-16-legal.fenna-creates-a-draft-penalty-of-400-motivates.jpg",
+      "docs/judge/shots/works-17-legal.hugo-approves-from-Start-below-1-000-one-appr.jpg",
+      "docs/judge/shots/works-18-contact.petra-sees-the-penalty-reports-the-overdue-act.jpg",
+      "docs/judge/shots/works-19-lead.amara-rejects-without-reason-is-refused-then-v.jpg",
+      "docs/judge/shots/works-20-legal.fenna-settles-the-inspection-closes.jpg",
+      "docs/judge/shots/works-21-auditor.selma-audit-trail-shows-every-event-of-the-ins.jpg"
+     ]
+    },
+    {
+     "name": "Unhappy variants",
+     "result": "PASS",
+     "denominator": "4 of 4: submit with open questions, approve with an unfinished sample, return without a reason, reject without a reason",
+     "evidence": [
+      "docs/judge/shots/works-04-inspector.elke-submit-refused-while-unanswered-unhappy-.jpg"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "testing",
+   "name": "Testing",
+   "grade": "poor",
+   "summary": "Almost every planned test is green on the release package, but T-24 is red in 2 of 2 runs: the test cannot open the filter, the app's filter works. Three proofs that need the development server were not run in full.",
+   "checks": [
+    {
+     "name": "Re-run of TEST-PLAN",
+     "result": "FAIL",
+     "denominator": "37 of 40 ids run, 36 PASS, 1 FAIL (T-24); T-34 and T-39 in part, T-38 not run; T-36 through the restart steps of T-37",
+     "evidence": [
+      "docs/judge/evidence.log",
+      "docs/judge/shots/T-24-fail.png"
+     ]
+    },
+    {
+     "name": "Role probes",
+     "result": "PASS",
+     "denominator": "6 of 6 role-gated actions (T-27: 4, T-32: 2), 19 of 19 wrong-user replays refused, the right user succeeds; 37 captured reads replayed as 7 other users: no foreign inspection, action, penalty or sample (positive control read those 4 kinds); conflict records have no positive control in this replay",
+     "evidence": [
+      "docs/judge/evidence.log"
+     ]
+    },
+    {
+     "name": "Race",
+     "result": "PASS",
+     "denominator": "24 of 24: 3 fresh starts x 8 rules (approve, plan, more time, hand in, verify, penalty, report, second approval), one effect each",
+     "evidence": [
+      "docs/judge/evidence.log"
+     ]
+    },
+    {
+     "name": "Parity",
+     "result": "PASS",
+     "denominator": "17 of 17 instruments have an equivalent, a reason or N/A",
+     "evidence": [
+      "docs/judge/evidence.log"
+     ]
+    },
+    {
+     "name": "Fault classes",
+     "result": "NOT RUN: empty database only for the administrator (6 of 6 menu pages, 4 of 4 forms); no other user exists in an empty package",
+     "denominator": "8 of 9 classes in full, 1 in part",
+     "evidence": [
+      "docs/judge/evidence.log"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "video",
+   "name": "Demo video",
+   "grade": "excellent",
+   "summary": "6 takes of the chain with real users, one of them unhappy.",
+   "checks": [
+    {
+     "name": "Takes recorded",
+     "result": "PASS",
+     "denominator": "6 of 6 takes, 88 of 88 steps",
+     "evidence": [
+      "docs/judge/video/video.json"
+     ]
+    },
+    {
+     "name": "No error dialog in a take",
+     "result": "PASS",
+     "denominator": "first, late (5 s before the end) and last frames of 6 of 6 takes looked at; the end state itself is asserted by the steps",
+     "evidence": [
+      "docs/judge/video/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "security",
+   "name": "Security and secrets",
+   "grade": "excellent",
+   "summary": "Nothing without signing in, no published service, no secret in the repository, a clean package.",
+   "checks": [
+    {
+     "name": "Anonymous",
+     "result": "PASS",
+     "denominator": "14 of 14 addresses and the session call give no data; control: a signed-in user gets data",
+     "evidence": [
+      "docs/judge/evidence.log"
+     ]
+    },
+    {
+     "name": "Published services",
+     "result": "N/A: the app publishes none",
+     "denominator": "0",
+     "evidence": [
+      "docs/judge/evidence.log"
+     ]
+    },
+    {
+     "name": "Secrets",
+     "result": "PASS",
+     "denominator": "all files and 38 of 38 commits searched, 0 hits; 2 of 2 own constants without a value",
+     "evidence": [
+      "docs/judge/evidence.log"
+     ]
+    },
+    {
+     "name": "Release package",
+     "result": "PASS",
+     "denominator": "DTAPMode P, no constant override, no admin or debugger password; without an env file 17 of 17 demo users and the default administrator are refused, control 200",
+     "evidence": [
+      "docs/judge/evidence.log"
+     ]
+    },
+    {
+     "name": "Security level",
+     "result": "PASS",
+     "denominator": "production level, no guest role, 20 of 20 stored entities",
+     "evidence": [
+      "docs/judge/evidence.log"
+     ]
+    }
+   ]
+  }
+ ],
+ "findings": [
+  {
+   "id": "J-01",
+   "aspect": "testing",
+   "severity": "P1",
+   "title": "T-24 fails on the release commit, in 2 of 2 runs",
+   "where": "tests/journeys.js T-24, step 'the auditor filters on record kind': pickCombo (tests/lib.js) looks for an input inside the widget, the grid filter is itself the combo box, so the click waits 12 s and stops. By hand the filter works: 6 of 6 rows are Establishment. The step is new in b921ec0, and the newest T-24 run in the committed tests/results.jsonl also holds a FAIL.",
+   "expected": "build-judge.md, testing check 1: every TEST-PLAN id passes; T-24 proves UC-24 and BR-49",
+   "evidence": [
+    "docs/judge/evidence.log",
+    "docs/judge/shots/T-24-fail.png",
+    "docs/judge/shots/audit-kind-filtered.png"
+   ],
+   "rerun": "node bin/journeys-run.js T-24"
+  },
+  {
+   "id": "J-07",
+   "aspect": "testing",
+   "severity": "P1",
+   "title": "T-38 was not run by the judge, T-34 and T-39 only in part; no fault in the app seen",
+   "where": "T-38 needs a development start of the model on port 8080, in use by another run. T-34 was done for the administrator only. The 02:00 run of T-39 falls after the time limit. This is a limit of the judge's environment.",
+   "expected": "build-judge.md, testing check 1: an id not run is P1",
+   "evidence": [
+    "docs/judge/evidence.log"
+   ],
+   "rerun": "bash bin/warm-app.sh test FoodSafety; bash tests/empty.sh; bash tests/daily2.sh"
+  },
+  {
+   "id": "J-02",
+   "aspect": "architecture",
+   "severity": "P2",
+   "title": "Daily processing commits and retrieves inside its loops",
+   "where": "FoodSafety.SUB_Daily_Process: commits at steps 8, 13 and 21, a database read for each action at step 11; SUB_Lab_Synchronise reads each sample again at step 5",
+   "expected": "build-judge.md, architecture check 3: no commit in a loop, no retrieve per iteration; collect the changes and commit the lists once",
+   "evidence": [
+    "docs/judge/evidence.log"
+   ],
+   "rerun": "(loop-pitfalls 'FoodSafety.SUB_Daily_Process)"
+  },
+  {
+   "id": "J-03",
+   "aspect": "works",
+   "severity": "P3",
+   "title": "33 lists are empty on the demo data, as the specification leaves them",
+   "where": "Start panels, own conflicts, laboratory log, contact.quinn; the lines in tests/demo-coverage-skip.tsv use captions the counting tool does not recognise, so it still reports FAIL",
+   "expected": "sources/README.md: 'Everything below exists after a fresh start, and nothing else'; skip lines with the page and list names of the tool",
+   "evidence": [
+    "docs/judge/evidence.log"
+   ],
+   "rerun": "node bin/demo-coverage.js --started <run-dir>"
+  },
+  {
+   "id": "J-04",
+   "aspect": "ui",
+   "severity": "P3",
+   "title": "At 900 px the End conflict button is cut off at the right edge",
+   "where": "Conflict_Overview as administrator",
+   "expected": "whole button inside the card; administrators work at 1440 px, where it is whole",
+   "evidence": [
+    "docs/judge/shots/ui-Conflict_Overview-900.png"
+   ],
+   "rerun": "open Conflicts at 900 px as admin.wanda"
+  },
+  {
+   "id": "J-05",
+   "aspect": "ui",
+   "severity": "P3",
+   "title": "At 390 px a record number breaks over two lines (I-, 0004)",
+   "where": "Action_Detail, line under the title",
+   "expected": "record numbers stay whole",
+   "evidence": [
+    "docs/judge/shots/compare-390-01.jpg"
+   ],
+   "rerun": "open A-0004 at 390 px"
+  },
+  {
+   "id": "J-06",
+   "aspect": "security",
+   "severity": "P3",
+   "title": "The administrator role also carries the system administrator roles and may manage all roles",
+   "where": "user role Administrator: System.Administrator, Administration.Administrator, manage all roles",
+   "expected": "SPEC.md section 1: managing users is not in scope; no menu item leads there and direct client reads are blocked, so this is least privilege only",
+   "evidence": [
+    "docs/judge/evidence.log"
+   ],
+   "rerun": "(security-view)"
+  }
+ ],
+ "parity": [
+  {
+   "upstream": "journey-runner.js, named-controls.js",
+   "ham": "tests/journeys.js, tests/lib.js step()",
+   "ran": "yes, T-24 red",
+   "evidence": "docs/judge/evidence.log"
+  },
+  {
+   "upstream": "DB assertions (OQL)",
+   "ham": "read back as a second role",
+   "ran": "yes",
+   "evidence": "docs/judge/evidence.log"
+  },
+  {
+   "upstream": "OTel trace",
+   "ham": "none on this route",
+   "ran": "NOT AVAILABLE",
+   "evidence": ""
+  },
+  {
+   "upstream": "unhappy-path-testing.md",
+   "ham": "T-26 to T-35",
+   "ran": "yes, T-34 in part",
+   "evidence": "docs/judge/evidence.log"
+  },
+  {
+   "upstream": "exactly-once.js",
+   "ham": "tests/race/race.js (T-33)",
+   "ran": "yes",
+   "evidence": "docs/judge/evidence.log"
+  },
+  {
+   "upstream": "link-proxy.js",
+   "ham": "mock modes slow, failing, reject (T-09, T-10)",
+   "ran": "yes",
+   "evidence": "docs/judge/evidence.log"
+  },
+  {
+   "upstream": "monkey.js",
+   "ham": "N/A: on demand",
+   "ran": "no",
+   "evidence": ""
+  },
+  {
+   "upstream": "page-audit.js",
+   "ham": "the LOOK",
+   "ran": "NOT AVAILABLE; screenshots of 38 pages",
+   "evidence": "docs/judge/shots/compare-1280-01.jpg"
+  },
+  {
+   "upstream": "full-app-walkthrough.js",
+   "ham": "aspect 3 of this report",
+   "ran": "yes, 21 of 21",
+   "evidence": "docs/judge/evidence.log"
+  },
+  {
+   "upstream": "module-review app-wide",
+   "ham": "final look of the build",
+   "ran": "own look instead, 0 P1",
+   "evidence": "docs/judge/shots/compare-1280-01.jpg"
+  },
+  {
+   "upstream": "wiring sweep",
+   "ham": "unused documents",
+   "ran": "yes, 0 unused",
+   "evidence": "docs/judge/evidence.log"
+  },
+  {
+   "upstream": "verify-module.sh, review-module.sh",
+   "ham": "mendix-gate.sh build, review-view, role-matrix",
+   "ran": "yes",
+   "evidence": "docs/judge/evidence.log"
+  },
+  {
+   "upstream": "mxcli test unit tests",
+   "ham": "TEST_ testflows (T-38)",
+   "ran": "NOT RUN here",
+   "evidence": ""
+  },
+  {
+   "upstream": "mxcli-reports.sh pre-release",
+   "ham": "diagnostics",
+   "ran": "yes, 0 errors",
+   "evidence": "docs/judge/evidence.log"
+  },
+  {
+   "upstream": "security S-check",
+   "ham": "aspect 6",
+   "ran": "yes",
+   "evidence": "docs/judge/evidence.log"
+  },
+  {
+   "upstream": "report.json, test-report.html",
+   "ham": "tests/results.jsonl",
+   "ran": "yes",
+   "evidence": "docs/judge/evidence.log"
+  },
+  {
+   "upstream": "demo-polish.js",
+   "ham": "bin/judge-video.js",
+   "ran": "yes",
+   "evidence": "docs/judge/video/"
+  }
+ ],
+ "videos": [
+  {
+   "file": "docs/judge/video/1-lead-plans.webm",
+   "bytes": 1031774,
+   "mp4": "1-lead-plans.mp4"
+  },
+  {
+   "file": "docs/judge/video/2-inspector-inspects.webm",
+   "bytes": 2310182,
+   "mp4": "2-inspector-inspects.mp4"
+  },
+  {
+   "file": "docs/judge/video/3-lead-approves.webm",
+   "bytes": 791259,
+   "mp4": "3-lead-approves.mp4"
+  },
+  {
+   "file": "docs/judge/video/4-contact-reports.webm",
+   "bytes": 760624,
+   "mp4": "4-contact-reports.mp4"
+  },
+  {
+   "file": "docs/judge/video/5-legal-approves.webm",
+   "bytes": 583656,
+   "mp4": "5-legal-approves.mp4"
+  },
+  {
+   "file": "docs/judge/video/6-unhappy-return-without-reason.webm",
+   "bytes": 852098,
+   "mp4": "6-unhappy-return-without-reason.mp4"
+  }
+ ],
+ "notRun": [
+  "T-38 (test flows of the calculations): needs the development server on port 8080, in use by another run. The same rules gave 88.0, 78.0 and C, 1,114 and the 2 and 10 working-day deadlines in the running app.",
+  "T-39 daily run at 02:00 UTC as user system: after the time limit; the 10-minute synchronisation as system was seen (S-0002, 01:30).",
+  "T-34 empty database for inspector, team lead, legal officer, contact and auditor: an empty package has no such users; the administrator's 6 pages and 4 forms were opened without an error."
+ ]
+}

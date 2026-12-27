@@ -1,0 +1,375 @@
+{
+ "base": "http://localhost:38607",
+ "password": {
+  "env": "DEMO_PW"
+ },
+ "viewport": {
+  "width": 1280,
+  "height": 800
+ },
+ "slowMo": 150,
+ "takes": [
+  {
+   "name": "1-lead-plans",
+   "user": "lead.amara",
+   "steps": [
+    {
+     "do": "login"
+    },
+    {
+     "do": "caption",
+     "text": "Team lead plans an inspection for today"
+    },
+    {
+     "do": "click",
+     "text": "Inspections",
+     "role": "menuitem"
+    },
+    {
+     "do": "settle"
+    },
+    {
+     "do": "click",
+     "selector": ".mx-name-btnPlanInspection"
+    },
+    {
+     "do": "pick",
+     "widget": "fldEstablishment",
+     "text": "Corner Deli"
+    },
+    {
+     "do": "fill",
+     "selector": ".mx-name-fldPlannedDate input",
+     "value": "27 Dec 2026"
+    },
+    {
+     "do": "pick",
+     "widget": "fldInspector",
+     "text": "Elke Brandvold"
+    },
+    {
+     "do": "click",
+     "selector": ".mx-name-btnSavePlan"
+    },
+    {
+     "do": "settle"
+    },
+    {
+     "do": "expect",
+     "text": "I-0011"
+    },
+    {
+     "do": "shot",
+     "name": "planned"
+    },
+    {
+     "do": "logout"
+    }
+   ]
+  },
+  {
+   "name": "2-inspector-inspects",
+   "user": "inspector.elke",
+   "steps": [
+    {
+     "do": "login"
+    },
+    {
+     "do": "caption",
+     "text": "Inspector starts from the Start page"
+    },
+    {
+     "do": "click",
+     "selector": ".mx-name-gridMyInspections .tr:has-text('I-0011') .td >> nth=0"
+    },
+    {
+     "do": "settle"
+    },
+    {
+     "do": "click",
+     "selector": ".mx-name-btnStartInspection"
+    },
+    {
+     "do": "settle"
+    },
+    {
+     "do": "click",
+     "selector": ".mx-name-answerList .mx-name-btnCompliant >> nth=0"
+    },
+    {
+     "do": "settle"
+    },
+    {
+     "do": "click",
+     "selector": ".mx-name-answerList .mx-name-btnCompliant >> nth=1"
+    },
+    {
+     "do": "settle"
+    },
+    {
+     "do": "click",
+     "selector": ".mx-name-answerList .mx-name-btnNonCompliant >> nth=2"
+    },
+    {
+     "do": "settle"
+    },
+    {
+     "do": "click",
+     "selector": ".mx-name-answerList .mx-name-btnCompliant >> nth=3"
+    },
+    {
+     "do": "settle"
+    },
+    {
+     "do": "click",
+     "selector": ".mx-name-answerList .mx-name-btnCompliant >> nth=4"
+    },
+    {
+     "do": "settle"
+    },
+    {
+     "do": "click",
+     "selector": ".mx-name-answerList .mx-name-btnCompliant >> nth=5"
+    },
+    {
+     "do": "settle"
+    },
+    {
+     "do": "click",
+     "selector": ".mx-name-answerList .mx-name-btnCompliant >> nth=6"
+    },
+    {
+     "do": "settle"
+    },
+    {
+     "do": "click",
+     "selector": ".mx-name-answerList .mx-name-btnCompliant >> nth=7"
+    },
+    {
+     "do": "settle"
+    },
+    {
+     "do": "fill",
+     "selector": ".mx-name-fldRemark textarea >> nth=0",
+     "value": "No towels at basin 2"
+    },
+    {
+     "do": "click",
+     "selector": "text=Details"
+    },
+    {
+     "do": "settle"
+    },
+    {
+     "do": "expect",
+     "text": "8 of 8 answered"
+    },
+    {
+     "do": "shot",
+     "name": "answered"
+    },
+    {
+     "do": "click",
+     "selector": ".mx-name-btnSubmitInspection"
+    },
+    {
+     "do": "click",
+     "selector": ".modal-dialog button:text-is('Submit'), .mx-dialog button:text-is('Submit')"
+    },
+    {
+     "do": "settle"
+    },
+    {
+     "do": "expect",
+     "text": "Submitted"
+    },
+    {
+     "do": "shot",
+     "name": "submitted"
+    },
+    {
+     "do": "logout"
+    }
+   ]
+  },
+  {
+   "name": "3-lead-approves",
+   "user": "lead.amara",
+   "steps": [
+    {
+     "do": "login"
+    },
+    {
+     "do": "caption",
+     "text": "Team lead approves; corrective action and deadline follow"
+    },
+    {
+     "do": "click",
+     "selector": ".mx-name-gridSubmitted .tr:has-text('I-0011') .td >> nth=0"
+    },
+    {
+     "do": "settle"
+    },
+    {
+     "do": "click",
+     "selector": ".mx-name-btnApprove"
+    },
+    {
+     "do": "click",
+     "selector": ".modal-dialog button:text-is('Approve'), .mx-dialog button:text-is('Approve')"
+    },
+    {
+     "do": "settle"
+    },
+    {
+     "do": "expect",
+     "text": "Amara Quist"
+    },
+    {
+     "do": "shot",
+     "name": "approved"
+    },
+    {
+     "do": "logout"
+    }
+   ]
+  },
+  {
+   "name": "4-contact-reports",
+   "user": "contact.petra",
+   "steps": [
+    {
+     "do": "login"
+    },
+    {
+     "do": "caption",
+     "text": "Business contact reports an action as done"
+    },
+    {
+     "do": "click",
+     "selector": ".mx-name-gridOpenActions .tr:has-text('A-0005') .td >> nth=0"
+    },
+    {
+     "do": "settle"
+    },
+    {
+     "do": "click",
+     "selector": ".mx-name-btnReportAsDone"
+    },
+    {
+     "do": "fill",
+     "selector": ".mx-name-fldCompletionNote textarea",
+     "value": "Labels printed"
+    },
+    {
+     "do": "click",
+     "selector": ".mx-name-btnSave"
+    },
+    {
+     "do": "settle"
+    },
+    {
+     "do": "expect",
+     "text": "Reported"
+    },
+    {
+     "do": "shot",
+     "name": "reported"
+    },
+    {
+     "do": "logout"
+    }
+   ]
+  },
+  {
+   "name": "5-legal-approves",
+   "user": "legal.hugo",
+   "steps": [
+    {
+     "do": "login"
+    },
+    {
+     "do": "caption",
+     "text": "Second legal officer approves a penalty"
+    },
+    {
+     "do": "click",
+     "selector": ".tr:has-text('P-0002') .td >> nth=0"
+    },
+    {
+     "do": "settle"
+    },
+    {
+     "do": "click",
+     "selector": ".mx-name-btnApprove"
+    },
+    {
+     "do": "click",
+     "selector": ".modal-dialog button:text-is('Approve'), .mx-dialog button:text-is('Approve')"
+    },
+    {
+     "do": "settle"
+    },
+    {
+     "do": "expect",
+     "text": "Final approval"
+    },
+    {
+     "do": "shot",
+     "name": "penalty-approved"
+    },
+    {
+     "do": "logout"
+    }
+   ]
+  },
+  {
+   "name": "6-unhappy-return-without-reason",
+   "user": "lead.celia",
+   "steps": [
+    {
+     "do": "login"
+    },
+    {
+     "do": "caption",
+     "text": "Unhappy: a return without a reason is refused"
+    },
+    {
+     "do": "click",
+     "selector": ".mx-name-gridSubmitted .tr:has-text('I-0007') .td >> nth=0"
+    },
+    {
+     "do": "settle"
+    },
+    {
+     "do": "click",
+     "selector": ".mx-name-btnReturn"
+    },
+    {
+     "do": "click",
+     "selector": ".mx-name-btnSubmitReturnInspection"
+    },
+    {
+     "do": "wait",
+     "ms": 900
+    },
+    {
+     "do": "expect",
+     "selector": ".mx-validation-message:visible",
+     "count": 1
+    },
+    {
+     "do": "shot",
+     "name": "refused"
+    },
+    {
+     "do": "click",
+     "selector": ".mx-name-btnCancel"
+    },
+    {
+     "do": "logout"
+    }
+   ]
+  }
+ ]
+}

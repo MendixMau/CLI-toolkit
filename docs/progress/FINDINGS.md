@@ -12,3 +12,4 @@
 | 2026-12-26 | A validation message on a form is lost when the same flow refreshes the record the form's data view hangs on | Commit without refresh in that branch |
 | 2026-12-27 | React client, phone: the first tap on the side bar's menu button of a page that was just loaded does nothing | `app/theme/web/js/menu-here.js` taps once more when `aria-expanded` did not change |
 | 2026-12-27 | React client: a signed-in user who opens the address of a page their role may not see lands on the sign-in page without a message; the session stays valid, no data is shown | Platform behaviour, left as it is |
+| 2026-12-27 | The model server (`mendix mcp serve`) grew to 8.5 GB in three and a half hours of rows, looks and test runs | Save, `bin/mendix-serve.sh stop`, start again before a long run |

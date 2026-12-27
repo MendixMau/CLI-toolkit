@@ -491,11 +491,11 @@ acceptance: 0 errors in `bin/warm-app.sh check 26`, and the journeys that name i
 
 | # | Kind | Step | Produces / Proves | Depends on | Skills | State |
 |---|---|---|---|---|---|---|
-| 29 | HARNESS | `bin/mendix-gate.sh build FoodSafety`, then LOOK + CONFIRM per `module-review.md`, lint, full `node bin/journeys-run.js --module FoodSafety` | no FAULT, `N of N pages reviewed`, N of N planned proofs ran | 28 | `module-review`, `testing-shape` | not built |
+| 29 | HARNESS | `bin/mendix-gate.sh build FoodSafety`, then LOOK + CONFIRM per `module-review.md`, lint, full `node bin/journeys-run.js --module FoodSafety` | no FAULT, `N of N pages reviewed`, N of N planned proofs ran | 28 | `module-review`, `testing-shape` | built |
 
 | # | Kind | Step | Produces / Proves | Depends on | Skills | State |
 |---|---|---|---|---|---|---|
-| 30 | HARNESS | `build-judge.md` § "The pre-judge gate" | its `pre-judge:` line in `STAGE6-CLOSE.md`, N of N each | 29 | `build-judge` | not built |
+| 30 | HARNESS | `build-judge.md` § "The pre-judge gate" | its `pre-judge:` line in `STAGE6-CLOSE.md`, N of N each | 29 | `build-judge` | built |
 
 | # | Kind | Step | Produces / Proves | Depends on | Skills | State |
 |---|---|---|---|---|---|---|

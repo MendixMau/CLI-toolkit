@@ -1,0 +1,451 @@
+# anonymous Sun Dec 27 01:14:10 UTC 2026
+GET / 200 1856
+GET /login.html 200 2044
+GET /rest/ 404 0
+GET /rest-doc/ 404 0
+GET /odata/ 404 0
+GET /api/ 404 0
+GET /api-doc/ 404 0
+GET /xas/ 401 0
+GET /file 401 0
+GET /debugger/ 404 0
+GET /ws-doc/ 404 0
+GET /link/ 404 0
+GET /p/dashboard 301 0
+GET /p/audit 301 0
+GET /mxclientsystem/ 404 0
+HTTP/1.1 401 Unauthorized
+Date: Sun, 27 Dec 2026 01:14:10 GMT
+Cache-Control: no-store
+Content-Type: application/json;charset=utf-8
+Set-Cookie: XASSESSIONID=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT; HttpOnly
+Expires: Thu, 01 Jan 1970 00:00:00 GMT
+Set-Cookie: authtoken=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT; HttpOnly
+Transfer-Encoding: chunked
+
+{}# package with no env file
+demo password inspector.ravi HTTP 401
+demo password inspector.elke HTTP 401
+demo password inspector.tomas HTTP 401
+demo password inspector.yuna HTTP 401
+demo password lead.amara HTTP 401
+demo password lead.bjorn HTTP 401
+demo password lead.celia HTTP 401
+demo password lead.dario HTTP 401
+demo password legal.fenna HTTP 401
+demo password legal.hugo HTTP 401
+demo password contact.oliver HTTP 401
+demo password contact.petra HTTP 401
+demo password contact.quinn HTTP 401
+demo password auditor.selma HTTP 401
+demo password auditor.viktor HTTP 401
+demo password admin.wanda HTTP 401
+demo password admin.zeno HTTP 401
+model default MxAdmin HTTP 401
+CONTROL random password of this start MxAdmin HTTP 200
+# demo runtime, control
+CONTROL demo password auditor.viktor HTTP 200
+wrong password auditor.viktor HTTP 401
+
+# build and package
+GATE build PASS (66s)
+release strip: etc/StudioPro.conf: DTAPMode D -> P; admin password removed; debugger password removed
+release strip: etc/configurations/Default.conf: dev MicroflowConstants setting removed; DTAPMode D -> P; dev session setting(s) removed (SessionTimeout 60000, ClusterManagerActionInterval 10000)
+release strip: production-clean (DTAPMode P, no dev constant overrides, no dev session timeout, no admin or debugger password from the model)
+PASS package starts in production mode: runtime started on 50089, / answered 200, every constant resolved
+PASS no debugger: /debugger/ answered 404
+PASS no demo seed: no demo/seed constant is true in the package, no seed line in the start log
+PASS dev admin password refused for MxAdmin (401); the production password signs in (200)
+GATE package start PASS (production mode; stopped)
+package: /tmp/mendix-gate.Vh38od/app.zip
+Sun Dec 27 01:05:35 UTC 2026
+# demo data per role, first fresh start
+{"note":"session budget 5 reached: signing out idle inspector.ravi to sign in lead.bjorn"}
+{"note":"session budget 5 reached: signing out idle inspector.elke to sign in lead.celia"}
+{"note":"session budget 5 reached: signing out idle inspector.tomas to sign in lead.dario"}
+{"note":"session budget 5 reached: signing out idle inspector.yuna to sign in legal.fenna"}
+{"note":"session budget 5 reached: signing out idle lead.amara to sign in legal.hugo"}
+{"note":"session budget 5 reached: signing out idle lead.bjorn to sign in contact.oliver"}
+{"note":"session budget 5 reached: signing out idle lead.celia to sign in contact.petra"}
+{"note":"session budget 5 reached: signing out idle lead.dario to sign in contact.quinn"}
+{"note":"session budget 5 reached: signing out idle legal.fenna to sign in auditor.selma"}
+{"note":"session budget 5 reached: signing out idle legal.hugo to sign in auditor.viktor"}
+{"note":"session budget 5 reached: signing out idle contact.oliver to sign in admin.wanda"}
+{"note":"session budget 5 reached: signing out idle contact.petra to sign in admin.zeno"}
+demo-coverage: 95 of 95 menu pages checked as 17 of 17 roles on a fresh demo start; 33 empty of 202 lists. VALID AT b921ec0
+base: http://localhost:51177 · run: 2026-12-27T01:06:09.329Z
+fresh start: yes — started 2026-12-27T01:05:42Z (bin/judge-app.sh, empty database), 0 test steps since
+empty: inspector (inspector.ravi) Start (home) (gridMySamples)
+empty: inspector (inspector.ravi) Conflicts (gridOwnConflicts)
+empty: inspectorConflict (inspector.elke) Start (home) (gridMyInspections, gridMyReported, gridMySamples)
+empty: inspectorSouth (inspector.tomas) Start (home) (gridMyReported, gridMySamples)
+empty: inspectorSouth (inspector.tomas) Conflicts (gridOwnConflicts)
+empty: inspectorNew (inspector.yuna) Start (home) (gridMyInspections, gridMyReported, gridMySamples)
+empty: inspectorNew (inspector.yuna) Conflicts (gridOwnConflicts)
+empty: lead (lead.amara) Start (home) (gridSubmitted, gridSecond)
+empty: lead (lead.amara) Conflicts (gridOwnConflicts)
+empty: leadConflict (lead.bjorn) Start (home) (gridSubmitted, gridSecond)
+empty: leadSouth (lead.celia) Start (home) (gridNoInspector, gridRequests, gridSecond)
+empty: leadSouth (lead.celia) Conflicts (gridOwnConflicts)
+empty: leadSouth2 (lead.dario) Start (home) (gridNoInspector, gridRequests, gridSecond)
+empty: leadSouth2 (lead.dario) Conflicts (gridOwnConflicts)
+empty: legal (legal.fenna) Start (home) (gridMyDrafts)
+empty: legal (legal.fenna) Conflicts (gridOwnConflicts)
+empty: legalConflict (legal.hugo) Start (home) (gridMyDrafts)
+empty: contactNone (contact.quinn) My establishments (home) (establishmentList)
+empty: auditor (auditor.selma) Laboratory log (gridLabLog)
+empty: auditor2 (auditor.viktor) Laboratory log (gridLabLog)
+empty: admin (admin.wanda) Laboratory log (gridLabLog)
+empty: admin2 (admin.zeno) Laboratory log (gridLabLog)
+RESULT: FAIL — 33 empty list(s): seed them (build loop "Demo data per role") or add a reasoned line to tests/demo-coverage-skip.tsv
+# main process, own script
+PASS 1 admin.wanda: link Petra to Corner Deli [works-01-admin.wanda-link-Petra-to-Corner-Deli.jpg]
+PASS 2 lead.amara: plan inspection for today with Elke [works-02-lead.amara-plan-inspection-for-today-with-Elke.jpg]
+PASS 3 inspector.elke: open it from Start and start it [works-03-inspector.elke-open-it-from-Start-and-start-it.jpg]
+PASS 4 inspector.elke: submit refused while unanswered (unhappy) [works-04-inspector.elke-submit-refused-while-unanswered-unhappy-.jpg]
+PASS 5 inspector.elke: answer Q3 Non-compliant with remark, others Compliant [works-05-inspector.elke-answer-Q3-Non-compliant-with-remark-othe.jpg]
+PASS 6 inspector.elke: take a sample and hand it in [works-06-inspector.elke-take-a-sample-and-hand-it-in.jpg]
+PASS 7 inspector.elke: submit: 73 of 83 is 88.0, B [works-07-inspector.elke-submit-73-of-83-is-88-0-B.jpg]
+PASS 8 lead.amara: approve not possible while the sample is Sent [works-08-lead.amara-approve-not-possible-while-the-sample-is.jpg]
+PASS 9 lead.amara: synchronise: FAIL lowers to 78.0, C [works-09-lead.amara-synchronise-FAIL-lowers-to-78-0-C.jpg]
+PASS 10 lead.amara: return without a reason is refused (unhappy) [works-10-lead.amara-return-without-a-reason-is-refused-unhap.jpg]
+PASS 11 lead.amara: approve: two actions, deadlines 2 and 10 working days [works-11-lead.amara-approve-two-actions-deadlines-2-and-10-w.jpg]
+PASS 12 lead.amara: follow-up planned 14 days later; establishment C [works-12-lead.amara-follow-up-planned-14-days-later-establis.jpg]
+PASS 13 contact.petra: sees the result on a phone and reports the Major action [works-13-contact.petra-sees-the-result-on-a-phone-and-reports-t.jpg]
+PASS 14 inspector.elke: verifies from Start [works-14-inspector.elke-verifies-from-Start.jpg]
+PASS 15 admin.wanda: daily processing 4 working days ahead [works-15-admin.wanda-daily-processing-4-working-days-ahead.jpg]
+PASS 16 legal.fenna: creates a draft penalty of 400, motivates, proposes [works-16-legal.fenna-creates-a-draft-penalty-of-400-motivates.jpg]
+PASS 17 legal.hugo: approves from Start (below 1,000: one approval) [works-17-legal.hugo-approves-from-Start-below-1-000-one-appr.jpg]
+PASS 18 contact.petra: sees the penalty; reports the overdue action [works-18-contact.petra-sees-the-penalty-reports-the-overdue-act.jpg]
+PASS 19 lead.amara: rejects without reason is refused, then verifies [works-19-lead.amara-rejects-without-reason-is-refused-then-v.jpg]
+PASS 20 legal.fenna: settles; the inspection closes [works-20-legal.fenna-settles-the-inspection-closes.jpg]
+   5 lines: 27 Dec 2026 01:20 system Inspection I-0011 Closed Approved Closed | 27 Dec 2026 01:18 lead.amara Inspection I-0011 Approved Submitted Approved Rating C | 27 Dec 2026 01:18 inspector.elke Inspection I-0011 Submitted In progress Submitted Final s | 27 Dec 2026 01:18 inspector.elke Inspection I-0011 Started Planned In progress Checklist v | 27 Dec 2026 01:18 lead.amara Inspection I-0011 Planned Planned Routine for E-007 on 2026-1
+PASS 21 auditor.selma: audit trail shows every event of the inspection once [works-21-auditor.selma-audit-trail-shows-every-event-of-the-ins.jpg]
+works: 21 of 21 steps PASS; records I-0011 S-0003 P-0004 A-0011 A-0012
+# journeys, own runtime
+journeys-run: TAGS['T-40'] has unknown key(s) fresh (touches, lane, serial, after)
+journeys-run: TAGS['T-14'] has unknown key(s) fresh (touches, lane, serial, after)
+lane 1: T-04, T-05, T-08, T-09, T-10, T-11, T-12 (est 273 s)
+lane 2: T-02, T-03, T-06, T-07, T-15, T-20 (est 254 s)
+lane 3: T-13, T-16, T-17, T-18, T-19 (est 254 s)
+tail 1 (after every lane): T-21, T-22, T-24 (est 69 s)
+estimate: 342 s
+journeys-run: app uptime not checked: no running app in app/.mendix-cache/cli/run/runtime.log (set MXTK_RUNTIME_LOG for an app started another way)
+journeys-run: seat check skipped: (app-users) through bin/mcp-call.py did not answer (mcp-call: cannot reach http://127.0.0.1:7337/mcp: [Errno 111] Connection refused)
+{"row":"T-13","scenario":"home","step":"own establishments only, with rating, open actions and visible penalties","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-13-home-own establishments only, with rating, open actions and visible penalties-pass-main.png","defect":""}
+{"row":"T-13","scenario":"result","step":"the result shows score, rating, findings with remark and actions, no approver and no samples","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-13-result-the result shows score, rating, findings with remark and actions, no approver and no samples-pass-main.png","defect":""}
+{"row":"T-02","scenario":"add","step":"empty form is refused with field marks, window stays","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-02-add-empty form is refused with field marks, window stays-pass-main.png","defect":""}
+{"row":"T-04","scenario":"refuse","step":"weekend, past and more than 60 days are refused at the date","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-04-refuse-weekend, past and more than 60 days are refused at the date-pass-main.png","defect":""}
+{"row":"T-13","scenario":"home","step":"an inspection that is not approved is not shown","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-13-home-an inspection that is not approved is not shown-pass-main.png","defect":""}
+{"row":"T-04","scenario":"refuse","step":"rotation: Elke did the last two inspections; nobody of South is offered","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-04-refuse-rotation: Elke did the last two inspections; nobody of South is offered-pass-main.png","defect":""}
+{"row":"T-02","scenario":"add","step":"saved with next code, own district, due date 30 days on a working day","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-02-add-saved with next code, own district, due date 30 days on a working day-pass-main.png","defect":""}
+{"row":"T-02","scenario":"change","step":"change is saved","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-02-change-change is saved-pass-main.png","defect":""}
+{"row":"T-04","scenario":"plan","step":"planned with another inspector, shown in the list as Routine and Planned","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-04-plan-planned with another inspector, shown in the list as Routine and Planned-pass-main.png","defect":""}
+{"row":"T-16","scenario":"refuse","step":"not offered for a Critical, an Overdue or an already asked action","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-16-refuse-not offered for a Critical, an Overdue or an already asked action-pass-main.png","defect":""}
+{"row":"T-02","scenario":"search","step":"search part of name, other case; a South establishment is not found","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-02-search-search part of name, other case; a South establishment is not found-pass-main.png","defect":""}
+{"row":"T-04","scenario":"refuse","step":"a second open inspection of the same establishment is refused","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-04-refuse-a second open inspection of the same establishment is refused-pass-main.png","defect":""}
+{"row":"T-16","scenario":"refuse","step":"wrong dates are refused at the field","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-16-refuse-wrong dates are refused at the field-pass-main.png","defect":""}
+{"row":"T-04","scenario":"plan","step":"today is allowed on any day; the number goes up by one","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-04-plan-today is allowed on any day; the number goes up by one-pass-main.png","defect":""}
+{"row":"T-16","scenario":"ask","step":"the last possible day is accepted; a second request is not offered","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-16-ask-the last possible day is accepted; a second request is not offered-pass-main.png","defect":""}
+{"row":"T-17","scenario":"grant","step":"granted: the requested date is the new deadline","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-17-grant-granted: the requested date is the new deadline-pass-main.png","defect":""}
+{"row":"T-03","scenario":"link","step":"contact without link sees no establishment, sees it after the link","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-03-link-contact without link sees no establishment, sees it after the link-pass-main.png","defect":""}
+{"row":"T-04","scenario":"audit","step":"one line Planned with the inspector in the detail","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-04-audit-one line Planned with the inspector in the detail-pass-main.png","defect":""}
+{"row":"T-03","scenario":"link","step":"the same pair is refused","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-03-link-the same pair is refused-pass-main.png","defect":""}
+{"row":"T-17","scenario":"refuse","step":"refusing needs a reason; the deadline stays","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-17-refuse-refusing needs a reason; the deadline stays-pass-main.png","defect":""}
+{"row":"T-05","scenario":"reschedule","step":"new date is saved, the inspector stays","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-05-reschedule-new date is saved, the inspector stays-pass-main.png","defect":""}
+{"row":"T-03","scenario":"unlink","step":"after removal the contact sees nothing","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-03-unlink-after removal the contact sees nothing-pass-main.png","defect":""}
+{"row":"T-17","scenario":"read back","step":"the contact sees decision and reason, not who decided","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-17-read back-the contact sees decision and reason, not who decided-pass-main.png","defect":""}
+{"row":"T-17","scenario":"audit","step":"a line for the request and one for the action","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-17-audit-a line for the request and one for the action-pass-main.png","defect":""}
+{"row":"T-06","scenario":"declare","step":"the reason is mandatory; before it the inspection is in the list, after it not","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-06-declare-the reason is mandatory; before it the inspection is in the list, after it not-pass-main.png","defect":""}
+{"row":"T-06","scenario":"declare","step":"an establishment with an active own conflict is not offered again","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-06-declare-an establishment with an active own conflict is not offered again-pass-main.png","defect":""}
+{"row":"T-18","scenario":"create","step":"draft with every factor: 400 x 1.5 x 1.25 x 1.08 = 810","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-18-create-draft with every factor: 400 x 1.5 x 1.25 x 1.08 = 810-pass-main.png","defect":""}
+{"row":"T-18","scenario":"create","step":"a second penalty for the same inspection is not offered","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-18-create-a second penalty for the same inspection is not offered-pass-main.png","defect":""}
+{"row":"T-18","scenario":"change","step":"21 and an adjustment without a reason are refused; +10% gives 891","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-18-change-21 and an adjustment without a reason are refused; +10% gives 891-pass-main.png","defect":""}
+{"row":"T-18","scenario":"propose","step":"with a motivation it can be proposed; then the amount is fixed","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-18-propose-with a motivation it can be proposed; then the amount is fixed-pass-main.png","defect":""}
+{"row":"T-05","scenario":"assign","step":"the fourth inspection on one day is refused, another inspector is accepted","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-05-assign-the fourth inspection on one day is refused, another inspector is accepted-pass-main.png","defect":""}
+{"row":"T-18","scenario":"withdraw","step":"withdrawn with a reason, proposed again","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-18-withdraw-withdrawn with a reason, proposed again-pass-main.png","defect":""}
+{"row":"T-06","scenario":"effect","step":"a Planned inspection loses its inspector","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-06-effect-a Planned inspection loses its inspector-pass-main.png","defect":""}
+{"row":"T-05","scenario":"cancel","step":"cancelling needs a reason, then nothing can be done any more","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-05-cancel-cancelling needs a reason, then nothing can be done any more-pass-main.png","defect":""}
+{"row":"T-18","scenario":"rights","step":"a lead reads the penalty and cannot approve it yet","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-18-rights-a lead reads the penalty and cannot approve it yet-pass-main.png","defect":""}
+{"row":"T-06","scenario":"refuse","step":"refused while an own inspection there is In progress","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-06-refuse-refused while an own inspection there is In progress-pass-main.png","defect":""}
+{"row":"T-05","scenario":"audit","step":"one line for each event, with old and new state","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-05-audit-one line for each event, with old and new state-pass-main.png","defect":""}
+{"row":"T-19","scenario":"return","step":"returned with a reason, back to Draft","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-19-return-returned with a reason, back to Draft-pass-main.png","defect":""}
+{"row":"T-08","scenario":"start","step":"starting shows the 8 questions of the active version","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-08-start-starting shows the 8 questions of the active version-pass-main.png","defect":""}
+{"row":"T-08","scenario":"answer","step":"a Non-compliant answer asks for the remark at once; an empty remark is refused","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-08-answer-a Non-compliant answer asks for the remark at once; an empty remark is refused-pass-main.png","defect":""}
+{"row":"T-19","scenario":"approve","step":"at or above the threshold it waits for a second approval","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-19-approve-at or above the threshold it waits for a second approval-pass-main.png","defect":""}
+{"row":"T-07","scenario":"end","step":"only after an administrator ends it with a reason the lead sees the inspections","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-07-end-only after an administrator ends it with a reason the lead sees the inspections-pass-main.png","defect":""}
+{"row":"T-08","scenario":"answer","step":"a remark typed just before Submit is saved","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-08-answer-a remark typed just before Submit is saved-pass-main.png","defect":""}
+{"row":"T-08","scenario":"answer","step":"answers saved in part are still there after a reload","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-08-answer-answers saved in part are still there after a reload-pass-main.png","defect":""}
+{"row":"T-08","scenario":"answer","step":"submit is refused while questions are open","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-08-answer-submit is refused while questions are open-pass-main.png","defect":""}
+{"row":"T-19","scenario":"second","step":"the lead who approved the inspection cannot give it","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-19-second-the lead who approved the inspection cannot give it-pass-main.png","defect":""}
+{"row":"T-08","scenario":"answer","step":"the rest is answered","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-08-answer-the rest is answered-pass-main.png","defect":""}
+{"row":"T-15","scenario":"reject","step":"rejecting needs a reason; the deadline has passed, so it is Overdue again","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-15-reject-rejecting needs a reason; the deadline has passed, so it is Overdue again-pass-main.png","defect":""}
+{"row":"T-08","scenario":"rights","step":"the lead reads the answers and cannot change them","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-08-rights-the lead reads the answers and cannot change them-pass-main.png","defect":""}
+{"row":"T-19","scenario":"second","step":"another lead approves: due in 30 days, amount due is the amount","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-19-second-another lead approves: due in 30 days, amount due is the amount-pass-main.png","defect":""}
+{"row":"T-15","scenario":"verify","step":"reported again and verified by the inspector","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-15-verify-reported again and verified by the inspector-pass-main.png","defect":""}
+{"row":"T-09","scenario":"take","step":"empty form and a future time are refused","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-09-take-empty form and a future time are refused-pass-main.png","defect":""}
+{"row":"T-09","scenario":"hand in","step":"accepted: Sent, reference shown, one call with the right content","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-09-hand in-accepted: Sent, reference shown, one call with the right content-pass-main.png","defect":""}
+{"row":"T-19","scenario":"approve","step":"below the threshold one approval is enough","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-19-approve-below the threshold one approval is enough-pass-main.png","defect":""}
+{"row":"T-09","scenario":"hand in","step":"slow laboratory: Retry with the reason within 10 seconds","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-09-hand in-slow laboratory: Retry with the reason within 10 seconds-pass-main.png","defect":""}
+{"row":"T-15","scenario":"rights","step":"another inspector of the district sees the action and cannot verify it","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-15-rights-another inspector of the district sees the action and cannot verify it-pass-main.png","defect":""}
+{"row":"T-10","scenario":"sync","step":"the Retry sample is tried again with the same request id and is Sent","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-10-sync-the Retry sample is tried again with the same request id and is Sent-pass-main.png","defect":""}
+{"row":"T-15","scenario":"verify","step":"a lead verifies the others; the inspection stays Approved while a penalty is open","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-15-verify-a lead verifies the others; the inspection stays Approved while a penalty is open-pass-main.png","defect":""}
+{"row":"T-10","scenario":"sync","step":"a result makes the sample Completed; the same event again is a Duplicate","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-10-sync-a result makes the sample Completed; the same event again is a Duplicate-pass-main.png","defect":""}
+{"row":"T-20","scenario":"settle","step":"a future date and a date before the final approval are refused","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-20-settle-a future date and a date before the final approval are refused-pass-main.png","defect":""}
+{"row":"T-20","scenario":"settle","step":"settled; every action was verified, so the inspection closes","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-20-settle-settled; every action was verified, so the inspection closes-pass-main.png","defect":""}
+{"row":"T-10","scenario":"sync","step":"a second result with another event id is Ignored, the first stands","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-10-sync-a second result with another event id is Ignored, the first stands-pass-main.png","defect":""}
+{"row":"T-20","scenario":"read back","step":"the contact sees Settled","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-20-read back-the contact sees Settled-pass-main.png","defect":""}
+{"row":"T-10","scenario":"reject","step":"rejected: error shown; corrected and handed in with a new request id","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-10-reject-rejected: error shown; corrected and handed in with a new request id-pass-main.png","defect":""}
+{"row":"T-10","scenario":"fail","step":"four technical failures in a row make it Failed; it is not tried again by itself","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-10-fail-four technical failures in a row make it Failed; it is not tried again by itself-pass-main.png","defect":""}
+{"row":"T-10","scenario":"fail","step":"handed in again: attempt 1, same request id, Sent","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-10-fail-handed in again: attempt 1, same request id, Sent-pass-main.png","defect":""}
+{"row":"T-10","scenario":"log","step":"the log has one line per attempt and only administrators and auditors have the page","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-10-log-the log has one line per attempt and only administrators and auditors have the page-pass-main.png","defect":""}
+{"row":"T-11","scenario":"refuse","step":"a New sample stops the submission; after cancelling it with a reason it does not","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-11-refuse-a New sample stops the submission; after cancelling it with a reason it does not-pass-main.png","defect":""}
+{"row":"T-11","scenario":"submit","step":"score 87.5, final 77.5, rating C, calculated by hand","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-11-submit-score 87.5, final 77.5, rating C, calculated by hand-pass-main.png","defect":""}
+{"row":"T-12","scenario":"approve","step":"not possible while a sample is Sent; the next step says which","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-12-approve-not possible while a sample is Sent; the next step says which-pass-main.png","defect":""}
+{"row":"T-12","scenario":"approve","step":"results arrive while Submitted and the score is calculated again: 67.5","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-12-approve-results arrive while Submitted and the score is calculated again: 67.5-pass-main.png","defect":""}
+{"row":"T-12","scenario":"approve","step":"approved: three actions with deadlines, rating and next due date, follow-up planned","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-12-approve-approved: three actions with deadlines, rating and next due date, follow-up planned-pass-main.png","defect":""}
+{"row":"T-12","scenario":"return","step":"returned with a reason: back In progress, scores empty, answers stay","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-12-return-returned with a reason: back In progress, scores empty, answers stay-pass-main.png","defect":""}
+{"row":"T-12","scenario":"return","step":"the inspector changes the answer and submits again: 100.0, A","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-12-return-the inspector changes the answer and submits again: 100.0, A-pass-main.png","defect":""}
+{"row":"T-12","scenario":"close","step":"approved without any action: Closed at once, no follow-up, 12 months for High and A","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-12-close-approved without any action: Closed at once, no follow-up, 12 months for High and A-pass-main.png","defect":""}
+{"row":"T-21","scenario":"draft","step":"no second draft is offered; code used twice and points out of range are refused","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-21-draft-no second draft is offered; code used twice and points out of range are refused-pass-main.png","defect":""}
+{"row":"T-21","scenario":"activate","step":"the last editor cannot activate","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-21-activate-the last editor cannot activate-pass-main.png","defect":""}
+{"row":"T-21","scenario":"activate","step":"another administrator activates; version 2 becomes Retired and has no buttons","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-21-activate-another administrator activates; version 2 becomes Retired and has no buttons-pass-main.png","defect":""}
+{"row":"T-21","scenario":"draft","step":"two administrators start a draft from the same page: one draft, the second is told","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-21-draft-two administrators start a draft from the same page: one draft, the second is told-pass-main.png","defect":""}
+{"row":"T-22","scenario":"holiday","step":"a holiday is added once; planning on it is refused","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-22-holiday-a holiday is added once; planning on it is refused-pass-main.png","defect":""}
+{"row":"T-22","scenario":"holiday","step":"removed","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-22-holiday-removed-pass-main.png","defect":""}
+{"row":"T-22","scenario":"settings","step":"a wrong address and an amount over 5000 are refused, a good value is saved","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-22-settings-a wrong address and an amount over 5000 are refused, a good value is saved-pass-main.png","defect":""}
+{"row":"T-24","scenario":"write","step":"one event gives exactly one line, on top, with who and what","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-24-write-one event gives exactly one line, on top, with who and what-pass-main.png","defect":""}
+{"row":"T-24","scenario":"read","step":"the auditor filters on user","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-24-read-the auditor filters on user-pass-main.png","defect":""}
+{"row":"T-24","scenario":"read","step":"the auditor filters on record kind","result":"FAIL","evidence":"docs/progress/snapshots/scenarios/T-24-read-the auditor filters on record kind-fail-main.png","defect":"locator.click: Timeout 12000ms exceeded."}
+{"row":"T-24","scenario":"read","step":"the administrator does not see lines about inspections, samples, actions or penalties","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-24-read-the administrator does not see lines about inspections, samples, actions or penalties-pass-main.png","defect":""}
+journeys-run: 85 PASS, 1 FAIL, wall 374 s, 3 lane(s) + 1 tail line(s), peak sessions 5 of budget 5
+# fresh-start journeys (T-27 there stopped on the missing development database; run again below)
+== T-01 on fresh start, http://localhost:34777, 01:13:47
+lab http://localhost:9093
+{"row":"T-01","scenario":"all","step":"all districts","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-01-all-all districts-pass-run3.png","defect":""}
+{"row":"T-01","scenario":"filter","step":"the auditor chooses South, then all again","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-01-filter-the auditor chooses South, then all again-pass-run3.png","defect":""}
+{"row":"T-01","scenario":"own","step":"a lead sees the own district and has no filter","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-01-own-a lead sees the own district and has no filter-pass-run3.png","defect":""}
+{"row":"T-01","scenario":"conflict","step":"the establishment of an active conflict does not count","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-01-conflict-the establishment of an active conflict does not count-pass-run3.png","defect":""}
+== T-14 on fresh start, http://localhost:47619, 01:14:42
+lab http://localhost:9093
+{"row":"T-14","scenario":"report","step":"the note is mandatory; reported, and the pending request lapses","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-14-report-the note is mandatory; reported, and the pending request lapses-pass-run3.png","defect":""}
+{"row":"T-14","scenario":"report","step":"an Overdue action can be reported too","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-14-report-an Overdue action can be reported too-pass-run3.png","defect":""}
+{"row":"T-14","scenario":"read back","step":"the lead sees Reported with the note","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-14-read back-the lead sees Reported with the note-pass-run3.png","defect":""}
+{"row":"T-14","scenario":"audit","step":"one line for the action and one for the request","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-14-audit-one line for the action and one for the request-pass-run3.png","defect":""}
+== T-23 on fresh start, http://localhost:51939, 01:15:46
+lab http://localhost:9093
+{"row":"T-23","scenario":"refuse","step":"yesterday and day 61 are refused","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-23-refuse-yesterday and day 61 are refused-pass-run3.png","defect":""}
+{"row":"T-23","scenario":"run","step":"today: 1 overdue, 1 lapsed, 1 late, 1 planned","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-23-run-today: 1 overdue, 1 lapsed, 1 late, 1 planned-pass-run3.png","defect":""}
+{"row":"T-23","scenario":"run","step":"the same date again changes nothing","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-23-run-the same date again changes nothing-pass-run3.png","defect":""}
+{"row":"T-23","scenario":"run","step":"ten days ahead: A-0005 is overdue then, A-0004 is Reported and is not","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-23-run-ten days ahead: A-0005 is overdue then, A-0004 is Reported and is not-pass-run3.png","defect":""}
+{"row":"T-23","scenario":"read back","step":"late penalty: 10% surcharge, 244 and 2,681; planned inspection for E-007 on the due date moved to a working day","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-23-read back-late penalty: 10% surcharge, 244 and 2,681; planned inspection for E-007 on the due date moved 
+{"row":"T-23","scenario":"audit","step":"one line per change and one per run","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-23-audit-one line per change and one per run-pass-run3.png","defect":""}
+== T-25 on fresh start, http://localhost:41433, 01:16:52
+lab http://localhost:9093
+{"row":"T-25","scenario":"all","step":"ten lines, exact columns and values","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-25-all-ten lines, exact columns and values-pass-run3.png","defect":""}
+{"row":"T-25","scenario":"range","step":"both days of the range count; a turned range is refused","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-25-range-both days of the range count; a turned range is refused-pass-run3.png","defect":""}
+{"row":"T-25","scenario":"rights","step":"a lead gets the own district without the establishment of a conflict; commas, quotes and formulas are safe","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-25-rights-a lead gets the own district without the establishment of a conflict; commas, quotes and formulas are safe
+== T-26 on fresh start, http://localhost:34467, 01:17:49
+lab http://localhost:9093
+{"row":"T-26","scenario":"input","step":"only spaces and a text of 300 characters are refused at the field, what was typed stays","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-26-input-only spaces and a text of 300 characters are refused at the field, what was typed stays-pass-run3.png","defect":""}
+{"row":"T-26","scenario":"input","step":"markup is shown as text, and Save pressed twice adds one establishment","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-26-input-markup is shown as text, and Save pressed twice adds one establishment-pass-run3.png","defect":""}
+{"row":"T-26","scenario":"input","step":"a date that is no date is not saved","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-26-input-a date that is no date is not saved-pass-run3.png","defect":""}
+{"row":"T-26","scenario":"twice","step":"hand in pressed twice gives one call and one request id","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-26-twice-hand in pressed twice gives one call and one request id-pass-run3.png","defect":""}
+== T-27 on fresh start, http://localhost:54939, 01:18:53
+lab http://localhost:9093
+{"row":"T-27","scenario":"approve","step":"the call is caught before it is sent","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-27-approve-the call is caught before it is sent-pass-run3.png","defect":""}
+Error: Command failed: python3 bin/mcp-call.py read (app-query "SELECT State FROM FoodSafety.Inspection WHERE InspectionNumber = 'I-0007'" '(limit 500))
+mcp-call: cannot reach http://127.0.0.1:7337/mcp: [Errno 111] Connection refused
+
+    at genericNodeError (node:internal/errors:983:15)
+    at wrappedFn (node:internal/errors:537:14)
+    at checkExecSyncError (node:child_process:916:11)
+    at execFileSync (node:child_process:952:15)
+    at run (/tmp/claude-0/s/149171521173/scratchpad/judge/copy/tests/db.js:4:28)
+    at Object.q (/tmp/claude-0/s/149171521173/scratchpad/judge/copy/tests/db.js:6:30)
+    at state (/tmp/claude-0/s/149171521173/scratchpad/judge/copy/tests/faults.js:23:169)
+    at T.T-27 (/tmp/claude-0/s/149171521173/scratchpad/judge/copy/tests/faults.js:33:16)
+    at async /tmp/claude-0/s/149171521173/scratchpad/judge/copy/tests/journeys.js:377:150 {
+  status: 2,
+  signal: null,
+  output: [
+    null,
+    '',
+    'mcp-call: cannot reach http://127.0.0.1:7337/mcp: [Errno 111] Connection refused\n'
+  ],
+  pid: 606,
+  stdout: '',
+  stderr: 'mcp-call: cannot reach http://127.0.0.1:7337/mcp: [Errno 111] Connection refused\n'
+}
+== T-28 on fresh start, http://localhost:35227, 01:19:35
+lab http://localhost:9093
+{"row":"T-28","scenario":"establishment","step":"the second save is refused and overwrites nothing","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-28-establishment-the second save is refused and overwrites nothing-pass-run3.png","defect":""}
+{"row":"T-28","scenario":"settings","step":"two administrators change the settings","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-28-settings-two administrators change the settings-pass-run3.png","defect":""}
+{"row":"T-28","scenario":"question","step":"two administrators change the same question","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-28-question-two administrators change the same question-pass-run3.png","defect":""}
+{"row":"T-28","scenario":"state","step":"approving an inspection that a colleague returned is refused","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-28-state-approving an inspection that a colleague returned is refused-pass-run3.png","defect":""}
+== T-29 on fresh start, http://localhost:36103, 01:21:24
+lab http://localhost:9093
+{"row":"T-29","scenario":"back","step":"Back after submitting shows no form that submits again","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-29-back-Back after submitting shows no form that submits again-pass-run3.png","defect":""}
+{"row":"T-29","scenario":"audit","step":"one line Submitted","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-29-audit-one line Submitted-pass-run3.png","defect":""}
+== T-30 on fresh start, http://localhost:54555, 01:22:20
+lab http://localhost:9093
+{"row":"T-30","scenario":"collect","step":"the right role opens the pages","result":"PASS","evidence":"","defect":""}
+{"row":"T-30","scenario":"open","step":"lead.celia: sees I-0010, A-0008, P-0003, E-006, Dashboard","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-30-open-lead.celia: sees I-0010, A-0008, P-0003, E-006, Dashboard-pass-run3.png","defect":""}
+{"row":"T-30","scenario":"open","step":"lead.amara: does not see I-0010, A-0008, P-0003, E-006, Administration, Checklist, Contact links, Laboratory log, Audit trail","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-30-open-lead.amara: does not see I-0010, A-0008, P-0003, E-006, Administration, Checklist, Contact 
+{"row":"T-30","scenario":"open","step":"legal.hugo: does not see I-0010, A-0008, P-0003, Dashboard","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-30-open-legal.hugo: does not see I-0010, A-0008, P-0003, Dashboard-pass-run3.png","defect":""}
+{"row":"T-30","scenario":"open","step":"inspector.ravi: does not see I-0010, A-0008, Dashboard, Administration, Checklist, Contact links, Laboratory log, Audit trail","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-30-open-inspector.ravi: does not see I-0010, A-0008, Dashboard, Administration, Checklist, Contact 
+{"row":"T-30","scenario":"open","step":"contact.oliver: does not see I-0010, A-0008, P-0003, E-006, Dashboard, Conflicts, Administration, Checklist, Contact links, Laboratory log, Audit trail","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-30-open-contact.oliver: does not see I-0010, A-0008, P-0003, E-006, Dashb
+{"row":"T-30","scenario":"open","step":"admin.wanda: does not see I-0010, A-0008, P-0003, Dashboard","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-30-open-admin.wanda: does not see I-0010, A-0008, P-0003, Dashboard-pass-run3.png","defect":""}
+{"row":"T-30","scenario":"open","step":"auditor.selma: sees I-0010, A-0008, P-0003, E-006, Dashboard, Conflicts, Administration, Checklist, Contact links, Laboratory log, Audit trail","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-30-open-auditor.selma: sees I-0010, A-0008, P-0003, E-006, Dashboard, Conflicts, A
+== T-31 on fresh start, http://localhost:33567, 01:25:08
+lab http://localhost:9093
+{"row":"T-31","scenario":"remove","step":"removing a question takes that row only, and no other version changes","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-31-remove-removing a question takes that row only, and no other version changes-pass-run3.png","defect":""}
+== T-32 on fresh start, http://localhost:33609, 01:25:55
+lab http://localhost:9093
+{"row":"T-32","scenario":"propose","step":"the proposer gets no approve button","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-32-propose-the proposer gets no approve button-pass-run3.png","defect":""}
+{"row":"T-32","scenario":"first","step":"the call of another legal officer is caught","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-32-first-the call of another legal officer is caught-pass-run3.png","defect":""}
+{"row":"T-32","scenario":"first","step":"the proposer sends it: refused","result":"PASS","evidence":"","defect":""}
+{"row":"T-32","scenario":"first","step":"the other legal officer sends it: waits for the second approval","result":"PASS","evidence":"","defect":""}
+{"row":"T-32","scenario":"second","step":"the call of the second lead is caught","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-32-second-the call of the second lead is caught-pass-run3.png","defect":""}
+{"row":"T-32","scenario":"second","step":"legal.hugo sends it: refused","result":"PASS","evidence":"","defect":""}
+{"row":"T-32","scenario":"second","step":"legal.fenna sends it: refused","result":"PASS","evidence":"","defect":""}
+{"row":"T-32","scenario":"second","step":"lead.amara sends it: refused","result":"PASS","evidence":"","defect":""}
+{"row":"T-32","scenario":"second","step":"another team lead sends it: Approved","result":"PASS","evidence":"","defect":""}
+== T-40 on fresh start, http://localhost:42677, 01:28:07
+lab http://localhost:9093
+{"row":"T-40","scenario":"UC-21","step":"after a new version is active, a running inspection keeps version 2 and its 8 questions","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-40-UC-21-after a new version is active, a running inspection keeps version 2 and its 8 questions-pass-run3.png","defect":""}
+{"row":"T-40","scenario":"UC-11","step":"a finding whose remark was emptied stops the submission","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-40-UC-11-a finding whose remark was emptied stops the submission-pass-run3.png","defect":""}
+{"row":"T-40","scenario":"UC-11","step":"an inspection with only Not applicable answers cannot be submitted","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-40-UC-11-an inspection with only Not applicable answers cannot be submitted-pass-run3.png","defect":""}
+{"row":"T-40","scenario":"UC-05","step":"cancelling a running inspection cancels its New and Rejected samples and leaves the Sent one","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-40-UC-05-cancelling a running inspection cancels its New and Rejected samples and leaves the Sent one-pass-run3.png","defect":""}
+{"row":"T-40","scenario":"UC-05","step":"the inspector of a Planned inspection can be emptied","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-40-UC-05-the inspector of a Planned inspection can be emptied-pass-run3.png","defect":""}
+{"row":"T-40","scenario":"UC-08","step":"an inspection cannot be started before its planned date","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-40-UC-08-an inspection cannot be started before its planned date-pass-run3.png","defect":""}
+{"row":"T-40","scenario":"UC-22","step":"a new holiday on a date that is already set changes nothing","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-40-UC-22-a new holiday on a date that is already set changes nothing-pass-run3.png","defect":""}
+{"row":"T-40","scenario":"UC-21","step":"a draft without questions cannot be activated","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-40-UC-21-a draft without questions cannot be activated-pass-run3.png","defect":""}
+{"row":"T-40","scenario":"UC-18","step":"when the creator has a conflict, another legal officer can cancel the draft","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-40-UC-18-when the creator has a conflict, another legal officer can cancel the draft-pass-run3.png","defect":""}
+LANE DONE run3
+# T-27 with page reads in place of database reads
+{"t":"2026-12-27T01:21:27.855Z","row":"T-27","scenario":"approve","step":"the call is caught before it is sent","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-27-approve-the call is caught before it is sent-pass-l4.png","defect":""}
+{"t":"2026-12-27T01:22:02.737Z","row":"T-27","scenario":"approve","step":"sent by inspector.tomas: refused, nothing changes","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-27T01:22:23.461Z","row":"T-27","scenario":"approve","step":"sent by lead.amara: refused, nothing changes","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-27T01:22:43.273Z","row":"T-27","scenario":"approve","step":"sent by contact.oliver: refused, nothing changes","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-27T01:23:06.047Z","row":"T-27","scenario":"approve","step":"sent by auditor.selma: refused, nothing changes","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-27T01:23:27.125Z","row":"T-27","scenario":"approve","step":"sent by admin.wanda: refused, nothing changes","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-27T01:23:42.156Z","row":"T-27","scenario":"approve","step":"the same call by lead.celia works","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-27T01:23:52.550Z","row":"T-27","scenario":"verify","step":"the call is caught before it is sent","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-27-verify-the call is caught before it is sent-pass-l4.png","defect":""}
+{"t":"2026-12-27T01:24:28.055Z","row":"T-27","scenario":"verify","step":"sent by inspector.elke: refused, nothing changes","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-27T01:24:49.084Z","row":"T-27","scenario":"verify","step":"sent by inspector.tomas: refused, nothing changes","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-27T01:25:10.281Z","row":"T-27","scenario":"verify","step":"sent by contact.petra: refused, nothing changes","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-27T01:25:31.932Z","row":"T-27","scenario":"verify","step":"sent by legal.fenna: refused, nothing changes","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-27T01:25:46.864Z","row":"T-27","scenario":"verify","step":"the same call by inspector.ravi works","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-27T01:25:54.532Z","row":"T-27","scenario":"report","step":"the call is caught before it is sent","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-27-report-the call is caught before it is sent-pass-l4.png","defect":""}
+{"t":"2026-12-27T01:26:28.897Z","row":"T-27","scenario":"report","step":"sent by contact.oliver: refused, nothing changes","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-27T01:26:48.622Z","row":"T-27","scenario":"report","step":"sent by contact.quinn: refused, nothing changes","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-27T01:27:08.716Z","row":"T-27","scenario":"report","step":"sent by lead.amara: refused, nothing changes","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-27T01:27:20.306Z","row":"T-27","scenario":"report","step":"the same call by contact.petra works","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-27T01:27:30.624Z","row":"T-27","scenario":"approve penalty","step":"the call is caught before it is sent","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-27-approve penalty-the call is caught before it is sent-pass-l4.pn
+{"t":"2026-12-27T01:28:04.651Z","row":"T-27","scenario":"approve penalty","step":"sent by legal.fenna: refused, nothing changes","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-27T01:28:24.373Z","row":"T-27","scenario":"approve penalty","step":"sent by lead.celia: refused, nothing changes","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-27T01:28:44.288Z","row":"T-27","scenario":"approve penalty","step":"sent by auditor.selma: refused, nothing changes","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-27T01:28:54.832Z","row":"T-27","scenario":"approve penalty","step":"the same call by legal.hugo works","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-27T01:29:25.797Z","row":"T-27","scenario":"read","step":"an inspection read by id gives nothing to other districts and contacts","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-27-read-an inspection read by id gives noth
+# T-24 second run
+{"t":"2026-12-27T01:21:30.030Z","row":"T-24","scenario":"write","step":"one event gives exactly one line, on top, with who and what","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-24-write-one event gives exactly one line, on top, with who and what-pass-t24.png","defect":""}
+{"t":"2026-12-27T01:21:32.359Z","row":"T-24","scenario":"read","step":"the auditor filters on user","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-24-read-the auditor filters on user-pass-t24.png","defect":""}
+{"t":"2026-12-27T01:21:45.497Z","row":"T-24","scenario":"read","step":"the auditor filters on record kind","result":"FAIL","evidence":"docs/progress/snapshots/scenarios/T-24-read-the auditor filters on record kind-fail-t24.png","defect":"locator.click: Timeout 12000ms exceeded."}
+{"t":"2026-12-27T01:21:46.644Z","row":"T-24","scenario":"read","step":"the administrator does not see lines about inspections, samples, actions or penalties","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-24-read-the administrator does not see lines about inspections, samples, actions or penalties-pass-t24.png",
+# T-24 filter by hand
+Establishment chosen: 6 of 6 rows are Establishment (shots/audit-kind-filtered.png)
+# run contract on port 18080
+/tmp/tmp.1r32fVcgIM/safeplate/run/common.sh:1
+/tmp/tmp.1r32fVcgIM/safeplate/run/start.sh:1
+  ok   without DEMO_PW: a reason, no READY, exit 1
+  ok   stop when nothing runs: exit 0
+  ok   start with --keep-data and no data: READY after 93 s
+  ok   the demo data is there
+{"note":"session budget 5 reached: signing out idle inspector.tomas to sign in lead.bjorn"}
+{"note":"session budget 5 reached: signing out idle inspector.elke to sign in lead.bjorn"}
+{"note":"session budget 5 reached: signing out idle inspector.ravi to sign in lead.dario"}
+{"note":"session budget 5 reached: signing out idle inspector.yuna to sign in legal.fenna"}
+{"note":"session budget 5 reached: signing out idle lead.amara to sign in legal.fenna"}
+{"note":"session budget 5 reached: signing out idle lead.bjorn to sign in contact.oliver"}
+{"note":"session budget 5 reached: signing out idle lead.celia to sign in contact.petra"}
+{"note":"session budget 5 reached: signing out idle lead.dario to sign in contact.oliver"}
+{"note":"session budget 5 reached: signing out idle legal.fenna to sign in auditor.selma"}
+{"note":"session budget 5 reached: signing out idle legal.hugo to sign in auditor.viktor"}
+{"note":"session budget 5 reached: signing out idle contact.petra to sign in auditor.selma"}
+{"note":"session budget 5 reached: signing out idle contact.oliver to sign in admin.zeno"}
+{"note":"session budget 5 reached: signing out idle contact.quinn to sign in admin.zeno"}
+  17 users
+  ok   every demo user can sign in, a wrong password is refused
+  ok   a new conflict can be saved
+  ok   restart over a running app with --keep-data: READY after 83 s
+  ok   the change is still there, the demo data was not loaded twice
+  ok   start over a running app: READY after 89 s
+  ok   the change is gone, the demo data is back
+  ok   the demo password is in no file or log
+  ok   stop: exit 0, port free
+  ok   the data is kept after stop
+T-37 PASS
+# reads by id
+captured reads 37
+lead.amara reads replayed 37 answered 200: 35 leaks: none
+contact.oliver reads replayed 37 answered 200: 27 leaks: none
+contact.petra reads replayed 37 answered 200: 28 leaks: none
+inspector.ravi reads replayed 37 answered 200: 31 leaks: none
+inspector.tomas reads replayed 37 answered 200: 32 leaks: none
+admin.wanda reads replayed 37 answered 200: 23 leaks: none
+legal.hugo reads replayed 37 answered 200: 35 leaks: S-0001
+CONTROL lead.celia gets I-0010,A-0008,P-0002,S-0001
+390 overflow 0
+(legal.hugo and S-0001: allowed, I-0007 was Approved by T-12 before the probe and E-004 is no conflict of his)
+# empty database, MxAdmin
+menu Administration, Establishments, Checklist, Conflicts, Laboratory log, Audit trail
+Administration | err:  | n out Administration Settings, lists and logs Run daily processing Overdue actions, late penalties and planning ahead Run daily processing Settings Laboratory address, rates and the second-approval threshold Open settings Holidays Days that
+Establishments | err:  | n out Establishments Search code or name District All Rating All Code Name District Risk class Rating Next due date No establishment matches. Clear the search or the filters.
+Checklist | err:  | n out Checklist versions Start a draft Inspections keep the version that was active when they started. Version State Questions Last changed by Activated by Activated on No checklist version yet.
+Conflicts | err:  | n out Conflicts of interest Establishment Since User Reason Ended Why it ended No conflict of interest has been declared.
+Laboratory log | err:  | n out Laboratory log Synchronise with laboratory Every call to the laboratory and every result it gave. Newest first. Call All Sample Outcome All Time (UTC) Call Sample Attempt Outcome HTTP status Detail No calls yet.
+Audit trail | err:  | n out Audit trail Newest first. Times are in UTC. Record kind All Record number User Time (UTC) User Record Number Event Old state New state Detail No line matches.
+btnOpenRunDailyProcessing | err:  | oratory log Audit trail Who did what and when Open audit trail × Run daily processing Open actions and approved penalties past their date change state, and inspections that are due soon are planned. Processing date * Today, or up to 60 days ahead Run now Close
+btnOpenSettings THROW menu: no visible, uncovered menu item "Administration"
+btnOpenHolidays THROW menu: no visible, uncovered menu item "Administration"
+btnOpenContactLinks THROW menu: no visible, uncovered menu item "Administration"
+page errors 0 
+menu Administration, Establishments, Checklist, Conflicts, Laboratory log, Audit trail
+btnOpenRunDailyProcessing | err:  | oratory log Audit trail Who did what and when Open audit trail × Run daily processing Open actions and approved penalties past their date change state, and inspections that are due soon are planned. Processing date * Today, or up to 60 days ahead Run now Close | 27 Dec 2026
+btnOpenSettings | err:  |  Rate for a Critical action (EUR) * A whole number from 0 to 5000 Rate for a Major action (EUR) * A whole number from 0 to 5000 Rate for a Minor action (EUR) * A whole number from 0 to 5000 Second approval from (EUR) * A whole number from 0 to 5000 Save Cancel | http://localhost:9090,on,400,150,45,1000
+btnOpenHolidays | err:  | SafePlate Administration Establishments Checklist Conflicts Laboratory log Audit trail Sign out Holidays Add holiday A holiday is not a working day. Dates that were already set do not change. Date Name No holidays yet. | 
+btnOpenContactLinks | err:  | SafePlate Administration Establishments Checklist Conflicts Laboratory log Audit trail Sign out Contact links Add link Contact Establishment No links yet. | 
+page errors 0 
+# ui extra
+second penalty offered on I-0010: false
+768 overflow 0 small targets 
+1024 overflow 0 small targets 
+grid fonts at 1024 13px,15px
+console errors 0 
+# automatic synchronisation
+S-0002 Result received, Completed, user system, after the 01:30 UTC tick
+# model reads
+## complex
+(read (dry-run) (revisions 0 0) (value ((FoodSafety.ACT_Action_Report (elements 26) (complexity 7) (decisions 6) (loops 0) (error-events 0) (annotations 1) (parameters 1)) (FoodSafety.ACT_Conflict_Declare (elements 31) (complexity 9) (decisions 7) (loops 1) (error-events 0) (annotations 1) (parameters 1)) (FoodSafety.ACT_Establishment_Save (elements 47) (complexity 13) (decisions 12) (loops 0) (error-events 0) (annotations 1) (parameters 1)) (FoodSafety.ACT_Extension_Request (elements 35) (complexity 10) (decisions 9) (loops 0) (error-events 0) (annotations 0) (parameters 1)) (FoodSafety.ACT_Inspection_Approve (elements 29) (complexity 9) (decisions 6) (loops 2) (error-events 0) (annotations 1) (parameters 1)) (FoodSafety.ACT_Inspection_Plan (elements 55) (complexity 18) (decisions 17) (loops 0) (error-events 0) (annotations 1) (parameters 1)) (FoodSafety.ACT_Penalty_Save (elements 31) (complexity 8) (decisions 7) (loops 0) (error-events 0) (annotations 0) (parameters 1)) (FoodSafety.ACT_Penalty_Settle (elements 30) (complexity 7) (decisions 6) (loops 0) (error-events 0) (annotations 0) (parameters 1)) (FoodSafety.ACT_Question_Save (elements 45) (complexity 13) (decisions 12) (loops 0) (error-events 0) (annotations 1) (parameters 1)) (FoodSafety.ACT_Reason_Submit (elements 36) (complexity 13) (decisions 12) (loops 0) (error-events 0) (annotations 1) (parameters 1)) (FoodSafety.ACT_Sample_HandIn (elements 26) (complexity 6) (decisions 5) (loops 0) (error-events 0) (annotations 0) (parameters 1)) (FoodSafety.ACT_Sample_Save (elements 49) (complexity 11) (decisions 10) (loops 0) (error-events 0) (annotations 1) (parameters 1)) (FoodSafety.DS_Inspection_Guidance (elements 27) (complexity 7) (decisions 6) (loops 0) (error-events 0) (annotations 1) (parameters 1)) (FoodSafety.SUB_Dashboard_Calculate (elements 79) (complexity 4) (decisions 3) (loops 0) (error-events 0) (annotations 1) (parameters 1)))))
+## pitfalls
+(read (dry-run) (revisions 0 0) (value (() () () () () () () () () () ((8 commit) (11 retrieve) (13 commit) (21 commit)) () () () () () () () () () () () () () () () () () () () () () () () () () () () () () () () () () () () () ((5 retrieve)) () () () () () () () () () () () () () () () () () () () () () () () () () () () () () () () () () () () () () () () () () () () () () () () () () () () () () () () () () () () () () () () () () () () ((13 commit)) () () () () () () () () () () () () () () () () () () () () () () () () () () () ())))
+## diagnostics
+(read (dry-run) (revisions 0 0) (value ()))
+## review
+(read (dry-run) (revisions 0 0) (value (review FoodSafety (documents (Constant 2) (DomainModel 1) (Enumeration 21) (JavaAction 5) (Layout 1) (Microflow 144) (ModuleSecurity 1) (ModuleSettings 1) (Page 38) (ScheduledEvent 2) (Snippet 1) (Testflow 5) (root-documents 23) (folders 10)) (entities 39 (persistable 20)) (code (microflows 144) (nanoflows 0) (workflows 0) (java-actions 5) (java-lines 254) (java-lines-per-10-microflows 17)) (unused (documents 0) (entities 0) (excluded 0)) (diagnostics (errors 0) (warnings 15)) (worst (elements (FoodSafety.SUB_Dashboard_Calculate 79) (FoodSafety.ACT_Inspection_Plan 55) (FoodSafety.ACT_Sample_Save 49)) (complexity (FoodSafety.ACT_Inspection_Plan 18) (FoodSafety.ACT_Reason_Submit 13) (FoodSafety.ACT_Question_Save 13)) (attributes (FoodSafety.Guidance 25) (FoodSafety.DashboardView 17) (FoodSafety.Penalty 16))) (findings (complex-microflows 14) (microflows-needing-annotation 41) (large-entities 5) (without-access-rules 4) (guest-readable 0)) (more (complex-microflows (quote FoodSafety)) (unused-documents (quote FoodSafety)) (naming-view (quote FoodSafety)) (posture-view (quote FoodSafety)) (module-edges (quote (FoodSafety)))))))
+## constants
+(read (dry-run) (revisions 0 0) (value ((Constant (name "DemoMode") (type (DataTypes$BooleanType)) (defaultValue "false")) (Constant (name "DemoPassword") (type (DataTypes$StringType))) (Constant (name "ClientIdentifier") (type (DataTypes$StringType)) (defaultValue "Feedback Module 4.0.2")) (Constant (name "LocalStorageKey") (type (DataTypes$StringType)) (defaultValue "mxfeedback-form-data") (exposedToClient #t)))))
+## mf
+(read (dry-run) (revisions 0 0) (value 144))
+## unused
+(read (dry-run) (revisions 0 0) (value ()))
+## events
+(read (dry-run) (revisions 0 0) (value ((ScheduledEvent (name "SCE_Daily_Process") (schedule (DaySchedule (hourOfDay 2))) (microflow FoodSafety.SE_Daily_Process) (enabled #t)) (ScheduledEvent (name "SCE_Lab_Synchronise") (schedule (MinuteSchedule (multiplier 10))) (microflow FoodSafety.SE_Lab_Synchronise) (enabled #t)))))
+
+## last lane (fresh start per item), 01:39 UTC
+T-27 24 of 24 PASS; T-33 race 24 of 24 PASS (3 rounds x 8 rules, tests/race/race.js 1); T-35 3 of 3 PASS
+## video
+6 of 6 takes, 88 of 88 steps. First frame, frame 5 s before the end and last frame of each take viewed: no error dialog; last frame is the signed-out card.
+## not run
+T-38 (development start on 8080 not available); T-39 02:00 run; T-34 for the five non-administrator roles

@@ -18,3 +18,26 @@
 | 2026-12-26 | FoodSafety | prototype look 2 | content | P3 | Create penalty drawn beside an existing penalty | row 20: hidden while a penalty is not Cancelled |
 | 2026-12-26 | FoodSafety | prototype look 2 | content | P3 | Submit with open questions, how a remark is saved, tablet width | row 14: message names what is missing; remark has its own save; looked at 768 and 1024 |
 | 2026-12-26 | FoodSafety | prototype look 2 | content | P3 | Hand-in time on the sample, severity in the contact's action list | rows 15 and 21 |
+| 2026-12-27 | FoodSafety | specification test | behaviour | P1 | 9 points, 3 serious (see `exp-log/CATCHES.tsv`) | fixed in 6405110 |
+| 2026-12-27 | FoodSafety | final look 1 | layout | P2 | Row buttons break mid-word on Checklist_Detail at 900 | fixed in b921ec0 |
+| 2026-12-27 | FoodSafety | pre-judge | content | P3 | Hand-in time filled for samples that were not accepted; auditor menu on two lines at 1440 | fixed in b921ec0 |
+| 2026-12-27 | FoodSafety | pre-judge | behaviour | P3 | A forbidden address shows a signed-in user the sign-in page without a message | platform behaviour, left open |
+| 2026-12-27 | FoodSafety | final look 2 | layout | P3 | Action_Detail: 900: with a long title the button Open inspection still drops to a line of its own between title and number (shots/states/action-with-request-lead-900.png) | open, small |
+| 2026-12-27 | FoodSafety | final look 2 | layout | P3 | Action_Detail: 390: the inspection number still breaks over two lines ("I-" / "0004") | open, small |
+| 2026-12-27 | FoodSafety | final look 2 | layout | P3 | Audit_Overview: 900: Time (UTC) still breaks over two lines, and so do short texts such as "I-0004, EUR / 810" (one line at 1280 now) | open, small |
+| 2026-12-27 | FoodSafety | final look 2 | layout | P3 | Contact_Home: 390: for the business contact Sign out still ends 8px from the screen edge while the content ends at 16px (measured on this page: right edge 381.9 of 390); the other roles line up | open, small |
+| 2026-12-27 | FoodSafety | final look 2 | layout | P3 | Dashboard: 900 auditor (new): "EUR 2,437" breaks into "EUR" / "2,437" in its tile: keep the amount on one line | open, small |
+| 2026-12-27 | FoodSafety | final look 2 | layout | P3 | Inspection_Detail: all widths: Submit inspection still asks for confirmation first and only then refuses because questions are unanswered | open, small |
+| 2026-12-27 | FoodSafety | final look 2 | layout | P3 | Inspection_Detail: all widths: the question and the refusal are still message boxes titled "Confirmation" and "Warning", with lighter button text and right-aligned buttons, unlike the other windows | open, small |
+| 2026-12-27 | FoodSafety | final look 2 | layout | P3 | Inspection_Detail: 1280 (new; not tried at 390 and 900): an empty Remark that is entered and left without typing gives no message, while the shots at 900 and 390 do show "Write what you saw. Without a remark this inspection cannot be submitted." Steps: inspector.tomas, I-0008, Q4 Non-compliant, click in Remark, Tab. Show the message every time | open, small |
+| 2026-12-27 | FoodSafety | final look 2 | layout | P3 | Inspection_Overview: 900: Planned date and Inspector still break over two lines in every row | open, small |
+| 2026-12-27 | FoodSafety | final look 2 | layout | P3 | LabLog_Overview: 900 and 1280: Time (UTC) breaks over two lines at both widths, and "Fetch results" at 900, beside empty Sample and Attempt columns (the headers no longer run together, and "Fetch results" is on one line at 1280) | open, small |
+| 2026-12-27 | FoodSafety | final look 2 | layout | P3 | Start: 900: the menu of team lead Celia Marchetti still wraps, with only Conflicts on the second line; the auditor's menu also takes two lines | open, small |
+| 2026-12-27 | FoodSafety | final look 2 | layout | P3 | Start: all widths: an unknown address still gives the standard box "Information" on top of the home page | open, small |
+| 2026-12-27 | FoodSafety | judge 1 | test | P1 | J-01: T-24 could not open the record kind filter; the filter itself works | test corrected, T-24 PASS on b921ec0 |
+| 2026-12-27 | FoodSafety | judge 1 | test | P1 | J-07: T-38, T-34 and T-39 not run in full by the judge, the port was in use | second judge with the port free |
+| 2026-12-27 | FoodSafety | judge 1 | architecture | P2 | J-02: `SUB_Daily_Process` commits and reads per record in its loop, `SUB_Lab_Synchronise` reads each sample again | open: each change needs its own audit line and state check, tens of records a day |
+| 2026-12-27 | FoodSafety | judge 1 | content | P3 | J-03: skip file for empty demo lists not in the form the count reads | `tests/demo-coverage-skip.tsv` rewritten, 33 lines |
+| 2026-12-27 | FoodSafety | judge 1 | layout | P3 | J-04: End conflict cut off at the right edge at 900 | open, small |
+| 2026-12-27 | FoodSafety | judge 1 | layout | P3 | J-05: a record number breaks over two lines at 390 | open, small |
+| 2026-12-27 | FoodSafety | judge 1 | security | P3 | J-06: the administrator role also has the platform's administrator roles; no menu item leads there | open, small |

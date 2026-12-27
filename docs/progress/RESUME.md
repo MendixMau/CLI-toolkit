@@ -1,55 +1,36 @@
 # RESUME.md
 
-**Overwritten, never appended. Hard cap ~60 lines.** The one file a session reads first, and for
-a while the only one. Append-only history lives in `checkpoints.md` next to this file — read
-that to audit a past claim, never to resume.
+**Overwritten, never appended.** The one file a session reads first.
 
 ## Where we are
 
-**No session has closed the loop in this project yet** — this file is the toolkit's starter
-scaffold (`bin/init-project.sh`, or `bin/sync-project.sh` backfilling a project that predates
-it). The first session to finish work overwrites it wholesale per
-`/root/Mendix/ham-toolkit/skills/close-the-loop.md`.
-
-**So the stage is not stated here, on purpose.** A scaffold that guessed "Stage P" would be
-confidently wrong on any project that was already mid-flight when this file appeared, and a wrong
-resume doc is worse than none. Step 1 below is how to find out.
-
-**Write no READY line**, here or anywhere: a hand-written READY line FAILs Stage 6 and CI. Report
-done through `docs/progress/STAGE6-CLOSE.md` and the gate results.
+SafePlate is built: 25 of 25 use cases, 17 build rows, one module (`FoodSafety`). Stage 6 is being closed; its proofs
+are in `docs/progress/STAGE6-CLOSE.md`, the position is what
+`/root/Mendix/ham-toolkit/bin/gate-check.sh . 6` prints. Interview mode is auto: 17 decisions are ASSUMED and wait for a person.
 
 ## Next actions, in order
 
-1. Run `/root/Mendix/ham-toolkit/bin/gate-check.sh .` — it reports the current stage from the files on disk.
-   That verdict, not this file, is the answer to "where are we".
-2. **If it reports Stage P:** run the kickoff interview against `intake.md`. Ask Q16 (which kind of
-   build) FIRST; on small-app mode follow `/root/Mendix/ham-toolkit/skills/poc-build.md` and do not ask the rest. Otherwise
-   Q1 is the entry mode (migration / requirements-driven; an idea for a real
-   app is requirements-driven, a small app or demo is small-app mode) and it decides everything after.
-   Every question is asked in chat and the turn then ENDS and waits —
-   `/root/Mendix/ham-toolkit/skills/interview-protocol.md` §3. Record each answer in `PROJECT.md` as
-   `CONFIRMED` or `ASSUMED`.
-   **If it reports anything later:** the stage's owning skill lists what that stage owes — find it
-   in `CLAUDE.local.md`'s baseline routing, or in the runbook's stage matrix.
-3. Overwrite this file before the session ends (write what is done, what is next, what is blocked), so
-   the next one does not have to repeat step 1.
+1. A person confirms or overturns the assumed decisions in `PROJECT.md` (Stage 0, 3 and 4 rows, and the source sign-off).
+2. The release package: `bin/mendix-gate.sh build release --keep`. Start it as `RUN.md` says.
+3. There is no legacy data and no cutover.
 
 ## Waiting changes
 
-None recorded. A closing session lists the agreed change requests that are not built yet, as
-`Waiting changes: CR-07, CR-09` (`none` when there are none), so the overwrite cannot drop them.
+Waiting changes: none
 
 ## Do not lose
 
-Nothing recorded yet. This section is where a closing session puts the thing that would be
-expensive to rediscover — not a summary, only what would otherwise be lost.
+- Every script in `scripts/` holds the final state of its flows. The model is the truth; change it with `bin/row.sh apply`.
+- Tests need `DEMO_PW` in the environment, the mock on port 9090 and a data snapshot `seed` of freshly loaded demo data.
+- The model server grows with use (8 GB after three hours); stop and start it before a long test run.
+- `(sort ... descending)` in a flow is stored as ascending: write `Descending` (`docs/progress/FINDINGS.md`).
+- A trial runtime has 6 sessions; the test runner uses 5.
 
 ## Read this larger file only if you are doing that specific thing
 
 | Doing | Read |
 |---|---|
-| Anything at all in the pipeline | `CLAUDE.local.md` — wiring, session-start ritual, baseline routing |
-| Working out what stage anything is in | `/root/Mendix/ham-toolkit/skills/conversion-runbook.md` |
-| The kickoff interview | `intake.md`, then `PROJECT.md` |
-| Auditing why a past decision was made | `PROJECT.md` (decision register — not an orientation doc) |
-| Rewriting this file at the end of a session | `/root/Mendix/ham-toolkit/skills/close-the-loop.md` |
+| Starting the app | `RUN.md` |
+| Why something was decided | `PROJECT.md`, `docs/progress/DECISIONS.md` |
+| Which test proves what | `docs/progress/TEST-PLAN.md`, `docs/trace.md` |
+| Known small points of the screens | `docs/improvement-register.md` |

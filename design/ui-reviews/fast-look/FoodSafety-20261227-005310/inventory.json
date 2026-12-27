@@ -1,0 +1,645 @@
+{
+ "seconds": 0.96,
+ "app": "SafePlate",
+ "modules": [
+  "AppShell",
+  "FoodSafety"
+ ],
+ "pages": [
+  {
+   "qname": "FoodSafety.Action_Detail",
+   "module": "FoodSafety",
+   "name": "Action_Detail",
+   "url": "action-detail/{CorrectiveAction/Id}",
+   "params": [
+    {
+     "name": "CorrectiveAction",
+     "entity": "FoodSafety.CorrectiveAction",
+     "required": true
+    }
+   ],
+   "popup": false,
+   "roles": [
+    "FoodSafety.Inspector",
+    "FoodSafety.TeamLead",
+    "FoodSafety.LegalOfficer",
+    "FoodSafety.Auditor",
+    "FoodSafety.Contact"
+   ]
+  },
+  {
+   "qname": "FoodSafety.Action_Overview",
+   "module": "FoodSafety",
+   "name": "Action_Overview",
+   "url": "action-overview",
+   "params": [],
+   "popup": false,
+   "roles": [
+    "FoodSafety.Inspector",
+    "FoodSafety.TeamLead",
+    "FoodSafety.LegalOfficer",
+    "FoodSafety.Auditor"
+   ]
+  },
+  {
+   "qname": "FoodSafety.Action_Report",
+   "module": "FoodSafety",
+   "name": "Action_Report",
+   "url": "",
+   "params": [
+    {
+     "name": "Form",
+     "entity": "FoodSafety.ActionForm",
+     "required": true
+    }
+   ],
+   "popup": true,
+   "roles": [
+    "FoodSafety.Contact"
+   ]
+  },
+  {
+   "qname": "FoodSafety.Admin_Home",
+   "module": "FoodSafety",
+   "name": "Admin_Home",
+   "url": "admin-home",
+   "params": [],
+   "popup": false,
+   "roles": [
+    "FoodSafety.Administrator",
+    "FoodSafety.Auditor"
+   ]
+  },
+  {
+   "qname": "FoodSafety.Audit_Overview",
+   "module": "FoodSafety",
+   "name": "Audit_Overview",
+   "url": "audit-overview",
+   "params": [],
+   "popup": false,
+   "roles": [
+    "FoodSafety.Auditor",
+    "FoodSafety.Administrator"
+   ]
+  },
+  {
+   "qname": "FoodSafety.Checklist_Detail",
+   "module": "FoodSafety",
+   "name": "Checklist_Detail",
+   "url": "checklist-detail/{ChecklistVersion/Id}",
+   "params": [
+    {
+     "name": "ChecklistVersion",
+     "entity": "FoodSafety.ChecklistVersion",
+     "required": true
+    }
+   ],
+   "popup": false,
+   "roles": [
+    "FoodSafety.Administrator",
+    "FoodSafety.Auditor"
+   ]
+  },
+  {
+   "qname": "FoodSafety.Checklist_Overview",
+   "module": "FoodSafety",
+   "name": "Checklist_Overview",
+   "url": "checklist-overview",
+   "params": [],
+   "popup": false,
+   "roles": [
+    "FoodSafety.Administrator",
+    "FoodSafety.Auditor"
+   ]
+  },
+  {
+   "qname": "FoodSafety.Conflict_New",
+   "module": "FoodSafety",
+   "name": "Conflict_New",
+   "url": "",
+   "params": [
+    {
+     "name": "Form",
+     "entity": "FoodSafety.ConflictForm",
+     "required": true
+    }
+   ],
+   "popup": true,
+   "roles": [
+    "FoodSafety.Inspector",
+    "FoodSafety.TeamLead",
+    "FoodSafety.LegalOfficer"
+   ]
+  },
+  {
+   "qname": "FoodSafety.Conflict_Overview",
+   "module": "FoodSafety",
+   "name": "Conflict_Overview",
+   "url": "conflict-overview",
+   "params": [],
+   "popup": false,
+   "roles": [
+    "FoodSafety.Inspector",
+    "FoodSafety.TeamLead",
+    "FoodSafety.LegalOfficer",
+    "FoodSafety.Auditor",
+    "FoodSafety.Administrator"
+   ]
+  },
+  {
+   "qname": "FoodSafety.ContactLink_New",
+   "module": "FoodSafety",
+   "name": "ContactLink_New",
+   "url": "",
+   "params": [
+    {
+     "name": "Form",
+     "entity": "FoodSafety.LinkForm",
+     "required": true
+    }
+   ],
+   "popup": true,
+   "roles": [
+    "FoodSafety.Administrator"
+   ]
+  },
+  {
+   "qname": "FoodSafety.ContactLink_Overview",
+   "module": "FoodSafety",
+   "name": "ContactLink_Overview",
+   "url": "contact-link-overview",
+   "params": [],
+   "popup": false,
+   "roles": [
+    "FoodSafety.Administrator",
+    "FoodSafety.Auditor"
+   ]
+  },
+  {
+   "qname": "FoodSafety.Contact_Home",
+   "module": "FoodSafety",
+   "name": "Contact_Home",
+   "url": "contact-home",
+   "params": [],
+   "popup": false,
+   "roles": [
+    "FoodSafety.Contact"
+   ]
+  },
+  {
+   "qname": "FoodSafety.Contact_Inspection",
+   "module": "FoodSafety",
+   "name": "Contact_Inspection",
+   "url": "contact-inspection/{Inspection/Id}",
+   "params": [
+    {
+     "name": "Inspection",
+     "entity": "FoodSafety.Inspection",
+     "required": true
+    }
+   ],
+   "popup": false,
+   "roles": [
+    "FoodSafety.Contact"
+   ]
+  },
+  {
+   "qname": "FoodSafety.Daily_Run",
+   "module": "FoodSafety",
+   "name": "Daily_Run",
+   "url": "",
+   "params": [
+    {
+     "name": "Form",
+     "entity": "FoodSafety.DailyForm",
+     "required": true
+    }
+   ],
+   "popup": true,
+   "roles": [
+    "FoodSafety.Administrator"
+   ]
+  },
+  {
+   "qname": "FoodSafety.Dashboard",
+   "module": "FoodSafety",
+   "name": "Dashboard",
+   "url": "dashboard",
+   "params": [],
+   "popup": false,
+   "roles": [
+    "FoodSafety.TeamLead",
+    "FoodSafety.Auditor"
+   ]
+  },
+  {
+   "qname": "FoodSafety.Establishment_Detail",
+   "module": "FoodSafety",
+   "name": "Establishment_Detail",
+   "url": "establishment-detail/{Establishment/Id}",
+   "params": [
+    {
+     "name": "Establishment",
+     "entity": "FoodSafety.Establishment",
+     "required": true
+    }
+   ],
+   "popup": false,
+   "roles": [
+    "FoodSafety.Inspector",
+    "FoodSafety.TeamLead",
+    "FoodSafety.LegalOfficer",
+    "FoodSafety.Auditor",
+    "FoodSafety.Administrator"
+   ]
+  },
+  {
+   "qname": "FoodSafety.Establishment_Edit",
+   "module": "FoodSafety",
+   "name": "Establishment_Edit",
+   "url": "",
+   "params": [
+    {
+     "name": "Form",
+     "entity": "FoodSafety.EstablishmentForm",
+     "required": true
+    }
+   ],
+   "popup": true,
+   "roles": [
+    "FoodSafety.TeamLead"
+   ]
+  },
+  {
+   "qname": "FoodSafety.Establishment_Overview",
+   "module": "FoodSafety",
+   "name": "Establishment_Overview",
+   "url": "establishment-overview",
+   "params": [],
+   "popup": false,
+   "roles": [
+    "FoodSafety.Inspector",
+    "FoodSafety.TeamLead",
+    "FoodSafety.LegalOfficer",
+    "FoodSafety.Auditor",
+    "FoodSafety.Administrator"
+   ]
+  },
+  {
+   "qname": "FoodSafety.Export_Csv",
+   "module": "FoodSafety",
+   "name": "Export_Csv",
+   "url": "",
+   "params": [
+    {
+     "name": "Form",
+     "entity": "FoodSafety.ExportForm",
+     "required": true
+    }
+   ],
+   "popup": true,
+   "roles": [
+    "FoodSafety.TeamLead",
+    "FoodSafety.Auditor"
+   ]
+  },
+  {
+   "qname": "FoodSafety.Extension_New",
+   "module": "FoodSafety",
+   "name": "Extension_New",
+   "url": "",
+   "params": [
+    {
+     "name": "Form",
+     "entity": "FoodSafety.ActionForm",
+     "required": true
+    }
+   ],
+   "popup": true,
+   "roles": [
+    "FoodSafety.Contact"
+   ]
+  },
+  {
+   "qname": "FoodSafety.Holiday_New",
+   "module": "FoodSafety",
+   "name": "Holiday_New",
+   "url": "",
+   "params": [
+    {
+     "name": "Form",
+     "entity": "FoodSafety.HolidayForm",
+     "required": true
+    }
+   ],
+   "popup": true,
+   "roles": [
+    "FoodSafety.Administrator"
+   ]
+  },
+  {
+   "qname": "FoodSafety.Holiday_Overview",
+   "module": "FoodSafety",
+   "name": "Holiday_Overview",
+   "url": "holiday-overview",
+   "params": [],
+   "popup": false,
+   "roles": [
+    "FoodSafety.Administrator",
+    "FoodSafety.Auditor"
+   ]
+  },
+  {
+   "qname": "FoodSafety.Inspection_Detail",
+   "module": "FoodSafety",
+   "name": "Inspection_Detail",
+   "url": "inspection-detail/{Inspection/Id}",
+   "params": [
+    {
+     "name": "Inspection",
+     "entity": "FoodSafety.Inspection",
+     "required": true
+    }
+   ],
+   "popup": false,
+   "roles": [
+    "FoodSafety.Inspector",
+    "FoodSafety.TeamLead",
+    "FoodSafety.LegalOfficer",
+    "FoodSafety.Auditor"
+   ]
+  },
+  {
+   "qname": "FoodSafety.Inspection_Overview",
+   "module": "FoodSafety",
+   "name": "Inspection_Overview",
+   "url": "inspection-overview",
+   "params": [],
+   "popup": false,
+   "roles": [
+    "FoodSafety.Inspector",
+    "FoodSafety.TeamLead",
+    "FoodSafety.LegalOfficer",
+    "FoodSafety.Auditor"
+   ]
+  },
+  {
+   "qname": "FoodSafety.Inspection_Plan",
+   "module": "FoodSafety",
+   "name": "Inspection_Plan",
+   "url": "",
+   "params": [
+    {
+     "name": "Form",
+     "entity": "FoodSafety.PlanForm",
+     "required": true
+    }
+   ],
+   "popup": true,
+   "roles": [
+    "FoodSafety.TeamLead"
+   ]
+  },
+  {
+   "qname": "FoodSafety.LabLog_Overview",
+   "module": "FoodSafety",
+   "name": "LabLog_Overview",
+   "url": "lab-log-overview",
+   "params": [],
+   "popup": false,
+   "roles": [
+    "FoodSafety.Administrator",
+    "FoodSafety.Auditor"
+   ]
+  },
+  {
+   "qname": "FoodSafety.Penalty_Detail",
+   "module": "FoodSafety",
+   "name": "Penalty_Detail",
+   "url": "penalty-detail/{Penalty/Id}",
+   "params": [
+    {
+     "name": "Penalty",
+     "entity": "FoodSafety.Penalty",
+     "required": true
+    }
+   ],
+   "popup": false,
+   "roles": [
+    "FoodSafety.TeamLead",
+    "FoodSafety.LegalOfficer",
+    "FoodSafety.Auditor"
+   ]
+  },
+  {
+   "qname": "FoodSafety.Penalty_Edit",
+   "module": "FoodSafety",
+   "name": "Penalty_Edit",
+   "url": "",
+   "params": [
+    {
+     "name": "Form",
+     "entity": "FoodSafety.PenaltyForm",
+     "required": true
+    }
+   ],
+   "popup": true,
+   "roles": [
+    "FoodSafety.LegalOfficer"
+   ]
+  },
+  {
+   "qname": "FoodSafety.Penalty_Overview",
+   "module": "FoodSafety",
+   "name": "Penalty_Overview",
+   "url": "penalty-overview",
+   "params": [],
+   "popup": false,
+   "roles": [
+    "FoodSafety.TeamLead",
+    "FoodSafety.LegalOfficer",
+    "FoodSafety.Auditor"
+   ]
+  },
+  {
+   "qname": "FoodSafety.Penalty_Settle",
+   "module": "FoodSafety",
+   "name": "Penalty_Settle",
+   "url": "",
+   "params": [
+    {
+     "name": "Form",
+     "entity": "FoodSafety.PenaltyForm",
+     "required": true
+    }
+   ],
+   "popup": true,
+   "roles": [
+    "FoodSafety.LegalOfficer"
+   ]
+  },
+  {
+   "qname": "FoodSafety.Question_Edit",
+   "module": "FoodSafety",
+   "name": "Question_Edit",
+   "url": "",
+   "params": [
+    {
+     "name": "Form",
+     "entity": "FoodSafety.QuestionForm",
+     "required": true
+    }
+   ],
+   "popup": true,
+   "roles": [
+    "FoodSafety.Administrator"
+   ]
+  },
+  {
+   "qname": "FoodSafety.Reason_Edit",
+   "module": "FoodSafety",
+   "name": "Reason_Edit",
+   "url": "",
+   "params": [
+    {
+     "name": "Form",
+     "entity": "FoodSafety.ReasonForm",
+     "required": true
+    }
+   ],
+   "popup": true,
+   "roles": [
+    "FoodSafety.Inspector",
+    "FoodSafety.TeamLead",
+    "FoodSafety.LegalOfficer",
+    "FoodSafety.Administrator"
+   ]
+  },
+  {
+   "qname": "FoodSafety.Sample_Detail",
+   "module": "FoodSafety",
+   "name": "Sample_Detail",
+   "url": "sample-detail/{Sample/Id}",
+   "params": [
+    {
+     "name": "Sample",
+     "entity": "FoodSafety.Sample",
+     "required": true
+    }
+   ],
+   "popup": false,
+   "roles": [
+    "FoodSafety.Inspector",
+    "FoodSafety.TeamLead",
+    "FoodSafety.LegalOfficer",
+    "FoodSafety.Auditor"
+   ]
+  },
+  {
+   "qname": "FoodSafety.Sample_Edit",
+   "module": "FoodSafety",
+   "name": "Sample_Edit",
+   "url": "",
+   "params": [
+    {
+     "name": "Form",
+     "entity": "FoodSafety.SampleForm",
+     "required": true
+    }
+   ],
+   "popup": true,
+   "roles": [
+    "FoodSafety.Inspector"
+   ]
+  },
+  {
+   "qname": "FoodSafety.Settings_Edit",
+   "module": "FoodSafety",
+   "name": "Settings_Edit",
+   "url": "",
+   "params": [
+    {
+     "name": "Form",
+     "entity": "FoodSafety.SettingsForm",
+     "required": true
+    }
+   ],
+   "popup": true,
+   "roles": [
+    "FoodSafety.Administrator"
+   ]
+  },
+  {
+   "qname": "FoodSafety.Settings_View",
+   "module": "FoodSafety",
+   "name": "Settings_View",
+   "url": "settings-view",
+   "params": [],
+   "popup": false,
+   "roles": [
+    "FoodSafety.Auditor"
+   ]
+  },
+  {
+   "qname": "FoodSafety.Start",
+   "module": "FoodSafety",
+   "name": "Start",
+   "url": "start",
+   "params": [],
+   "popup": false,
+   "roles": [
+    "FoodSafety.Inspector",
+    "FoodSafety.TeamLead",
+    "FoodSafety.LegalOfficer"
+   ]
+  },
+  {
+   "qname": "FoodSafety.Sync_Result",
+   "module": "FoodSafety",
+   "name": "Sync_Result",
+   "url": "",
+   "params": [
+    {
+     "name": "SyncResult",
+     "entity": "FoodSafety.SyncResult",
+     "required": true
+    }
+   ],
+   "popup": true,
+   "roles": [
+    "FoodSafety.Inspector",
+    "FoodSafety.TeamLead",
+    "FoodSafety.Administrator"
+   ]
+  }
+ ],
+ "userRoles": {
+  "Administrator": [
+   "System.Administrator",
+   "Administration.Administrator",
+   "FoodSafety.Administrator"
+  ],
+  "Inspector": [
+   "System.User",
+   "FoodSafety.Inspector"
+  ],
+  "TeamLead": [
+   "System.User",
+   "FoodSafety.TeamLead"
+  ],
+  "LegalOfficer": [
+   "System.User",
+   "FoodSafety.LegalOfficer"
+  ],
+  "Contact": [
+   "System.User",
+   "FoodSafety.Contact"
+  ],
+  "Auditor": [
+   "System.User",
+   "FoodSafety.Auditor"
+  ]
+ },
+ "demoUsers": {},
+ "defaultUrl": "http://localhost:8080"
+}

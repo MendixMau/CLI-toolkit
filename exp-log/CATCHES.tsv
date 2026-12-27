@@ -26,3 +26,7 @@ time	step	fault	severity	commit-that-fixed-it
 2026-12-27T00:48:57Z	pre-judge	Auditor menu wraps to two lines at 1440	minor	batch3
 2026-12-27T00:48:57Z	pre-judge	Nine edge rules had no planned test (behaviour was right); T-40 added	minor	batch3
 2026-12-27T00:48:57Z	final look	Checklist buttons wrap at 900; first tap on the phone menu does nothing; 17 small layout points	medium	batch3
+2026-12-27T01:40:43Z	judge 1	Test T-24 could not open the record kind filter (test fault, filter works)	minor	tests
+2026-12-27T01:40:43Z	judge 1	End conflict button cut off at 900	minor	open
+2026-12-27T01:40:43Z	judge 1	Daily processing commits per record inside its loop	medium	open
+2026-12-27T01:44:55Z	test full run	Race script ended green with a red round	medium	tests

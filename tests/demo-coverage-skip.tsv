@@ -1,14 +1,34 @@
-lead	Start / Submitted inspections to approve	the demo data has no submitted inspection in the North district
-lead	Start / Penalties that need a second approval	no demo penalty waits for a second approval
-legal	Start / My draft penalties	the demo data has no draft penalty
-inspector	Start / My samples that need attention	the two demo samples are Completed and Sent
-admin	LabLog_Overview	sources/README.md: the laboratory log is empty after loading
-auditor	LabLog_Overview	sources/README.md: the laboratory log is empty after loading
-contactNone	Contact_Home	contact.quinn has no establishment in sources/README.md; the page says so
-inspector	Conflicts / My conflicts	sources/README.md gives this user no such record; elke, bjorn and hugo show the conflicts list with a row
-lead	Conflicts / My conflicts	sources/README.md gives this user no such record; elke, bjorn and hugo show the conflicts list with a row
-legal	Conflicts / My conflicts	sources/README.md gives this user no such record; elke, bjorn and hugo show the conflicts list with a row
-inspectorConflict	Start / My planned and running inspections	sources/README.md gives this user no such record; elke, bjorn and hugo show the conflicts list with a row
-inspectorConflict	Start / Reported actions to check	sources/README.md gives this user no such record; elke, bjorn and hugo show the conflicts list with a row
-leadSouth	Start / Planned inspections without an inspector	sources/README.md gives this user no such record; elke, bjorn and hugo show the conflicts list with a row
-leadSouth	Start / Requests for more time	sources/README.md gives this user no such record; elke, bjorn and hugo show the conflicts list with a row
+# role<TAB>page/list<TAB>reason. Every reason is a fact of the demo data in sources/README.md, which may not get other records.
+inspector	Start (home)/gridMySamples	the two demo samples are Completed and Sent, none needs attention
+inspector	Conflicts/gridOwnConflicts	only elke, bjorn and hugo have a conflict in the demo data
+inspectorConflict	Start (home)/gridMyInspections	no demo inspection is planned or running for this user
+inspectorConflict	Start (home)/gridMyReported	the only reported demo action (A-0004) belongs to inspector.ravi
+inspectorConflict	Start (home)/gridMySamples	the two demo samples are Completed and Sent, none needs attention
+inspectorSouth	Start (home)/gridMyReported	the only reported demo action (A-0004) belongs to inspector.ravi
+inspectorSouth	Start (home)/gridMySamples	the two demo samples are Completed and Sent, none needs attention
+inspectorSouth	Conflicts/gridOwnConflicts	only elke, bjorn and hugo have a conflict in the demo data
+inspectorNew	Start (home)/gridMyInspections	no demo inspection is planned or running for this user
+inspectorNew	Start (home)/gridMyReported	the only reported demo action (A-0004) belongs to inspector.ravi
+inspectorNew	Start (home)/gridMySamples	the two demo samples are Completed and Sent, none needs attention
+inspectorNew	Conflicts/gridOwnConflicts	only elke, bjorn and hugo have a conflict in the demo data
+lead	Start (home)/gridSubmitted	the only submitted demo inspection (I-0007) is in the South district
+lead	Start (home)/gridSecond	no demo penalty waits for a second approval
+lead	Conflicts/gridOwnConflicts	only elke, bjorn and hugo have a conflict in the demo data
+leadConflict	Start (home)/gridSubmitted	the only submitted demo inspection (I-0007) is in the South district
+leadConflict	Start (home)/gridSecond	no demo penalty waits for a second approval
+leadSouth	Start (home)/gridNoInspector	the only demo inspection without inspector (I-0005) is in the North district
+leadSouth	Start (home)/gridRequests	the only pending demo request (A-0003) is in the North district
+leadSouth	Start (home)/gridSecond	no demo penalty waits for a second approval
+leadSouth	Conflicts/gridOwnConflicts	only elke, bjorn and hugo have a conflict in the demo data
+leadSouth2	Start (home)/gridNoInspector	the only demo inspection without inspector (I-0005) is in the North district
+leadSouth2	Start (home)/gridRequests	the only pending demo request (A-0003) is in the North district
+leadSouth2	Start (home)/gridSecond	no demo penalty waits for a second approval
+leadSouth2	Conflicts/gridOwnConflicts	only elke, bjorn and hugo have a conflict in the demo data
+legal	Start (home)/gridMyDrafts	the demo data has no draft penalty
+legal	Conflicts/gridOwnConflicts	only elke, bjorn and hugo have a conflict in the demo data
+legalConflict	Start (home)/gridMyDrafts	the demo data has no draft penalty
+contactNone	My establishments (home)/establishmentList	contact.quinn has no establishment; the page says so
+auditor	Laboratory log/gridLabLog	the laboratory log is empty after loading
+auditor2	Laboratory log/gridLabLog	the laboratory log is empty after loading
+admin	Laboratory log/gridLabLog	the laboratory log is empty after loading
+admin2	Laboratory log/gridLabLog	the laboratory log is empty after loading

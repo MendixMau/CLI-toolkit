@@ -1,0 +1,90 @@
+{
+  "base": "http://localhost:38607",
+  "ffmpeg": "yes",
+  "takes": [
+    {
+      "name": "1-lead-plans",
+      "user": "lead.amara",
+      "steps": 13,
+      "done": 13,
+      "status": "PASS",
+      "failedStep": null,
+      "error": null,
+      "logout": "confirmed",
+      "webm": "1-lead-plans.webm",
+      "webmBytes": 1031774,
+      "mp4": "1-lead-plans.mp4",
+      "mp4Bytes": 401046
+    },
+    {
+      "name": "2-inspector-inspects",
+      "user": "inspector.elke",
+      "steps": 33,
+      "done": 33,
+      "status": "PASS",
+      "failedStep": null,
+      "error": null,
+      "logout": "confirmed",
+      "webm": "2-inspector-inspects.webm",
+      "webmBytes": 2310182,
+      "mp4": "2-inspector-inspects.mp4",
+      "mp4Bytes": 710397
+    },
+    {
+      "name": "3-lead-approves",
+      "user": "lead.amara",
+      "steps": 10,
+      "done": 10,
+      "status": "PASS",
+      "failedStep": null,
+      "error": null,
+      "logout": "confirmed",
+      "webm": "3-lead-approves.webm",
+      "webmBytes": 791259,
+      "mp4": "3-lead-approves.mp4",
+      "mp4Bytes": 325764
+    },
+    {
+      "name": "4-contact-reports",
+      "user": "contact.petra",
+      "steps": 11,
+      "done": 11,
+      "status": "PASS",
+      "failedStep": null,
+      "error": null,
+      "logout": "confirmed",
+      "webm": "4-contact-reports.webm",
+      "webmBytes": 760624,
+      "mp4": "4-contact-reports.mp4",
+      "mp4Bytes": 226111
+    },
+    {
+      "name": "5-legal-approves",
+      "user": "legal.hugo",
+      "steps": 10,
+      "done": 10,
+      "status": "PASS",
+      "failedStep": null,
+      "error": null,
+      "logout": "confirmed",
+      "webm": "5-legal-approves.webm",
+      "webmBytes": 583656,
+      "mp4": "5-legal-approves.mp4",
+      "mp4Bytes": 237206
+    },
+    {
+      "name": "6-unhappy-return-without-reason",
+      "user": "lead.celia",
+      "steps": 11,
+      "done": 11,
+      "status": "PASS",
+      "failedStep": null,
+      "error": null,
+      "logout": "confirmed",
+      "webm": "6-unhappy-return-without-reason.webm",
+      "webmBytes": 852098,
+      "mp4": "6-unhappy-return-without-reason.mp4",
+      "mp4Bytes": 365721
+    }
+  ]
+}

@@ -31,31 +31,36 @@
 <body>
 <h1>ham-toolkit — Improvement Register</h1>
 <div class="subtitle">The across-runs findings view (skills/improvement-register.md). This page counts and displays; the judgement — what counts as a finding, when one may close, what a recurring class means — stays in the skill.</div>
-<div class="banner"><b>Generated from docs/improvement-register.md — do not edit; regenerate after the register changes.</b> Generated 2026-12-26 23:09 UTC by bin/render-improvement-register.sh.</div>
-<h2>Counts — 16 finding(s) parsed</h2>
+<div class="banner"><b>Generated from docs/improvement-register.md — do not edit; regenerate after the register changes.</b> Generated 2026-12-27 01:53 UTC by bin/render-improvement-register.sh.</div>
+<h2>Counts — 39 finding(s) parsed</h2>
 <div class="counts">
 <table><tr><th>Disposition read</th><th>Count</th></tr>
-<tr><td><span class="status open">OPEN</span></td><td>10</td></tr>
-<tr><td><span class="status closed">CLOSED</span></td><td>6</td></tr>
+<tr><td><span class="status open">OPEN</span></td><td>30</td></tr>
+<tr><td><span class="status closed">CLOSED</span></td><td>9</td></tr>
 </table>
 <table><tr><th>Severity</th><th>Count</th></tr>
-<tr><td>P3</td><td>7</td></tr>
-<tr><td>P1</td><td>5</td></tr>
-<tr><td>P2</td><td>4</td></tr>
+<tr><td>P3</td><td>25</td></tr>
+<tr><td>P1</td><td>8</td></tr>
+<tr><td>P2</td><td>6</td></tr>
 </table>
 <table><tr><th>Defect class</th><th>Count</th></tr>
-<tr><td>content</td><td>10</td></tr>
-<tr><td>layout</td><td>4</td></tr>
+<tr><td>layout</td><td>19</td></tr>
+<tr><td>content</td><td>12</td></tr>
 <tr><td>role view</td><td>2</td></tr>
+<tr><td>behaviour</td><td>2</td></tr>
+<tr><td>test</td><td>2</td></tr>
+<tr><td>architecture</td><td>1</td></tr>
+<tr><td>security</td><td>1</td></tr>
 </table>
 </div>
 <div class="muted" style="margin-top:8px;max-width:1200px;">“Closed” here is the skill's own trend grep — a disposition containing <i>fixed</i> or <i>resolved</i> — not a verdict; the raw disposition text is in the table below. The trend read itself (3+ rows in one defect class is a process finding) is performed per the skill, not by this page.</div>
 <h2>Trend — opened vs closed over time</h2>
 <table><tr><th>Date</th><th>Opened</th><th>Closed (read)</th><th>Cumulative open</th><th></th></tr>
-<tr><td>2026-12-26</td><td>16</td><td>6</td><td>10</td><td><span class="bar" style="width:140px"></span> <span class="bar c" style="width:52px"></span></td></tr>
+<tr><td>2026-12-26</td><td>16</td><td>6</td><td>10</td><td><span class="bar" style="width:97px"></span> <span class="bar c" style="width:36px"></span></td></tr>
+<tr><td>2026-12-27</td><td>23</td><td>3</td><td>30</td><td><span class="bar" style="width:140px"></span> <span class="bar c" style="width:18px"></span></td></tr>
 </table>
 <div class="muted" style="margin-top:6px;">A row is counted “closed” on its own (opening) date when its disposition already reads fixed/resolved — the register is append-only, so a later fix arrives as a new row, which is when the close shows up here.</div>
-<h2>Findings — all 16 row(s)</h2>
+<h2>Findings — all 39 row(s)</h2>
 <table><tr><th>Id</th><th>Date</th><th>Module/Cluster</th><th>Source pass</th><th>Defect class</th><th>Severity</th><th>Finding</th><th>Disposition</th></tr>
 <tr><td>1</td><td>2026-12-26</td><td>FoodSafety</td><td>prototype look 1</td><td>layout</td><td>P1</td><td>Start drawn for the team lead only</td><td><span class="status closed">CLOSED</span> <span class="muted">fixed same session</span></td></tr>
 <tr><td>2</td><td>2026-12-26</td><td>FoodSafety</td><td>prototype look 1</td><td>role view</td><td>P1</td><td>Buttons of several roles and states shown together on the detail pages</td><td><span class="status closed">CLOSED</span> <span class="muted">fixed same session</span></td></tr>
@@ -73,6 +78,29 @@
 <tr><td>14</td><td>2026-12-26</td><td>FoodSafety</td><td>prototype look 2</td><td>content</td><td>P3</td><td>Create penalty drawn beside an existing penalty</td><td><span class="status open">OPEN</span> <span class="muted">row 20: hidden while a penalty is not Cancelled</span></td></tr>
 <tr><td>15</td><td>2026-12-26</td><td>FoodSafety</td><td>prototype look 2</td><td>content</td><td>P3</td><td>Submit with open questions, how a remark is saved, tablet width</td><td><span class="status open">OPEN</span> <span class="muted">row 14: message names what is missing; remark has its own save; looked at 768 and 1024</span></td></tr>
 <tr><td>16</td><td>2026-12-26</td><td>FoodSafety</td><td>prototype look 2</td><td>content</td><td>P3</td><td>Hand-in time on the sample, severity in the contact&#x27;s action list</td><td><span class="status open">OPEN</span> <span class="muted">rows 15 and 21</span></td></tr>
+<tr><td>17</td><td>2026-12-27</td><td>FoodSafety</td><td>specification test</td><td>behaviour</td><td>P1</td><td>9 points, 3 serious (see exp-log/CATCHES.tsv)</td><td><span class="status closed">CLOSED</span> <span class="muted">fixed in 6405110</span></td></tr>
+<tr><td>18</td><td>2026-12-27</td><td>FoodSafety</td><td>final look 1</td><td>layout</td><td>P2</td><td>Row buttons break mid-word on Checklist_Detail at 900</td><td><span class="status closed">CLOSED</span> <span class="muted">fixed in b921ec0</span></td></tr>
+<tr><td>19</td><td>2026-12-27</td><td>FoodSafety</td><td>pre-judge</td><td>content</td><td>P3</td><td>Hand-in time filled for samples that were not accepted; auditor menu on two lines at 1440</td><td><span class="status closed">CLOSED</span> <span class="muted">fixed in b921ec0</span></td></tr>
+<tr><td>20</td><td>2026-12-27</td><td>FoodSafety</td><td>pre-judge</td><td>behaviour</td><td>P3</td><td>A forbidden address shows a signed-in user the sign-in page without a message</td><td><span class="status open">OPEN</span> <span class="muted">platform behaviour, left open</span></td></tr>
+<tr><td>21</td><td>2026-12-27</td><td>FoodSafety</td><td>final look 2</td><td>layout</td><td>P3</td><td>Action_Detail: 900: with a long title the button Open inspection still drops to a line of its own between title and number (shots/states/action-with-request-lead-900.png)</td><td><span class="status open">OPEN</span> <span class="muted">open, small</span></td></tr>
+<tr><td>22</td><td>2026-12-27</td><td>FoodSafety</td><td>final look 2</td><td>layout</td><td>P3</td><td>Action_Detail: 390: the inspection number still breaks over two lines (&quot;I-&quot; / &quot;0004&quot;)</td><td><span class="status open">OPEN</span> <span class="muted">open, small</span></td></tr>
+<tr><td>23</td><td>2026-12-27</td><td>FoodSafety</td><td>final look 2</td><td>layout</td><td>P3</td><td>Audit_Overview: 900: Time (UTC) still breaks over two lines, and so do short texts such as &quot;I-0004, EUR / 810&quot; (one line at 1280 now)</td><td><span class="status open">OPEN</span> <span class="muted">open, small</span></td></tr>
+<tr><td>24</td><td>2026-12-27</td><td>FoodSafety</td><td>final look 2</td><td>layout</td><td>P3</td><td>Contact_Home: 390: for the business contact Sign out still ends 8px from the screen edge while the content ends at 16px (measured on this page: right edge 381.9 of 390); the other roles line up</td><td><span class="status open">OPEN</span> <span class="muted">open, small</span></td></tr>
+<tr><td>25</td><td>2026-12-27</td><td>FoodSafety</td><td>final look 2</td><td>layout</td><td>P3</td><td>Dashboard: 900 auditor (new): &quot;EUR 2,437&quot; breaks into &quot;EUR&quot; / &quot;2,437&quot; in its tile: keep the amount on one line</td><td><span class="status open">OPEN</span> <span class="muted">open, small</span></td></tr>
+<tr><td>26</td><td>2026-12-27</td><td>FoodSafety</td><td>final look 2</td><td>layout</td><td>P3</td><td>Inspection_Detail: all widths: Submit inspection still asks for confirmation first and only then refuses because questions are unanswered</td><td><span class="status open">OPEN</span> <span class="muted">open, small</span></td></tr>
+<tr><td>27</td><td>2026-12-27</td><td>FoodSafety</td><td>final look 2</td><td>layout</td><td>P3</td><td>Inspection_Detail: all widths: the question and the refusal are still message boxes titled &quot;Confirmation&quot; and &quot;Warning&quot;, with lighter button text and right-aligned buttons, unlike the other windows</td><td><span class="status open">OPEN</span> <span class="muted">open, small</span></td></tr>
+<tr><td>28</td><td>2026-12-27</td><td>FoodSafety</td><td>final look 2</td><td>layout</td><td>P3</td><td>Inspection_Detail: 1280 (new; not tried at 390 and 900): an empty Remark that is entered and left without typing gives no message, while the shots at 900 and 390 do show &quot;Write what you saw. Without a remark this inspection cannot be submitted.&quot; Steps: inspector.tomas, I-0008, Q4 Non-compliant, click in Remark, Tab. Show the message every time</td><td><span class="status open">OPEN</span> <span class="muted">open, small</span></td></tr>
+<tr><td>29</td><td>2026-12-27</td><td>FoodSafety</td><td>final look 2</td><td>layout</td><td>P3</td><td>Inspection_Overview: 900: Planned date and Inspector still break over two lines in every row</td><td><span class="status open">OPEN</span> <span class="muted">open, small</span></td></tr>
+<tr><td>30</td><td>2026-12-27</td><td>FoodSafety</td><td>final look 2</td><td>layout</td><td>P3</td><td>LabLog_Overview: 900 and 1280: Time (UTC) breaks over two lines at both widths, and &quot;Fetch results&quot; at 900, beside empty Sample and Attempt columns (the headers no longer run together, and &quot;Fetch results&quot; is on one line at 1280)</td><td><span class="status open">OPEN</span> <span class="muted">open, small</span></td></tr>
+<tr><td>31</td><td>2026-12-27</td><td>FoodSafety</td><td>final look 2</td><td>layout</td><td>P3</td><td>Start: 900: the menu of team lead Celia Marchetti still wraps, with only Conflicts on the second line; the auditor&#x27;s menu also takes two lines</td><td><span class="status open">OPEN</span> <span class="muted">open, small</span></td></tr>
+<tr><td>32</td><td>2026-12-27</td><td>FoodSafety</td><td>final look 2</td><td>layout</td><td>P3</td><td>Start: all widths: an unknown address still gives the standard box &quot;Information&quot; on top of the home page</td><td><span class="status open">OPEN</span> <span class="muted">open, small</span></td></tr>
+<tr><td>33</td><td>2026-12-27</td><td>FoodSafety</td><td>judge 1</td><td>test</td><td>P1</td><td>J-01: T-24 could not open the record kind filter; the filter itself works</td><td><span class="status open">OPEN</span> <span class="muted">test corrected, T-24 PASS on b921ec0</span></td></tr>
+<tr><td>34</td><td>2026-12-27</td><td>FoodSafety</td><td>judge 1</td><td>test</td><td>P1</td><td>J-07: T-38, T-34 and T-39 not run in full by the judge, the port was in use</td><td><span class="status open">OPEN</span> <span class="muted">second judge with the port free</span></td></tr>
+<tr><td>35</td><td>2026-12-27</td><td>FoodSafety</td><td>judge 1</td><td>architecture</td><td>P2</td><td>J-02: SUB_Daily_Process commits and reads per record in its loop, SUB_Lab_Synchronise reads each sample again</td><td><span class="status open">OPEN</span> <span class="muted">open: each change needs its own audit line and state check, tens of records a day</span></td></tr>
+<tr><td>36</td><td>2026-12-27</td><td>FoodSafety</td><td>judge 1</td><td>content</td><td>P3</td><td>J-03: skip file for empty demo lists not in the form the count reads</td><td><span class="status open">OPEN</span> <span class="muted">tests/demo-coverage-skip.tsv rewritten, 33 lines</span></td></tr>
+<tr><td>37</td><td>2026-12-27</td><td>FoodSafety</td><td>judge 1</td><td>layout</td><td>P3</td><td>J-04: End conflict cut off at the right edge at 900</td><td><span class="status open">OPEN</span> <span class="muted">open, small</span></td></tr>
+<tr><td>38</td><td>2026-12-27</td><td>FoodSafety</td><td>judge 1</td><td>layout</td><td>P3</td><td>J-05: a record number breaks over two lines at 390</td><td><span class="status open">OPEN</span> <span class="muted">open, small</span></td></tr>
+<tr><td>39</td><td>2026-12-27</td><td>FoodSafety</td><td>judge 1</td><td>security</td><td>P3</td><td>J-06: the administrator role also has the platform&#x27;s administrator roles; no menu item leads there</td><td><span class="status open">OPEN</span> <span class="muted">open, small</span></td></tr>
 </table>
 <div class="footer">
 Rendered from <code>docs/improvement-register.md</code>. The register is append-only and stays the authority —

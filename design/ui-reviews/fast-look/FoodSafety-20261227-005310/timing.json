@@ -1,0 +1,47 @@
+{
+ "n": 6,
+ "widths": [
+  1280,
+  900,
+  390
+ ],
+ "roles": [
+  "inspectorSouth",
+  "lead",
+  "legal",
+  "contactPetra",
+  "auditor",
+  "admin"
+ ],
+ "rolesSkipped": [],
+ "pages": 38,
+ "units": 45,
+ "visits": 135,
+ "timeouts": 0,
+ "fails": 0,
+ "norecipe": [],
+ "noRole": [],
+ "unknown": [],
+ "logins": {
+  "inspectorSouth": "signed-in",
+  "lead": "signed-in",
+  "legal": "signed-in",
+  "contactPetra": "signed-in",
+  "auditor": "signed-in",
+  "admin": "signed-in"
+ },
+ "signedOut": [
+  "inspectorSouth:200",
+  "lead:200",
+  "legal:200",
+  "contactPetra:200",
+  "auditor:200",
+  "admin:200"
+ ],
+ "launchMs": 73,
+ "loginMs": 6304,
+ "captureMs": 34779,
+ "totalMs": 44667,
+ "loadavg": "5.13 2.92 2.39",
+ "at": "2026-12-27T00:53:56.745Z"
+}

@@ -1,0 +1,1078 @@
+{
+ "freeze": "2131d62",
+ "wireframes": "design/wireframes",
+ "tiles": [
+  {
+   "page": "FoodSafety.Action_Detail",
+   "role": "lead",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "FoodSafety.Action_Detail-lead-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "FoodSafety.Action_Detail",
+   "role": "lead",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "FoodSafety.Action_Detail-lead-p2.jpg",
+   "size": [
+    1564,
+    646
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "FoodSafety.Action_Overview",
+   "role": "lead",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "FoodSafety.Action_Overview-lead-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "FoodSafety.Action_Overview",
+   "role": "lead",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "FoodSafety.Action_Overview-lead-p2.jpg",
+   "size": [
+    1564,
+    750
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "FoodSafety.Action_Report",
+   "role": "contactPetra",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "FoodSafety.Action_Report-contactPetra-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "FoodSafety.Action_Report",
+   "role": "contactPetra",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "FoodSafety.Action_Report-contactPetra-p2.jpg",
+   "size": [
+    1564,
+    168
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "FoodSafety.Admin_Home",
+   "role": "admin",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "FoodSafety.Admin_Home-admin-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "FoodSafety.Admin_Home",
+   "role": "admin",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "FoodSafety.Admin_Home-admin-p2.jpg",
+   "size": [
+    1564,
+    762
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "FoodSafety.Audit_Overview",
+   "role": "auditor",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "FoodSafety.Audit_Overview-auditor-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "FoodSafety.Audit_Overview",
+   "role": "auditor",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "FoodSafety.Audit_Overview-auditor-p2.jpg",
+   "size": [
+    1564,
+    415
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "FoodSafety.Checklist_Detail",
+   "role": "admin",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "FoodSafety.Checklist_Detail-admin-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "FoodSafety.Checklist_Detail",
+   "role": "admin",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "FoodSafety.Checklist_Detail-admin-p2.jpg",
+   "size": [
+    1564,
+    816
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "FoodSafety.Checklist_Overview",
+   "role": "admin",
+   "sameAs": [],
+   "part": 1,
+   "parts": 1,
+   "file": "FoodSafety.Checklist_Overview-admin.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "FoodSafety.Conflict_New",
+   "role": "lead",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "FoodSafety.Conflict_New-lead-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "FoodSafety.Conflict_New",
+   "role": "lead",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "FoodSafety.Conflict_New-lead-p2.jpg",
+   "size": [
+    1564,
+    168
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "FoodSafety.Conflict_Overview",
+   "role": "lead",
+   "sameAs": [
+    "admin"
+   ],
+   "part": 1,
+   "parts": 1,
+   "file": "FoodSafety.Conflict_Overview-lead.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "FoodSafety.ContactLink_New",
+   "role": "admin",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "FoodSafety.ContactLink_New-admin-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "FoodSafety.ContactLink_New",
+   "role": "admin",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "FoodSafety.ContactLink_New-admin-p2.jpg",
+   "size": [
+    1564,
+    168
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "FoodSafety.ContactLink_Overview",
+   "role": "admin",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "FoodSafety.ContactLink_Overview-admin-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "FoodSafety.ContactLink_Overview",
+   "role": "admin",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "FoodSafety.ContactLink_Overview-admin-p2.jpg",
+   "size": [
+    1564,
+    168
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "FoodSafety.Contact_Home",
+   "role": "contactPetra",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "FoodSafety.Contact_Home-contactPetra-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "FoodSafety.Contact_Home",
+   "role": "contactPetra",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "FoodSafety.Contact_Home-contactPetra-p2.jpg",
+   "size": [
+    1564,
+    1132
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "FoodSafety.Contact_Inspection",
+   "role": "contactPetra",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "FoodSafety.Contact_Inspection-contactPetra-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "FoodSafety.Contact_Inspection",
+   "role": "contactPetra",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "FoodSafety.Contact_Inspection-contactPetra-p2.jpg",
+   "size": [
+    1564,
+    815
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "FoodSafety.Daily_Run",
+   "role": "admin",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "FoodSafety.Daily_Run-admin-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "FoodSafety.Daily_Run",
+   "role": "admin",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "FoodSafety.Daily_Run-admin-p2.jpg",
+   "size": [
+    1564,
+    271
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "FoodSafety.Dashboard",
+   "role": "auditor",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "FoodSafety.Dashboard-auditor-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "FoodSafety.Dashboard",
+   "role": "auditor",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "FoodSafety.Dashboard-auditor-p2.jpg",
+   "size": [
+    1564,
+    800
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "FoodSafety.Dashboard",
+   "role": "lead",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "FoodSafety.Dashboard-lead-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "FoodSafety.Dashboard",
+   "role": "lead",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "FoodSafety.Dashboard-lead-p2.jpg",
+   "size": [
+    1564,
+    800
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "FoodSafety.Establishment_Detail",
+   "role": "lead",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "FoodSafety.Establishment_Detail-lead-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "FoodSafety.Establishment_Detail",
+   "role": "lead",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "FoodSafety.Establishment_Detail-lead-p2.jpg",
+   "size": [
+    1564,
+    836
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "FoodSafety.Establishment_Edit",
+   "role": "lead",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "FoodSafety.Establishment_Edit-lead-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "FoodSafety.Establishment_Edit",
+   "role": "lead",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "FoodSafety.Establishment_Edit-lead-p2.jpg",
+   "size": [
+    1564,
+    248
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "FoodSafety.Establishment_Overview",
+   "role": "lead",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "FoodSafety.Establishment_Overview-lead-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "FoodSafety.Establishment_Overview",
+   "role": "lead",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "FoodSafety.Establishment_Overview-lead-p2.jpg",
+   "size": [
+    1564,
+    672
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "FoodSafety.Establishment_Overview",
+   "role": "auditor",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "FoodSafety.Establishment_Overview-auditor-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "FoodSafety.Establishment_Overview",
+   "role": "auditor",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "FoodSafety.Establishment_Overview-auditor-p2.jpg",
+   "size": [
+    1564,
+    738
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "FoodSafety.Export_Csv",
+   "role": "auditor",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "FoodSafety.Export_Csv-auditor-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "FoodSafety.Export_Csv",
+   "role": "auditor",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "FoodSafety.Export_Csv-auditor-p2.jpg",
+   "size": [
+    1564,
+    168
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "FoodSafety.Extension_New",
+   "role": "contactPetra",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "FoodSafety.Extension_New-contactPetra-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "FoodSafety.Extension_New",
+   "role": "contactPetra",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "FoodSafety.Extension_New-contactPetra-p2.jpg",
+   "size": [
+    1564,
+    168
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "FoodSafety.Holiday_New",
+   "role": "admin",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "FoodSafety.Holiday_New-admin-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "FoodSafety.Holiday_New",
+   "role": "admin",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "FoodSafety.Holiday_New-admin-p2.jpg",
+   "size": [
+    1564,
+    168
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "FoodSafety.Holiday_Overview",
+   "role": "admin",
+   "sameAs": [],
+   "part": 1,
+   "parts": 1,
+   "file": "FoodSafety.Holiday_Overview-admin.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "FoodSafety.Inspection_Detail",
+   "role": "inspectorSouth",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "FoodSafety.Inspection_Detail-inspectorSouth-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "FoodSafety.Inspection_Detail",
+   "role": "inspectorSouth",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "FoodSafety.Inspection_Detail-inspectorSouth-p2.jpg",
+   "size": [
+    1564,
+    1096
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "FoodSafety.Inspection_Overview",
+   "role": "auditor",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "FoodSafety.Inspection_Overview-auditor-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "FoodSafety.Inspection_Overview",
+   "role": "auditor",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "FoodSafety.Inspection_Overview-auditor-p2.jpg",
+   "size": [
+    1564,
+    745
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "FoodSafety.Inspection_Overview",
+   "role": "lead",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "FoodSafety.Inspection_Overview-lead-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "FoodSafety.Inspection_Overview",
+   "role": "lead",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "FoodSafety.Inspection_Overview-lead-p2.jpg",
+   "size": [
+    1564,
+    745
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "FoodSafety.Inspection_Plan",
+   "role": "lead",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "FoodSafety.Inspection_Plan-lead-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "FoodSafety.Inspection_Plan",
+   "role": "lead",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "FoodSafety.Inspection_Plan-lead-p2.jpg",
+   "size": [
+    1564,
+    168
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "FoodSafety.LabLog_Overview",
+   "role": "admin",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "FoodSafety.LabLog_Overview-admin-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "FoodSafety.LabLog_Overview",
+   "role": "admin",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "FoodSafety.LabLog_Overview-admin-p2.jpg",
+   "size": [
+    1564,
+    271
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "FoodSafety.Penalty_Detail",
+   "role": "legal",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "FoodSafety.Penalty_Detail-legal-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "FoodSafety.Penalty_Detail",
+   "role": "legal",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "FoodSafety.Penalty_Detail-legal-p2.jpg",
+   "size": [
+    1564,
+    896
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "FoodSafety.Penalty_Detail",
+   "role": "auditor",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "FoodSafety.Penalty_Detail-auditor-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "FoodSafety.Penalty_Detail",
+   "role": "auditor",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "FoodSafety.Penalty_Detail-auditor-p2.jpg",
+   "size": [
+    1564,
+    896
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "FoodSafety.Penalty_Edit",
+   "role": "legal",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "FoodSafety.Penalty_Edit-legal-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "FoodSafety.Penalty_Edit",
+   "role": "legal",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "FoodSafety.Penalty_Edit-legal-p2.jpg",
+   "size": [
+    1564,
+    168
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "FoodSafety.Penalty_Overview",
+   "role": "legal",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "FoodSafety.Penalty_Overview-legal-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "FoodSafety.Penalty_Overview",
+   "role": "legal",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "FoodSafety.Penalty_Overview-legal-p2.jpg",
+   "size": [
+    1564,
+    259
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "FoodSafety.Penalty_Settle",
+   "role": "legal",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "FoodSafety.Penalty_Settle-legal-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "FoodSafety.Penalty_Settle",
+   "role": "legal",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "FoodSafety.Penalty_Settle-legal-p2.jpg",
+   "size": [
+    1564,
+    168
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "FoodSafety.Question_Edit",
+   "role": "admin",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "FoodSafety.Question_Edit-admin-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "FoodSafety.Question_Edit",
+   "role": "admin",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "FoodSafety.Question_Edit-admin-p2.jpg",
+   "size": [
+    1564,
+    168
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "FoodSafety.Reason_Edit",
+   "role": "lead",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "FoodSafety.Reason_Edit-lead-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "FoodSafety.Reason_Edit",
+   "role": "lead",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "FoodSafety.Reason_Edit-lead-p2.jpg",
+   "size": [
+    1564,
+    168
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "FoodSafety.Sample_Detail",
+   "role": "inspectorSouth",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "FoodSafety.Sample_Detail-inspectorSouth-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "FoodSafety.Sample_Detail",
+   "role": "inspectorSouth",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "FoodSafety.Sample_Detail-inspectorSouth-p2.jpg",
+   "size": [
+    1564,
+    740
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "FoodSafety.Sample_Edit",
+   "role": "inspectorSouth",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "FoodSafety.Sample_Edit-inspectorSouth-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "FoodSafety.Sample_Edit",
+   "role": "inspectorSouth",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "FoodSafety.Sample_Edit-inspectorSouth-p2.jpg",
+   "size": [
+    1564,
+    168
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "FoodSafety.Settings_Edit",
+   "role": "admin",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "FoodSafety.Settings_Edit-admin-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "FoodSafety.Settings_Edit",
+   "role": "admin",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "FoodSafety.Settings_Edit-admin-p2.jpg",
+   "size": [
+    1564,
+    383
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "FoodSafety.Settings_View",
+   "role": "auditor",
+   "sameAs": [],
+   "part": 1,
+   "parts": 1,
+   "file": "FoodSafety.Settings_View-auditor.jpg",
+   "size": [
+    1224,
+    1200
+   ],
+   "wireframe": false
+  },
+  {
+   "page": "FoodSafety.Start",
+   "role": "inspectorSouth",
+   "sameAs": [
+    "legal"
+   ],
+   "part": 1,
+   "parts": 2,
+   "file": "FoodSafety.Start-inspectorSouth-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "FoodSafety.Start",
+   "role": "inspectorSouth",
+   "sameAs": [
+    "legal"
+   ],
+   "part": 2,
+   "parts": 2,
+   "file": "FoodSafety.Start-inspectorSouth-p2.jpg",
+   "size": [
+    1564,
+    923
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "FoodSafety.Start",
+   "role": "lead",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "FoodSafety.Start-lead-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "FoodSafety.Start",
+   "role": "lead",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "FoodSafety.Start-lead-p2.jpg",
+   "size": [
+    1564,
+    923
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "FoodSafety.Sync_Result",
+   "role": "admin",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "FoodSafety.Sync_Result-admin-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "FoodSafety.Sync_Result",
+   "role": "admin",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "FoodSafety.Sync_Result-admin-p2.jpg",
+   "size": [
+    1564,
+    174
+   ],
+   "wireframe": true
+  }
+ ]
+}
