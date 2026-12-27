@@ -332,17 +332,21 @@ anyone's reading of the diff:
 
 ```sh
 git diff --name-only --no-renames <earlier judged commit> <new commit> > <run-dir>/changed.txt &&
-  ! grep -vE '^(tests|docs|reports|design/ui-reviews)/|^(PROJECT\.md|architecture/build-plan\.md)$' <run-dir>/changed.txt &&
+  ! grep -vE '^(tests|docs|reports|design/ui-reviews)/|^(PROJECT\.md|CHANGELOG-HAM\.md|architecture/build-plan\.md)$' <run-dir>/changed.txt &&
   echo 'ONLY TESTS CHANGED'
 ```
 
 Any path printed instead (model, theme, Java, script, setting, source, or one not named here), or a git error: this paragraph does not
 apply, and the paragraph above brings every area the change touches back in. Otherwise the app is the one already judged:
-1. Run on your own runtime each test id the test diff adds or changes, and the `rerun` of every open finding under `testing` or that
-   names one of them. Every other open finding stays open as written: nothing in the app changed that could close it.
-2. Read the test diff. An assertion removed, loosened or skipped does not close a finding. Run security check 3 on the diff.
-3. A change in `tests/demo-coverage-skip.tsv` owes the demo data check again; a decision row added or changed in `PROJECT.md`, or a
-   line of the build plan other than a State cell, owes the check that uses it.
+1. Run on your own runtime each test id the test diff adds or changes, every test that uses a changed shared test file (helper, users,
+   mock, data, runner; which use it unclear: all), and the `rerun` of every open finding under `testing` or that names one of them.
+   Every other open finding stays open as written: nothing in the app changed that could close it.
+2. Read the test diff, and `git diff --summary <earlier> <new> -- tests docs` (deleted files, a file turned into a link). **Count M again** from the plan at the new commit, never
+   the earlier report's: a plan row, test id or assertion removed, skipped or loosened is a new `testing` finding, graded as an id never
+   run, and closes nothing. Run security check 3 on the diff.
+3. A change in `tests/demo-coverage-skip.tsv` owes the demo data check again; a decision added or changed, wherever the
+   project keeps them (`PROJECT.md`, `docs/progress/DECISIONS.md`, a close file, `docs/`), or a line of the build plan other than a State
+   cell, owes the check that uses it.
 4. All else carries over, the four "always" items above included, `(carried from <commit>)`. No new video.
 
 *Failure: the first round had two P1s, both about tests; the app did not change, and the second round judged all of it again.*

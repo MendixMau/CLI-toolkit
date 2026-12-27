@@ -17,7 +17,7 @@ bad() { FAIL=$((FAIL+1)); printf '  FAIL %s\n' "$1"; [ -n "${2:-}" ] && printf '
 
 "$PY" "$PB/model-impact.py" access "$WORK/app" > "$WORK/out" 2>&1; rc=$?
 [ "$rc" = 0 ] && ok "A1 a report: exit 0 with open questions" || bad "A1 exit $rc" "$(head -3 "$WORK/out")"
-grep -q 'Contact: 8: .*FoodSafety.ChecklistQuestion' "$WORK/out" && ok "A2 the contact reads 8 stored entities, the question among them" || bad "A2" "$(grep Contact: "$WORK/out")"
+grep -q 'Contact: 8: FoodSafety.Answer, FoodSafety.ChecklistQuestion' "$WORK/out" && ok "A2 the contact reads 8 stored entities, the question among them" || bad "A2" "$(grep Contact: "$WORK/out")"
 grep -q 'ChecklistQuestion rule 3 (Contact) lacks: FoodSafety.Inspection.State = Approved or FoodSafety.Inspection.State = Closed' "$WORK/out" \
   && ok "A3 the leak the judge found is listed" || bad "A3" "$(cat "$WORK/out")"
 grep -q 'condition of an entity they lead to: 3\.' "$WORK/out" && ok "A4 3 rules in all, 2 of them meant" || bad "A4" "$(grep 'lead to' "$WORK/out")"
@@ -44,12 +44,25 @@ def run(entity, role, xpath):
 Q, STATE = 'ChecklistQuestion rule 3 (Contact) lacks', 'FoodSafety.Answer_ChecklistQuestion/FoodSafety.Answer/FoodSafety.Answer_Inspection/FoodSafety.Inspection'
 def case(n, want, text):
     print(('ok   ' if want else 'FAIL ') + n); want or print(text)
-t = run('ChecklistQuestion', 'Contact', lambda x: x + "[%s/State = 'Closed' or %s[State = 'Approved']]" % (STATE, STATE)); case('V1 the rule with the condition, in another form, is not listed', Q not in t, t)
+OK, SPLIT = "[State = 'Approved' or State = 'Closed']", 'ChecklistQuestion rule 3 (Contact): conditions in separate brackets over a list'
+nest = lambda x: x.replace('Answer_Inspection/FoodSafety.Inspection', 'Answer_Inspection/FoodSafety.Inspection' + OK)
+t = run('ChecklistQuestion', 'Contact', lambda x: x + "[%s/State = 'Closed' or %s[State = 'Approved']]" % (STATE, STATE)); case('V1a the condition in its own bracket, over the list of answers, is listed', SPLIT in t, t)
+t = run('ChecklistQuestion', 'Contact', nest); case('V1b the condition inside the same path is not listed', 'ChecklistQuestion rule 3' not in t, t)
+t = run('ChecklistQuestion', 'Contact', lambda x: "[%s and %s]" % (x[1:-1], STATE + OK)); case('V1c the same split written with "and" is listed', SPLIT in t, t)
+t = run('ChecklistQuestion', 'Contact', lambda x: "[%s or %s]" % (nest(x)[1:-1], nest(x)[1:-1])); case('V1d "or" of two whole paths is not listed', 'ChecklistQuestion rule 3' not in t, t)
+t = run('Penalty', 'Contact', lambda x: x + "[FoodSafety.Penalty_Inspection/FoodSafety.Inspection/State = 'Approved']"); case('V1e separate brackets over a single reference are one record: not listed', 'Penalty rule 4 (Contact)' not in t, t)
 t = run('ChecklistQuestion', 'Contact', lambda x: x + "[%s/State = 'Closed' or %s/State = 'Submitted']" % (STATE, STATE)); case('V2 a wider condition is listed', Q in t, t)
 t = run('ChecklistQuestion', 'Contact', lambda x: x + "[not(%s/State = 'Approved')]" % STATE); case('V3 the opposite condition is listed', Q in t, t)
 t = run('Answer', 'Contact', ''); case('V4 a child with no condition under a limited parent is listed', 'Answer rule 6 (Contact) lacks: FoodSafety.Inspection.State' in t, t)
 t = run('Answer', 'Contact', "[AnswerValue = = 'x']"); case('V5 a rule it cannot read is named, never skipped', 'NOT READ, compare by hand: FoodSafety.Answer rule 6' in t, t)
+base = mi.tree
+def shop(app):
+    U = base(app)
+    for u in U.values(): u['appstore'] = True
+    return U
+mi.tree = shop; reads, found, _ = mi.access(sys.argv[2]); case('V6 Marketplace entities count in M, marked, and their rules are not compared', len(reads['Contact']) == 8 and 'FoodSafety.Answer (Marketplace)' in reads['Contact'] and not found, str(reads['Contact']))
 P
+grep -q 'Not compared, the role cannot read the entity a rule leads to: FoodSafety.ContactLink (Contact)' "$WORK/out" && ok "A7 a skipped comparison is named" || bad "A7"
 "$PY" "$WORK/v.py" "$PB/model-impact.py" "$WORK/app" > "$WORK/v" 2>&1 || bad "V cases ran" "$(tail -3 "$WORK/v")"
 PASS=$((PASS + $(grep -c '^ok ' "$WORK/v"))); FAIL=$((FAIL + $(grep -c '^FAIL ' "$WORK/v"))); sed 's/^/  /' "$WORK/v"
 
