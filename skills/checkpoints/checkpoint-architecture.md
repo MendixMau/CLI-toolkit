@@ -27,7 +27,7 @@ Pull from validated `F{NNN}.brd.json` files:
 
 ## What's Next
 
-`modularize-domain.md` maps feature BRDs to Mendix module boundaries — this is NOT a 1:1 mapping.
+`modularize-domain.md` decides the Mendix module boundaries from business capabilities, size and users — BRDs do NOT map 1:1 to modules.
 These decisions set module names, cross-module associations and the Common module strategy before `.mx-brd.json` files are written.
 
 ---
@@ -62,7 +62,7 @@ referenced by Accounts and Transactions).
 **How to generate options:** Show which entity is shared and by how many modules.
 
 > "[Auth.User] is referenced by [N] modules. How should cross-module access work?"
-> - A) Direct association (Mendix cross-module CREATE ASSOCIATION) *(recommended for POC)*
+> - A) Direct association (a cross-module association) *(recommended for POC)*
 > - B) Duplicate a lightweight UserRef entity in each module — looser coupling, more data
 > - C) Expose via OData/REST between modules — needed only for multi-app architecture
 

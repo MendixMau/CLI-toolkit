@@ -387,7 +387,7 @@ broken relationships) and the iterate-until-clean procedure.
 
 ### BRD scope decision
 
-One BRD = one Mendix module (roughly). Group by functional cohesion, not source module 1:1.
+One BRD = one coherent feature area, not one Mendix module: it may land in one module or several, and several BRDs on the same data can be one module. `modularize-domain.md` decides that in Phase 6. Group by functional cohesion, not source module 1:1.
 
 **Typical split:**
 - F001: Core registration / main feature flow
@@ -435,6 +435,8 @@ Write dependency BRDs first:
 
 OS/Java/Oracle modules don't map 1:1 to Mendix modules. This phase restructures.
 
+**Decide the modules with `modularize-domain.md` first:** business capabilities, then size, then users; one module plus folders is the fallback. The tiers below show the allowed dependency direction, not a list of modules to create: a business module normally holds its own entities, logic and pages.
+
 ### Mendix module tiers
 
 ```
@@ -449,7 +451,7 @@ App (one Mendix app)
 ### Rearchitect rules
 
 - **Consolidate** small source modules covering the same domain into one Mendix module
-- **Split** large source modules where UI and domain logic are entangled
+- **Split** large source modules that hold separable business sub-domains or pass the size limit in `modularize-domain.md`; never split UI from logic
 - **Promote** entities used by 3+ source modules to a Common or Domain module
 - **Cross-module associations** are written with `add-association!` (or `add-domain!`) in the owning module's row script
 - **Layering rule:** Common modules must not import from feature modules (same as OS 3-tier rule)
