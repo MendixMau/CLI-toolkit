@@ -1,0 +1,13 @@
+{
+  "_comment": "TEMPLATE — do not fill in here. Copy this file into your project (e.g. <project-root>/analysis/<source-name>/pipeline-config.json), set the paths there (relative paths resolve against that file), and run node run.js <phase> --config <that file> (or MXTK_PIPELINE_CONFIG=<that file>). Example shape: several Java sources combined into one cross-linked run (migration-pipeline.md 'Multiple source repos'), backend-only so angularSourceDir is empty. run.js refuses to run while /path/to/your placeholders remain.",
+  "sources": [
+    { "name": "common-lib",    "javaSourceDir": "/path/to/your/source-project/source/openwms-common-lib/src/main/java" },
+    { "name": "tms",           "javaSourceDir": "/path/to/your/source-project/source/openwms-tms/src/main/java" },
+    { "name": "movements",     "javaSourceDir": "/path/to/your/source-project/source/openwms-movements/src/main/java" },
+    { "name": "movements-lib", "javaSourceDir": "/path/to/your/source-project/source/openwms-movements-lib/src/main/java" },
+    { "name": "core",          "javaSourceDir": "/path/to/your/source-project/source/openwms-core/org.openwms.core.util/src/main/java" }
+  ],
+  "angularSourceDir": "",
+  "dbDir": "",
+  "knowledgeBaseDir": "/path/to/your/source-project/analysis/<source-name>/knowledge-base"
+}

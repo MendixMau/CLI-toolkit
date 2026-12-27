@@ -80,6 +80,15 @@ This table is your whole list. The baseline table in the project's CLAUDE.local.
 | `skills/tool-output-is-not-ground-truth.md` | Any time an exit code, a tool's output or a subagent's report is about to become a stated finding |
 | `skills/platform-link.md` | At project birth (before the first build script) and any time a model needs a platform home: creating the Team Server app, adopting an existing GitHub-born model into it without rewriting history, or deploying; also when the Platform SDK returns 403, git rejects the PAT, a deploy cannot be triggered from a PAT, or the app turns out to be a Free App |
 | `skills/source-triage.md` | Stage 0, filling triage.md: deciding whether to extract at all (migration mode, or a corpus with extractable structure), before any BRD gets generated |
+| `skills/assess-migration.md` | Assessing or planning a migration up front, before any pipeline is chosen |
+| `skills/migration-pipeline.md` | Running the extraction pipeline |
+| `skills/migrate-general.md` | Migrating from a stack that has no dedicated pipeline |
+| `skills/migrate-outsystems.md` | Migrating an OutSystems app |
+| `skills/source-os11.md` | Understanding OutSystems 11 source |
+| `skills/os-xml-schema.md` | Reading the OutSystems XML export schema |
+| `skills/source-node-express-react.md` | Understanding Node/Express+React source, its layout assumptions and its gaps |
+| `skills/extractor-quality-loop.md` | Validating an extractor's output before its BRDs are trusted |
+| `skills/corpus-extraction-integrity.md` | Extracting structured requirements from a large delivered document corpus into per-scope knowledge-base files |
 | `skills/image-transcription.md` | Images to read listed by images-to-md or the documents index |
 | `skills/bootstrap-project.md` | Generating a new project's CLAUDE.md |
 | `skills/document-discovery.md` | Scanning or classifying an unstructured document folder |

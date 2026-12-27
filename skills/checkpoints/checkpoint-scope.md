@@ -80,7 +80,7 @@ Example:
 **When to ask:** When triage finds a gap (stack not covered by existing extractors).
 **Skip if:** Triage confirms existing extractors cover ≥80% of the scope.
 
-**How to generate options:** Check `pipelines/` in an upstream clone (cut in this fork).
+**How to generate options:** Check `pipelines/` (OutSystems, Java + Angular, Node/Express + React).
 If found: option A = reuse it. If not found: offer build-new vs manual-only.
 
 > "The source uses [stack X]. The toolkit [has / doesn't have] an extractor for this stack. How should we proceed?"

@@ -47,3 +47,10 @@ Tests: tests/wave2/test-stage6-proof.sh (14 cases). Routing re-rendered.
     bin/render-routing.sh --check          # about 2 min
     bash tests/run-tests.sh; bash tests/wave2/run-all.sh   # includes test-stage6-proof.sh
     mkdir /tmp/p && git -C /tmp/p init -q && bin/init-project.sh /tmp/p && bin/gate-check.sh /tmp/p 6
+
+## Restored 2026-12-27: the migration route and the module rule
+Owner's rule: only mxcli/MDL-specific material should have been cut. These were cut with it and were not. The lists above stay as they were written.
+- **Ten skills**, from upstream, adapted where a line was an mxcli command: migration-pipeline, migrate-general, migrate-outsystems, assess-migration, source-os11, os-xml-schema, source-node-express-react, extractor-quality-loop, corpus-extraction-integrity, learned-skill-scope-delta. All on demand, no baseline words.
+- **Three pipelines**: `pipelines/outsystems`, `pipelines/java-angular`, `pipelines/node-express-react`. They read legacy source and write BRDs. Left out: the MDL generator of the OutSystems one (nothing on the BRD path calls it).
+- **`modularize-domain.md`** in full. Business capabilities are the candidate modules; one module plus folders is the fallback. Today's short version opened with "start from one module", and a 20-entity app with separate areas ended as one module.
+- **Still absent, because they need mxcli:** the rehost pipeline (`upstream/pipelines/mendix-mpr/`) and its skill. The other cuts above were not reviewed here.

@@ -22,6 +22,10 @@ target/
 analysis/
 sources/
 knowledge-base/
+# extraction intermediates: they hold the source app's own names and text
+/pipelines/*/pipeline/extracted/
+/pipelines/*/pipeline/errors/
+/pipelines/*/pipeline/samples/
 *.mpr
 *.mpr.backup
 # captured golden input for tests/wave2/test-fast-look.sh (a real .mpr reduced to a few units; CAPTURE.md)

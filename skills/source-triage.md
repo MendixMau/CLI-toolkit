@@ -10,7 +10,7 @@
 ## When to Use This Skill
 
 - Starting a migration from a new or unfamiliar source stack
-- Deciding whether to reuse an existing pipeline (`upstream/pipelines/outsystems/`, `upstream/pipelines/java-angular/`, `upstream/pipelines/node-express-react/`) or build a new one for this source shape
+- Deciding whether to reuse an existing pipeline (`pipelines/outsystems/`, `pipelines/java-angular/`, `pipelines/node-express-react/`) or build a new one for this source shape
 - The source app is large enough that "migrate everything at once" feels risky, or big enough that even module-level decomposition (`modularize-domain.md`) might not be sufficient
 - You're about to run `node run.js 3` (BRD scaffolding) on a stack nobody has validated extraction quality for yet
 
@@ -111,7 +111,7 @@ that later corrected the spec (`upstream/process/baseline-incident-history.md` �
 
 | Signal | Lean toward |
 |---|---|
-| Source platform already covered by `upstream/pipelines/outsystems/`, `upstream/pipelines/java-angular/`, or `upstream/pipelines/node-express-react/` **and its layout assumptions actually match this source** (check the pipeline's own README/companion skill — e.g. `source-node-express-react.md`'s layout table — before assuming "same stack name" means "reuse cleanly") | **Reuse existing pipeline** — run Phase 2 as documented. |
+| Source platform already covered by `pipelines/outsystems/`, `pipelines/java-angular/`, or `pipelines/node-express-react/` **and its layout assumptions actually match this source** (check the pipeline's own README/companion skill — e.g. `source-node-express-react.md`'s layout table — before assuming "same stack name" means "reuse cleanly") | **Reuse existing pipeline** — run Phase 2 as documented. |
 | Source platform matches nothing in `migration-pipeline.md` 1.1's platform table, or matches a pipeline whose layout assumptions don't fit this source (e.g. `node-express-react`'s regex passes assume a specific directory layout the current source doesn't use) | **Build new pipeline** (or extend the closest existing one) — validate it against hand-built ground truth per `qa-loop-goal-pattern.md` before trusting its output, regardless of app size. |
 | Extractable structure that is **not** application source — a DB schema, table dump, ORM model, OpenAPI/GraphQL contract, or entity/field tables in a spec — and no pipeline reads that shape | **Build new** — and expect it to be small. A reader that turns a schema into entities and associations is a fraction of a full stack extractor, and it is the thing that stops the domain model being re-typed out of prose. Same validation rule: ground truth first. |
 

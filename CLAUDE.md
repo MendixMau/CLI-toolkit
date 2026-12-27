@@ -53,9 +53,9 @@ Load skill files **on demand when the task calls for it** — not all upfront. F
 | Setting up dev-process subagents (ba/architect/mdl/gate/test/review) | `skills/agent-roles.md` |
 
 
-## Pipelines (extraction tooling) — cut from this fork
+## Pipelines (extraction tooling)
 
-> `pipelines/` is not in this fork (`LEAN.md`). The table below is the upstream list, kept so a requirements-driven session knows where legacy-source extraction lived; fetch it from upstream if a migration needs it.
+> They read legacy source and write a knowledge base and BRDs; the build after the BRD is the Mendix CLI route. The first three were cut in the lean cut and restored (`LEAN.md`, "Restored"). The Mendix one needs mxcli and is not here.
 
 | Source platform | Pipeline | Run |
 |-----------------|----------|-----|
@@ -64,7 +64,7 @@ Load skill files **on demand when the task calls for it** — not all upfront. F
 | Node/Express + React | `pipelines/node-express-react/` — **regex-based, proven on one source shape only; read its README's "Known gap" sections first** | `cd pipelines/node-express-react/pipeline && npm install` |
 | Mendix (an existing `.mpr`, rehost or move a module) | `pipelines/mendix-mpr/` — **build-green on a small app only; read its README's "Field runs" first** | `MXCLI=/path/to/mxcli pipelines/mendix-mpr/rehost-extract.sh <source.mpr> <target.mpr> <out-dir>` — Python 3 stdlib, no `npm install`; see its `README.md` (cut in this fork) |
 
-`node_modules/` is gitignored — `npm install` locally per pipeline. Set local paths in `pipelines/<x>/pipeline/config.json`; **never commit real local paths**. Curated sample outputs live under each pipeline.
+`node_modules/` is gitignored — `npm install` locally per pipeline. Set local paths in `pipelines/<x>/pipeline/config.json`; **never commit real local paths**. No sample output ships; `java-angular` carries small source fixtures under `pipeline/tests/fixtures/`.
 
 ## Consuming this toolkit (reference model)
 Clone once, point projects at it — no copies, no drift:
