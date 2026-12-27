@@ -35,3 +35,5 @@ start	end	step	note
 2026-12-26T23:09:51Z	2026-12-26T23:29:49Z	fix batch 1	look findings: phone labels per page, inline remark, window titles and height, missing columns, badges, widths; stand-in page removed; second runtime used for looking
 2026-12-26T23:29:49Z	2026-12-26T23:42:18Z	specification test	independent agent: 3 serious, 2 medium, 4 minor
 2026-12-26T23:42:18Z	2026-12-26T23:55:54Z	fix batch 2	9 findings of the specification test fixed; new testflow for the rotation rule, journeys extended; T-08 to T-12 pass
+2026-12-27T00:01:34Z	2026-12-27T00:33:13Z	test full run	b9f6ed4: 38 of 39 ran, 35 PASS, 3 FAIL (test causes T-18 T-24 T-32), T-19 cascade
+2026-12-27T00:33:13Z	2026-12-27T00:39:38Z	pre-judge	b9f6ed4: works 16 of 16, testing 3 of 3, 0 P1/P2 in the app, 3 P3, test gaps listed

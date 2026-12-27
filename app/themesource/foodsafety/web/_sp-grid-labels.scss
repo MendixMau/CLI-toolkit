@@ -84,7 +84,7 @@
   .sp-g-InspectionDetail-gridActions .td:nth-child(5)::before { content: "State"; }
   .sp-g-InspectionDetail-gridPenalties .td:nth-child(1)::before { content: "Number"; }
   .sp-g-InspectionDetail-gridPenalties .td:nth-child(2)::before { content: "State"; }
-  .sp-g-InspectionDetail-gridPenalties .td:nth-child(3)::before { content: "Amount (EUR)"; }
+  .sp-g-InspectionDetail-gridPenalties .td:nth-child(3)::before { content: "Amount due (EUR)"; }
   .sp-g-SampleDetail-gridLog .td:nth-child(1)::before { content: "Time (UTC)"; }
   .sp-g-SampleDetail-gridLog .td:nth-child(2)::before { content: "Attempt"; }
   .sp-g-SampleDetail-gridLog .td:nth-child(3)::before { content: "Outcome"; }

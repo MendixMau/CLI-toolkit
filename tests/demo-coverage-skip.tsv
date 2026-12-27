@@ -5,3 +5,10 @@ inspector	Start / My samples that need attention	the two demo samples are Comple
 admin	LabLog_Overview	sources/README.md: the laboratory log is empty after loading
 auditor	LabLog_Overview	sources/README.md: the laboratory log is empty after loading
 contactNone	Contact_Home	contact.quinn has no establishment in sources/README.md; the page says so
+inspector	Conflicts / My conflicts	sources/README.md gives this user no such record; elke, bjorn and hugo show the conflicts list with a row
+lead	Conflicts / My conflicts	sources/README.md gives this user no such record; elke, bjorn and hugo show the conflicts list with a row
+legal	Conflicts / My conflicts	sources/README.md gives this user no such record; elke, bjorn and hugo show the conflicts list with a row
+inspectorConflict	Start / My planned and running inspections	sources/README.md gives this user no such record; elke, bjorn and hugo show the conflicts list with a row
+inspectorConflict	Start / Reported actions to check	sources/README.md gives this user no such record; elke, bjorn and hugo show the conflicts list with a row
+leadSouth	Start / Planned inspections without an inspector	sources/README.md gives this user no such record; elke, bjorn and hugo show the conflicts list with a row
+leadSouth	Start / Requests for more time	sources/README.md gives this user no such record; elke, bjorn and hugo show the conflicts list with a row

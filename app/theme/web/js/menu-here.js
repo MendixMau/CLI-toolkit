@@ -22,3 +22,12 @@
     new MutationObserver(function () { if (!wait) { wait = setTimeout(function () { wait = 0; mark(); }, 60); } })
         .observe(document.documentElement, { subtree: true, childList: true });
 }());
+
+/* The first tap on the menu button of a page that was just loaded does nothing in this client: it only starts the side
+   bar. When the button's state did not change after a tap, tap once more for the user. */
+document.addEventListener("click", function (e) {
+    var b = e.isTrusted && e.target.closest && e.target.closest(".toggle-btn");
+    if (!b) { return; }
+    var before = b.getAttribute("aria-expanded");
+    setTimeout(function () { if (b.isConnected && b.getAttribute("aria-expanded") === before) { b.click(); } }, 120);
+}, true);

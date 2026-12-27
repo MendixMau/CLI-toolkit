@@ -228,6 +228,7 @@
   (set-widget-value! c "alignment" "right")
   c)
   (let ((c (add-widget-object! (widget-value g "columns")))) (set-widget-value! c "header" " ") (set-widget-value! c "showContentAs" "customContent") (set-widget-value! c "sortable" "false") (set-widget-value! c "content" (let ((b (action-button 'btnChangeQuestion "Change" (microflow-action 'FoodSafety.ACT_Question_Edit)))) b) (action-button 'btnRemoveQuestion "Remove" (microflow-action 'FoodSafety.ACT_Question_Delete)))
+  (set-widget-value! c "width" "manual") (set-widget-value! c "size" "3")
   c)
   g)
 (let ((g (add-pluggable-widget! (widget 'FoodSafety.Checklist_Detail 'gridQuestionsBox) data-grid-id 'gridQuestions)))

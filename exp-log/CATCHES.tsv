@@ -21,3 +21,8 @@ time	step	fault	severity	commit-that-fixed-it
 2026-12-26T23:42:18Z	specification test	BR-32 inspector and lead had no Synchronise button outside a Sent or Retry sample	medium	row 29 fix batch 2
 2026-12-26T23:42:18Z	specification test	BR-03 auditor could not read settings, contact links, and holidays only by address	medium	row 29 fix batch 2
 2026-12-26T23:42:18Z	specification test	dead buttons for a lead with a conflict; old remark under a Compliant answer; two unclear laboratory texts	minor	row 29 fix batch 2
+2026-12-27T00:11:46Z	own look at the opened phone menu	on a phone the first tap on the menu button did nothing, only the second opened the menu	serious	row 29 fix batch 3
+2026-12-27T00:48:57Z	pre-judge	Hand-in time was filled for samples the laboratory did not accept	minor	batch3
+2026-12-27T00:48:57Z	pre-judge	Auditor menu wraps to two lines at 1440	minor	batch3
+2026-12-27T00:48:57Z	pre-judge	Nine edge rules had no planned test (behaviour was right); T-40 added	minor	batch3
+2026-12-27T00:48:57Z	final look	Checklist buttons wrap at 900; first tap on the phone menu does nothing; 17 small layout points	medium	batch3

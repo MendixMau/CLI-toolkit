@@ -10,3 +10,5 @@
 | 2026-12-26 | A list view has no text for an empty list | A line in the theme, or a data source that returns the sentence |
 | 2026-12-26 | In a microflow `(sort (Attribute descending))` is accepted and stored as ascending, without a word; only `Descending` with a capital works. On a page `descending` does work | The generator writes `Descending`; every flow in `scripts/` was compared with what the model prints, no other word was lost |
 | 2026-12-26 | A validation message on a form is lost when the same flow refreshes the record the form's data view hangs on | Commit without refresh in that branch |
+| 2026-12-27 | React client, phone: the first tap on the side bar's menu button of a page that was just loaded does nothing | `app/theme/web/js/menu-here.js` taps once more when `aria-expanded` did not change |
+| 2026-12-27 | React client: a signed-in user who opens the address of a page their role may not see lands on the sign-in page without a message; the session stays valid, no data is shown | Platform behaviour, left as it is |
