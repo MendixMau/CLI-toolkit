@@ -16,7 +16,7 @@ Tags: **RUN** = shown in a running 11.18 app; **DRY** = the form or the error co
 Write them next to the step you are building, `5 of 5`. "None" is an answer; an empty line is not.
 
 1. **Callers.** Button, REST operation, scheduled event, queue, workflow: which of them can reach this flow, also through
-   another flow? `(usages 'Desk.SUB_Ticket_Close)` lists the direct ones. A system caller: §1. Who did it is stored: §2.
+   another flow or a queue? `(usages 'Desk.SUB_Ticket_Close)` lists the direct ones. A system caller: §1. Who did it is stored: §2.
 2. **What the page shows afterwards.** Which list or data view must change? §3
 3. **One bad item.** Must the good ones stay? §4
 4. **Errors.** Who sees the cause, and where? §5
@@ -24,14 +24,17 @@ Write them next to the step you are building, `5 of 5`. "None" is an answer; an 
 
 ## 1. A system session has no user
 
-A published REST operation without platform sign-in, a scheduled event, a queued task and the after-startup flow run in
-a system session. **RUN** with a test flow, which has the same kind of session; REST and scheduled starts **FIELD**.
+A published REST operation without platform sign-in, a scheduled event and the after-startup flow run in a system
+session. **RUN** for such a REST operation and for a test flow; scheduled event and after-startup **FIELD**.
 
 - `[%CurrentUser%]` in an XPath stops the flow: "token cannot be used in a system session".
 - `$currentUser` is empty.
 - Look an account up by its login name, which the caller passes in:
   `(retrieve Account (from Administration.Account) (where "[Name = $Login]") (first))`. **DRY**
 - `[%CurrentUser%]` is an XPath token, not a value: in an expression it is CE0844. Write `$currentUser/Name`.
+- **A queued task has the user of its caller.** Queued by a signed-in user it runs in a new context for that same user, and
+  `[%CurrentUser%]` works. Queued from a system session it has no user either. **RUN** for both. Queued by an anonymous
+  user: a new anonymous user (Mendix docs, *Task Queue*).
 
 *Failure:* a shared flow gained `[%CurrentUser%]` for one screen. The REST start went from 201 to 500. Check, build and
 every screen test stayed green, because a browser always has a user. **FIELD**
@@ -41,10 +44,16 @@ every screen test stayed green, because a browser always has a user. **FIELD**
 A shared flow that stores "who did this" gets the name as a parameter, and **every caller passes its own name**. The
 shared flow holds no name and no fallback.
 
+**The name never comes from the client.** The entry flow (what the button, service or schedule starts) reads it from the
+session, or is a service and names itself; it has no `Actor` parameter. The `SUB_` with `Actor` gets **no allowed roles**
+and is on no page, nanoflow or service: whoever can call it can be anyone (`mendixcli-app-rules.md` rule 10).
+Check: `(access-view 'Desk)` shows no role for it.
+
 | Caller | Passes |
 |---|---|
 | button (`ACT_`) | `$currentUser/Name` |
-| REST operation | the name of that service, such as `'REST: web shop'` |
+| REST operation, caller signs in | `$currentUser/Name` |
+| REST operation without sign-in | the name of that service, such as `'REST: web shop'` |
 | scheduled event | its own name, such as `'Nightly close'` |
 
 ```scheme
@@ -100,37 +109,42 @@ journey with a Back step, as a role without Create, finds it. **FIELD**
 ## 4. One bad row must not sink the rest
 
 For "import N rows, keep the good ones": three flows, never a handler in the loop body (CE0644). **RUN**
+The run is an object of its own: entity `ImportRun` (`StartedOn`), association `Ticket_ImportRun`.
 
 ```scheme
 (create-microflow! 'Desk
-  '(microflow SUB_Row_Post (parameter Ticket Desk.Ticket)
-     (1 change Ticket (set Desk.Ticket.Status "Desk.TicketStatus.Done") (commit))
+  '(microflow SUB_Row_Post (parameter Ticket Desk.Ticket) (parameter Run Desk.ImportRun)
+     (1 change Ticket (set Desk.Ticket.Status "Desk.TicketStatus.Done") (set Desk.Ticket_ImportRun "$Run") (commit))
      (2 end)))
 (create-microflow! 'Desk
-  '(microflow SUB_Row_Safe (parameter Ticket Desk.Ticket)
-     (1 call Desk.SUB_Row_Post (Ticket "$Ticket") (on-error custom-without-roll-back 3))
+  '(microflow SUB_Row_Safe (parameter Ticket Desk.Ticket) (parameter Run Desk.ImportRun)
+     (1 call Desk.SUB_Row_Post (Ticket "$Ticket") (Run "$Run") (on-error custom-without-roll-back 3))
      (2 end)
      (3 log error "'Import'" "Row {1} failed: {2}" "$Ticket/Name" "$latestError/Message")
      (4 end)))
 (create-microflow! 'Desk
   '(microflow ACT_Rows_Import
-     (1 retrieve Tickets (from Desk.Ticket) (where "[Status = 'Open']"))
-     (2 loop Ticket (in Tickets) (3 call Desk.SUB_Row_Safe (Ticket "$Ticket")))
-     (4 retrieve Done (from Desk.Ticket) (where "[Status = 'Done']"))
-     (5 log info "'Import'" "{1} of {2} rows done" "toString(length($Done))" "toString(length($Tickets))")
-     (6 end)))
+     (1 create Run Desk.ImportRun (set Desk.ImportRun.StartedOn "[%CurrentDateTime%]") (commit))
+     (2 retrieve Tickets (from Desk.Ticket) (where "[Status = 'Open']"))
+     (3 loop Ticket (in Tickets) (4 call Desk.SUB_Row_Safe (Ticket "$Ticket") (Run "$Run")))
+     (5 retrieve Done (from Desk.Ticket) (where "[Desk.Ticket_ImportRun = $Run]"))
+     (6 log info "'Import'" "{1} of {2} rows done" "toString(length($Done))" "toString(length($Tickets))")
+     (7 end)))
 ```
 
 - **`custom-without-roll-back`, not `custom`.** With `custom` one bad row undoes the whole run, also the rows created
   before the loop. *Shown in the running app:* without rollback 2 of 3 rows kept; with rollback the 3 new rows were gone.
   *In the field:* the last bad row undid 158 good ones while the log said "Succeeded".
 - **The work flow keeps its default error handling**, so that a row that fails halfway is undone as a whole.
-- **Count from the stored rows after the loop**, not with a counter: a rolled-back row counts as failed and is still open.
+- **Count this run's stored rows after the loop**, not with a counter. The work flow links the row to the run in the same
+  change as the status, so a rolled-back row loses the link too. *Failure:* `[Status = 'Done']` counts every row that was
+  ever done: 3 done for 1 imported.
 - **A row refused by your own check** (a missing field) is not an error: let the work flow return a result and store the
   reason. An `(error)` step on the main flow is refused (CE0710).
 - **Many rows:** batches, `microflow-preflight.md`.
 
-Proof: a test with one bad row in the middle. `N - 1 of N` done, the bad one named in the log with its cause.
+Proof: a test with one bad row in the middle, run **twice on the same database**. Both times `N - 1 of N` done, the bad one
+named in the log with its cause. **RUN**: "2 of 3 rows done" twice, with 2 done rows there before and 6 after.
 
 ## 5. An error leaves its cause
 
@@ -143,6 +157,8 @@ Proof: a test with one bad row in the middle. `N - 1 of N` done, the bad one nam
   store the outcome. A second attempt belongs in the task queue, not in a loop:
   `(call Desk.SUB_Ticket_Send (Ticket "$Ticket") (queue Desk.SendQueue (fixed-retry 3 10)))`. **DRY**
   The queue tries again only when the flow raises an error. A flow that catches it and returns false runs once.
+- **A queued task starts only after the transaction that queued it commits.** Rolled back: no task. Never wait for its result
+  in the same flow, and pass only committed objects (Mendix docs, *Task Queue*).
 
 ## 6. Set everything, then commit once
 

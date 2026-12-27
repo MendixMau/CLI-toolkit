@@ -89,8 +89,8 @@ Module roles + which user role(s) map to them.
 | Rule | Failure it prevents |
 |---|---|
 | Every entity that is imported, exchanged or looked up has a business key: required and unique, named in *Key attributes* | an import that runs twice makes every customer twice |
-| Generalization at most 2 levels deep | every level is one more table joined on each retrieve |
-| A non-persistable entity has no association to `System.User` or `System.Session`; the user goes along as a parameter | helper objects stay in memory for the whole session |
+| Generalization at most 2 levels deep (Mendix *General Development Best Practices*: "no more than two levels for performance reasons") | every level is one more table joined on each retrieve |
+| A non-persistable entity has no association to `System.User` or `System.Session`, unless it must survive requests on purpose; the user goes along as a parameter | helper objects stay in memory for the whole session |
 | A created or changed date that a page shows or sorts on is stored on the entity, or an own attribute | the page cannot bind it (CE7710) |
 | Reference data that is replaced (deleted and loaded again) is updated by its business key instead | every association that pointed to it is empty |
 | "One X has one Y" in a story is built one to one, or asked. Built as one to many: a question, not a choice | a second Y appears and nobody decided that |

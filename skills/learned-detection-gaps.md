@@ -25,7 +25,7 @@ later failure is the field's). **FIELD** was seen in an earlier project on 11.x:
 
 | What looks fine | Green through | First step that catches it | Status | Rule and fix |
 |---|---|---|---|---|
-| `[%CurrentUser%]` in a flow a system session can reach | 5, and every screen test | 6, started by REST, a schedule or a test flow | RUN | `learned-microflow-patterns.md` §1 |
+| `[%CurrentUser%]` in a flow a system session can reach | 5, and every screen test | 6, started by REST without sign-in, a schedule, a test flow, or a task one of these queued | RUN | `learned-microflow-patterns.md` §1 |
 | two system callers that leave the same name in the history | 6 | reading the stored rows of both | design trial | `learned-microflow-patterns.md` §2 |
 | commit or delete without refresh, list on a microflow source | 5, and a database check | 6, screen and database side by side | FIELD | `learned-microflow-patterns.md` §3 |
 | object saved only in a separate transaction | 6, going forward, or as administrator | 6, browser Back as a role without Create | FIELD | `learned-microflow-patterns.md` §3 |

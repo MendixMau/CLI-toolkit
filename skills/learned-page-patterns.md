@@ -120,12 +120,25 @@ parameter, not from a bare name.
 - **Widths.** *Auto-fit* only for icon and button columns: text columns shrank to 32 px. Text columns fill the rest.
 - **Phone.** Shrink only text that may be cut. Numbers, dates and status labels keep their full width; the grid scrolls
   inside its card, or the phone gets cards. *Failure:* one rule that shrank every cell made 20 of 20 status labels spill
-  out at 390 px. Measure per cell, at 390 and 1280.
+  out at 390 px. Measure per cell, at 390 and 1280. The recipe (**FIELD**; names in `<…>` come from your theme and wireframe):
+
+```scss
+.td > .td-custom-content:has(.<text-class>) { min-width: 0; }   /* may be cut */
+.widget-datagrid-grid .th,
+.widget-datagrid-grid .td:has(.<id-class>, .<status-class>, .<time-class>) { min-width: max-content; }
+.widget-datagrid-content { overflow-x: auto; }
+.widget-datagrid-grid { min-width: <grid minimum in the wireframe>; }
+```
 
 ## 7. Data source
 
 Use the object the page already has, or an association from it. A microflow source only when you filter, add up or cross
 two associations. When a flow changes what such a list shows, it needs a refresh: `learned-microflow-patterns.md` §3.
+
+- **A data view source is one association hop.** Two hops: nest a data view per hop, or a microflow source. Naming a second
+  association in `(association-source …)` is refused (MML2003, or CE7710). **DRY**
+- **Text at the top level of a snippet has no context object** (CE1365): give the snippet a parameter and bind to that, or wrap
+  the text in a data view on `(parameter-source Ticket Desk.Ticket)`. **DRY**
 
 ## 8. Built from the specification
 

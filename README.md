@@ -576,7 +576,7 @@ routing blocks of `CLAUDE.local.md`. Company conventions stay in your own reposi
 |---|---|
 | Writing a microflow with any loop, a retrieve/commit/call inside a loop, nested or multiple loops, >20 activities counting loop bodies, or a list built from a list — post the checklist before the first MDL line | `skills/microflow-preflight.md` |
 | Reading what loop bodies do (LOOP_TQ, deferred commit, nested loop, REST in loop, transaction control per item, scheduled-event reachability) from described MDL; the catalog holds top-level activities only and cannot see inside a loop | `skills/microflow-loop-antipatterns.md` |
-| Writing or reviewing a microflow that commits, validates, imports rows (keep the good ones), handles an error, stores who acted, or is started by REST, a schedule or a queue — five answers before the first form | `skills/learned-microflow-patterns.md` |
+| Writing or reviewing a microflow that commits, validates, imports rows (keep the good ones), handles an error, stores who acted, or runs without a signed-in user (REST, a schedule) — five answers before the first form | `skills/learned-microflow-patterns.md` |
 | Writing a popup page's microflow with a retry/validation-failure branch that re-shows the same popup — missing close page stacks duplicate dialogs | `skills/learned-popup-navigation.md` |
 | Writing ANY microflow behind a button that commits, completes a workflow task, or triggers a backend flow — popup or full page: it owes the user a message, a close, and a control that stops offering the action once done | `skills/learned-popup-feedback-pattern.md` |
 

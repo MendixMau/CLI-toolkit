@@ -330,7 +330,8 @@ row that names none and copies the cell into the helper's brief (its rules are t
 outside service → `rest-integration-first-time-right`; scheduled, batch or loop → `microflow-preflight`; workflow →
 `workflow-structure-rules`; PDF, Excel, SSO, e-mail → `marketplace-catalogue`; second language → `learned-multilingual-app`;
 entities → `security-is-not-a-later-script`; page → `ui-preflight-pages`; button that saves or starts something →
-`learned-popup-feedback-pattern`. *Failure this prevents (field build, 2026-12):* 8 of 17 BUILD rows said `none`; the
+`learned-popup-feedback-pattern`; flow that commits, imports or runs without a user → `learned-microflow-patterns`; page with
+a list or inputs → `learned-page-patterns`. *Failure this prevents (field build, 2026-12):* 8 of 17 BUILD rows said `none`; the
 nightly-job row was one, its script committed inside a loop, and that was the judge's one open P2.
 
 - **`BRIEF`** — writes no model. *Check the brief for this phase's module exists and covers this

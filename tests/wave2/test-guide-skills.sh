@@ -133,6 +133,9 @@ cell 'the rest of the filters, BatchNumber, Email and Phone attributes' '—'
 skl 20b | grep -q 'no row type asks for one'; chk $? "rest / BatchNumber / Email attributes are no row type" "$(skl 20b)"
 cell 'REST call, nightly job, send an e-mail' '—'
 [ "$(skl 20b | grep -c '(row type: ')" = 3 ] && printf '%s' "$out" | grep -q 'row 20b'; chk $? "REST, nightly job and send an e-mail are" "$(skl 20b)"
+cell 'page Ticket_Edit with a save button, ACT_Ticket_Save' '—'
+skl 20b | sed '/^Over the limit/,$d' | grep -q 'learned-microflow-patterns.md' && skl 20b | grep 'Over the limit' | grep -q 'learned-page-patterns.md'
+chk $? "a page row with an ACT_ flow gets the microflow guide within the limit" "$(skl 20b)"
 cell 'x' '- microflow-preflight'
 skl 20b | grep -q 'microflow-preflight.md`.*the plan row names it' && ! printf '%s' "$out" | grep -q 'row 20b'; chk $? "a \"- name\" cell names a guide" "$(skl 20b)"
 cell 'x' '`microflow-preflight` § Own heading'

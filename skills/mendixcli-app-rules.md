@@ -98,7 +98,7 @@ could not be computed: Round 2 had 2 indexes for 47 entities; a handwritten "27 
 from `$currentUser`. Never from an association or attribute on an input or non-persistent object the client can
 write (a `ProposalInput` or `OfferInput` carrying `Employee`): the client can set it to anyone. If the flow needs
 the other party, take that from the persistent object it retrieves fresh (rule 1), then check it against
-`$currentUser` and the action matrix of rule 3.
+`$currentUser` and the action matrix of rule 3. A `SUB_` without allowed roles gets it, or a service's name, from its entry flow.
 **PROOF** Two checks. (a) Review row S2 (`module-review` stage 4, and the security pre-flight in
 `security-is-not-a-later-script.md`): grep every microflow with an input/non-persistent parameter for an actor
 association and list each hit; none may feed a decision about who acts. (b) A test as user A that sets the actor
