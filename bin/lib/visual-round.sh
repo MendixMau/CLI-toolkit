@@ -85,19 +85,23 @@ _vr_totals() {
 
 # _vr_has_390 <report> <Module.Page> → 0 when the report cites a 390 shot of the page, or a 1280
 # citation has its @390 sibling on disk (PurchaseRequests cites @1280 and shot 900/390 beside it).
+_VR_CITES=""; _VR_CITES_F=""   # the citations of the last report asked about: read once, not once per page
 _vr_has_390() {
-  local f="$1" p="$2" dir cites c path
-  dir="$(dirname "$f")"
-  cites="$(tr -d '\r' < "$f" | grep -oE "PROOF-OF-LOOK:[[:space:]]*${p//./\\.}(@[0-9]+)?[[:space:]]*=[[:space:]]*[^<>[:space:]]+")"
+  local f="$1" p="$2" dir c n path
+  dir="${f%/*}"; [ "$dir" != "$f" ] || dir=.
+  if [ "$_VR_CITES_F" != "$f" ]; then
+    _VR_CITES_F="$f"; _VR_CITES="$(tr -d '\r' < "$f" | grep -oE "PROOF-OF-LOOK:[[:space:]]*[A-Za-z0-9_.]+(@[0-9]+)?[[:space:]]*=[[:space:]]*[^<>[:space:]]+")"
+  fi
   while IFS= read -r c; do
     [ -n "$c" ] || continue
+    n="${c#PROOF-OF-LOOK:}"; n="${n%%=*}"; n="${n//[[:space:]]/}"; n="${n%@*}"; [ "$n" = "$p" ] || continue
     case "$c" in *@390*|*-390.*|*_390.*) return 0 ;; esac
     path="${c#*=}"; path="${path#"${path%%[![:space:]]*}"}"
     case "$path" in
       *@1280*) [ -s "$dir/${path/@1280/@390}" ] && return 0 ;;
       *-1280*) [ -s "$dir/${path/-1280/-390}" ] && return 0 ;;
     esac
-  done <<< "$cites"
+  done <<< "$_VR_CITES"
   return 1
 }
 
