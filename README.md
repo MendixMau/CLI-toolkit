@@ -533,7 +533,7 @@ routing blocks of `CLAUDE.local.md`. Company conventions stay in your own reposi
 | Turning BRDs plus architecture into a numbered, dependency-ordered build plan | `skills/brd-to-build-plan.md` |
 | Building the Stage 4 coverage ledger — every requirement either claimed by a build-plan row or catalogued with a reason, never invisible | `skills/coverage-ledger.md` |
 | Checking a coverage ledger against its BRD — every scalar leaf CLAIMED, LEDGERED, UNCLAIMED, PHANTOM or DOUBLE-CLAIMED, so coverage is measured rather than remembered | `bin/coverage-check.sh` |
-| Writing or fixing a .journey.json step or a row/fill selector that matches nothing in a list view or grid row — a seed value, a span claim — the worked field-by-field reference for the contract journey-proof.md argues for | `skills/journey-examples.md` |
+| Writing or fixing a journey in tests/journeys.js, its positive control, or a row/fill selector that matches nothing in a list view or grid row — a seed value, a span claim — a worked journey, piece by piece, for the contract journey-proof.md argues for | `skills/journey-examples.md` |
 | Extracting structured requirements from a large delivered document corpus into per-scope knowledge-base files | `skills/corpus-extraction-integrity.md` |
 
 **Architecture — how it is shaped**

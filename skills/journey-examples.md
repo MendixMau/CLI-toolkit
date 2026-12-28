@@ -8,33 +8,64 @@ write: what every field does, what reads it, and what happens when you leave it 
 and how the fixture gets reset between a real run and a control run: `fixture-seeding.md`.
 
 **Where the journey list itself comes from:** when the project ran Stage 3, the blueprint's
-cross-persona journey table (`architecture-blueprint.md` Step 3d) is the seed — one journey file
-per row.
+cross-persona journey table (`architecture-blueprint.md` Step 3d) is the seed — one journey per row.
 
 ## The files
 
-The files are not in this fork; `upstream/` below is the shared toolkit's repository. They show the upstream
-JSON format. A journey in this fork is a function in `tests/journeys-<Module>.js`, run with
-`node bin/journeys-run.js --module <Module>` (`parallel-journeys.md`).
-
 | File | What it shows |
 |---|---|
-| `upstream/examples/journeys/minimal.journey.json` | The smallest thing the runner will still walk: login, land, one text assertion. Two rungs, and it says so. |
-| `upstream/examples/journeys/full.journey.json` | Every field the runner reads, and the only one of the three that supports all seven control mutants. **Copy this one.** |
-| `upstream/examples/journeys/no-seed.journey.json` | A screen fed from a mock/REST source: empty `seeds[]` with a `_seedNote` explaining why there is nothing to seed, and rungs 4–5 named as absent instead of faked. |
-| `upstream/examples/brd/F101-purchase-requests.brd.json` | A trimmed BRD so the requirement pointers in the journeys actually resolve. |
-| `upstream/examples/validate-journeys.js` | Static contract checks with no app, no browser, no database. `--selftest` proves each rule can fail. |
+| `examples/journeys/journeys.js` | Five journeys as this fork writes them. T-01 is the smallest one worth having; **T-02 is the one to copy**; T-03 proves that nothing happened; T-04 reads data another system owns; T-05 shows that one requester does not see another's request. |
+| `examples/journeys/controls.js` | The positive controls: the same walks, one thing wrong each. |
+| `examples/journeys/TEST-PLAN.example.md` | The plan rows, with the BRD criteria each journey tests. |
+| `examples/brd/F101-booking-requests.brd.json` | The BRD those rows point into. |
+| `examples/journeys/booking-app.example.scm` | The small app they walk. `examples/README.md` has the commands to run all of it. |
 
-The domain is invented (purchase requests and a supplier catalogue). Nothing in it corresponds to
-any real project.
+They ran on that app (Mendix CLI 0.9.0-beta, Mendix 11.18, 2026-12-29): 11 of 11 steps green, 11 of 11 controls caught.
 
-```bash
-node upstream/examples/validate-journeys.js --selftest                                  # 19 rules, each watched going red
-node upstream/examples/validate-journeys.js --brd upstream/examples/brd upstream/examples/journeys/*.json # the examples themselves
-node upstream/examples/validate-journeys.js --brd <brdDir> journeys/*.journey.json      # your project
-```
+## A journey here, piece by piece
+
+A journey is a function in `tests/journeys.js`, exported as `module.exports = { T, TAGS, SEED }` with its own main guarded by
+`require.main === module`. `node bin/journeys-run.js --plan` loads the file and the plan and names what does not fit; without
+`--plan` it walks them.
+
+| Piece in T-02 | What it is for | Leave it out and |
+|---|---|---|
+| `login('requester')`, then `signedInAs` | the person of the plan's Actors cell really holds the session | the walk passes as whoever was signed in |
+| `menu(p, 'Equipment')`, then the row's own button | the way the user goes; after sign-in never a `/p/` address | a page nobody can reach still passes |
+| `landed(...)` before anything else is read | the right page answers | a text that also stands on the old page passes |
+| `t === 'EQ-02 Pressure tester'` in the form | what was tapped came along | a form that always takes the first row passes |
+| submit empty first: message, and nothing stored | the rule refuses, and says why | a button that does nothing looks like a refusal |
+| `fill`, then `click({ delay: 100 })`, no Tab, no retry | the first tap after typing works | see below: a real fault stays hidden |
+| `uniq('Site survey ')` and `requests() === before + 1` | this run made this row, once | yesterday's row passes, and so does a double submit |
+| the link read back with `(app-query ...)` | the row points at the right item, not at any item | the wrong neighbour passes |
+| `login('approver')` at the end | the other person sees it from a fresh load | the first person's screen proves only its own memory |
+| `return ... or 'what was seen'` | a returned text is the defect in the report; `true` is a pass | a red step says nothing |
+| `TAGS` with `touches: ['requests']` | two journeys that count the same rows never run side by side | a count is off by one, now and then |
+
+**Nothing happened (T-03)** needs a sign that something could have: the same query counts the equipment rows, so a database that
+does not answer is red, not green. **Data of another system (T-04)** has no stored row to read; the plan claims no more than the screen.
+
+**Who may see what (T-05)** needs two people with the same role. One requester alone stays green when the rule is gone: these journeys
+did, until a second one was added. Her own request must be on the list too, or an empty page passes. Then the same question goes to the
+server with her rights (`(app-query "..." 'xpath '(user "..."))`), because a page can hide what the server still gives away.
+
+**What the no-Tab step found.** The first run of T-02 on this app went red there. The message under the field closed when the field
+lost focus, Submit moved up 46 px and the tap landed on nothing. Fix, in the app and not in the journey: keep room for the message
+(`min-height` on the field's container; `.ds-field` in `examples/stylegallery/ds.css`).
+
+**Controls.** Each journey is a function of `act`, what the hands do; what is expected stays in the claim. A control changes `act`
+only: another row, no submit. It counts when the named step goes red with an answer it saw. A crash, a page that does not load or a
+blind query is `MISSED`. A step nobody has seen red may be green for any app, so every step has one; for T-05 `server` it is the app without the rule. Results go to `docs/progress/controls.jsonl`, never into `tests/results.jsonl`.
+
+There is no separate validator: `bin/journeys-run.js --plan` checks file and plan, and `bin/lib/acceptance-check.sh` names the BRD
+criteria no test names.
 
 ---
+
+# The older JSON form, field by field
+
+**Not the form of this fork.** Kept because it says for each kind of check what goes wrong without it. The files it names stay in the
+shared toolkit's repository (`upstream/`), with a runner this fork does not have; do not write a `.journey.json` here.
 
 ## Read this before the field table
 
@@ -386,7 +417,7 @@ Stated so a reader is not surprised, and so whoever owns the spec can decide whi
 
 ## Honesty note
 
-The three example journeys **have never been executed.** There is no app behind
+The three JSON example journeys of the shared toolkit **have never been executed** (the JavaScript ones above have). There is no app behind
 `Procurement.PurchaseRequest`. They are validated statically — they parse, and they pass all 16 rules
 in `upstream/examples/validate-journeys.js` (19 since #150), whose own `--selftest` shows each of those rules going red on a
 deliberately broken input. Everything stated about runner behaviour was read out of

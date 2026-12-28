@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Booking desk: design system (example)</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="ds.css">
+</head>
+<body class="ds-page">
+<nav class="ds-nav" aria-label="Main">
+  <span class="ds-nav-brand">Booking desk</span>
+  <a class="ds-nav-item active" href="#table" aria-current="page">Requests</a>
+  <a class="ds-nav-item" href="#empty">Equipment</a>
+  <span class="ds-nav-user">Ada Example, requester</span>
+</nav>
+<main class="ds-main">
+  <div class="ds-section">
+    <h1 class="ds-title">Design system</h1>
+    <p class="ds-muted">The pieces of the invented booking app. The example app itself is smaller: the date, the cost, the statuses other than Submitted, Open, Show history, the figures, the dialog and the confirmation are extra, to show the piece. The rules are comments in ds.css.</p>
+    <button class="btn" id="theme" type="button" aria-pressed="false">Dark</button>
+  </div>
+
+  <section class="ds-section" id="buttons">
+    <h2 class="ds-heading">Buttons</h2>
+    <p class="ds-muted">One primary button per screen. The label says what happens.</p>
+    <div class="ds-row">
+      <button class="btn btn-primary" type="button">Submit request</button>
+      <button class="btn" type="button">Cancel</button>
+      <button class="btn btn-danger" type="button">Discard request</button>
+      <button class="btn btn-link" type="button">Show history</button>
+      <button class="btn" type="button" disabled>Approve</button>
+    </div>
+  </section>
+
+  <section class="ds-section" id="form">
+    <h2 class="ds-heading">Form and validation</h2>
+    <p class="ds-muted">The message says what to do, under the field it is about. Room for it is kept free, so the buttons stay where they are.</p>
+    <form class="ds-card" novalidate>
+      <div class="ds-form">
+        <div class="ds-field">
+          <label class="control-label" for="item">Equipment</label>
+          <input class="form-control" id="item" value="EQ-02 Pressure tester" readonly>
+        </div>
+        <div class="ds-field has-error">
+          <label class="control-label" for="from">From <span class="ds-required">(required)</span></label>
+          <input class="form-control" id="from" value="31 Feb 2027" aria-invalid="true" aria-describedby="from-msg">
+          <div class="mx-validation-message" id="from-msg">Enter a date like 03 Mar 2027.</div>
+        </div>
+        <div class="ds-field ds-field-area ds-form-wide has-error">
+          <label class="control-label" for="why">What do you need it for? <span class="ds-required">(required)</span></label>
+          <textarea class="form-control ds-area" id="why" aria-invalid="true" aria-describedby="why-msg"></textarea>
+          <div class="mx-validation-message" id="why-msg">Say what you need it for.</div>
+        </div>
+      </div>
+      <div class="ds-form-actions">
+        <button class="btn" type="button">Cancel</button>
+        <button class="btn btn-primary" type="button">Submit request</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="ds-section" id="table">
+    <h2 class="ds-heading">Table with row actions</h2>
+    <p class="ds-muted">The unit is in the header, dates read dd MMM yyyy, amounts have two decimals and line up on the right. On a phone only equipment, status and the action stay; the rest is one tap away under Open.</p>
+    <div class="ds-grid" role="table" aria-label="Requests">
+      <div class="tr" role="row">
+        <div class="th ds-hide-phone" role="columnheader">Request</div><div class="th" role="columnheader">Equipment</div>
+        <div class="th ds-hide-phone" role="columnheader">From</div><div class="th num ds-hide-phone" role="columnheader">Cost (EUR)</div>
+        <div class="th" role="columnheader">Status</div><div class="th ds-action" role="columnheader">Action</div>
+      </div>
+      <div class="tr" role="row">
+        <div class="td ds-hide-phone" role="cell">BR-0118</div><div class="td" role="cell">Thermal camera</div>
+        <div class="td ds-hide-phone" role="cell">03 Mar 2027</div><div class="td num ds-hide-phone" role="cell">1,240.00</div>
+        <div class="td" role="cell"><span class="badge badge-info">Submitted</span></div>
+        <div class="td ds-action" role="cell"><button class="btn btn-link" type="button" aria-label="Open BR-0118">Open</button></div>
+      </div>
+      <div class="tr" role="row">
+        <div class="td ds-hide-phone" role="cell">BR-0117</div><div class="td" role="cell">Pressure tester, 40 bar, with certificate</div>
+        <div class="td ds-hide-phone" role="cell">28 Feb 2027</div><div class="td num ds-hide-phone" role="cell">85.50</div>
+        <div class="td" role="cell"><span class="badge badge-success">Approved</span></div>
+        <div class="td ds-action" role="cell"><button class="btn btn-link" type="button" aria-label="Open BR-0117">Open</button></div>
+      </div>
+      <div class="tr" role="row">
+        <div class="td ds-hide-phone" role="cell">BR-0112</div><div class="td" role="cell">Laser level</div>
+        <div class="td ds-hide-phone" role="cell">19 Feb 2027</div><div class="td num ds-hide-phone" role="cell">12,300.00</div>
+        <div class="td" role="cell"><span class="badge badge-warning">Waiting</span></div>
+        <div class="td ds-action" role="cell"><button class="btn btn-link" type="button" aria-label="Open BR-0112">Open</button></div>
+      </div>
+      <div class="tr ds-last" role="row">
+        <div class="td ds-hide-phone" role="cell">BR-0109</div><div class="td" role="cell">Moisture meter</div>
+        <div class="td ds-hide-phone" role="cell">11 Feb 2027</div><div class="td num ds-hide-phone" role="cell">0.00</div>
+        <div class="td" role="cell"><span class="badge badge-danger">Declined</span></div>
+        <div class="td ds-action" role="cell"><button class="btn btn-link" type="button" aria-label="Open BR-0109">Open</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ds-section" id="empty">
+    <h2 class="ds-heading">Empty state</h2>
+    <p class="ds-muted">Says what belongs here and offers the one next step. An empty search has its own words: "No request matches" and a button that clears the search.</p>
+    <div class="ds-empty">
+      <div class="ds-empty-title">You have no requests yet</div>
+      <div>Pick an item from Equipment to make your first one.</div>
+      <button class="btn btn-primary" type="button">Go to Equipment</button>
+    </div>
+  </section>
+
+  <section class="ds-section" id="figures">
+    <h2 class="ds-heading">Figures</h2>
+    <div class="ds-figures">
+      <div class="ds-card"><div class="ds-figure-value">14</div>Waiting for approval</div>
+      <div class="ds-card"><div class="ds-figure-value">3</div>Due back this week</div>
+      <div class="ds-card"><div class="ds-figure-value">13,625.50</div>Booked this quarter (EUR)</div>
+    </div>
+  </section>
+
+  <section class="ds-section" id="feedback">
+    <h2 class="ds-heading">Dialog and confirmation</h2>
+    <p class="ds-muted">A dialog asks before what cannot be undone, and its button repeats the action. Success is a short line that does not wait for a tap.</p>
+    <div class="ds-dialog ds-gap-below" role="group" aria-labelledby="dlg">
+      <h3 class="ds-heading" id="dlg">Discard this request?</h3>
+      <p>You have not submitted it yet. What you typed is not kept.</p>
+      <div class="ds-form-actions"><button class="btn" type="button">Keep writing</button><button class="btn btn-danger" type="button">Discard request</button></div>
+    </div>
+    <div class="ds-toast" role="status">Request BR-0118 submitted.<button class="btn btn-link" type="button">Close</button></div>
+  </section>
+
+  <section class="ds-section" id="tokens">
+    <h2 class="ds-heading">Colours</h2>
+    <div class="ds-swatches">
+      <div class="ds-swatch" style="background:var(--c-surface);color:var(--c-text)">surface / text</div>
+      <div class="ds-swatch" style="background:var(--c-surface);color:var(--c-text-muted)">surface / muted</div>
+      <div class="ds-swatch" style="background:var(--c-primary);color:var(--c-on-primary)">primary</div>
+      <div class="ds-swatch" style="background:var(--c-success-bg);color:var(--c-success-fg)">success</div>
+      <div class="ds-swatch" style="background:var(--c-warning-bg);color:var(--c-warning-fg)">warning</div>
+      <div class="ds-swatch" style="background:var(--c-danger-bg);color:var(--c-danger-fg)">danger</div>
+      <div class="ds-swatch" style="background:var(--c-info-bg);color:var(--c-info-fg)">info</div>
+    </div>
+  </section>
+
+  <section class="ds-section" id="atlas">
+    <h2 class="ds-heading">Where each token goes in Atlas</h2>
+    <p class="ds-muted">Names for Atlas 4 (CSS variables) and Atlas 3 (SCSS). Read them in your own project before you copy them: they differ per Atlas version.</p>
+    <table class="ds-map">
+      <tr><th class="ds-map-cell">Token</th><th class="ds-map-cell">Atlas 4</th><th class="ds-map-cell">Atlas 3</th></tr>
+      <tr><td class="ds-map-cell">--c-primary</td><td class="ds-map-cell">--brand-primary</td><td class="ds-map-cell">$brand-primary</td></tr>
+      <tr><td class="ds-map-cell">--c-success-fg</td><td class="ds-map-cell">--brand-success</td><td class="ds-map-cell">$brand-success</td></tr>
+      <tr><td class="ds-map-cell">--c-warning-fg</td><td class="ds-map-cell">--brand-warning</td><td class="ds-map-cell">$brand-warning</td></tr>
+      <tr><td class="ds-map-cell">--c-danger-fg</td><td class="ds-map-cell">--brand-danger</td><td class="ds-map-cell">$brand-danger</td></tr>
+      <tr><td class="ds-map-cell">--c-page</td><td class="ds-map-cell">--bg-color</td><td class="ds-map-cell">$bg-color</td></tr>
+      <tr><td class="ds-map-cell">--c-surface-sunken</td><td class="ds-map-cell">--grid-bg-header</td><td class="ds-map-cell">$grid-bg-header</td></tr>
+      <tr><td class="ds-map-cell">--c-text</td><td class="ds-map-cell">--font-color-default</td><td class="ds-map-cell">$font-color-default</td></tr>
+      <tr><td class="ds-map-cell">--c-text-muted</td><td class="ds-map-cell">--font-color-detail</td><td class="ds-map-cell">$font-color-detail</td></tr>
+      <tr><td class="ds-map-cell">--c-border</td><td class="ds-map-cell">--border-color-default</td><td class="ds-map-cell">$border-color-default</td></tr>
+      <tr><td class="ds-map-cell">--c-border-strong</td><td class="ds-map-cell">--form-input-border-color</td><td class="ds-map-cell">$form-input-border-color</td></tr>
+      <tr><td class="ds-map-cell">--radius-1</td><td class="ds-map-cell">--border-radius-default</td><td class="ds-map-cell">$border-radius-default</td></tr>
+      <tr><td class="ds-map-cell">--fs-md</td><td class="ds-map-cell">--font-size-default</td><td class="ds-map-cell">$font-size-default</td></tr>
+      <tr><td class="ds-map-cell">--space-4</td><td class="ds-map-cell">--spacing-medium</td><td class="ds-map-cell">$spacing-medium</td></tr>
+      <tr><td class="ds-map-cell">--tap</td><td class="ds-map-cell">--form-input-height</td><td class="ds-map-cell">$form-input-height</td></tr>
+      <tr><td class="ds-map-cell">--font</td><td class="ds-map-cell">--font-family-base</td><td class="ds-map-cell">$font-family-base</td></tr>
+    </table>
+  </section>
+</main>
+<script>
+  document.getElementById('theme').addEventListener('click', function () {
+    var dark = document.documentElement.getAttribute('data-theme') !== 'dark';
+    document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+    this.setAttribute('aria-pressed', dark); this.textContent = dark ? 'Light' : 'Dark';
+  });
+</script>
+</body>
+</html>

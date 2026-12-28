@@ -66,6 +66,8 @@ Validation report: `<KB>/reports/validation-report.md`, with a `## Stop conditio
 
 ## BRD JSON structure
 
+A small complete one that passes `bin/brd-report.sh`: `examples/brd/F101-booking-requests.brd.json`.
+
 ```json
 {
   "id": "F001",

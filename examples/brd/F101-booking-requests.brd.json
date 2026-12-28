@@ -1,0 +1,134 @@
+{
+  "id": "F101",
+  "title": "Booking requests and supplier catalogue (example, invented domain)",
+  "provenance": "interview",
+  "modules": ["Booking"],
+  "actors": ["Requester", "Approver"],
+  "useCases": [
+    {
+      "id": "UC001",
+      "title": "Book a piece of equipment",
+      "actors": ["Requester", "Approver"],
+      "preconditions": ["At least one equipment item is active"],
+      "postconditions": [
+        "One booking request exists in state Submitted, linked to the tapped equipment and to the requester",
+        "The approver sees the request in their own list"
+      ],
+      "mainFlow": [
+        "1. The requester signs in and lands on Equipment, which lists the active items",
+        "2. The requester taps Book on an item",
+        "3. The system opens the request form, which names that item",
+        "4. The requester says what they need it for",
+        "5. The requester taps Submit request; the system stores the request as Submitted and shows it on top of Requests",
+        "6. The approver opens Requests and sees the request"
+      ],
+      "alternateFlows": [
+        "5a. No reason given: the system says so under the field and stores nothing",
+        "5b. The requester taps Cancel: the form closes and nothing is stored"
+      ],
+      "acceptanceCriteria": [
+        "Given EQ-02 is active, when the requester taps Book on its row, then the form names EQ-02 Pressure tester",
+        "Given an empty reason, when the requester taps Submit request, then the field reads \"Say what you need it for.\" and no request is stored",
+        "Given the message is showing, when the requester types a reason and taps Submit request once, then exactly one request is stored for EQ-02",
+        "Given a filled form, when the requester taps Cancel, then no request is stored",
+        "Given two requesters with one request each, when the second opens Requests, then their own request is listed and the first one's is not",
+        "Given a submitted request, when it is submitted again, then the system refuses it"
+      ],
+      "screens": ["Equipment_Overview", "Request_New", "Request_Overview"]
+    },
+    {
+      "id": "UC002",
+      "title": "Read the supplier's catalogue",
+      "actors": ["Approver"],
+      "preconditions": ["The supplier's service answers"],
+      "postconditions": ["The approver sees the supplier's current answer"],
+      "mainFlow": [
+        "1. The approver opens Supplier catalogue",
+        "2. The system asks the supplier and lists the items",
+        "3. The approver taps Refresh; the system asks again and keeps the list"
+      ],
+      "alternateFlows": [],
+      "acceptanceCriteria": [
+        "Given the supplier offers two items, when the approver opens the page, then exactly those two are listed",
+        "Given the page is open, when the approver taps Refresh, then the page says it was loaded 2 times"
+      ],
+      "screens": ["Catalogue_Overview"]
+    }
+  ],
+  "domainEntities": [
+    {
+      "name": "Equipment",
+      "module": "Booking",
+      "persistent": true,
+      "attributes": [
+        { "name": "EquipmentCode", "type": "String", "length": 20, "mandatory": true },
+        { "name": "Name", "type": "String", "length": 100, "mandatory": true },
+        { "name": "Active", "type": "Boolean", "mandatory": true }
+      ],
+      "associations": []
+    },
+    {
+      "name": "BookingRequest",
+      "module": "Booking",
+      "persistent": true,
+      "attributes": [
+        { "name": "RequestNumber", "type": "AutoNumber", "mandatory": true },
+        { "name": "Title", "type": "String", "length": 100, "mandatory": true },
+        { "name": "Status", "type": "Enumeration", "mandatory": true, "values": ["Draft", "Submitted"] }
+      ],
+      "associations": [
+        { "name": "BookingRequest_Equipment", "target": "Booking.Equipment", "type": "ManyToOne", "owner": "BookingRequest" },
+        { "name": "BookingRequest_Requester", "target": "System.User", "type": "ManyToOne", "owner": "BookingRequest" }
+      ]
+    },
+    {
+      "name": "CatalogueView",
+      "module": "Booking",
+      "persistent": false,
+      "attributes": [{ "name": "LoadCount", "type": "Integer", "mandatory": false }],
+      "associations": []
+    },
+    {
+      "name": "CatalogueEntry",
+      "module": "Booking",
+      "persistent": false,
+      "attributes": [
+        { "name": "SupplierCode", "type": "String", "length": 20, "mandatory": true },
+        { "name": "Name", "type": "String", "length": 100, "mandatory": true }
+      ],
+      "associations": [
+        { "name": "CatalogueEntry_CatalogueView", "target": "Booking.CatalogueView", "type": "ManyToOne", "owner": "CatalogueEntry" }
+      ]
+    }
+  ],
+  "microflows": [
+    { "name": "ACT_Request_New", "module": "Booking", "purpose": "Opens the form for the tapped equipment" },
+    { "name": "VAL_Request_Submit", "module": "Booking", "purpose": "Requires a reason" },
+    { "name": "ACT_Request_Submit", "module": "Booking", "purpose": "Stores the request as Submitted and shows Requests" },
+    { "name": "DS_CatalogueEntry_List", "module": "Booking", "purpose": "Asks the supplier for its items" },
+    { "name": "ACT_Catalogue_Refresh", "module": "Booking", "purpose": "Asks the supplier again" }
+  ],
+  "pages": [
+    { "name": "Equipment_Overview", "module": "Booking", "layout": "Atlas_Core.Atlas_Default", "purpose": "What can be booked", "actions": ["Book"] },
+    { "name": "Request_New", "module": "Booking", "layout": "Atlas_Core.PopupLayout", "purpose": "Say why the tapped item is needed", "actions": ["Submit request", "Cancel"] },
+    { "name": "Request_Overview", "module": "Booking", "layout": "Atlas_Core.Atlas_Default", "purpose": "Requests, newest first", "actions": [] },
+    { "name": "Catalogue_Overview", "module": "Booking", "layout": "Atlas_Core.Atlas_Default", "purpose": "What the supplier offers", "actions": ["Refresh"] }
+  ],
+  "integrations": [
+    { "name": "Supplier catalogue", "type": "REST", "stubName": "DS_CatalogueEntry_List",
+      "stubBehaviour": "Returns two fixed items", "realTarget": "The supplier's catalogue service; read only, never stored" }
+  ],
+  "businessRules": [
+    { "id": "BR-1", "rule": "A request needs a reason" },
+    { "id": "BR-2", "rule": "A requester sees their own requests only; the approver sees all" },
+    { "id": "BR-3", "rule": "A request can be changed by its requester while it is a draft, and not after it was submitted" }
+  ],
+  "businessInvariants": [
+    { "id": "INV-1", "rule": "A requester sees and submits only their own requests", "kind": "ownership",
+      "entity": "Booking.BookingRequest", "ownerAttribute": "Booking.BookingRequest_Requester", "ownerRoles": ["Requester"],
+      "writeActions": ["Booking.ACT_Request_Submit"] }
+  ],
+  "openQuestions": [
+    { "id": "OQ-1", "question": "May a requester change a request after it was submitted?", "status": "answered", "answer": "No: they cancel by asking the approver" }
+  ]
+}

@@ -58,7 +58,7 @@ Two corollaries that are not negotiable:
 ## Shape
 
 Every literal below is a **placeholder in an invented domain** — a purchase-request app with a
-`Procurement` module, the same domain as `examples/journeys/*.json`. Nothing in it corresponds to
+`Procurement` module, which is not the domain of `examples/`. Nothing in it corresponds to
 any real project. The **Deriving the values** section says where each one actually comes from.
 
 ```jsonc
