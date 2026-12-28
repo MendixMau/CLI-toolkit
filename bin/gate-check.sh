@@ -122,6 +122,7 @@ if [ "${MXTK_SKIP_GATES:-0}" = "1" ]; then
 fi
 
 PROJECT_DIR="$1"
+case "$PROJECT_DIR" in [!/.]*=*) [ ! -d "./$PROJECT_DIR" ] || PROJECT_DIR="./$PROJECT_DIR" ;; esac   # awk reads the operand a=b/PROJECT.md as an assignment, and waits for stdin
 REQUESTED_STAGE="${2:-}"
 
 # Validate the stage argument BEFORE it is ever used as an array subscript.

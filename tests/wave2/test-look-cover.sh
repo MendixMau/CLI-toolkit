@@ -131,6 +131,29 @@ rep "shell-review-$NEW-One.html" '3 of 3 shell surfaces' 0 Alpha.Home; nostamp "
 rep "shell-review-$NEW-b-Two.html" '3 of 3 shell surfaces' 0 Beta.Home; H=$H1; rep "shell-review-$NEW-Two.html" '3 of 3 shell surfaces' 1 Beta.Home
 is "N3 the same per app for the shell" look '*PASS*2 of 2*'
 
+# K: the newer report has an open P1 and cites a shot that is not there; the older one is clean.
+gone() { sed 's/s-390\.png/gone-390.png/' "$R/$1" > "$R/x"; mv "$R/x" "$R/$1"; }
+mk; clean "$NEW"; rep "ui-review-$NEW2-Beta.html" '2 of 2 pages' 1 Beta.Home Beta.Item_Edit; gone "ui-review-$NEW2-Beta.html"
+is "K1 the older clean report does not close Beta; the message names report, P1 and shot" look "*FAIL*1 of 2*Beta(ui-review-$NEW2-Beta.html has OPEN P1 1 and was skipped: *not on disk: Beta.Home@390(shots/gone-390.png)*the older ui-review-$NEW-Beta.html does not close it*"
+printf '<pre>VALID AT: %s\nPROOF-OF-LOOK: Beta.Home@1280 = shots/s-1280.png\nOpen totals P1: 0 · P2: 0</pre>\n' "$H" >> "$R/ui-review-$NEW2-Beta.html"
+is "K2 once its last totals say P1: 0 nothing is held" look '*PASS*2 of 2*'
+mk nowf; clean "$NEW"; rep "ui-review-$NEW-Beta-r2.html" '2 of 2 pages' 1 Beta.Home Beta.Item_Edit; gone "ui-review-$NEW-Beta-r2.html"
+is "K3 the same day with -r2, no wireframes" look "*FAIL*1 of 2*Beta(ui-review-$NEW-Beta-r2.html has OPEN P1 1 and was skipped*gone-390.png*"
+mv "$R/ui-review-$NEW-Beta-r2.html" "$R/ui-review-$NEW-Beta-b.html"; touch "$R/ui-review-$NEW-Beta.html"
+is "K4 the same day, nothing decides" look "*FAIL*1 of 2*Beta(ui-review-$NEW-Beta-b.html has OPEN P1 1 and was skipped*gone-390.png*"
+rep "final-look-$NEW.html" '3 of 3 pages, 2 of 2 roles' 0 Alpha.Home Beta.Home Beta.Item_Edit; rep "final-look-$NEW2.html" '3 of 3 pages, 2 of 2 roles' 1 Alpha.Home Beta.Home Beta.Item_Edit; gone "final-look-$NEW2.html"
+is "K5 the final look" final-look "*FAIL*final-look-$NEW2.html has OPEN P1 1 and was skipped*gone-390.png*"
+mk; clean 2026-12-26; rep "ui-review-$OLD-Beta.html" '2 of 2 pages' 1 Beta.Home Beta.Item_Edit; gone "ui-review-$OLD-Beta.html"
+rep "final-look-2026-12-26.html" '3 of 3 pages, 2 of 2 roles' 0 Alpha.Home Beta.Home Beta.Item_Edit; rep "final-look-$OLD.html" '3 of 3 pages, 2 of 2 roles' 1 Alpha.Home Beta.Home Beta.Item_Edit; gone "final-look-$OLD.html"
+is "K6 before the start date: the verdict stays (look)" look '*PASS*2 of 2*'; is "K7 (final look)" final-look '*PASS*1 of 1*'
+says "K8 with a NOTE" "*Obligation look  *NOTE — Beta(ui-review-$OLD-Beta.html has OPEN P1 1 and was skipped*gone-390.png*not held*Obligation final-look *NOTE — project(final-look-$OLD.html has OPEN P1 1 and was skipped*not held*"
+mk; clean "$NEW"; rep "final-look-$NEW.html" '3 of 3 pages, 2 of 2 roles' 1 Alpha.Home Beta.Home Beta.Item_Edit; later
+rep "final-look-$NEW-b.html" '3 of 3 pages, 2 of 2 roles' 0 Alpha.Home Beta.Home Beta.Item_Edit; sed "s/VALID AT: $H/VALID AT: 0badc0de/" "$R/final-look-$NEW-b.html" > "$R/final-look-$NEW-c.html"
+is "K9 a final look whose P1 expired does not hold" final-look '*PASS*1 of 1*'
+says "K10 and the NOTE says that it was skipped, not that it counts" "*NOTE — final-look-$NEW-*was read; final-look-$NEW.html has the same day and an open P1, but was skipped: the model or theme moved on*"
+mk; clean "$NEW"; cp -R "$P" "$WORK/a$N=b"; l="$(cd "$WORK" && { bash "$OB" "a$N=b" 2>/dev/null < <(sleep 20) & w=$!; ( sleep 15; kill $w 2>/dev/null ) >/dev/null 2>&1 & wait $w; } | grep '^Obligation look ' | head -1)"
+case "$l" in *PASS*2\ of\ 2*) ok "K11 a relative path with = in it is read, not waited on" ;; *) bad "K11 a relative path with = in it is read, not waited on" "$l" ;; esac
+
 mk; rm "$P/architecture/modules" -r; mkdir -p "$P/architecture/modules/Alpha" "$P/architecture/modules/Beta"
 rep "ui-review-Beta.html" '2 of 2 pages' 1 Beta.Home Beta.Item_Edit; rep "ui-review-Alpha.html" '2 of 2 pages' 0 Alpha.Home Beta.Home; git -C "$P" add -A; git -C "$P" commit -qm reports
 git clone -q --depth 1 "file://$P" "$P-shallow"; P="$P-shallow"; touch -t 202001010000 "$P/design/ui-reviews/ui-review-Beta.html"

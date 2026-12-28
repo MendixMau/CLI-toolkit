@@ -1195,7 +1195,7 @@ _ob_look_proof_broken() {
     shot="${line##*=}"; shot="${shot#"${shot%%[![:space:]]*}"}"
     n_cited=$((n_cited+1))
     case "$shot" in /*) f="$shot" ;; *) f="$reldir/$shot" ;; esac
-    if [ ! -f "$f" ]; then missing="$missing $page"; continue; fi
+    if [ ! -f "$f" ]; then missing="$missing $page($shot)"; continue; fi
     if _ob_get "$stats" "$f"; then sz="${_OB_V%% *}"; mt="${_OB_V#* }"; else sz="$(wc -c < "$f" 2>/dev/null | tr -d ' ')"; mt=""; fi
     if [ "${sz:-0}" -lt 10240 ]; then small="$small $page"; continue; fi
     if [ -n "$vtime" ]; then
@@ -1605,6 +1605,7 @@ _ob_order() {
   done <<< "$rows"
   _OB_ORDERED="$(printf '%s' "$out" | LC_ALL=C sort -t "$tab" -k1,1r -k2,2nr -k3,3nr -k4,4nr -k5,5n | cut -f6-)"
 }
+# When this one is clean and that one has an open P1, that one was skipped (the P1 goes first in _ob_order): the clause says why.
 # _ob_tie <report> → prints a clause naming a report that VALID AT and -rN do not tell from this one (after _ob_order); else nothing.
 _ob_tie() {
   local k p f k0="" p0=0 o=""
@@ -1615,6 +1616,10 @@ _ob_tie() {
     if [ "$p" != "$p0" ]; then o="$f"; k0=P1; break; fi
     [ -n "$o" ] || o="$f"
   done <<< "$_OB_TIED"
+  if [ "$k0" = P1 ] && [ "$p0" = 0 ]; then
+    k=${skipped:-}; k="${k#*"$o"$'\t'}"
+    printf '; %s has the same day and an open P1, but was skipped: %s' "${o##*/}" "${k%%$'\n'*}"; return 0
+  fi
   printf '; %s has the same day, and VALID AT is missing or equal, so %s: end the later name in -r2' "${o##*/}" \
     "$([ "$k0" = P1 ] && printf 'the one with the open P1 counts' || printf 'only the file time decides, which a clone loses')"
 }
@@ -1807,7 +1812,9 @@ _ob_written_modules() {
 # mxtk_obligations_report <project-dir> [register-path]
 # Prints one line per obligation. Sets MXTK_OB_STATUS to the worst verdict seen.
 mxtk_obligations_report() {
-  local root="$1" reg="${2:-$1/PROJECT.md}"
+  local root="$1" reg
+  case "$root" in [!/.]*=*) [ ! -d "./$root" ] || root="./$root" ;; esac   # awk reads the operand a=b/PROJECT.md as an assignment, and waits for stdin
+  reg="${2:-$root/PROJECT.md}"
   MXTK_OB_STATUS="PASS"; MXTK_OB_LINES=""
   # Counts for the run summary. The verdict lines are printed here, far above the
   # summary a reader actually quotes; without these the summary said "0 need
@@ -2104,7 +2111,7 @@ mxtk_obligations_report() {
     [ "$ob" = "prototype-look" ] && [ "$sup_only" = 0 ] && needs_proto=1
     [ "$ob" = look ] && MXTK_OB_LOOK_READ=1
     local total=0 done_n=0 waived_n=0 failed="" incomplete="" noctl="" negv pending="" faulted="" stale="" noproof="" unstamped="" noproto="" norun="" nomap="" nomap_all="" kshort="" why="" u hit="" reason stale_at proof_why candidates c newest=""
-    local foreign="" oldnote="" totnote="" tienote="" undnote="" own fw
+    local foreign="" oldnote="" totnote="" tienote="" undnote="" skipnote="" skipped held own fw
     local short="" assumed_acc="" nosec="" is_login=0 login_file="" nologin="" nowfm="" wfm_n=0 wfm_m=0 diverge="" brief_note="" bf rdy applied
     [ "$match" != names ] || _ob_sorted "$root" "$artifact"   # here, not in the $( ) below: then it is kept
     while IFS= read -r u; do
@@ -2182,24 +2189,46 @@ mxtk_obligations_report() {
         [ -n "$candidates" ] || foreign="$foreign$own"
       fi
       case "$ob" in look|final-look) _ob_order "$candidates"; candidates="$_OB_ORDERED" ;; esac
-      hit=""; newest=""
+      hit=""; newest=""; skipped=""   # skipped: "<report><TAB><why>" per report passed over, newest first
       while IFS= read -r c; do
         [ -n "$c" ] || continue
         [ -n "$newest" ] || newest="$c"
-        if [ "$denom" = "yes" ] && ! _ob_memo _ob_has_denominator "$c"; then continue; fi
+        if [ "$denom" = "yes" ] && ! _ob_memo _ob_has_denominator "$c"; then skipped="$skipped$c"$'\t'"no 'N of M' in its headline"$'\n'; continue; fi
         # skeleton keeps its own reading of N < M (INCOMPLETE, _ob_negative_verdict).
-        if [ "$denom" = "yes" ] && [ "$ob" != skeleton ] && _ob_memo _ob_denom_shortfall "$c" "$ob"; then continue; fi
+        if [ "$denom" = "yes" ] && [ "$ob" != skeleton ] && _ob_memo _ob_denom_shortfall "$c" "$ob"; then skipped="$skipped$c"$'\t'"$_OB_V"$'\n'; continue; fi
         if [ "$ob" = "journeys" ] && ! _ob_journeys_ran "$c"; then continue; fi
-        if [ "$needs_stamp" = 1 ] && ! _ob_has_stamp "$c"; then continue; fi
+        if [ "$needs_stamp" = 1 ] && ! _ob_has_stamp "$c"; then skipped="$skipped$c"$'\t'"no VALID AT"$'\n'; continue; fi
         if [ "$needs_proto" = 1 ] && [ -z "$(_ob_proto_stamp "$c")" ]; then continue; fi
         if [ "$needs_proto" = 1 ] && _ob_proto_stale "$root" "$c" >/dev/null; then continue; fi
-        if [ "$is_look" = 1 ] && _ob_memo _ob_look_proof_broken "$root" "$c"; then continue; fi
+        if [ "$is_look" = 1 ] && _ob_memo _ob_look_proof_broken "$root" "$c"; then skipped="$skipped$c"$'\t'"$_OB_V"$'\n'; continue; fi
         if [ "$is_login" = 1 ] && ! _ob_login_shots "$u" "$c"; then continue; fi
         # A look that closed clean has no expiry (2026-12-25): one LOOK per module at build time; what changes later is
         # the final LOOK's. One with open findings is owed again once the model moved (below).
-        if [ "$ob" != look ] && _ob_stale "$root" "$c" "$ob" >/dev/null; then continue; fi
+        if [ "$ob" != look ] && _ob_stale "$root" "$c" "$ob" >/dev/null; then skipped="$skipped$c"$'\t'"the model or theme moved on since its VALID AT"$'\n'; continue; fi
         hit="$c"; break
       done <<< "$candidates"
+      # A newer report that was passed over for its form, with an open P1: the older one must not close the row over it.
+      # Not a final look that only expired: the one read is valid at a later commit.
+      held=0
+      if [ -n "$hit" ] && [ -n "$skipped" ] && [ "$is_login" = 0 ] && command -v _vr_totals >/dev/null 2>&1; then
+        case "$ob" in look|final-look)
+          while IFS=$'\t' read -r c why; do
+            case "$why" in ''|"the model or theme moved on"*) continue ;; esac
+            _ob_memo _vr_totals "$c" && own="${_OB_V%% *}" && [ "$own" -gt 0 ] 2>/dev/null || continue
+            why="${c##*/} has OPEN P1 $own and was skipped: $why"
+            if _ob_report_new "$root" "$c"; then
+              held=1
+              if stale_at="$(_ob_stale "$root" "$c" "$ob")"; then
+                pending="$pending $u"; stale="$stale $u($why; valid-at ${stale_at%%+*}, $(cut -d+ -f2 <<<"$stale_at") model/theme commit(s) since)"
+              else failed="$failed $u($why; the older ${hit##*/} does not close it — repair it (a missing shot: commit the file or take it again); the P1: $_OB_CLOSE_HOW)"; fi
+            elif [ "$ob" = final-look ] || ! _ob_look_foreign "$root" "$reg" "$c" "$u" "$modules"; then
+              skipnote="$skipnote $u($why; the older ${hit##*/} was read)"
+            else continue; fi
+            break
+          done <<< "$skipped" ;;
+        esac
+      fi
+      [ "$held" = 0 ] || continue
       if [ "$ob" = look ] && [ "$is_login" = 0 ] && [ -n "$hit" ]; then
         if ! _ob_report_new "$root" "$hit"; then
           if _ob_look_foreign "$root" "$reg" "$hit" "$u" "$modules"; then
@@ -2453,6 +2482,7 @@ mxtk_obligations_report() {
     [ -n "$oldnote" ] && printf 'Obligation %-10s   NOTE — counted, but not a full review of the module:%s — not held; the next LOOK needs one (from %s only a report with the module in its name, or one that cites all its pages, counts)\n' "$ob" "$oldnote" "$_OB_COVER_SINCE"
     [ -n "$totnote" ] && printf 'Obligation %-10s   NOTE — %s\n' "$ob" "$totnote"
     [ -n "$tienote" ] && printf 'Obligation %-10s   NOTE —%s\n' "$ob" "$tienote"
+    [ -n "$skipnote" ] && printf 'Obligation %-10s   NOTE —%s — not held, because the skipped report is from before %s or has no date a shallow clone can read\n' "$ob" "$skipnote" "$_OB_COVER_SINCE"
     [ -n "$undnote" ] && printf 'Obligation %-10s   NOTE —%s — not held: the report has no date in its name and a shallow clone cannot tell its age; a full clone may say FAIL (fetch the whole history, or put the date in the name)\n' "$ob" "$undnote"
     if [ "$ob" = "look" ]; then
       # The wireframe denominator (round 4): N of M looked-at pages match, have no wireframe, or
