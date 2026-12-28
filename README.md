@@ -576,6 +576,7 @@ routing blocks of `CLAUDE.local.md`. Company conventions stay in your own reposi
 |---|---|
 | Writing a microflow with any loop, a retrieve/commit/call inside a loop, nested or multiple loops, >20 activities counting loop bodies, or a list built from a list — post the checklist before the first MDL line | `skills/microflow-preflight.md` |
 | Reading what loop bodies do (LOOP_TQ, deferred commit, nested loop, REST in loop, transaction control per item, scheduled-event reachability) from described MDL; the catalog holds top-level activities only and cannot see inside a loop | `skills/microflow-loop-antipatterns.md` |
+| Writing or reviewing a microflow that commits, validates, imports rows (keep the good ones), handles an error, stores who acted, or runs without a signed-in user (REST, a schedule) — five answers before the first form | `skills/learned-microflow-patterns.md` |
 | Writing a popup page's microflow with a retry/validation-failure branch that re-shows the same popup — missing close page stacks duplicate dialogs | `skills/learned-popup-navigation.md` |
 | Writing ANY microflow behind a button that commits, completes a workflow task, or triggers a backend flow — popup or full page: it owes the user a message, a close, and a control that stops offering the action once done | `skills/learned-popup-feedback-pattern.md` |
 
@@ -584,6 +585,8 @@ routing blocks of `CLAUDE.local.md`. Company conventions stay in your own reposi
 | Task | Skill to load |
 |---|---|
 | Building or auditing a collapsible sidebar nav — Atlas Core's collapsed state needs icons assigned per menu item or it silently clips label text | `skills/learned-sidebar-collapse-icons.md` |
+| Writing or fixing a page with a list, a data grid or inputs: an input nobody can type in, a page nobody can open, rows without an order, a button above a grid, a grid cut off on a phone | `skills/learned-page-patterns.md` |
+| A page looks like a stack: texts run together, buttons stack beside filters in a row, blocks do not stand apart — or before the first container of a new page | `skills/oneshot-page-structure-patterns.md` |
 
 **Build · Workflow**
 
@@ -629,6 +632,7 @@ routing blocks of `CLAUDE.local.md`. Company conventions stay in your own reposi
 | An e2e rung reports a UI defect (widget never appeared, click did nothing, screen contradicts the data, fixture count wrong) — check the locator before blaming the app: :visible, click order, poll, derived fixtures | `skills/e2e-locators-that-lie.md` |
 | Any refused, denied or blocked command — BEFORE rewriting a permission rule and before telling the user a tool is blocked. A rule matches the START of the command line, so an allowlisted tool prefixed with cd matches nothing | `skills/agent-permission-friction.md` |
 | A page/grid/list/combobox renders or shows empty ('0 to 0 of 0', blank cells, zero rows, zero options) during UI review or an e2e run — before assuming a single cause (seed, access rule, datasource, binding) | `skills/empty-widget-triage.md` |
+| Check and build are green and the running app is wrong, or you are about to call something verified on a green check — which step catches it first | `skills/learned-detection-gaps.md` |
 | gate-check.sh reports a Stage 0 file not found that plainly exists — ANALYSIS_BASE falls back to project root until Stage 1; move the file, do not debug the script | `skills/gate-check-file-locations.md` |
 | A Mendix CLI write, check or build returns a code the gotchas and idioms do not explain (CE0548, CE0582, CE5601, CE0148, CE2729, CE7710, CE7801, CE7811, CE7812, CE7813, CE6686, MML2002, MML5009), or a running app misbehaves: handler 404, zombie or orphan sessions, trial shutdown, Basic-auth 401/403 after wrong passwords or in parallel, one app signing another out | `skills/mendixcli-traps.md` |
 | Any time an exit code, a tool's output or a subagent's report is about to become a stated finding — verify before you conclude | `skills/tool-output-is-not-ground-truth.md` |
