@@ -1,0 +1,119 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Shipments",
+    "version": "1.0.0",
+    "x-publisher": "ship-app",
+    "x-consumers": [
+      "desk-app"
+    ]
+  },
+  "servers": [
+    {
+      "url": "/rest/shipments/v1"
+    }
+  ],
+  "paths": {
+    "/shipments/{Number}": {
+      "get": {
+        "operationId": "getShipment",
+        "x-json-structure": "JSON_Shipment",
+        "responses": {
+          "200": {
+            "description": "ok",
+            "content": {
+              "application/json": {
+                "example": {
+                  "number": "SH-0001",
+                  "weight": 12.5,
+                  "address": {
+                    "city": "Delft",
+                    "position": {
+                      "lat": 52.01
+                    }
+                  },
+                  "lines": [
+                    {
+                      "item": "ITEM-A",
+                      "qty": 3,
+                      "marks": [
+                        "fragile"
+                      ],
+                      "batches": [
+                        {
+                          "code": "B-1"
+                        }
+                      ]
+                    }
+                  ],
+                  "tags": [
+                    "cold"
+                  ],
+                  "sizes": [
+                    10,
+                    20
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "Number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/shipments": {
+      "get": {
+        "operationId": "listShipments",
+        "x-json-structure": "JSON_ShipmentList",
+        "responses": {
+          "200": {
+            "description": "ok",
+            "content": {
+              "application/json": {
+                "example": [
+                  {
+                    "number": "SH-0001",
+                    "qty": 3,
+                    "stops": [
+                      {
+                        "city": "Delft"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tags": {
+      "get": {
+        "operationId": "listTags",
+        "x-json-structure": "JSON_Tags",
+        "responses": {
+          "200": {
+            "description": "ok",
+            "content": {
+              "application/json": {
+                "example": [
+                  "cold",
+                  "fragile"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

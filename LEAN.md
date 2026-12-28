@@ -131,7 +131,7 @@ Cut as "MDL skills", but the lessons are about Mendix. Rewritten short for the M
 
 ## Restored 2026-12-28: several apps together
 - **Four guides**, on demand, rewritten for the Mendix CLI: `multi-app-system`, `multi-app-release`, `rest-between-mendix-apps` with its register of 26 failures (`rest-between-mendix-apps-register`, which stood in `process/`), and new `multi-app-example`: two apps and one contract that ran.
-- **`bin/contract-check.sh`**, written new: it makes both apps' JSON structure from one OpenAPI file and compares the file, its last commit and both models. The old one read mxcli's catalog and a snapshot per app.
+- **`bin/contract-check.sh`**, written new: it makes both apps' JSON structure from one OpenAPI file and compares the file, its last commit and both models. The old one read mxcli's catalog and a snapshot per app. The new one compares the example of an answer, not its schema, and says `NOT CHECKED` where it has nothing to compare.
 - **One toolkit project per app beside a system folder**, in place of "not supported". One verdict per project root still holds, and there is no gate for the system.
 - **Corrected, because not true here:** "modules of your own carry no version" (they do, and the package keeps it), and "the sign-in check must live in the microflow" (the published service has its own).
 - **Not back:** `contract-check --impact`, and joining OData services and business events (they are counted, not compared). The one company-brain use is now the system folder.

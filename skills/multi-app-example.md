@@ -68,6 +68,8 @@ stock-app	stock-app	consumer	http://localhost:8086
 }
 ```
 
+`.gitignore`, before the first `git add`: `order-app/`, `stock-app/`, `reader.pw`, `curlrc`, one per line.
+
 Each app: `git init`, then `bin/init-project.sh <system>/order-app --blank "OrderHub"` (and `stock-app`, "StockHub"), then its own row
 scripts through `bin/row.sh apply`.
 
@@ -280,9 +282,10 @@ Each app gets its own ports; the order app 8085 and 8095 with the same form:
 The password is in no file of either app. One value, given to both through the environment of their servers:
 
 ```bash
-umask 077; [ -s reader.pw ] || { openssl rand -base64 18 | tr -d '\n'; printf 'x9A!'; } > reader.pw      # outside every repository
-(cd order-app && MX_Ordering_StockReader_Password="$(cat ../reader.pw)" bin/mendix-serve.sh start)
-(cd stock-app && MX_Stock_OrderApi_Password="$(cat ../reader.pw)" bin/mendix-serve.sh start)
+umask 077; [ -s reader.pw ] || { openssl rand -base64 18 | tr -d '\n'; printf 'x9A!\n'; } > reader.pw    # in .gitignore
+IFS= read -r SHARED < reader.pw
+(cd order-app && MX_Ordering_StockReader_Password=$SHARED bin/mendix-serve.sh start)
+(cd stock-app && MX_Stock_OrderApi_Password=$SHARED bin/mendix-serve.sh start)
 (cd order-app && bin/mcp-call.py apply '(start-app!)'); (cd stock-app && bin/mcp-call.py apply '(start-app!)')
 ```
 
@@ -291,7 +294,8 @@ umask 077; [ -s reader.pw ] || { openssl rand -base64 18 | tr -d '\n'; printf 'x
 ```bash
 <toolkit>/bin/contract-check.sh check        # from the system folder; 2 of 2 app sides, exit 0
 printf 'user = "stock-reader:%s"\n' "$(cat reader.pw)" > curlrc     # so the password is not in the process list
-for a in "" "-u stock-reader:wrong" "-K curlrc"; do curl -s $a -o /dev/null -w '%{http_code}\n' http://localhost:8085/rest/orders/v1/orders/ORD-0001; done   # 401 401 200
+ask() { curl -s "$@" -o /dev/null -w '%{http_code}\n' http://localhost:8085/rest/orders/v1/orders/ORD-0001; }
+ask; ask -u stock-reader:wrong; ask -K curlrc; rm -f curlrc          # 401 401 200; curlrc holds the password, so it goes
 cd stock-app
 bin/mcp-call.py apply "(run-microflow! 'Stock.SUB_OrderFeed_ReadNow)"
 bin/mcp-call.py apply '(list (app-query "SELECT Number, State, RecordVersion FROM Stock.OrderCopy") (app-query "SELECT StatusText FROM Stock.OrderFeed"))'

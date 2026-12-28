@@ -1,0 +1,3 @@
+# name	path	role	url
+ship-app	pub	publisher
+desk-app	read	consumer

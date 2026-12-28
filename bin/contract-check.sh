@@ -26,19 +26,28 @@
 #
 # Rows: VIOLATION a breaking change under an unchanged major version, or a contract removed while it names consumers ·
 #   BROKEN an app that does not keep to the file · STALE a consumer made from an older file (still works) · NOT BUILT ·
-#   UNLISTED served or sent, not in the contract · ADDITIVE / OK. The last line carries the denominators.
+#   NOT CHECKED nothing to compare with: no `example` under a 200 application/json answer, a request body (compared with
+#   the committed file only), a contract that git REV does not hold, a $ref to another file · UNREAD a contract field the
+#   reader's mapping skips · UNLISTED served or sent, not in the contract · ADDITIVE (a new major version beside the
+#   committed one is this) / OK. The last line carries the denominators.
 # Exit: 0 every contract checked and kept · 1 VIOLATION or BROKEN · 3 nothing broken, but something is NOT BUILT or NOT
-#   CHECKED · 2 cannot run (no registry, no contract, no model, no CLI, a malformed file).
+#   CHECKED (also `live`, when a list in the answer is empty) · 2 cannot run (no registry, no contract, no model, no CLI, a
+#   malformed file).
 #
-# It cannot see: request bodies (counted), query parameters and status codes other than 200 in the model;
-# OData services and business events (counted per app); whether the sending flow fills a field (use `live`: an export
-# mapping leaves an empty field out of the answer).
+# It cannot see:
+# - everything under `schema` of an ANSWER: the values of an enum, which fields are required or optional, lengths, types.
+#   Only the 200 `example` counts, so put every field in it, the optional ones too;
+# - in the MODEL: request bodies, query parameters, status codes other than 200;
+# - a publisher that lost its sign-in or changed its roles (test: no password must answer 401);
+# - an operation that points to another microflow, and what a microflow puts in a field;
+# - whether the flow uses the field its mapping reads; OData services and business events (counted per app).
+# An export mapping leaves an empty field out of the answer: use `live` on a record that has every field.
 #
 # Field run (2026-12-28, CLI 0.9.0-beta, Mendix 11.18): two blank-app builds, an order app publishing one REST operation
 # and a stock app reading it, contract made once: 1 of 1 contracts, 2 of 2 app sides, then the same pair with a renamed
 # field (BROKEN in the publisher; VIOLATION once the file is changed the same way), then v2 beside v1 and v1 taken away
-# (NOT CHECKED while the reader still held v1's address). tests/wave2/fixtures/contract-check/ holds the two models'
-# verbatim answers. MXTK_CONTRACT_REPLAY=<dir> reads <dir>/<app>.out in place of the CLI (tests).
+# (NOT CHECKED while the reader still held v1's address). A second pair had nested objects, lists
+# and a list at the top: 3 of 3 operations. tests/wave2/fixtures/contract-check/ holds the models' verbatim answers. MXTK_CONTRACT_REPLAY=<dir> reads <dir>/<app>.out in place of the CLI (tests).
 set -u
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$HERE/lib/portable.sh"

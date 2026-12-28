@@ -89,9 +89,9 @@ Climb from cheap to dear; a step pays only when the one below is clean.
 |---|---|---|
 | **1. Publisher alone** | Filters, limits, pages, 404 and 422, the version rule | Testflows on the operation's own microflows (`unit-test.md`, `bin/warm-app.sh test`) |
 | **1b. Reader's logic alone** | Version rule, removal, "never read" and "as of", `''` and `empty` | A testflow that builds the message object and calls the storing flow; no network. It does not roll back: delete the test row at its end |
-| **2. Reader against a stand-in** | Sign-in, pages, every way to fail, a repeat | A small local server with the contract's example; faults from `bin/link-proxy.js` between the two (`down`, `refuse`, `reply-lost`). Point the address constant at it for this run only |
+| **2. Reader against a stand-in** | Sign-in, pages, every way to fail, a repeat | A small local server with the contract's example, and a mode for each bad answer: `partial` (page 2 fails), `invalid` (not the contract's JSON), `version` (another `contractVersion`), `cursor-cycle` (a `nextCursor` that comes back: the reader must stop). Faults of the line from `bin/link-proxy.js` between the two (`down`, `refuse`, `reply-lost`). Point the address constant at it for this run only |
 | **3. Contract against both apps and the live answer** | That files, models and stand-in still say the same | `bin/contract-check.sh check`, then `live` against the publisher **and** against the stand-in |
-| **4. Real address per app** | Sign-in and routing | `curl` per API: none, wrong, each reader, unknown key. Read the body too, not only the status |
+| **4. Real address per app** | Sign-in and routing | `curl` per API: none, wrong, each reader, unknown key. Read the body too, not only the status. Every paged API: `limit=1`, then its `nextCursor`: another record, no error |
 | **5. Same key, every app** | One record has one status, version and count everywhere | For a fixed list of keys: `(app-query "SELECT …")` in owner and readers, one table, x of y equal. *Failure:* nobody ran this step, and a person found 14 and 15 by eye |
 | **6. Journeys across apps** | The few flows that need both: publish, read, act, read back; one app down, then up again | Browser, each app on its own host name. Seldom |
 

@@ -1,7 +1,8 @@
 """contract-check.py — the engine behind bin/contract-check.sh. Read that file's header first.
 
 One read-only CLI run per app (`script run --dry-run`, on the SAVED model, so a running MCP server does not block it).
-Shapes are compared as {path: type}, in the notation the mappings use: (Object)|lines|(Object)|qty.
+Shapes are compared as {path: type}, in the notation the structures and mappings use: (Object)|lines|(Object)|qty,
+(Array)|(Object)|qty for a list at the top, tags|(Wrapper)|(Value) for a list of plain values.
 """
 import base64
 import json
@@ -71,27 +72,43 @@ def clause(form, name):
 
 # --- shapes ---------------------------------------------------------------------------------
 
-def shape(v, path="(Object)", out=None):
+def shape(v, path=None, out=None):
+    """{path: type}. Items of a list share one path; a container at the top or in a list has no entry of its own, a list has"""
     out = {} if out is None else out
+    if path is None:
+        path = "(Array)" if isinstance(v, list) else "(Object)"
     if isinstance(v, dict):
         for k, x in v.items():
             p = path + "|" + k
             if isinstance(x, dict):
                 out[p] = "Object"
+            if isinstance(x, (dict, list)):
                 shape(x, p, out)
-            elif isinstance(x, list):
-                out[p] = "Array"
-                for item in x:
-                    if isinstance(item, (dict, list)):
-                        shape(item, p + "|(Object)", out)
-                    else:
-                        out[p + "|(Object)"] = kind(item)
             else:
-                out[p] = kind(x)
+                put(out, p, kind(x))
     elif isinstance(v, list):
+        out[path] = "Array"
         for item in v:
-            shape(item, path + "|(Object)", out)
+            if isinstance(item, (dict, list)):
+                shape(item, path + ("|(Object)" if isinstance(item, dict) else "|(Array)"), out)
+            else:
+                put(out, path + "|(Wrapper)|(Value)", kind(item))
     return out
+
+
+def put(out, p, t):
+    """a second item of the same list: 1 and 2.5 together are Decimal, a null says nothing"""
+    was = out.get(p)
+    if was in (None, "Null") or {was, t} == {"Integer", "Decimal"}:
+        t = "Decimal" if was == "Integer" else t if was != "Decimal" else was
+    elif t == "Null":
+        t = was
+    out[p] = t
+
+
+def bare(shp):
+    """the lists of a shape that hold no item"""
+    return [p for p, t in shp.items() if t == "Array" and not any(q.startswith(p + "|") for q in shp)]
 
 
 def kind(x):
@@ -107,7 +124,10 @@ def kind(x):
 
 
 def nice(path):
-    return path.replace("(Object)|", "").replace("|", ".")
+    if path == "(Array)":
+        return "the list"
+    path = path.replace("(Object)|", "").replace("(Array)|", "").replace("|(Array)", "[]").replace("|", ".")
+    return path.replace(".(Wrapper).(Value)", "[]").replace("(Wrapper).(Value)", "each item")
 
 
 def template(path):  # /orders/{Id} and /orders/{Number} are one route
@@ -116,26 +136,87 @@ def template(path):  # /orders/{Id} and /orders/{Number} are one route
 
 # --- contract files -------------------------------------------------------------------------
 
+def part(d, key, want, name, default):
+    """d[key] when it has the right JSON type, default when it is absent; anything else is a malformed file"""
+    v = d.get(key, default)
+    if not isinstance(v, want):
+        die("%s: %s must be %s" % (name, key, {dict: "an object", list: "a list", str: "a text"}[want]))
+    return v
+
+
+def resolve(v, root, name, far, seen=()):
+    """the document with its own $ref parts filled in; a $ref to another file stays, and is reported"""
+    if isinstance(v, list):
+        return [resolve(x, root, name, far, seen) for x in v]
+    if not isinstance(v, dict):
+        return v
+    ref = v.get("$ref")
+    if not isinstance(ref, str):
+        return {k: resolve(x, root, name, far, seen) for k, x in v.items()}
+    if not ref.startswith("#/"):
+        far.add(ref)
+        return v
+    if ref in seen:
+        return v
+    at = root
+    for k in ref[2:].split("/"):
+        k = k.replace("~1", "/").replace("~0", "~")
+        if not isinstance(at, dict) or k not in at:
+            die("%s: %s leads nowhere" % (name, ref))
+        at = at[k]
+    return resolve(at, root, name, far, seen + (ref,))
+
+
+def answers(o, name):
+    """-> the 200 application/json example, the answers this check cannot compare (empty when there is nothing to compare)"""
+    example, blind = None, []
+    named = part(o, "responses", dict, name, {})
+    good = {k: v for k, v in named.items() if k[:1] == "2"} or {k: v for k, v in named.items() if k == "default"}
+    for code, resp in sorted(good.items()):
+        if not isinstance(resp, dict):
+            die("%s: response %s must be an object" % (name, code))
+        content = part(resp, "content", dict, name, {})
+        media = content.get("application/json")
+        if code == "200" and isinstance(media, dict) and media.get("example") is not None:
+            example = media["example"]
+        elif content or code not in ("204", "205"):
+            blind.append(code)
+    return example, blind if good else ["none named"]
+
+
 def parse_contract(text, name):
     try:
         d = json.loads(text)
     except ValueError as e:
         die("%s: not JSON: %s" % (name, e))
-    info = d.get("info", {})
-    servers = d.get("servers") or [{}]
-    c = {"name": name, "version": str(info.get("version", "")), "publisher": info.get("x-publisher"),
-         "consumers": info.get("x-consumers") or [], "said": isinstance(info.get("x-consumers"), list), "ops": {},
-         "location": re.sub(r"^https?://[^/]+", "", servers[0].get("url", "")).strip("/")}
-    for path, item in d.get("paths", {}).items():
-        for m, o in item.items():
+    if not isinstance(d, dict):
+        die("%s: an OpenAPI file is a JSON object, this is %s" % (name, "a list" if isinstance(d, list) else "one value"))
+    far = set()
+    d = resolve(d, d, name, far)
+    info = part(d, "info", dict, name, {})
+    servers = part(d, "servers", list, name, []) or [{}]
+    readers = part(info, "x-consumers", list, name, [])
+    if not all(isinstance(x, str) for x in readers) or not isinstance(servers[0], dict):
+        die("%s: x-consumers is a list of app names, servers a list of objects" % name)
+    c = {"name": name, "version": str(info.get("version", "")), "publisher": part(info, "x-publisher", str, name, ""),
+         "consumers": readers, "said": "x-consumers" in info, "ops": {}, "far": sorted(far),
+         "location": re.sub(r"^https?://[^/]+", "", part(servers[0], "url", str, name, "")).strip("/")}
+    paths = part(d, "paths", dict, name, {})
+    for path in paths:
+        item = part(paths, path, dict, name, {})
+        for m in item:
             if m not in METHODS:
                 continue
-            body = ((o.get("responses", {}).get("200") or {}).get("content", {}).get("application/json") or {})
+            o = part(item, m, dict, name, {})
+            params = part(item, "parameters", list, name, []) + part(o, "parameters", list, name, [])
+            if not all(isinstance(p, dict) for p in params):
+                die("%s: a parameter of %s %s is not an object" % (name, m, path))
+            example, blind = answers(o, name)
             c["ops"][(m, template(path))] = {
-                "id": o.get("operationId", ""), "path": path, "structure": o.get("x-json-structure", ""),
-                "example": body.get("example"), "request": "requestBody" in o,
-                "required": sorted(p.get("name", "") for p in item.get("parameters", []) + o.get("parameters", [])
-                                   if p.get("required") and p.get("in") != "path")}
+                "id": part(o, "operationId", str, name, "") or "%s %s" % (m, path), "path": path,
+                "structure": part(o, "x-json-structure", str, name, ""), "example": example, "blind": blind,
+                "body": part(o, "requestBody", dict, name, {}) if "requestBody" in o else None,
+                "required": sorted(p.get("name", "") for p in params if p.get("required") and p.get("in") != "path")}
     return c
 
 
@@ -147,9 +228,12 @@ def validate(c):
         die("%s: no operation under paths" % c["name"])
     for o in c["ops"].values():
         if o["example"] is not None:
-            nulls = [nice(p) for p, t in shape(o["example"]).items() if t == "Null"]
-            if nulls:
-                die("%s %s: null in the example (%s): give a typed sample" % (c["name"], o["id"], ", ".join(nulls)))
+            shp = shape(o["example"])
+            if not shp:
+                die("%s %s: the example must be an object or a list with something in it" % (c["name"], o["id"]))
+            holes = [nice(p) for p, t in shp.items() if t == "Null"] + ["%s (empty)" % nice(p) for p in bare(shp)]
+            if holes:
+                die("%s %s: null or an empty list in the example (%s): give a typed sample" % (c["name"], o["id"], ", ".join(holes)))
             if not o["structure"]:
                 die("%s %s: no x-json-structure" % (c["name"], o["id"]))
 
@@ -158,7 +242,7 @@ def load_contract(path):
     try:
         with open(path, encoding="utf-8") as f:
             c = parse_contract(f.read(), os.path.basename(path))
-    except OSError as e:
+    except (OSError, UnicodeDecodeError) as e:
         die("cannot read %s: %s" % (path, e))
     validate(c)
     return c
@@ -218,15 +302,21 @@ def cmd_live(args):
     except ValueError:
         print("BROKEN     the answer (%d) is not JSON" % status)
         return 1
-    miss, diff, extra = compare(want, have)
+    none = [p for p in bare(have) if any(q.startswith(p + "|") for q in want)]  # no item in this answer: nothing to say
+    unseen = [p for p in want if p not in have and any(p.startswith(q + "|") for q in none)]
+    asked = {p: t for p, t in want.items() if p not in unseen}
+    whole = {p: "Decimal" if t == "Integer" and want.get(p) == "Decimal" else t for p, t in have.items()}  # 12 is a Decimal too
+    miss, diff, extra = compare(asked, whole)
+    for p in none:
+        print("NOT CHECKED %s has no item in this answer: ask for a record that has one" % nice(p))
     for m in miss:
         print("BROKEN     %s is not in the answer (never set, or empty on this record: an export mapping leaves it out)" % m)
     for d in diff:
         print("BROKEN     %s" % d)
     for x in extra:
         print("UNLISTED   %s is sent and not in the contract" % x)
-    print("live: %d of %d fields as the contract says" % (len(want) - len(miss) - len(diff), len(want)))
-    return 1 if miss or diff else 0
+    print("live: %d of %d fields as the contract says" % (len(asked) - len(miss) - len(diff), len(want)))
+    return 1 if miss or diff else 3 if none else 0
 
 
 # --- check ----------------------------------------------------------------------------------
@@ -352,10 +442,12 @@ def baseline_rows(d, contracts, rev):
     listed = git(d, "ls-tree", "--name-only", rev, "./")
     if listed is None:
         return [], 0, "no git baseline %s" % rev
-    rows, n = [], 0
+    rows, n, olds = [], 0, []
     now = {c["name"]: c for c in contracts}
     for f in [x for x in listed.splitlines() if x.endswith(".openapi.json")]:
         old = parse_contract(git(d, "show", "%s:./%s" % (rev, f)) or "", f)
+        old["file"] = f
+        olds.append(old)
         n += 1
         new = now.get(f)
         if new is None:
@@ -375,6 +467,16 @@ def baseline_rows(d, contracts, rev):
             brk += ["%s: %s was another type: %s" % (o["id"], x.split(" is ")[0], x.split(" is ")[1].replace("contract says", "was")) for x in diff]
             brk += ["%s: parameter %s became required" % (o["id"], p) for p in w["required"] if p not in o["required"]]
             rows += [("ADDITIVE", "%s %s: %s added" % (f, o["id"], x)) for x in extra]
+            if o["example"] is not None and w["example"] is None:
+                brk.append("%s: the 200 example was taken out" % o["id"])
+            if o["body"] is None and w["body"] is not None:
+                gone, more = (["request body became required"], []) if w["body"].get("required") else ([], ["optional request body added"])
+            elif w["body"] is None:
+                gone, more = (["request body removed"], []) if o["body"] is not None else ([], [])
+            else:
+                gone, more = body_diff(o["body"], w["body"])
+            brk += ["%s: %s" % (o["id"], x) for x in gone]
+            rows += [("ADDITIVE", "%s %s: %s" % (f, o["id"], x)) for x in more]
         rows += [("ADDITIVE", "%s: %s %s added" % (f, k[0], o["path"])) for k, o in new["ops"].items() if k not in old["ops"]]
         same = major(old["version"]) == major(new["version"])
         if not old["consumers"]:
@@ -383,7 +485,69 @@ def baseline_rows(d, contracts, rev):
         for b in brk:
             rows.append(("VIOLATION", "%s %s, still version %s: publish it as a new major version beside this one" % (f, b, new["version"])
                          if same else "%s %s: this file was overwritten; keep the old version's file until it has 0 consumers" % (f, b)))
+    for c in contracts:
+        if c["name"] in [o["file"] for o in olds]:
+            continue
+        before = [o["file"] for o in olds if o["publisher"] == c["publisher"] and o["file"] in now and stem(o) == stem(c)
+                  and o["location"] != c["location"] and older(o, c)]
+        if before:
+            rows.append(("ADDITIVE", "%s is a new major version (%s) beside %s, which stays" % (c["name"], c["version"], ", ".join(before))))
+        else:
+            rows.append(("NOT CHECKED", "%s is not in %s, so no change to it can be seen: commit it, or name the commit that has it" % (c["name"], rev)))
     return rows, n, ""
+
+
+def stem(c):  # rest/orders/v1 and rest/orders/v2 are one API
+    return re.sub(r"/v\d+$", "", c["location"])
+
+
+def older(a, b):
+    a, b = major(a["version"]), major(b["version"])
+    return a.isdigit() and b.isdigit() and int(a) < int(b)
+
+
+# words for people, not part of what is sent
+PROSE = ("description", "summary", "title", "externalDocs")
+
+
+def body_diff(old, new, at="request body"):
+    """-> what breaks a sender, what is only added"""
+    brk, add = [], []
+    if not (isinstance(old, dict) and isinstance(new, dict)):
+        return ([], []) if old == new else (["%s changed" % at], [])
+    for k in sorted((set(old) | set(new)) - set(PROSE)):
+        a, b = old.get(k), new.get(k)
+        if a == b:
+            continue
+        if k == "required" and not isinstance(a, list) and not isinstance(b, list):
+            (brk if b else add).append("%s became %s" % (at, "required" if b else "optional"))
+        elif k == "required" and isinstance(a or [], list) and isinstance(b or [], list):
+            brk += ["%s: %s became required" % (at, x) for x in b or [] if x not in (a or [])]
+            add += ["%s: %s became optional" % (at, x) for x in a or [] if x not in (b or [])]
+        elif k == "properties" and isinstance(a or {}, dict) and isinstance(b or {}, dict):
+            for f in sorted(set(a or {}) | set(b or {})):
+                if f not in (b or {}):
+                    brk.append("%s: %s removed" % (at, f))
+                elif f not in (a or {}):
+                    add.append("%s: %s added" % (at, f))
+                else:
+                    x, y = body_diff(a[f], b[f], "%s: %s" % (at, f))
+                    brk, add = brk + x, add + y
+        elif k == "enum" and isinstance(a, list) and isinstance(b, list):
+            brk += ["%s: value %s no longer allowed" % (at, x) for x in a if x not in b]
+            add += ["%s: value %s added" % (at, x) for x in b if x not in a]
+        elif k == "examples" or (k == "example" and not isinstance(a, (dict, list)) and not isinstance(b, (dict, list))):
+            add.append("%s: %s changed" % (at, k))
+        elif k == "example" and isinstance(a, (dict, list)) and isinstance(b, (dict, list)):
+            miss, diff, extra = compare(shape(a), shape(b))
+            brk += ["%s: %s removed" % (at, m) for m in miss] + ["%s: %s" % (at, x.replace("contract says", "was")) for x in diff]
+            add += ["%s: %s added" % (at, x) for x in extra]
+        elif isinstance(a, dict) and isinstance(b, dict):
+            x, y = body_diff(a, b, at if k in ("content", "application/json", "schema") else "%s: %s" % (at, k))
+            brk, add = brk + x, add + y
+        else:
+            brk.append("%s: %s changed" % (at, k))
+    return brk, add
 
 
 def holds(app, location):
@@ -408,6 +572,8 @@ def check_side(c, app, name, publisher):
         rows.append(("NOT CHECKED", "%s: no constant default of %s holds %s, so where it calls is not known" % (c["name"], name, c["location"])))
         state = "open"
     for o in c["ops"].values():
+        if o["blind"] or o["body"] is not None or c["far"]:
+            state = "open"  # blind_rows says which
         if o["example"] is None:
             continue
         want = shape(o["example"])
@@ -434,6 +600,7 @@ def check_side(c, app, name, publisher):
         else:
             rows += [("BROKEN", "%s: %s reads %s, which the contract does not have" % (c["name"], s["name"], x)) for x in extra]
             rows += [("STALE", "%s: %s does not know %s yet" % (c["name"], s["name"], m)) for m in miss]
+        leaves = [p for p, t in want.items() if t not in ("Object", "Array") and p in s["shape"]]
         maps = [m for m in s["maps"] if m["kind"] == ("export-mapping" if publisher else "import-mapping")]
         used = [m for m in maps if m["callers"]]
         if not used:
@@ -441,15 +608,27 @@ def check_side(c, app, name, publisher):
             state = "open"
         elif publisher:
             for m in used:
-                gone = [nice(p) for p, t in want.items() if t not in ("Object", "Array") and p in s["shape"] and p not in m["paths"]]
-                rows += [("BROKEN", "%s: %s never sends %s" % (c["name"], m["name"], g)) for g in gone]
+                rows += [("BROKEN", "%s: %s never sends %s" % (c["name"], m["name"], nice(p))) for p in leaves if p not in m["paths"]]
         else:
+            rows += [("UNREAD", "%s: %s of %s does not take over %s (fine if meant)" % (
+                c["name"], ", ".join(m["name"] for m in used), name, nice(p))) for p in leaves if not any(p in m["paths"] for m in used)]
             rows.append(("OK", "%s: %s is read by %s" % (c["name"], s["name"], ", ".join(x for m in used for x in m["callers"]))))
     if any(r[0] == "BROKEN" for r in rows):
         state = "bad"
     if publisher and state == "ok":
         rows.append(("OK", "%s: %s serves %d of %d operations" % (c["name"], svc["name"], len(c["ops"]), len(c["ops"]))))
     return rows, state
+
+
+def blind_rows(c):
+    rows = [("NOT CHECKED", "%s points to another file: %s" % (c["name"], x)) for x in c["far"]]
+    for o in c["ops"].values():
+        if o["blind"]:
+            rows.append(("NOT CHECKED", "%s %s: answer %s: only an `example` under 200 application/json is read, so its fields are compared with nothing" % (
+                c["name"], o["id"], ", ".join(o["blind"]))))
+        if o["body"] is not None:
+            rows.append(("NOT CHECKED", "%s %s: its request body is compared with the committed file only, not with the apps" % (c["name"], o["id"])))
+    return rows
 
 
 def cmd_check(args):
@@ -482,6 +661,7 @@ def cmd_check(args):
         rows.append(("NOT CHECKED", "breaking changes: %s" % why))
     models, sides, good, unknown = {}, 0, 0, []
     for c in contracts:
+        rows += blind_rows(c)
         for name, pub in [(c["publisher"], True)] + [(x, False) for x in c["consumers"]]:
             sides += 1
             if name not in apps:
@@ -509,16 +689,12 @@ def cmd_check(args):
                  for loc, s in sorted(models[name]["services"].items()) if loc not in locs]
         if models[name]["other"]:
             rows.append(("NOT CHECKED", "%s: %d OData or business event service(s), not read here" % (name, models[name]["other"])))
-    order = ["VIOLATION", "BROKEN", "NOT BUILT", "NOT CHECKED", "STALE", "UNLISTED", "ADDITIVE", "OK"]
+    order = ["VIOLATION", "BROKEN", "NOT BUILT", "NOT CHECKED", "STALE", "UNREAD", "UNLISTED", "ADDITIVE", "OK"]
     for kind_, text in sorted(rows, key=lambda r: order.index(r[0])):
         print("%-11s %s" % (kind_, text))
-    reqs = sum(o["request"] for c in contracts for o in c["ops"].values())
-    bare = sum(o["example"] is None for c in contracts for o in c["ops"].values())
-    print("contract-check: %d of %d app sides keep to %d contract(s); %d contract(s) compared with %s; %d app(s) read%s%s%s" % (
+    print("contract-check: %d of %d app sides keep to %d contract(s); %d contract(s) compared with %s; %d app(s) read%s" % (
         good, sides, len(contracts), compared, rev, len(models),
-        "; in no contract: %s" % ", ".join(unknown) if unknown else "",
-        "; %d request bodies not compared" % reqs if reqs else "",
-        "; %d operation(s) without a 200 example" % bare if bare else ""))
+        "; in no contract: %s" % ", ".join(unknown) if unknown else ""))
     kinds = {r[0] for r in rows}
     return 1 if kinds & {"VIOLATION", "BROKEN"} else 3 if kinds & {"NOT BUILT", "NOT CHECKED"} else 0
 
@@ -529,7 +705,10 @@ def main():
     cmds = {"form": cmd_form, "live": cmd_live, "check": cmd_check}
     if len(sys.argv) < 2 or sys.argv[1] not in cmds:
         die("usage: form | check | live (bin/contract-check.sh --help)")
-    return cmds[sys.argv[1]](sys.argv[2:])
+    try:
+        return cmds[sys.argv[1]](sys.argv[2:])
+    except (AttributeError, KeyError, TypeError, ValueError, OSError) as e:  # never exit 1 (= "broken") for a file it cannot read
+        die("a file or an answer has a form this check does not know (%s: %s)" % (type(e).__name__, e))
 
 
 sys.exit(main())

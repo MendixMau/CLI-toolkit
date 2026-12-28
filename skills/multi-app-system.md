@@ -28,7 +28,11 @@ system/                         its own git repository, owned by no app
   contracts/orders-v1.openapi.json    one file per API version, written once, read by both sides
   order-app/                    bin/init-project.sh project: own repository, own PROJECT.md, own gate, own server
   stock-app/                    the same
+  .gitignore                    order-app/  stock-app/  reader.pw  curlrc
 ```
+
+- **The system repository ignores the app folders.** Each app is a repository of its own; without the `.gitignore` a
+  `git add` in the system folder fails or stores the app as an empty link.
 
 - **One toolkit project per app** (SHOWN). Gate, Stage 6 proof, obligations, tests and `bin/mendix-serve.sh` give one
   verdict and keep one server per project root, so each app needs a root of its own. Two apps under
@@ -82,7 +86,13 @@ bin/contract-check.sh live contracts/orders-v1.openapi.json getOrder <url>   # o
 ```
 
 Run `check` from the system folder after every row that touches a contract, and before each release. It lives in the
-toolkit, not in the app. Its header lists what it cannot see (OData, business events, request bodies).
+toolkit, not in the app. Exit 3 with `NOT CHECKED` is not a pass: something was compared with nothing (no `example` under
+the 200 answer, a request body, a contract nobody committed).
+
+**It compares the `example`, not the `schema`.** It does not see a new or removed value of an enum, or a field that
+became optional or required in an answer. Put every field in the example, the optional ones too, and write enum values and
+"may be absent" in the file's `description`, where a person reviews the change. It does not see either: a publisher that
+lost its sign-in, an operation that points to another microflow, OData, business events. The full list is in its header.
 
 ## 4. One writer per app
 
@@ -94,6 +104,9 @@ toolkit, not in the app. Its header lists what it cannot see (OData, business ev
 - **Name the owner in the Apps table**, not in chat. *Failure (FIELD):* two sessions were found working on one `.mpr`.
 - **The publisher is not ready:** build the reader against a stand-in that serves the contract's example, and wait for
   `built`. Do not edit the publisher.
+- **One checkout per app session.** Git worktrees only inside one app's repository. Agents that share one working folder
+  (a team of helpers) are not for two sessions that write a model. Every agent tool reads the app's `PROJECT.md`, so that
+  file names `SYSTEM.md` and the owner; a rule kept in one tool's own memory does not reach the others.
 - **Stop only your own app**: `bin/mendix-serve.sh stop` in that app's folder. Never `pkill -f mendix`: it stops every app
   and every server on the machine. *Failure (FIELD):* it did.
 - **Handoffs.** What another session must know goes to `handoffs/<date>-<topic>.md` in the system folder: addressed to an
@@ -107,14 +120,17 @@ toolkit, not in the app. Its header lists what it cannot see (OData, business ev
   The route is the Marketplace module OIDC SSO (needs User Commons): it maps the token's `roles` claim to user roles; any
   other claim needs a microflow of your own that reads the access token
   (<https://docs.mendix.com/appstore/modules/oidc/>). One mapping table per app: every user role is in it or marked
-  local. Check the module versions against **each** app's Mendix version first. NOT SHOWN: no single sign-on across apps
+  local. Check the module versions against **each** app's Mendix version first. Without a
+  provider in the company, one Mendix app can be it, with the OIDC Provider module
+  (<https://docs.mendix.com/appstore/services/oidc-provider>). NOT SHOWN: no single sign-on across apps
   has run on this route.
 - **App to app: a service account per direction** (`stock-reader`), with a user role that holds one module role, which may
   run the published operations and nothing else. SHOWN with Basic sign-in: none 401, wrong 401, right 200. Basic over
   HTTPS is the minimum; tokens from the identity provider are the target for production (NOT SHOWN).
 - **Register per account**: direction, role, where the secret lives (the place, never the value), last changed.
 - **Never print a secret.** The password is a constant with an empty default in both apps; each machine supplies it
-  (`learned-constants-and-secrets.md`), and an empty one leaves the account closed (SHOWN). Not on a command line either:
+  (`learned-constants-and-secrets.md`), and an empty one leaves the account closed (SHOWN). Without that test in the code the default is `__SET_ME__`
+  (that guide, Step 3). Not on a command line either:
   the process list shows arguments. To prove a sign-in, print the HTTP status. *Failure (FIELD):* a password in a
   transcript had to be changed in two apps and on every machine.
 - **Demo sign-in buttons stay on the builder's own machine** (`bin/demo-login-tiles.sh`).

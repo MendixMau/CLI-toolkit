@@ -54,7 +54,12 @@ two apps with one reader.
 | **3. Take away** | reader, then publisher | The reader drops the switch, the `v1` address, mapping and structure. When `x-consumers` of `v1` is `[]` and no app holds its address, the publisher removes the service and the contract file goes | `check` exit 0, `v1` answers 404, the reader still reads |
 
 - **Added fields stay inside a version; anything else is a new version**: a field removed, renamed or of another type, a
-  parameter that became required.
+  parameter or a field of a request body that became required.
+- **Enums and optional fields are yours to judge.** `contract-check.sh` compares examples: it does not see a new enum value
+  in an answer, or a field that may now be absent. Both can break a reader that has no case for them. Ask each reader, or
+  make it a new version.
+- **Taking `v1` away is a release of its own**, after every reader ran on `v2` in production. In one release with the
+  switch there is no way back.
 - **Nothing in the CLI stops a breaking change.** A renamed field under the same version left both apps at 0 errors, and
   the reader emptied the customer in its copy while it reported success (SHOWN). `contract-check.sh check` says
   `VIOLATION` or `BROKEN`.
@@ -72,7 +77,8 @@ built and tested against a mock of an API its publisher did not have.
 
 ## 3. A data change runs once per database
 
-Mendix has no versioned data migrations. The convention (NOT SHOWN on the Mendix CLI yet as one piece; a flow at startup
+Mendix has no versioned data migrations. The Marketplace has a module for the pattern, Act_Migrate
+(<https://marketplace.mendix.com/link/component/120423>; check that it takes your Mendix version). The convention (NOT SHOWN on the Mendix CLI yet as one piece; a flow at startup
 that creates a missing row only once is SHOWN):
 
 - A named, ordered microflow per change, called from the after-startup flow. It writes its id in a log entity and returns
@@ -89,7 +95,7 @@ Post it in chat and fill each count from the register and the apps.
 - [ ] **Shared module:** N of N apps on the target version **and** the same hash, or a waiver line with a reason.
 - [ ] **Mendix versions:** N of N apps can take the package.
 - [ ] **Contracts:** C of C changed ones have a new version or only added fields; `contract-check.sh check --baseline
-      <last release>` quoted with its exit code.
+      <last release>` quoted with its exit code and its `NOT CHECKED` rows; enum values and optional fields read by a person.
 - [ ] **Order:** expand, switch and take-away rows written for each contract, K of K readers.
 - [ ] **Switches:** each with its default per environment.
 - [ ] **Removal:** every version that goes has `x-consumers: []`.

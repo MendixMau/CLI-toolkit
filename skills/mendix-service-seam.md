@@ -90,7 +90,8 @@ service still advertises it. Grep the published service before removing or renam
 Rolling a version out across several apps: `multi-app-release.md`.
 
 **P11 Secrets.** Basic-auth password only in each app's machine-local constant store (one secret,
-two stores); model default `__SET_ME__` plus a guard wherever code acts on it; the API account
+two stores); model default `__SET_ME__` plus a guard wherever code acts on it, or empty where that
+guard tests for empty (`learned-constants-and-secrets.md` Step 3 says when); the API account
 password meets the Mendix password policy (`learned-constants-and-secrets.md`).
 *Anti:* a generated password with no symbol failed inside the after-startup account create —
 `This requires the password to contain non-alphanumeric characters` →
