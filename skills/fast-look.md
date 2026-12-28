@@ -72,15 +72,17 @@ owed: a final LOOK still covers every page as every role (`module-review.md` "Th
 | Who | Does | Writes |
 |---|---|---|
 | Module reviewer, one per module | every page of that module | `VERDICTS.md` of its packet; without a packet `ui-review-<date>-<Module>.html`, naming no other module |
-| Shell reviewer, one | what no module owns: sign-in page, menu and home page of every role, the same element looking the same across modules, a `Displayed fact:` shown in two modules. For a final LOOK also the whole-app jobs: the `STAGE6-CLOSE.md` lines and row S2 (`agents/review-agent.md`), and every microflow a later script redefined, diffed before and after (`module-review.md` "The final LOOK") | `design/ui-reviews/shell-review-<date>.html`, headline `K of K shell surfaces`; the sign-in page's two `PROOF-OF-LOOK: theme.login` lines alone in `ui-review-<date>-signin.html`, naming no module |
+| Shell reviewer, one | what no module owns: sign-in page, menu and home page of every role, the same element looking the same across modules, a `Displayed fact:` shown in two modules. For a final LOOK also the whole-app jobs: the `STAGE6-CLOSE.md` lines and row S2 (`agents/review-agent.md`), and every microflow a later script redefined, diffed before and after (`module-review.md` "The final LOOK") | `design/ui-reviews/shell-review-<date>.html`, headline `K of K shell surfaces`, `VALID AT`, and `Open totals P1: n · P2: n` (without that line the gate says FAIL); several apps: `shell-review-<date>-<App>.html`; the sign-in page's two `PROOF-OF-LOOK: theme.login` lines alone in `ui-review-<date>-signin.html`, naming no module |
 | Lead | freezes, dispatches, collects N + 1 of N + 1, then adds all rows to `docs/improvement-register.md` (parallel writers lose rows) and, for the final LOOK, joins the parts in one `final-look-<date>.html` with the total pages and roles, ending with `Open totals P1: n · P2: n` summed over all parts, the shell included | no verdict of its own; `Reviewer:` names the reviewers |
 | Fixer | one batch after all reports (`build-judge.md` "The release chain runs once") | never reviews it |
 
-   **Never name the shell report `ui-review-*`.** The gate takes the newest `ui-review-*` file that mentions a module as that module's
-   review. *Failure: a shell report under that name cites a page per module, so `look` read PASS 2 of 2 with no module reviewed, and an
-   open P1 in an older module report disappeared.*
-   **No gate reads the shell report, or the totals in a `final-look` file**: with `P1: 2` in either, the gate still says PASS. So an open P1
-   there holds the close by hand: the lead files it, has it fixed and has it looked at again before calling a module or Stage 6 closed.
+   **Never name the shell report `ui-review-*`.** That name is for a module's own review: the gate counts such a file for a module when
+   its name holds the module, or when it names no module and covers all that module's pages. *Failure, before 2026-12-29: a shell report
+   under that name cites a page per module, so `look` read PASS 2 of 2 with no module reviewed, and an open P1 in an older module report
+   disappeared.*
+   **The gate reads `Open totals` in the shell report and in a `final-look` file** dated from 2026-12-29: an open P1 there is FAIL. The lead
+   files it, has it fixed and has it looked at again. It closes with a newer report, or an addendum in the same file whose last line reads
+   `Open totals P1: 0 · P2: n`. In an older `final-look` file the gate only prints a NOTE, so there the lead holds the close by hand.
 4. **Nobody grades their own work.** Whoever built or fixed a page does not review it, the shell included. A re-look after a fix
    goes to an agent that did not make the fix.
 5. **Licence seats.** Reading a packet takes none; a reviewer driving a browser takes one per session, so at most 5 drive at once on a
