@@ -75,6 +75,7 @@ a skill that still names one: follow its method, use the translation above.
   Also restored 2026-12-27: existing-app-change, existing-app-assurance, change-review (without its script).
   Also restored 2026-12-28, rewritten: multi-app-system, multi-app-release, rest-between-mendix-apps, bin/contract-check.sh.
   Also restored 2026-12-28, rewritten: full-harness-audit, sandbox-ab-tool-defect-probe, retesting-learned-rules, mendix-best-practices-index.
+  Also restored 2026-12-28, rewritten: mendix-agents, mendix-agent-ui, mendix-agent-setup, with `skills/agents-examples/` in Scheme.
 
 The full list with reasons is in HAM-PORT.md.
 

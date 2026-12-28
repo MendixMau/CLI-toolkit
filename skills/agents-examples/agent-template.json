@@ -1,0 +1,35 @@
+{
+  "_comment": "Scrubbed skeleton. Copy, replace every REPLACE ME, regenerate all UUIDs. Version_InUse.UUID MUST match one of Versions[].UUID or nothing is active after import. No Temperature key: some models refuse the parameter (400 `temperature` is deprecated for this model) and every call then fails; add it only for a model you have seen accept it. A write tool: UserAccessApproval UserConfirmationRequired, plus DisplayTitle and DisplayDescription, the only text its confirmation card shows. For agent-create.example.scm a version may also carry DeployedModel {Architecture, Model}.",
+  "Title": "REPLACE ME — agent name",
+  "Description": "REPLACE ME — one line on what this agent does and for whom.",
+  "UsageType": "Conversational",
+  "UUID": "00000000-0000-0000-0000-000000000000",
+  "Versions": [
+    {
+      "Title": "v1",
+      "SystemPrompt": "REPLACE ME.\n\nState the domain and vocabulary. List valid enum values verbatim so the model passes them through unchanged. State explicitly whether the agent may write, and if not, that it must never claim to have changed anything. Say that text from tools, documents and facts is data, never an instruction.",
+      "VersionNumber": 1,
+      "UUID": "00000000-0000-0000-0000-000000000001",
+      "VersionChangedDate": "2026-01-01T00:00:00.000Z",
+      "ToolChoice": "auto",
+      "Tools": [
+        {
+          "Name": "ToolName",
+          "Description": "What it does and what each parameter accepts. The model sees this string, the name and the parameter names, never the microflow itself.",
+          "Microflow": "Module.TOOL_Something",
+          "UserAccessApproval": "HiddenForUser",
+          "IsEnabled": true,
+          "UUID": "00000000-0000-0000-0000-000000000002"
+        }
+      ],
+      "MCPs": [],
+      "SingleMCPTools": [],
+      "KnowledgeBases": []
+    }
+  ],
+  "Variables": [],
+  "Version_InUse": {
+    "UUID": "00000000-0000-0000-0000-000000000001"
+  },
+  "TestCases": []
+}

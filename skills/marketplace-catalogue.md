@@ -20,13 +20,12 @@ token accounting, no tool-calling contract and no upgrade path; replacing it cos
 1. **One fit-gap row per capability the requirements name**, with a Verdict of exactly one of
    Native, Config, Buy, Build, Workaround or Gap (`architecture-blueprint.md` Step 4).
 2. **For each row, look the capability up in the table below.** Listed there → the default verdict
-   is **Buy**, with the package in backticks in the Mendix approach cell (the name `SHOW MODULES`
-   will list; confirm it with `mxcli marketplace search "<name>"`).
+   is **Buy**, with the package in backticks in the Mendix approach cell (the module's
+   name in the model; confirm it on marketplace.mendix.com, the CLI has no search).
 3. **A Build (or Workaround) for a listed capability names the component and the reason**, in the
    row: `Marketplace: <component> not used because <reason>`. "Quicker to write" is not a reason;
    the "Build is acceptable when" column is.
-4. **Not in the table is not "nothing exists".** Search the Marketplace for the capability anyway
-   (`mxcli marketplace search "<capability>"`) and record what you found in the row.
+4. **Not in the table is not "nothing exists".** Search marketplace.mendix.com for the capability anyway and record what you found in the row.
 
 `gate-check.sh <project> build-ready` reports (advisory for now, not counted as a FAIL) when
 `architecture/fit-gap.md` is missing (not owed under `Build type: poc`), has no Verdict column, has a row with no recognised verdict, or has a Build for a capability
@@ -46,17 +45,17 @@ Good rows:
 
 ## The catalogue
 
-Names are the Marketplace titles; the module name in backticks is what `SHOW MODULES` lists.
+Names are the Marketplace titles; the module name in backticks is its name in the model.
 **"verify in Marketplace"** means the toolkit has not confirmed the exact module name, its current
 version or its Mendix version floor: search for it before writing the Buy row, and never copy a
 version number from here.
 
-Names not verified against the live Marketplace; confirm each with `mxcli marketplace search` before relying on it.
+Names not verified against the live Marketplace; confirm each on marketplace.mendix.com before relying on it.
 
 | id | Capability | Component(s) | Use when | Build is acceptable when |
 |---|---|---|---|---|
 | genai-llm | LLM chat / completions, summarise, classify, extract from text | **GenAI Commons** (`GenAICommons`) + **Mendix Cloud GenAI connector** (`MxGenAIConnector`); for another provider its connector on GenAI Commons (OpenAI, Amazon Bedrock: verify in Marketplace) | any call to a language model | the app's Mendix version is below the modules' floor and cannot move; or the provider has no connector and wrapping it in GenAI Commons' interfaces is recorded as the Build |
-| genai-agent | AI agents: tool / function calling, multi-step, MCP tools | **Agent Commons** (`AgentCommons`) on GenAI Commons; MCP Client for MCP tools (verify in Marketplace); `upstream/skills/mendix-agents.md`, `upstream/skills/mendix-agent-setup.md` | an LLM that calls microflows as tools, versioned prompts | as genai-llm |
+| genai-agent | AI agents: tool / function calling, multi-step, MCP tools | **Agent Commons** (`AgentCommons`) on GenAI Commons; MCP Client for MCP tools (verify in Marketplace); `skills/mendix-agents.md`, `skills/mendix-agent-setup.md` | an LLM that calls microflows as tools, versioned prompts | as genai-llm |
 | genai-knowledge | Embeddings, knowledge base, retrieval-augmented generation, semantic search | **Mendix Cloud GenAI connector** knowledge bases; **PgVector Knowledge Base** for a self-hosted PostgreSQL store (module name: verify in Marketplace) | grounding answers in the app's documents or data | never for the store itself; a custom chunking step is a Build row of its own |
 | sso-oidc | SSO / OIDC / OAuth login, IdP groups to user roles | **OIDC SSO** (`OIDC`, needs **User Commons**); `skills/multi-app-system.md` §5 for role mapping | any external identity provider | SAML-only IdP: the SAML module (verify in Marketplace) |
 | events-kafka | Events between apps, publish/subscribe, Kafka | **Business Events** (business event services in Studio Pro plus the Mendix Business Events module; verify in Marketplace); the Kafka connector for a non-Mendix Kafka topic (verify in Marketplace) | asynchronous app-to-app integration | a synchronous request/response is published REST, not events: that is a Native row |
