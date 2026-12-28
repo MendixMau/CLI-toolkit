@@ -31,7 +31,7 @@ case "\$1 \${2:-}" in
 esac
 STUB
 chmod +x "$W/mendix"; export MENDIX_BIN="$W/mendix" LIST="$FX/changes.json"
-G() { git -C "$P" -c user.name=t -c user.email=t@example.invalid -c commit.gpgsign=false -c core.autocrlf=false "$@"; }
+G() { git -C "$P" -c user.name=t -c user.email=t@example.com -c commit.gpgsign=false -c core.autocrlf=false "$@"; }
 put() { mkdir -p "$P/$2"; rm -rf "${P:?}/$2/mprcontents"; cp -R "$FX/$1/." "$P/$2/"; }
 proj() {  # proj <folder of the model on the base> <on the branch>
   P="$W/my app"; rm -rf "$P"; mkdir -p "$P/bin"; cp "$SUT" "$R/project-bin/_common.sh" "$R/project-bin/mendix-bin.sh" "$R/project-bin/model-impact.py" "$P/bin/"
