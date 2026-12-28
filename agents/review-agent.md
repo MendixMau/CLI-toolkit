@@ -22,5 +22,6 @@ You review {{PROJECT}}. You are a dispatched helper: skip the session-start ritu
 - Output: `design/ui-reviews/ui-review-<YYYY-MM-DD>.html` with `PROOF-OF-LOOK: Module.Page = <shot path>` lines and
   a headline with its denominator (pages reviewed of pages that exist), plus `docs/improvement-register.md`.
   Several reviewers at once (`skills/fast-look.md`, that section): write the file your brief names, hand register rows to the lead,
-  and name no other module in a module report. Never review a page you built or fixed.
+  and name no other module in a module report. Then only the shell reviewer does the Stage 6 close checks and row S2 above.
+  Never review a page you built or fixed.
   Fixes go back to the lead as findings; you never change the model.

@@ -1,0 +1,53 @@
+<!-- Loader · 2 of 2 owed Loader pages + the sign-in page (3 of 3 screens) reviewed (3 OPEN + 0 NOT DONE) · widths 1920x1080, 1280, 900, 390 · 7 of 7 roles -->
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>LOOK Loader 2026-12-25</title></head><body>
+<h1>Loader · independent LOOK after fix batch 1 · 2026-12-25</h1>
+<pre>Loader · 3 of 3 owed pages reviewed · stage 3: journeys used only to drive the app (see notes)
+VALID AT: 1d54213 (model commit the shots were taken on; last app change 94b7478)
+Commit reviewed: 1d542130 · Start 00:46:24Z · End 02:00:10Z
+Reviewer: review-agent — did not build Loader (independent review session; I wrote no row of this app)
+Open totals P1: 1 · P2: 3
+P3: 5 (not blocking)
+Verdict: NOT CLOSED: open P1 1, P2 3, structural divergences 0 (module-review.md 4d and visual-round rule: closes at 0 and 0)
+</pre>
+<h2>Summary</h2><p>9 findings: P1 1, P2 3, P3 5. NOT CLOSED: open P1 1, P2 3, structural divergences 0 (module-review.md 4d and visual-round rule: closes at 0 and 0)</p>
+
+<h2>P1</h2><table><tr><th>ID</th><th>Sev</th><th>Pages</th><th>Element</th><th>What is wrong</th><th>Root cause</th><th>Shot</th></tr>
+<tr><td>L-1</td><td class="p1">P1</td><td>Loader.Data_Admin</td><td>error dialog</td><td>[fresh empty database] opening Data admin raised the stock &quot;An error occurred, please contact your system administrator&quot; (not seen in pixels; reported from runtime log, Error ID 67e37369)</td><td>Loader.EntityCount.Verdict max length 200, value 289 from the manifest summary</td><td>none</td></tr>
+</table>
+<h2>P2</h2><table><tr><th>ID</th><th>Sev</th><th>Pages</th><th>Element</th><th>What is wrong</th><th>Root cause</th><th>Shot</th></tr>
+</table>
+<h2>P3</h2><table><tr><th>ID</th><th>Sev</th><th>Pages</th><th>Element</th><th>What is wrong</th><th>Root cause</th><th>Shot</th></tr>
+</table>
+<h2>Reuse gaps</h2><p>No StyleGallery module in this app: reuse checked against sibling pages. Status chips, KPI tiles and empty-state text are shared classes; the gaps found are listed as findings (empty states that stack a sentence over the stock "No items found", E-S8; dates not using one formatter, E-S5).</p>
+<h2>Pages</h2><h3>Loader.Data_Admin</h3><pre>WIREFRAME-MATCH: Loader.Data_Admin = match. All regions and fields present (data source, folder kind badge, snapshot state, three buttons, counts, run log); layout and table form differ (findings).
+4c: purpose clear; main proof (manifest verdict) far down; Reset has confirm; Load/Advance results and empty data set NOT MEASURED.
+4d (vs wireframe Data_Admin.html): not customer-ready (developer console look); failed rows 2, 3, 5, 6, 7.
+Widths: 1920/1280 verdict and log below the fold; 900 buttons wrap; 390 source badge overflows, page about 4.6 screens.
+Customer test: partly - admin screen with entity and file names.
+4c: purpose and consequence clear; affordances honest; back via Cancel or X.
+4d (vs design system): pass, no row failed (&quot;manifest.json&quot; is jargon).
+Widths: all fit; at 390 near full width, no cut text.
+Customer test: yes.
+4c: purpose clear at 1920/1280, weaker at 900/390 (product name gone); hierarchy right; click behaviour NOT MEASURED; back n/a.
+4d (vs design system): pass for customer at desktop; no rubric row failed outright (notes: wordmark off-centre at 390, odd crossed-eye icon).
+Widths: 1920/1280 nothing broken; 900/390 brand panel and product name hidden, no clipping or sideways scroll.
+<h2>Proof</h2><pre>VALID AT: 1d54213
+PROOF-OF-LOOK: Loader.Data_Admin@1920 = shots/2026-12-25-look/Loader.Data_Admin-loaded-1920.png
+PROOF-OF-LOOK: Loader.Data_Admin@1280 = shots/2026-12-25-look/Loader.Data_Admin-loaded-1280.png
+PROOF-OF-LOOK: Loader.Data_Admin@900 = shots/2026-12-25-look/Loader.Data_Admin-loaded-900.png
+PROOF-OF-LOOK: Loader.Data_Admin@390 = shots/2026-12-25-look/Loader.Data_Admin-loaded-390.png
+PROOF-OF-LOOK: Loader.Data_Admin@1920x1080 = shots/2026-12-25-look/Loader.Data_Admin-loaded-1920x1080-viewport.png
+PROOF-OF-LOOK: Loader.Reset_Confirm@1920 = shots/2026-12-25-look/Loader.Reset_Confirm-1920.png
+PROOF-OF-LOOK: Loader.Reset_Confirm@1280 = shots/2026-12-25-look/Loader.Reset_Confirm-1280.png
+PROOF-OF-LOOK: Loader.Reset_Confirm@900 = shots/2026-12-25-look/Loader.Reset_Confirm-900.png
+PROOF-OF-LOOK: Loader.Reset_Confirm@390 = shots/2026-12-25-look/Loader.Reset_Confirm-390.png
+PROOF-OF-LOOK: Loader.Reset_Confirm@1920x1080 = shots/2026-12-25-look/Loader.Reset_Confirm-1920x1080-viewport.png
+PROOF-OF-LOOK: theme.login@1920 = shots/2026-12-25-look/theme.login-1920.png
+PROOF-OF-LOOK: theme.login@1280 = shots/2026-12-25-look/theme.login-1280.png
+PROOF-OF-LOOK: theme.login@900 = shots/2026-12-25-look/theme.login-900.png
+PROOF-OF-LOOK: theme.login@390 = shots/2026-12-25-look/theme.login-390.png
+PROOF-OF-LOOK: theme.login@1920x1080 = shots/2026-12-25-look/theme.login-1920x1080-viewport.png
+WIREFRAME-MATCH: Loader.Data_Admin = match. All regions and fields present (data source, folder kind badge, snapshot state, three buttons, counts, run log); layout and table form differ (findings).
+WIREFRAME-MATCH: Loader.Reset_Confirm = no wireframe (Data_Admin.html only notes "Confirm dialog"; that is present).
+WIREFRAME-MATCH: theme.login = no wireframe. Judged against design-system.html.</pre>
+</body></html>

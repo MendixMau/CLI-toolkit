@@ -150,6 +150,7 @@ final LOOK (`module-review.md`), pre-judge.
 
 `commit` is the build the re-run used. Nothing runs again because time passed: say what the fix means for the final
 LOOK on the line, `LOOK <page>` (looked at again) or `LOOK none: <why>`, and its report stays valid; its old stamp stays.
+An open P1 in that report also needs its new totals there, `Open totals P1: 0 · P2: n` in an addendum, or gate 6 stays at FAIL.
 Gate 6 then accepts the full run for all other ids. It fails an app commit that no line names, a fix that does not come after the full run, a named test with no green run after
 its fix, and a shared fix without its reason. It cannot see that a fix called local was shared: the judge can.
 *Failure: a build ran its whole chain 5 times, about 5 of its 11 hours, once after a change of two sentences on empty lists. The

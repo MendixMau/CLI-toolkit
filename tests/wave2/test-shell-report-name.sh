@@ -4,7 +4,7 @@
 # The shell reviewer's report (skills/fast-look.md "Several reviewers at once", step 3) cites one page of every module. The
 # look obligation takes the newest ui-review-* file that mentions a module as that module's review (_ob_find), so under
 # that name a shell report discharged modules nobody reviewed and hid an open P1 (review of PR #125).
-#   A  control, the old name: false green (or the check refuses it by itself, once it learns to: then A says so)
+#   A  control, the old name in reports dated before 2026-12-29: false green (from that date the check refuses it: test-look-cover.sh)
 #   B  the names the skill gives (read from the skill, not kept here): modules stay owed, an open P1 stays FAIL,
 #      and the sign-in file discharges theme.login and nothing else
 set -uo pipefail
