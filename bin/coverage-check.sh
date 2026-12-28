@@ -248,8 +248,13 @@ brd_is_other() {
 # a project's `/security/* (7)` or `/actors/* (3)` built by one configuration row is real
 # practice (PurchaseApp field projects, 2026-11-05) and names no element that could get lost.
 ELEMENT_SECTIONS="domainEntities microflows nanoflows pages useCases workflows integrations"
+# One awk pass over the leaves resolves every token of a list, instead of ~10 forks per token: an
+# 800-claim plan cost ~10 s per BRD, and coverage-preflight.sh runs this engine for every BRD twice.
+# Bash still splits the cells and compares the counts, so what a cell means is decided here only.
 expand_claims() {
   local rawfile="$1" outfile="$2" buildable="${3:-0}"
+  local n=0
+  local -a cells=() counts=()
   : > "$outfile"
   while IFS= read -r cell; do
     [[ -z "$cell" ]] && continue
@@ -266,10 +271,11 @@ expand_claims() {
     read -r -a tokens <<< "$body"
     IFS="$IFS_SAVE"
 
-    local produced=0 other=0
+    n=$(( n + 1 ))
+    local other=0
     local tok orig
     for tok in "${tokens[@]}"; do
-      tok="$(printf '%s' "$tok" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
+      tok="${tok#"${tok%%[![:space:]]*}"}"; tok="${tok%"${tok##*[![:space:]]}"}"
       [[ -z "$tok" ]] && continue
 
       # A count may also be attached to an INDIVIDUAL token inside a comma
@@ -280,10 +286,8 @@ expand_claims() {
       # off above. Without this the token still ends in ")" , never matches the
       # wildcard test, and the row is reported PHANTOM while its leaves show up
       # as UNCLAIMED — which is exactly how it presented on the first real ledger.
-      local tok_declared=""
       if [[ "$tok" =~ ^(.*[^[:space:]])[[:space:]]*\(([0-9]+)\)$ ]]; then
         tok="${BASH_REMATCH[1]}"
-        tok_declared="${BASH_REMATCH[2]}"
       fi
 
       orig="$tok"
@@ -297,41 +301,57 @@ expand_claims() {
         fi
       fi
 
+      # cell number, kind (W wildcard, S wildcard on an element section, B bare), pointer, as written
       if [[ "$tok" == */\* ]]; then
-        local prefix="${tok%/\*}" esc matches actual=0
-        esc=$(printf '%s' "$prefix" | sed -e 's/[.[\*^$]/\\&/g')
-        matches=$(grep -E "^${esc}/" "$TMPDIR/leaves.txt" || true)
-        [[ -n "$matches" ]] && actual=$(printf '%s\n' "$matches" | grep -c .)
-        if [[ "$actual" -eq 0 ]]; then
-          echo "$orig" >> "$TMPDIR/phantom_wildcard.txt"
-        else
-          printf '%s\n' "$matches" >> "$outfile"
-          produced=$(( produced + actual ))
-          if [[ "$buildable" == 1 && " $ELEMENT_SECTIONS " == *" ${prefix#/} "* ]]; then
-            local elems
-            elems=$(printf '%s\n' "$matches" | awk -F/ 'NF >= 3 { print $3 }' | sort -u | grep -c . || true)
-            if [[ "$elems" -gt 1 ]]; then
-              echo "$orig ($elems elements in one claim)" >> "$TMPDIR/section_wide.txt"
-            fi
-          fi
-        fi
+        local prefix="${tok%/\*}" kind=W
+        if [[ "$buildable" == 1 && " $ELEMENT_SECTIONS " == *" ${prefix#/} "* ]]; then kind=S; fi
+        printf '%s\t%s\t%s\t%s\n' "$n" "$kind" "$prefix" "$orig"
       elif [[ "$tok" == *"*"* ]]; then
         echo "$orig" >> "$TMPDIR/malformed_wildcard.txt"
       else
-        if grep -qxF "$tok" "$TMPDIR/leaves.txt"; then
-          echo "$tok" >> "$outfile"
-          produced=$(( produced + 1 ))
-        else
-          echo "$orig" >> "$TMPDIR/phantom_wildcard.txt"
-        fi
+        printf '%s\tB\t%s\t%s\n' "$n" "$tok" "$orig"
       fi
     done
 
     # A cell that also names another BRD has a count spanning both; it cannot be checked here.
-    if [[ -n "$declared" && "$other" -eq 0 && "$produced" -gt 0 && "$produced" -ne "$declared" ]]; then
-      echo "$cell (declared $declared, actual $produced)" >> "$TMPDIR/count_mismatch.txt"
+    cells[$n]="$cell"; counts[$n]=""
+    if [[ "$other" -eq 0 ]]; then counts[$n]="$declared"; fi
+  done < "$rawfile" > "$TMPDIR/tokens.tsv"
+  [[ -s "$TMPDIR/tokens.tsv" ]] || return 0
+
+  # Each leaf is looked up as itself and as every "/"-prefix of itself, and written once per token
+  # that claims it (a second time is what DOUBLE-CLAIMED counts). Literal text, no pattern.
+  D="$TMPDIR" OUT="$outfile" LC_ALL=C awk -F'\t' '
+    BEGIN { d = ENVIRON["D"]; out = ENVIRON["OUT"] }
+    pass == 1 { k++; cell[k] = $1; kind[k] = $2; key[k] = ($2 == "B" ? "B" : "W") $3; orig[k] = $4
+                want[key[k]]++; next }
+    function claim(w, elem,    i) {
+      hits[w]++
+      for (i = 0; i < want[w]; i++) print $0 > out
+      if (elem != "" && !((w, elem) in seen)) { seen[w, elem] = 1; elems[w]++ }
+    }
+    { if (("B" $0) in want) claim("B" $0, "")
+      split($0, part, "/"); at = 0; rest = $0
+      while ((i = index(rest, "/")) > 0) {
+        at += i; rest = substr(rest, i + 1); w = "W" substr($0, 1, at - 1)
+        if (w in want) claim(w, part[3])
+      } }
+    END {
+      for (i = 1; i <= k; i++) {
+        w = key[i]          # hits[w] is read only when set: reading it would create it and hide the next phantom
+        if (!(w in hits)) print orig[i] >> (d "/phantom_wildcard.txt")
+        else if (kind[i] == "S" && elems[w] > 1) print orig[i] " (" elems[w] " elements in one claim)" >> (d "/section_wide.txt")
+        if (w in hits) got[cell[i]] += hits[w]
+        if (i == k || cell[i + 1] != cell[i]) print cell[i] "\t" got[cell[i]] + 0
+      }
+    }' pass=1 "$TMPDIR/tokens.tsv" pass=2 "$TMPDIR/leaves.txt" > "$TMPDIR/produced.tsv"
+
+  local i produced
+  while IFS=$'\t' read -r i produced; do
+    if [[ -n "${counts[$i]}" && "$produced" -gt 0 && "$produced" -ne "${counts[$i]}" ]]; then
+      echo "${cells[$i]} (declared ${counts[$i]}, actual $produced)" >> "$TMPDIR/count_mismatch.txt"
     fi
-  done < "$rawfile"
+  done < "$TMPDIR/produced.tsv"
 }
 
 expand_claims "$TMPDIR/claims_buildable_raw.txt" "$TMPDIR/claims_buildable.txt" 1
