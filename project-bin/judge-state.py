@@ -124,13 +124,13 @@ def judge_owed(root, register, waiver):
         except OSError:
             return None
         return None if g.returncode else g.stdout.decode("utf-8", "replace").splitlines()
-    changed = git("diff", "--name-only", "--relative", full, "--")
+    changed = git("diff", "--no-renames", "--name-only", "--relative", full, "--")
     if changed is None and git("rev-parse", "--git-dir") is None:
         return "git cannot read this project (not a git repository, or git is not here), so what changed after %s is not known: judge a committed state" % name, ""
     if changed is None:
         return "the commit %s that %s judged is not in this repository, so the report cannot be dated (a shallow clone? 'git fetch --unshallow')" % (sha, name), ""
     commits, cur = {}, ""   # every commit since: its app files
-    for l in git("log", "--format=@%H", "--name-only", "--relative", full + "..HEAD") or []:
+    for l in git("log", "-c", "--format=@%H", "--no-renames", "--name-only", "--relative", full + "..HEAD") or []:
         if l.startswith("@"):
             cur = l[1:]
             commits[cur] = []
@@ -149,12 +149,12 @@ def judge_owed(root, register, waiver):
         covered = set(c for l in lines for c in named(l))
         # Differences no commit after the judged one made: an older checkout, or a branch without the judged work.
         made = set(f for files in commits.values() for f in files)
-        behind = [f for f in git("diff", "--name-only", "--relative", full, "HEAD", "--") or [] if is_app(f) and f not in made]
+        behind = [f for f in git("diff", "--no-renames", "--name-only", "--relative", full, "HEAD", "--") or [] if is_app(f) and f not in made]
         if behind:
             return ("the app here is not the judged one: %s differs from commit %s and no later commit changed it (an older checkout, or a branch or merge "
                     "without the judged work): check out or merge the judged commit, or judge this one" % (say(behind[0]), sha)), ""
         loose = [c for c, files in commits.items() if files and c not in covered]
-        dirty = [f for f in git("diff", "--name-only", "--relative", "HEAD", "--") or [] if is_app(f)]
+        dirty = [f for f in git("diff", "--no-renames", "--name-only", "--relative", "HEAD", "--") or [] if is_app(f)]
         out = []
         if loose:
             out.append("the app changed after the judged commit %s (%d commit(s): %s). A fix of a finding: write in PROJECT.md 'judge J-<nn> (%s): fixed in <commit>, "

@@ -7,7 +7,7 @@
 #   H1 young project: silent   H2 model work: PENDING, in all places it is shown, exit 0   H3 full build: silent
 #   H4 captured judge reports: clean, P1, security P2, fixed line, CONFIRMED row   H5 the app changed after the judge
 #   H6 waivers: with and without a reason, never over a finding   H7 a report that proves nothing   H8 mendix-gate and commit-guard say it
-#   H9 older checkout, no git   H10 pages that cannot be counted, through gate-check   H11 no Python
+#   H9 older checkout, no git   H12 a replaced unit, a merge that changes the app   H10 pages that cannot be counted, through gate-check   H11 no Python
 # judge.json is captured (fixtures/judge-tools/CAPTURE.md); only its `commit` is set to the temp repository's own commit.
 # Every case runs with the .mpr at the root and under app/.
 set -uo pipefail
@@ -92,6 +92,24 @@ for lay in . app; do
   want "H9 a checkout older than the judged commit" "$(ho)" "the app here is not the judged one"
   mv "$P/.git" "$WORK/git$N"; out="$(ho)"; mv "$WORK/git$N" "$P/.git"
   want "H9 no git: says so" "$out" "git cannot read this project"
+
+  # H12 git lists the same change the same way each time: a deleted unit and a similar new one is no rename, and a merge
+  # commit's own files are the merge's. Either one mismatched is a false "older checkout" that no register line clears.
+  mkp "$lay" poc; U="$P/$lay/mprcontents"; mkdir -p "$U"; i=0; while [ $i -lt 40 ]; do echo "unit line $i"; i=$((i+1)); done > "$U/u1.mxunit"
+  work; judge pvn-complex; save judged
+  sed 's/line 7$/line seven/' "$U/u1.mxunit" > "$U/u2.mxunit"; rm "$U/u1.mxunit"; save "unit replaced"; a7="$S7"
+  g show --name-status --format= -M HEAD | grep -q '^R' && ok "H12 setup: git calls it a rename" || bad "H12 setup: git calls it a rename"
+  sed 's/unit line/rewritten/' "$U/u2.mxunit" > "$U/x" && mv "$U/x" "$U/u2.mxunit"; save "unit changed"   # so over both commits it is no rename
+  want "H12 replaced and changed units: a normal line is asked for" "$(ho)" "(2 commit(s): "
+  note "judge hand-over ($J7): $a7 unit replaced"; note "judge hand-over ($J7): $S7 unit changed"; want "H12 both lines cover it" "$(ho)" "PASS||"
+
+  mkp "$lay" poc; U="$P/$lay/mprcontents"; mkdir -p "$U"; echo base > "$U/u1.mxunit"; work; judge pvn-complex; save judged
+  main="$(g rev-parse --abbrev-ref HEAD)"; g checkout -q -b side; echo s > "$P/docs/side.md"; save side
+  g checkout -q "$main"; echo m > "$P/docs/main.md"; save main
+  g merge -q --no-ff --no-commit side >/dev/null 2>&1; echo new > "$U/u9.mxunit"; echo fixed > "$U/u1.mxunit"; save merge
+  want "H12 setup: it is a merge commit" "$(g rev-list --parents -1 HEAD | wc -w | tr -d ' ')" "3"
+  want "H12 a merge that changes the app itself: a normal line is asked for" "$(ho)" "(1 commit(s): $S7"
+  note "judge hand-over ($J7): $S7 merge repaired"; want "H12 the line covers the merge" "$(ho)" "PASS||"
 
   # H10 the must-haves through gate-check itself: pages made by a helper cannot be counted, which is not "nothing owed".
   mkp "$lay" poc; work
