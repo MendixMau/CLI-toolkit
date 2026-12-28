@@ -24,12 +24,19 @@ Usage:
 PLAN BEFORE BUILD (#41). `apply`, here and through stdio, asks `bin/row.sh plan` first when the script changes the model,
 and refuses the first change of a project that is not build-ready, with the commands that clear it. An apply that only
 starts, tests, saves, undoes or merges (NOT_MODEL) always goes. No bin/row.sh, an older one, or no answer: not refused.
+THE RIGHT MODEL. Every read and apply, here and through stdio, first asks the server which .mpr files it has open, `(apps)`.
+When this project's is not among them the call is refused: a judge in its own copy that inherits MENDIX_MCP_URL (or a copied
+.mendix-port) reached the lead's server and read the lead's live model as the release commit. No path in the answer (an older
+CLI), or no .mpr here: nothing to compare, the call goes. A path that does not exist on this machine: a warning, it goes.
+MENDIX_MCP_ANY_APP=1 goes on purpose: set it for a helper in its own worktree that must work on the lead's live model.
+The question goes under its own `agent` name: a call that outlives its time limit goes on in the server, and the same agent's
+next call gets its `(job-finished ...)`; asked without a name, this question took that answer and threw it away.
 Env: MENDIX_MCP_URL, MENDIX_MCP_TOKEN. Unset, they resolve as bin/mendix-serve.sh does: port from
 MENDIX_MCP_PORT, else <project>/.mendix-port; token from ~/.mendix-mcp/<project dir name>.token. <project> is
 the folder above this script. No `eval "$(bin/mendix-serve.sh env)"` needed (field round 4, #30).
 Exit: 0 call ok (tool result not an error) · 1 tool reported an error · 2 transport/protocol failure, or refused.
 """
-import json, os, queue, re, signal, socket, subprocess, sys, threading, time, urllib.request, urllib.error
+import glob, json, os, queue, re, signal, socket, subprocess, sys, threading, time, urllib.request, urllib.error
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -147,6 +154,43 @@ def plan_refusal(tool, script):
     return ""
 
 
+def same_file(a, b):
+    try:
+        return os.path.samefile(a, b)
+    except OSError:
+        return os.path.normcase(os.path.realpath(a)) == os.path.normcase(os.path.realpath(b))
+
+
+def other_project(sid):
+    """The refusal text when the server of this session has other projects' models open and not this one's, else ""."""
+    if os.environ.get("MENDIX_MCP_ANY_APP", "") not in ("", "0"):
+        return ""
+    own = os.environ.get("MENDIX_PROJECT", "")  # the same places as find_project_mpr in bin/mendix-bin.sh
+    own = [own, os.path.join(ROOT, own)] if own else [f for d in ("", "app", os.path.join("apps", "*"))
+                                                     for f in glob.glob(os.path.join(glob.escape(ROOT), d, "*.mpr"))]
+    own = [f for f in own if os.path.isfile(f)]
+    if not own:
+        return ""
+    try:
+        msg = parse(post({"jsonrpc": "2.0", "id": "which-app", "method": "tools/call",
+                          "params": {"name": "read", "arguments": {"script": "(apps)", "agent": "which-app"}}}, sid)[1]) or {}
+    except CallError as e:
+        if e.code > 0:  # it answered, but not this question
+            return ""
+        raise
+    said = " ".join(str(c.get("text", "")) for c in (msg.get("result") or {}).get("content", []))
+    served = [re.sub(r"\\(.)", r"\1", p) for p in re.findall(r'\(path "((?:[^"\\]|\\.)*\.mpr)"\)', said)]
+    if not served or any(same_file(s, o) for s in served for o in own):
+        return ""
+    if not any(os.path.exists(s) for s in served):
+        sys.stderr.write("mcp-call: warning: %s has %s open, a path this machine does not have: check that it is this project\n" % (URL, ", ".join(served)))
+        return ""
+    return ("mcp-call: REFUSED: the server on %s has another model open, not this project's.\n  it serves:    %s\n  this project: %s\n"
+            "An inherited MENDIX_MCP_URL or a copied .mendix-port does this. Start this project's own server:\n"
+            "  unset MENDIX_MCP_URL MENDIX_MCP_TOKEN; export MENDIX_MCP_PORT=<free port>; bin/mendix-serve.sh start   (it must say `listening`)\n"
+            "Meant to use the other one? MENDIX_MCP_ANY_APP=1. Nothing was read or applied." % (URL, ", ".join(served), own[0]))
+
+
 class Bridge:
     """stdio MCP server for Claude Code; the header's `stdio` entry says why."""
 
@@ -175,6 +219,9 @@ class Bridge:
             if msg["method"] == "initialize":
                 return self.send(dict(parse(body) or {}, id=msg["id"]))
             post(READY, self.sid)
+            no = other_project(self.sid) if msg["method"] == "tools/call" else ""
+            if no:
+                return self.send({"jsonrpc": "2.0", "id": msg["id"], "result": {"isError": True, "content": [{"type": "text", "text": no}]}})
             seen = []
 
             def line(text):
@@ -342,6 +389,10 @@ def main():
             return 0
         if tool not in ("read", "apply") or script is None:
             sys.stderr.write("mcp-call: usage: mcp-call.py read|apply '<forms>' | --file F\n")
+            return 2
+        no = other_project(sid)
+        if no:
+            sys.stderr.write(no + "\n")
             return 2
         args = {"script": script}
         if "app" in extra:  # 0.0.11-beta calls the tools' app argument "app", 0.0.7 "project": send what it lists
