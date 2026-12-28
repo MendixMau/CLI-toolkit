@@ -16,7 +16,7 @@
 //   failed       a step failed
 //   did not run  no result, only skipped steps, only the runner's crash line, or steps skipped behind another test's failure
 //   passed       every step passed
-// Which rows count is the gate's rule (plan_kinds in bin/gate-check.sh; keep them equal): every row of a table with a Module
+// Which rows count is the gate's rule (plan_kinds in bin/gate-check.sh; tests/wave2/test-plan-readers.sh compares them): every row of a table with a Module
 // column, and a T- or invariant id of a table with an Id column only. A row marked "N/A <reason>" is not counted; how many is said.
 // The page leads with what did NOT run, and prints no pass rate: "95% passed" over the tests that ran hides the ones that
 // did not (field: a full run read green while its restart, row-lock and health tests lived in files nobody started).

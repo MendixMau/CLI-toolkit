@@ -97,6 +97,13 @@ mk moved app; R="$W/moved"; T="$R/bin/demo-login-tiles.sh"; o="$(DEMO_PW="$PW" b
 [ -s "$R/app2/theme/web/demo-login.local.js" ] || bad "T15 moved: no password file in app2, nothing tested"
 [ "$(tr -d '\r' < "$R/.gitignore" | grep -cxF demo-login.local.js)" = 1 ] && verdict "theme/ moved to app2/ afterwards" 1 "$o" "$R" || bad "T15 moved: the bare name is not once in .gitignore" "$(cat "$R/.gitignore")"
 git -C "$R" add -f app2/theme/web/demo-login.local.js; c="$(bash "$T" --check 2>&1)"; rc=$?; [ $rc = 1 ] && grep -q 'app2/theme/web/demo-login.local.js is in git' <<<"$c" && ok "T15 a password file in git in a folder the script does not know fails --check" || bad "T15 stray $rc" "$c"
+for k in project theme; do   # put into git, then --remove: the password is still in every clone
+  bare "gone$k"; [ $k = project ] && G="$R" || G="$R/app/theme"; git init -q "$R"; git init -q "$G"; DEMO_PW="$PW" bash "$T" >/dev/null 2>&1; git -C "$G" add -f "$(cd "$R/app/theme/web" && pwd -P)/demo-login.local.js"
+  bash "$T" --remove >/dev/null 2>&1; [ ! -e "$R/app/theme/web/demo-login.local.js" ] || bad "T15 gone $k: --remove left the file, nothing tested"
+  c="$(bash "$T" --check 2>&1)"; r1=$?; c2="$(bash "$T" --check --strict 2>&1)"; r2=$?
+  [ $r1$r2 = 11 ] && [ "$(grep -c '^FAIL app/theme/web/demo-login.local.js is in git' <<<"$c")" = 1 ] && grep -q 'is in git' <<<"$c2" && ok "T15 removed from the disk, still in git ($k repository): --check and --strict fail" || bad "T15 gone $k $r1 $r2" "$c $c2"
+done
+bare quiet; git init -q "$R"; rm -f "$R/.gitignore"; o="$(DEMO_PW="$PW" bash "$T" 2>&1)"; rc=$?; [ $rc = 0 ] && ! grep -q 'No such file' <<<"$o" && ok "T15 no .gitignore in the project: no noise" || bad "T15 quiet rc $rc" "$o"
 bare norule; echo x > "$R/app/theme/web/demo-login.local.js"; o="$(bash "$T" --check 2>&1)"; rc=$?; [ $rc = 1 ] && grep -q 'no ignore line for a later one' <<<"$o" && ok "T15 no repository and no ignore line: --check fails" || bad "T15 norule $rc" "$o"
 for k in ignored seen; do
   bare "own$k"; git init -q "$R/app"; gc "$R/app" add -A; gc "$R/app" commit -qm i; git init -q "$R"; [ $k = seen ] || printf '/app/\n' >> "$R/.gitignore"

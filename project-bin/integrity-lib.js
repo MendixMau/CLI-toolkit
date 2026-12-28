@@ -539,7 +539,8 @@ function assertInvariants(snap) {
 function sha() { try { return require('child_process').execSync('git rev-parse --short HEAD', { cwd: ROOT, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); } catch { return ''; } }
 // The report. First line = the obligation's denominator. Auto lines never use "NOT DONE:" — only exemptAction() does,
 // so an action nobody exercised can never be "accounted for" by the report itself.
-function finish() {
+// stopped: why the run ended early (stopWhy). The cases that did run are kept; the result is never a PASS.
+function finish(stopped) {
   const p = plan(); const lines = []; let covered = 0;
   const has = (a, c) => results.some(r => r.action === a && r.case === c);
   const owed = [];
@@ -559,13 +560,17 @@ function finish() {
   const owedPages = results.filter(r => r.owedPage && isPage(r.owedPage) && !exempt[r.owedPage]).map(r => [r.owedPage, r.why]);
   for (const x of pg) if (!seenPages.has(x.page) && !exempt[x.page] && !owedPages.some(o => o[0] === x.page)) owedPages.push([x.page, 'not opened in this run']);
   const pagesDone = pg.every(x => seenPages.has(x.page)) && !owedPages.length && !pageRun.noRows;
-  lines.push(`INTEGRITY: ${covered} of ${p.writeActions.length} write actions covered; ${asserted.size} of ${invN} invariants asserted; ${fails.length} FAIL — RESULT: ${fails.length ? 'FAIL' : (covered === p.writeActions.length && asserted.size === invN && invN > 0 && pagesDone ? 'PASS' : 'INCOMPLETE')}`);
+  lines.push(`INTEGRITY: ${covered} of ${p.writeActions.length} write actions covered; ${asserted.size} of ${invN} invariants asserted; ${fails.length} FAIL — RESULT: ${fails.length ? 'FAIL' : (!stopped && covered === p.writeActions.length && asserted.size === invN && invN > 0 && pagesDone ? 'PASS' : 'INCOMPLETE')}`);
   const s = sha(); if (s) lines.push(`VALID AT ${s}`);
+  if (stopped) lines.push(`stopped: ${stopped}`);
   lines.push(`run: ${new Date().toISOString()}, ${Math.round((Date.now() - T0) / 1000)} s, ${results.length} case result(s); plan ${path.relative(ROOT, PLAN_FILE)} (${p.writeActions.length} write actions, ${invN} invariants)`);
   if (!p.pages) lines.push('pages: not planned (an older plan.json): run bin/integrity-plan.sh again');
   else lines.push(`pages: ${seenPages.size} of ${pg.length} opened without pressing anything, ${pageRun.opens} page-role opens (${pageRun.refused} refused by access or not rendered), ${results.filter(r => r.case === 'page' && !r.pass).length} FAIL; measured by ${pageRun.db || 'nothing: the page case did not run'}${pageRun.unread ? `; database rows NOT read after ${pageRun.unread} opening(s): ${pageRun.unreadWhy}` : ''}`);
   for (const r of fails) lines.push(`fail: ${r.action || r.invariant} ${r.case} — ${String(r.detail).slice(0, 220)}`);
-  if (pageRun.noRows) lines.push(`owed measurement: the pages were not measured by database rows — ${pageRun.noRows}. Run the app with the MCP server and again, or choose the weaker measurement with INTEGRITY_DB=off`);
+  if (pageRun.noRows) {
+    lines.push(`owed measurement: INTEGRITY_DB=off runs without the database rows (weaker: commits and lists only); or run the app with the MCP server and run this again. The rows could not be read: ${pageRun.noRows}`);
+    console.log(lines[lines.length - 1]);
+  }
   for (const [a, why] of Object.entries(exempt)) if (!seenPages.has(a)) lines.push(`${isPage(a) ? 'not opened' : 'NOT DONE'}: ${a} — ${why}`);
   for (const inv of p.invariants) if (!asserted.has(inv.id)) lines.push(`owed: invariant ${inv.id} (${inv.kind}) — not asserted: ${inv.rule}`);
   for (const r of results.filter(x => x.owed)) lines.push(`owed: ${String(r.owed).slice(0, 220)}`);
@@ -574,6 +579,7 @@ function finish() {
   for (const [a, why] of Object.entries(allowed)) lines.push(`decided: ${a} may ${(p.pages || []).some(x => x.page === a) ? 'change data when it opens' : 'repeat'} — ${why}`);
   for (const r of results.filter(x => x.note)) lines.push(`note: ${String(r.note).slice(0, 220)}`);
   for (const r of results.filter(x => x.pass)) lines.push(`pass: ${r.action || r.invariant} ${r.case} — ${String(r.detail).slice(0, 160)}`);
+  if (stopped) console.log(`integrity: stopped before the end; what ran is in ${path.relative(ROOT, REPORT)}`);
   ensureDir(REPORT); fs.writeFileSync(REPORT, lines.join('\n') + '\n');
   console.log(lines[0]);
   return { covered, total: p.writeActions.length, asserted: asserted.size, invariants: invN, fails: fails.length, pagesOwed: owedPages.length };
@@ -581,13 +587,21 @@ function finish() {
 
 function loadCapture() { try { return fs.readFileSync(CAPTURE, 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l)); } catch { return []; } }
 
+// One line: Playwright's further lines quote what was typed, and that can be a password. A known password goes from the first too.
+function stopWhy(e, file) {
+  let s = String((e && e.message) || e).split('\n')[0];
+  for (const p of [process.env.DEMO_PW, ...Object.values(CREDS)]) if (p && String(p).trim()) s = s.split(String(p)).join('<password>');
+  const at = file && /integrity\.js:(\d+)/.exec((e && e.stack) || '');
+  return (file ? 'tests/integrity.js' + (at ? ' line ' + at[1] : '') + ': ' : '') + s.slice(0, 220);
+}
+
 // The default run: needs plan.json, a capture, tests/users.json. tests/integrity.js (optional) exports
 // async (I, ctx) => { ... } for the races and custom invariants; it runs first, on the data the capture left.
 async function run() {
   plan(); await start();
-  const roles = Object.keys(U); const sessions = [];
+  const roles = Object.keys(U); const sessions = []; let stopped = '';
   try {
-    for (const r of roles) { try { sessions.push(await session(r, { capture: false })); } catch (e) { record({ note: 'no session for ' + r + ': ' + String(e.message).slice(0, 120) }); } }
+    for (const r of roles) { try { sessions.push(await session(r, { capture: false })); } catch (e) { record({ note: 'no session for ' + r + ': ' + stopWhy(e).slice(0, 120) }); } }
     const snapRole = process.env.INTEGRITY_SNAPSHOT_ROLE || 'admin';
     const snapUser = sessions.find(x => x.who === snapRole) || sessions[0];
     if (!snapUser) throw new Error('no session could sign in: tests/users.json + DEMO_PW or INTEGRITY_CREDS');
@@ -597,7 +611,7 @@ async function run() {
       console.error('integrity: ' + why); record({ owed: 'capture — ' + why });
     }
     const custom = path.join(ROOT, 'tests/integrity.js');
-    if (fs.existsSync(custom)) await require(custom)(module.exports, { sessions, snapUser, captured });
+    if (fs.existsSync(custom)) try { await require(custom)(module.exports, { sessions, snapUser, captured }); } catch (e) { stopped = stopWhy(e, true); throw e; }
     await replay(sessions, snapUser, captured);
     for (const inv of plan().invariants.filter(i => i.kind === 'ownership')) {
       const owners = sessions.filter(x => (x.roles || []).some(r => inv.ownerRoles.includes(r)));
@@ -609,8 +623,10 @@ async function run() {
     await openSweep(sessions, snapUser);
     if (plan().pages) await pageSweep(sessions, snapUser);
     assertInvariants(await snapshot(snapUser));
+  } catch (e) {
+    stopped = stopped || stopWhy(e); throw new Error(stopped);
   } finally {
-    const sum = finish();
+    const sum = finish(stopped);
     for (const s of sessions) await s.close();
     await stop();
     process.exitCode = sum.fails ? 1 : 0;
@@ -618,8 +634,8 @@ async function run() {
 }
 
 module.exports = { BASE, ROOT, U, plan, start, stop, settle, session, attach, redact, snapshot, diff, record, openSweep, pageSweep, openPage, dbSnapshot, dbDiff, readRows, replay, ownership, barrier, race, interleave,
-  invariant, assertInvariants, allowRepeat, exemptAction, finish, loadCapture, results, run };
+  invariant, assertInvariants, allowRepeat, exemptAction, finish, stopWhy, loadCapture, results, run };
 if (require.main === module) {
-  if (process.argv[2] === 'run') run().catch(e => { console.error('integrity: ' + e.message); process.exitCode = 2; });
+  if (process.argv[2] === 'run') run().catch(e => { console.error('integrity: ' + stopWhy(e)); process.exitCode = 2; });
   else { console.error('usage: node bin/integrity-lib.js run   (see the header)'); process.exitCode = 2; }
 }

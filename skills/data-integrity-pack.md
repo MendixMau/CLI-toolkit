@@ -65,8 +65,9 @@ changed a write action, an invariant or its access (`build-judge.md` § "The rel
 3. Races: `tests/integrity.js` (exports `async (I, {sessions, snapUser}) => {}`), one per `race` case the plan owes:
    `I.race({action, invariant, a, b, prepare, submit, measure, expect})` for two documents on one balance;
    `I.interleave({action, invariant, begin, move, finish, measure, expect})` for a setter against a mover.
-4. `node bin/integrity-lib.js run` (tests/users.json needs `admin` plus two users of every owner role). It runs,
-   per write action, the cases the plan owes:
+4. `node bin/integrity-lib.js run` (tests/users.json needs `admin` plus two users of every owner role). An app that runs from a
+   package has no database rows to read: put `INTEGRITY_DB=off` before it, or the result stays INCOMPLETE. A run that
+   breaks off (an error in `tests/integrity.js`) writes `stopped:` with the reason and is INCOMPLETE too. It runs, per write action, the cases the plan owes:
    - **replay** (Back + submit, stale tab, reopen after the final state): the captured request sent again after the
      scenario ended. PASS = refused or no data changed.
    - **open**: each parameterless entry action (New, Open, Start) called and left unsaved. PASS = no data changed.
@@ -108,8 +109,8 @@ is `I.exemptAction(action, reason)` → `NOT DONE: <action> — <reason>`, count
   shows is invisible to the diff (show it in a grid, or assert it in `tests/integrity.js` with `I.invariant`).
 - The page case without the database rows (an app that runs from a package) sees only what the page itself holds. In the
   field run it then missed a data source that wrote a visit log: 3 faults with the rows, 2 without. Run it on the warm app.
-  When the rows cannot be read (tried twice) the result is INCOMPLETE, `owed measurement:` with the reason. For a package,
-  choose the weaker measurement with `INTEGRITY_DB=off`: it can pass, and the gate line names it.
+  When the rows cannot be read (tried twice) the result is INCOMPLETE, `owed measurement:` with the reason. With
+  `INTEGRITY_DB=off` (step 4) it can pass, and the gate line names the weaker measurement.
   It opens a page with whatever data is there: an empty list opens no row. Not measured: a change of only an association,
   rows past the first 5000 of an entity, and an effect outside the database (an e-mail, a call).
 - A race whose barrier never fired (the submits did not send the action's operation together) is not a pass:

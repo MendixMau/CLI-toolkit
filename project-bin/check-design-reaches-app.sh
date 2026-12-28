@@ -378,7 +378,8 @@ VALUE_MISS_N=0
 THEMED_TOKENS=0
 while IFS="$(printf '\t')" read -r tname tval; do
   [ -z "$tname" ] && continue
-  if ! printf '%s\n' "$DESIGN_BARE_NAMES" | grep -qxF -- "$tname" \
+  # Read from a here-string: with pipefail, `printf | grep -q` fails now and then on a long list, because grep stops at the hit.
+  if ! grep -qxF -- "$tname" <<<"$DESIGN_BARE_NAMES" \
      && printf '%s\n' "$DESIGN_SCOPED" | awk -F'\t' -v k="$tname" '$2 == k { f = 1 } END { exit !f }'; then
     # Themed-only token: valued when EVERY scoped block that declares it is matched by the
     # built sheet's same-named block carrying the same value.

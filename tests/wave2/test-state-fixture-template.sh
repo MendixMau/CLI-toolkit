@@ -64,10 +64,10 @@ if [ -n "$PGBIN" ] && { [ "$(id -u)" != 0 ] || [ -n "$AS" ]; }; then
   printf '%s\n' "$PW" > "$PGD/pw"; [ -z "$AS" ] || chown "$u" "$PGD/pw"
   cd "$PGD" || exit 2   # the other user may not enter the caller's folder
   $AS "$PGBIN/initdb" -D "$PGD/data" -U fx --pwfile="$PGD/pw" -A scram-sha-256 >/dev/null 2>&1 \
-    || { echo "  SKIP initdb failed"; rm -rf "$W"; exit 0; }
+    || { echo "  SKIP initdb failed"; cd /; rm -rf "$W" "$PGD"; exit 0; }
   PORT=$(( 20000 + $$ % 20000 ))
   $AS "$PGBIN/pg_ctl" -D "$PGD/data" -o "-p $PORT -k $PGD -c listen_addresses=localhost" -l "$PGD/pg.log" -w start >/dev/null 2>&1 \
-    || { echo "  SKIP pg_ctl start failed"; rm -rf "$W"; exit 0; }
+    || { echo "  SKIP pg_ctl start failed"; cd /; rm -rf "$W" "$PGD"; exit 0; }
   CLEANUP="cd /; $AS \"$PGBIN/pg_ctl\" -D \"$PGD/data\" -m immediate stop >/dev/null 2>&1"
   [ -z "$AS" ] || CLEANUP="$CLEANUP; rm -rf \"$PGD\""
   export PGHOST=localhost PGPORT="$PORT" PGUSER=fx PGPASSWORD="$PW" PGDATABASE=postgres

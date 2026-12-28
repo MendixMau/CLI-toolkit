@@ -402,7 +402,7 @@ A gate is a conversation with the user, not a script's exit code.
 
 ## Related
 
-- `bin/open-questions.sh` — the collector; `--json` for machine use, no flag for a chat batch.
+- `bin/open-questions.sh` — the collector; `--json` for machine use, no flag for your worklist.
 - `bin/brd-report.sh` — the HTML report, with the open questions under the process map.
 - `skills/conversion-runbook.md` §1 — gate mechanics.
 - `skills/close-the-loop.md` — writing a decision back into `PROJECT.md`.

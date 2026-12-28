@@ -99,6 +99,9 @@ curl -uann:Zomerdag x|Zomerdag
 mysql -h x -pZomerdag db|Zomerdag
 password was changed to Zomerdag|Zomerdag
 PASS=Zomer12x|Zomer12x
+PASS=a1b2c3d4|a1b2c3d4
+PASS: Zomer12x|Zomer12x
+call 0031612345678|0031612345678
 EOF
 export HOME="$W/hoofd"; mkdir -p "$HOME"; tot=0; bads=""
 "$PY" - "$W/forms" "$Z/docs/bugs.jsonl" <<'PYE'
@@ -114,7 +117,7 @@ no draft: $l"; elif grep -qF -- "${l##*|}" "$f"; then bads="$bads
 kept: $l"; elif ! grep -q '^next' "$f"; then bads="$bads
 lost the next line: $l"; fi
 done < "$W/forms"
-[ $tot = 38 ] && [ $rc = 0 ] && [ -z "$bads" ] && ok "D9 38 of 38 private strings are out of a draft that was written" || bad "D9 of $tot:" "$bads"
+[ $tot = 41 ] && [ $rc = 0 ] && [ -z "$bads" ] && ok "D9 41 of 41 private strings are out of a draft that was written" || bad "D9 of $tot:" "$bads"
 grep -q 'no module, entity or document name was found' <<<"$z" && ! grep -q 'no module, entity' <<<"$(run)" && ok "D11 no model names found is said, and only then" || bad "D11" "$z"
 cat > "$W/keep" <<'EOF'
 PASS=26 FAIL=0 and pass: 4
@@ -125,6 +128,9 @@ opens /p/orders on Mendix 11.18.0 with CLI 0.9.0-beta
 on 2026-12-28 at 10:18, 4549 names, 339 pages
 /usr/bin/env and scripts/tmp/x.scm and tests/data/y.json
 host=localhost and host: the machine
+check PASS 3f2a91c, PASS: 01-domain2.scm, PASS bin/x2.sh:12 and PASS UC-0012
+find . -user:foo2 and docker run mysql:8 -p3306:3306 db
+order id 0012345678905 and EAN: 0087654321098
 EOF
 "$PY" - "$W/keep" "$Z/docs/bugs.jsonl" <<'PYE'
 import json, sys
@@ -132,5 +138,5 @@ json.dump({"id": "PBUG-90", "target": "toolkit", "title": "keep", "repro": open(
 PYE
 o="$(bash "$SUT" --project "$Z" 2>/dev/null)"; miss=""; k=0; while IFS= read -r l; do k=$((k+1)); grep -qF -- "$l" <<<"$o" || miss="$miss
 $l"; done < "$W/keep"
-[ $k = 8 ] && [ -z "$miss" ] && ok "D10 8 of 8 ordinary lines are unchanged" || bad "D10 changed:$miss" "$o"
+[ $k = 11 ] && [ -z "$miss" ] && ok "D10 11 of 11 ordinary lines are unchanged" || bad "D10 changed:$miss" "$o"
 echo "passed $P, failed $F"; [ $F = 0 ]

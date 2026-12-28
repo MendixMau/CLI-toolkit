@@ -771,6 +771,9 @@ _ob_negative_verdict() {
       if [ "${f:-0}" -gt 0 ]; then
         printf 'FAIL:%s failed case(s), first: %s' "$f" "$(grep -m1 '^fail: ' "$2" | cut -c7-110)"; return 0
       fi
+      if grep -q '^stopped: ' "$2" 2>/dev/null; then   # the run broke off: no later line speaks for all of it
+        printf 'INCOMPLETE:the run stopped before its end: %s' "$(grep -m1 '^stopped: ' "$2" | tr -d '\r' | cut -c10-250)"; return 0
+      fi
       # A page the pack planned and could not open or measure is no pass (`owed page:`; a plan without pages writes none).
       f="$(grep -c '^owed page: ' "$2" 2>/dev/null)"
       if [ "${f:-0}" -gt 0 ]; then
@@ -785,7 +788,7 @@ _ob_negative_verdict() {
       fi
       # The first read of the database rows failed and nobody chose to go without them.
       if grep -q '^owed measurement: ' "$2" 2>/dev/null; then
-        printf 'INCOMPLETE:%s' "$(grep -m1 '^owed measurement: ' "$2" | tr -d '\r' | cut -c19-260)"; return 0
+        printf 'INCOMPLETE:%s' "$(grep -m1 '^owed measurement: ' "$2" | tr -d '\r' | cut -c19-420)"; return 0
       fi
       # The write-action denominator is the obligation's; the invariant one is read here: K of L with K < L, or 0 of 0
       # (a BRD with no invariants), is not a pass.
@@ -2006,6 +2009,7 @@ mxtk_obligations_report() {
         if [ "$ob" = integrity ] && grep -q '^fail: ' "$newest" 2>/dev/null; then
           why="$why; and $(grep -c '^fail: ' "$newest" | tr -d ' ') FAIL, first: $(grep -m1 '^fail: ' "$newest" | cut -c7-110)"
         fi
+        [ "$ob" = integrity ] && grep -q '^stopped: ' "$newest" 2>/dev/null && why="$why; the run stopped before its end: $(grep -m1 '^stopped: ' "$newest" | tr -d '\r' | cut -c10-250)"
         short="$short $u($why)"
       elif [ "$needs_stamp" = 1 ] && ! _ob_has_stamp "$newest"; then
         unstamped="$unstamped $u"
@@ -2144,8 +2148,11 @@ mxtk_obligations_report() {
       [ -n "$brief_note" ] && printf 'Obligation %-10s   NOTE — brief first committed after the module'"'"'s first row script:%s (written after the build began; not a verdict)\n' \
         "$ob" "$brief_note"
     elif [ "$ob" = "integrity" ]; then
-      [ -n "$incomplete" ] && printf 'Obligation %-10s   INCOMPLETE:%s — every BRD invariant owes an assertion; 0 invariants is a Stage 2 gap, not a pass (%s)\n' \
-        "$ob" "$incomplete" "$skill"
+      case "$incomplete" in
+        "") ;;
+        *"invariants asserted or waived"*) printf 'Obligation %-10s   INCOMPLETE:%s — every BRD invariant owes an assertion; 0 invariants is a Stage 2 gap, not a pass (%s)\n' "$ob" "$incomplete" "$skill" ;;
+        *) printf 'Obligation %-10s   INCOMPLETE:%s — see docs/progress/integrity.txt (%s)\n' "$ob" "$incomplete" "$skill" ;;
+      esac
     else
       [ -n "$incomplete" ] && printf 'Obligation %-10s   INCOMPLETE:%s — the proof states fewer rows proven than rows owed; a skeleton with a NOT RUN row is not proven (%s)\n' \
         "$ob" "$incomplete" "$skill"

@@ -68,6 +68,7 @@ const free = () => new Promise((r) => { const s = http.createServer().listen(0, 
   check('and leaves the armed fault as it was', (await c.state()).mode === 'refuse' && (await send('m1')) === 503);
   check('the client throws on an unknown mode, naming the right ones', /400 unknown mode "reply_lost": one of normal, .*reply-lost/.test(await threw(() => c.mode('reply_lost', 1))));
   check('a count or profile value that is no number is refused', (await raw('t/mode', { mode: 'refuse', count: 'two' })) === 400 && (await raw('t/profile', { rttMs: 'slow' })) === 400 && (await raw('t/profile', { rtt: 100 })) === 400);
+  check('a mistyped HTTP method is refused, a right one in small letters is not', (await raw('t/mode', { mode: 'refuse', count: 1, method: 'PSOT' })) === 400 && (await raw('t/mode', { mode: 'refuse', count: 1, method: 'post' })) === 200);
   check('the client throws on an unknown link', /404 unknown link/.test(await threw(() => client(cp, 'typo').mode('refuse', 1))) && /404/.test(await threw(() => client(cp, 'typo').log())));
 
   // blank ids are deliveries nobody can account for

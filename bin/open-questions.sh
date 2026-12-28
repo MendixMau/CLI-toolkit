@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Collect every unresolved question a project has raised with itself, and print it as a
-# chat-ready batch the agent can paste at a gate.
+# Collect every unresolved question a project has raised with itself, and print it as
+# the agent's worklist at a gate: up to three at a time go into the chat (skills/interview-protocol.md rule 2).
 #
 # The defect this exists for: the pipeline generates questions (BRD `openQuestions`,
 # analysis/sme-questions.md) and then answers a good number of them unilaterally, in free text,
