@@ -7,6 +7,8 @@
 #       clone), answers initialize and tools/list without starting the project's server, starts it on the first
 #       tools/call, and closes its server session after every call (one client seat). An earlier init's http entry is
 #       replaced, a hand-written one kept.
+#   A server that has another project's model open is refused by bin/mcp-call.py and by the bridge: a judge in its own copy
+#       with an inherited MENDIX_MCP_URL read the lead's live model.
 #   #34 on Linux init downloads the MxBuild `toolchain list` names, says so first; --no-toolchain, MENDIX_TOOLCHAIN and a
 #       present MxBuild skip it; a failed download is a warning and init still exits 0.
 # The CLI is a stand-in. Its `toolchain list` lines and its initialize / tools/list answers follow the real 0.9.0-beta
@@ -32,6 +34,9 @@ def answer(m, where):
     if m["method"] == "initialize":
         r = {"protocolVersion": "2025-06-18", "capabilities": {"tools": {}}, "serverInfo": {"name": "mendix", "version": "0.9.0-beta"}}
     elif m["method"] == "tools/list": r = TOOLS
+    elif m["params"]["arguments"]["script"] == "(apps)" and os.environ.get("STUB_PATH"):  # the line of 0.9.0-beta, captured 2026-12-28
+        mpr = os.environ["STUB_PATH"] if os.environ["STUB_PATH"] != "served" else sys.argv[sys.argv.index("--http") - 1]
+        r = {"content": [{"type": "text", "text": '(read (dry-run) (revisions 0 0) (value ((app Kit (current) (path "%s") (workspace default) (engine "11.18") (version "11.18.0") (branch main) (unsaved #f)))))' % mpr.replace("\\", "\\\\")}]}
     else: r = {"content": [{"type": "text", "text": "%s ran %s" % (where, m["params"]["arguments"]["script"])}]}
     return json.dumps({"jsonrpc": "2.0", "id": m["id"], "result": r})
 if "--http" not in sys.argv:
@@ -195,6 +200,23 @@ printf '#!/bin/sh\necho "usage: row.sh lint|dry|apply|body <row>" >&2; exit 2\n'
 mv "$WORK/row.away" "$WORK/p/bin/row.sh"
 : > "$WORK/live"; { call 6 apply "(create-module! 'X)"; i=0; until grep -q '"id": 6' "$WORK/live" || [ $i -ge 120 ]; do sleep 1; i=$((i+1)); done; bash "$(dirname "$INIT")/gate-check.sh" "$WORK/p" --waive 4 --reason trial >/dev/null 2>&1; call 7 apply "(create-module! 'X)"; } | run_env MXTK_NO_FETCH=1 sh "$WORK/p/bin/mendix-serve.sh" mcp > "$WORK/live" 2>/dev/null; out="$(tr -d '\r' < "$WORK/live")"  # no pipe after it: tr would hold the answer back
 is 6 "row: REFUSED" "refused before the waiver"; is 7 "app ran (create-module! 'X)" "and allowed after it, in the same session"
+serve stop >/dev/null
+
+echo "the right model: a copy of the project that inherits the first one's server"
+j="$WORK/judge copy"; rm -rf "$j"; cp -R "$WORK/p" "$j"; rm -rf "$j/.mendix-serve"; port="$(cat "$WORK/p/.mendix-port")"; tok="$(cat "$WORK/home/.mendix-mcp/p.token")"
+STUB_PATH=served serve start >/dev/null
+inh() { out="$(run_env MXTK_NO_FETCH=1 env MENDIX_MCP_URL="http://127.0.0.1:$port/mcp" MENDIX_MCP_TOKEN="$tok" "$@" 2>&1)"; rc=$?; }
+inh "$PY" "$j/bin/mcp-call.py" read "(entity-view 'M.E)"
+[ "$rc" = 2 ] && case "$out" in *"app ran"*) false ;; *"mcp-call: REFUSED"*"/p/"*"judge copy"*"unset MENDIX_MCP_URL"*) true ;; *) false ;; esac && ok "an inherited MENDIX_MCP_URL: refused, both models and the way out named" || bad "inherited URL (rc $rc)" "$out"
+inh "$PY" "$WORK/p/bin/mcp-call.py" read "(entity-view 'M.E)"; [ "$rc" = 0 ] && [ "$out" = "app ran (entity-view 'M.E)" ] && ok "the project itself reads as before" || bad "own project (rc $rc)" "$out"
+out="$(run_env MENDIX_MCP_TOKEN="$tok" "$PY" "$j/bin/mcp-call.py" read "(x)" 2>&1)"; rc=$?; [ "$rc" = 2 ] && case "$out" in *"mcp-call: REFUSED"*) true ;; *) false ;; esac && ok "a copied .mendix-port: refused too" || bad "copied port (rc $rc)" "$out"
+inh MENDIX_MCP_ANY_APP=1 "$PY" "$j/bin/mcp-call.py" read "(x)"; [ "$rc" = 0 ] && ok "MENDIX_MCP_ANY_APP=1: on purpose, it goes" || bad "any app (rc $rc)" "$out"
+out="$(call 1 read "(x)" | run_env env MENDIX_MCP_URL="http://127.0.0.1:$port/mcp" MENDIX_MCP_TOKEN="$tok" sh "$j/bin/mendix-serve.sh" mcp 2>/dev/null)"
+is 1 "mcp-call: REFUSED" "the bridge refuses it too"; is 1 '"isError": true' "as a tool error"
+inh MENDIX_PROJECT="$WORK/p/Kit.mpr" "$PY" "$j/bin/mcp-call.py" read "(x)"; [ "$rc" = 0 ] && ok "MENDIX_PROJECT names the model the server has: it goes" || bad "MENDIX_PROJECT (rc $rc)" "$out"
+mv "$j/Kit.mpr" "$j/Kit.away"; inh "$PY" "$j/bin/mcp-call.py" read "(x)"; [ "$rc" = 0 ] && ok "no model in the copy: nothing to compare, it goes" || bad "no model (rc $rc)" "$out"; mv "$j/Kit.away" "$j/Kit.mpr"
+serve stop >/dev/null; STUB_PATH="/elsewhere/Kit.mpr" serve start >/dev/null
+inh "$PY" "$j/bin/mcp-call.py" read "(x)"; [ "$rc" = 0 ] && case "$out" in *"warning: "*"/elsewhere/Kit.mpr"*"app ran (x)"*) true ;; *) false ;; esac && ok "a path this machine does not have: a warning, it goes" || bad "unknown path (rc $rc)" "$out"
 serve stop >/dev/null
 
 echo "test-mcp-bridge: $P passed, $F failed"
