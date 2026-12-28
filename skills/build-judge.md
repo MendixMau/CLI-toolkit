@@ -391,6 +391,12 @@ apply, and the paragraph above brings every area the change touches back in. Oth
 
 *Failure: the first round had two P1s, both about tests; the app did not change, and the second round judged all of it again.*
 
+**While the judge runs, the judged commit is frozen**: no save, merge, model or theme commit on main. The lead may work off open P3s
+meanwhile, on a server branch (`(create-branch! 'h-polish)`, `mendixcli-gotchas.md` "Helper branch flow works"), with the scripts on a git
+branch: a server branch lives in memory and is gone when the server stops. NOT DEMO-READY: merge it into the one batch with the
+judge's P1s and P2s. DEMO-READY: ship the judged package and keep the branch for the next release. *Failure this prevents: a
+"small" P3 merged after the verdict makes a commit that nobody judged.*
+
 **A serious finding blocks, whatever the verdict line says**, in auto mode too. Serious = a P1, or a P1 or P2 under `security`.
 Commit `docs/judge/judge.json` to the build: `gate-check.sh <project> 6` FAILs while its newest report has one open. It closes with
 a newer report without it; with `judge J-01 (<judged commit, 7 characters>): fixed, T-137` in `STAGE6-CLOSE.md`, that test green on

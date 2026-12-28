@@ -424,10 +424,11 @@ practice converges on without exception.
 
 ## The final LOOK — the whole app, last, before anything is called closed
 
-Per-module and per-task LOOKs judge the piece that changed. They cannot see a later task undoing
-an earlier one on a page the later task never claimed. So the last step of a build, a slice or a
+Per-module and per-task LOOKs judge the piece that changed. They cannot see a later task undo
+an earlier one on a page it never claimed. So the last step of a build, a slice or a
 multi-task fix run is one read-only stage 4 pass over **every page, as every role**, after the
-last model commit. It is owed as the `final-look` row in `bin/lib/obligations.tsv`.
+last model commit. Several reviewers: `fast-look.md`. Owed as the `final-look` row in
+`bin/lib/obligations.tsv`.
 
 - **Report:** `design/ui-reviews/final-look-<YYYY-MM-DD>.html`, same format as stage 5: the
   headline's denominator ("38 of 38 pages, 4 of 4 roles"; N = pages covered, not re-shot this pass,

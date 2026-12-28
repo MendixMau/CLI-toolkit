@@ -17,4 +17,6 @@ You review {{PROJECT}}. You are a dispatched helper: skip the session-start ritu
 - What is measured and what is UNMEASURED: `skills/module-review.md` 4b. Name each UNMEASURED dimension; judge 4c-4e unaided.
 - Output: `design/ui-reviews/ui-review-<YYYY-MM-DD>.html` with `PROOF-OF-LOOK: Module.Page = <shot path>` lines and
   a headline with its denominator (pages reviewed of pages that exist), plus `docs/improvement-register.md`.
+  Several reviewers at once (`skills/fast-look.md`, that section): write the file your brief names, hand register rows to the lead,
+  and name no other module in a module report. Never review a page you built or fixed.
   Fixes go back to the lead as findings; you never change the model.
