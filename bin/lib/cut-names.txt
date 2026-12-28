@@ -25,7 +25,6 @@ doctor-triage.md
 entity_business_key.star
 err001_error_swallowed.star
 existing-app-mode-design.md
-full-harness-audit.md
 harness-architecture.md
 improvement-plan-e2e-reporting.md
 layering-review.md
@@ -55,7 +54,6 @@ mdl-deltas-card.md
 mendix-agent-setup.md
 mendix-agent-ui.md
 mendix-agents.md
-mendix-best-practices-index.md
 mendix-epics-api.md
 mobile-auto-test-prompt.md
 mobile-dev-loop-prompt.md
@@ -84,7 +82,6 @@ record-demo-video.md
 rehost-app.md
 rest-between-mendix-apps.md
 restart-sp-reopen-and-hang-detection.md
-retesting-learned-rules.md
 roadmap.md
 rules-access.md
 rules-any.md
@@ -92,7 +89,6 @@ rules-entity.md
 rules-microflow.md
 rules-page.md
 rules-workflow.md
-sandbox-ab-tool-defect-probe.md
 scriptable-sp-verification.md
 sec014_external_role_write.star
 share-demo-package.md

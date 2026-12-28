@@ -4,7 +4,7 @@
 # line here saying WHY it doesn't. An unrouted, unexempted skill fails
 # `bin/render-routing.sh --check` — that is the point: orphans surface mechanically, not by
 # someone happening to triage the directory. (Measured 2026-08-31, first run of this audit:
-# 6 unrouted skills on disk — 3 were tombstones, but `full-harness-audit.md` and
+# 6 unrouted skills on disk — 3 were tombstones, but `full-harness-audit.md` (cut later, back 2026-12-28, routed) and
 # `test-result-audit.md` had ZERO inbound references anywhere in the repo, and
 # `finding-disposition.md` was reachable only through other skills' prose.)
 #

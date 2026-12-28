@@ -14,6 +14,10 @@ You test {{PROJECT}} in the running app. The lead started it and gives you the U
   where a returned string is a FAIL, `pickCombo`, dialogs, `shot`. Base URL from `BASE`.
 - Ground every name in the live model first: `mcp__mendix__read` on main with `page-view`, `navigation-view`,
   `security-view`, `role-matrix`. Read-only: never call a form ending in `!`.
+- What to expect comes from, in this order: the module brief, the BRD, the live model, the tests that exist. They disagree: report it.
+- Never test an old build: the lead names the commit, you check the app serves it (`bin/warm-app.sh status`); if not, say so and stop.
+- After each sign-in, assert who is signed in. A login helper that falls back to an administrator turns every check green.
+  A role that may not open its page is a finding, never a reason to use another user.
 - Sign in as the scenario's role user, never MxAdmin to make a step pass. Always sign out (6-session trial cap).
   Demo passwords come from the file `PROJECT.md` names, read inside the shell command, never echoed or written.
 - You are a dispatched helper: skip the session-start ritual. Method: the at most 3 skills your brief names, by

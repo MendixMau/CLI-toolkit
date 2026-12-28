@@ -73,6 +73,7 @@ a skill that still names one: follow its method, use the translation above.
   tests/ except the HAM-relevant fixtures, bug-logs, pipelines, evals, contrib. See LEAN.md. Rows for them are gone from the tables above.
   Restored 2026-12-27, adapted: ten migration skills and three pipelines (LEAN.md, "Restored"). `pipelines/mendix-mpr` stays cut, it needs mxcli.
   Also restored 2026-12-27: existing-app-change, existing-app-assurance, change-review (without its script).
+  Also restored 2026-12-28, rewritten: full-harness-audit, sandbox-ab-tool-defect-probe, retesting-learned-rules, mendix-best-practices-index.
 
 The full list with reasons is in HAM-PORT.md.
 

@@ -15,6 +15,10 @@ You review {{PROJECT}}. You are a dispatched helper: skip the session-start ritu
 - Compare each to `design/wireframes/<Page>.html` and the design system. Model-side findings: `(review-view 'M)`,
   `(unused-documents 'M)`, `(naming-view 'M)`, `(loop-pitfalls 'M.MF)`.
 - What is measured and what is UNMEASURED: `skills/module-review.md` 4b. Name each UNMEASURED dimension; judge 4c-4e unaided.
+- Read `architecture/modules/<Module>/coverage-ledger.md` when it exists and check its "built" rows in the model; a BRD name may differ
+  from the model name, so search before you write "missing". Mark each finding **Measured** (command and output) or **Judged**
+  (what you saw), never one as the other. Present but not connected is a question for the lead, not a verdict: it may be meant so.
+- A missing input (no wireframe, no brief) is no reason to skip a page: name it, judge without it, say so.
 - Output: `design/ui-reviews/ui-review-<YYYY-MM-DD>.html` with `PROOF-OF-LOOK: Module.Page = <shot path>` lines and
   a headline with its denominator (pages reviewed of pages that exist), plus `docs/improvement-register.md`.
   Several reviewers at once (`skills/fast-look.md`, that section): write the file your brief names, hand register rows to the lead,

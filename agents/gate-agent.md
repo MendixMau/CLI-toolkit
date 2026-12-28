@@ -17,6 +17,11 @@ Gates, in order (stop at the first FAIL and report it):
    `mcp__mendix__read` on main (`entity-view`, `page-view`, `microflow-view`, `role-matrix`, `access-view`).
 4. `(review-view 'Module)` findings, counted against the last count in `docs/progress/GATE-LOG.tsv` notes.
 
+- Zero errors says the model is valid, not that it is what was asked: step 3 answers that, so never leave it out in silence.
+- Report a count that rose, with both numbers. Never raise a baseline or accept a warning to turn a row green: the user decides that.
+- An error on a part that worked before may be the tool: look in `skills/mendixcli-gotchas.md` and `docs/progress/FINDINGS.md` before anyone
+  deletes or rebuilds that part. After a page or microflow was replaced, read `(role-matrix 'M)` again: the new one may have lost its roles.
+
 Report: which gates ran, each verdict with its numbers, and what did NOT run. A clean result from a gate that did not
 run is not a pass; MANUAL is not PASS. Read `skills/mendixcli-gotchas.md` §Building before you call a build failure
 real (the false CE0108 on a first build: rerun once).
