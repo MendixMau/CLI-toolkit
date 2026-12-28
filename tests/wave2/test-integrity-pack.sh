@@ -256,7 +256,8 @@ EOF
 for m in none all old lost late first retry off noaddr same other secret; do
   mkdir -p "$WORK/n-$m/docs/integrity"; cp -r "$N/bin" "$N/status.txt" "$N/rows.txt" "$WORK/n-$m/"; cp "$GX/rows-after.txt" "$WORK/n-$m/after.txt"
   printf '{"writeActions": [], "invariants": [{"id": "INV-1", "kind": "custom", "rule": "x"}], "operations": {}, "modules": [], "pages": [{"page": "M.A", "params": [], "widgets": [], "sources": []}, {"page": "M.B", "params": [], "widgets": [], "sources": []}]}' > "$WORK/n-$m/docs/integrity/plan.json"
-  node "$WORK/n.js" "$TK/project-bin/integrity-lib.js" "$WORK/n-$m" "$m" >> "$WORK/n.txt" 2> "$WORK/n-$m/err.txt" || printf 'bad N %s exited non-zero\n' "$m" >> "$WORK/n.txt"
+  node "$WORK/n.js" "$TK/project-bin/integrity-lib.js" "$WORK/n-$m" "$m" > "$WORK/n-$m/out.txt" 2> "$WORK/n-$m/err.txt" || printf 'bad N %s exited non-zero\n' "$m" >> "$WORK/n.txt"
+  grep -v '^owed measurement: ' "$WORK/n-$m/out.txt" >> "$WORK/n.txt"
   sed "s/^/bad N $m stderr: /" "$WORK/n-$m/err.txt" >> "$WORK/n.txt"
   # the gate on the same report (given one covered write action: 0 of 0 is its own case)
   case "$m" in same|noaddr) ;; *)
@@ -271,6 +272,29 @@ for m in none all old lost late first retry off noaddr same other secret; do
   [ "$m" = secret ] && { grep -qE 'Hunter|t0k' "$WORK/n.txt" && bad "N8 a value reached the console" || ok "N8 no value on the console"; }
 done
 while IFS= read -r l; do case "$l" in ok*) ok "${l#ok }" ;; bad*) bad "${l#bad }" ;; '{'*|INTEGRITY:*) ;; *) [ -n "$l" ] && bad "N: $l" ;; esac; done < "$WORK/n.txt"
+
+echo "== S1-S4: a run that breaks off, and the gate's words =="
+cat > "$WORK/fake-pw.js" <<'EOF'
+// stands in for Playwright: every page method answers, nothing is rendered
+const page = new Proxy({}, { get: (t, k) => (k === 'then' ? undefined : k === 'on' ? () => {} : k === 'waitForURL' ? async () => { if (process.env.NOLOGIN) throw new Error('x'); } : async () => '') });
+module.exports = { chromium: { launch: async () => ({ newContext: async () => ({ newPage: async () => page, close: async () => {} }), close: async () => {} }) } };
+EOF
+sgate() { sed '1s/ 0 of 0 write/ 1 of 1 write/' "$1" > "$R"; bash "$OBCHECK" "$P" 2>&1 | grep -E '^Obligation integrity ' | tr '\n' ' '; }   # 0 of 0 is its own case
+srun() { S1="$WORK/s-$1"; mkdir -p "$S1/bin" "$S1/tests" "$S1/docs/integrity"; cp "$WORK/n-all/docs/integrity/plan.json" "$S1/docs/integrity/"; echo '{"admin":"boss"}' > "$S1/tests/users.json"
+  [ -z "$2" ] || printf '%s\n' "$2" > "$S1/tests/integrity.js"
+  out="$(INTEGRITY_ROOT="$S1" PLAYWRIGHT_PATH="$WORK/fake-pw.js" DEMO_PW=Zomer-12x NOLOGIN="${3:-}" node "$TK/project-bin/integrity-lib.js" run 2>&1)"; src=$?; T1="$S1/docs/progress/integrity.txt"; }
+srun own 'module.exports = async I => {
+  I.invariant("INV-1", true, "x");
+  throw new Error("no Post button for Zomer-12x\n  - fill(\"Zomer-12x\")");
+};'
+[ $src = 2 ] && head -1 "$T1" | grep -q 'RESULT: INCOMPLETE$' && grep -qxF 'stopped: tests/integrity.js line 3: no Post button for <password>' "$T1" && ! grep -rq 'Zomer-12x' "$S1/docs" && ! grep -q 'Zomer-12x' <<<"$out" \
+  && ok "S1 an error in tests/integrity.js: the file, the line and the reason are in integrity.txt, no password" || bad "S1 rc $src: $out $(cat "$T1")"
+l="$(sgate "$T1")"; case "$l" in *INCOMPLETE*"stopped before its end: tests/integrity.js line 3"*) ok "S2 the gate gives the reason" ;; *) bad "S2 $l" ;; esac
+srun nologin "" 1; grep -q '^stopped: no session could sign in' "$T1" && ok "S3 nobody could sign in: said in integrity.txt" || bad "S3 $out $(cat "$T1")"
+printf 'INTEGRITY: 1 of 1 write actions covered; 1 of 1 invariants asserted; 0 FAIL — RESULT: PASS\nstopped: x\n' > "$WORK/s.txt"; l="$(sgate "$WORK/s.txt")"; case "$l" in *INCOMPLETE*"stopped before its end: x"*) ok "S3 a stopped run is no pass, whatever line 1 says" ;; *) bad "S3 gate: $l" ;; esac
+l="$(sgate "$WORK/n-first/docs/progress/integrity.txt")"
+case "$l" in *"BRD invariant owes"*|*"Stage 2 gap"*) bad "S4 an unread database is called a missing invariant: $l" ;; *INCOMPLETE*"INTEGRITY_DB=off"*"HTTP 409"*"see docs/progress/integrity.txt"*) ok "S4 rows not read: the gate names INTEGRITY_DB=off first and says nothing about invariants" ;; *) bad "S4 $l" ;; esac
+grep -q '^owed measurement: INTEGRITY_DB=off' "$WORK/n-first/out.txt" && ok "S4 the owed measurement is on the console" || bad "S4 console: $(cat "$WORK/n-first/out.txt")"
 
 echo "== W1-W2: wiring =="
 grep -q 'INTEGRITY_CAPTURE' "$TK/project-bin/journeys-lib.js" && ok "W1 journeys-lib attaches the capture under INTEGRITY_CAPTURE" || bad "W1 no capture hook in journeys-lib.js"

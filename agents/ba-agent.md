@@ -156,7 +156,7 @@ which I noticed this" and carries no user-facing meaning.
 Which gate ran, the decision(s) recorded, which are `CONFIRMED` vs `ASSUMED`, **how many open
 questions you raised and how many are still `UNRAISED`** (paste the `bin/open-questions.sh`
 count line — it states what it examined, so a zero cannot be mistaken for a clean scan), and
-what's still open. **Last: the `question` blocks** for everything the user must decide now — nothing after them.
+what's still open. **Last: at most three `question` blocks**, what blocks most first; before them, how many still wait.
 Use exactly this shape (copied from §3 — `tests/wave2/test-question-block.sh` fails if they differ), one block per question:
 
 ```question

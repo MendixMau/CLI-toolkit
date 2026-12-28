@@ -89,6 +89,7 @@ block() {
 
 if [ "$MODE" = check ]; then
   pages=0; folders=0; tiles=0; bad=0; ign=0; norepo=0
+  gits "$root"; rtop="$GTOP"
   while IFS= read -r w; do
     [ -n "$w" ] || continue
     folders=$((folders + 1)); rel="${w#"$root"/}"
@@ -102,6 +103,8 @@ if [ "$MODE" = check ]; then
         if [ "$GS" = none ]; then echo "FAIL $rel/$NAME holds a password; there is no git repository yet, and no ignore line for a later one"
         else echo "FAIL $rel/$NAME is not git-ignored and holds a password"; fi; bad=1
       elif [ "$GS" = none ]; then norepo=$((norepo + 1)); else ign=$((ign + 1)); fi
+    else gits "$w"   # gone from the disk, still in git: the project's own repository is read below, one of theme/ or app/ here
+      if [ "$GTOP" != "$rtop" ] && tracked "$w"; then echo "FAIL $rel/$NAME is in git and holds a password: git rm --cached it and change the password"; bad=1; fi
     fi
     if [ -f "$w/login.html" ]; then
       pages=$((pages + 1)); st="$(block "$w/login.html")"
@@ -116,14 +119,18 @@ if [ "$MODE" = check ]; then
   done <<EOF
 $(webs)
 EOF
-  # anywhere in the project's repository, also in a folder this script does not know
+  # anywhere in the project's repository, also in a folder this script does not know; a file that is in git and no longer on
+  # disk (after --remove) is still in every clone. The loop above reported the known ones that are on disk.
   stray="$(git -C "$root" ls-files -- ":(glob)**/$NAME" 2>/dev/null)"
-  while IFS= read -r f; do case "$f" in ""|theme/web/*|deployment/web/*|app/theme/web/*|app/deployment/web/*|apps/*/theme/web/*|apps/*/deployment/web/*) ;;
-    *) echo "FAIL $f is in git and holds a password: git rm --cached it and change the password"; bad=1 ;; esac; done <<EOF
+  while IFS= read -r f; do
+    [ -n "$f" ] || continue
+    [ ! -e "$root/$f" ] || case "$f" in theme/web/*|deployment/web/*|app/theme/web/*|app/deployment/web/*|apps/*/theme/web/*|apps/*/deployment/web/*) continue ;; esac
+    echo "FAIL $f is in git and holds a password: git rm --cached it and change the password"; bad=1
+  done <<EOF
 $stray
 EOF
   if [ "$bad" = 1 ]; then
-    [ "$STRICT" = 0 ] || echo "Run: bin/demo-login-tiles.sh --remove"
+    [ "$STRICT$tiles" != 11 ] || echo "Run: bin/demo-login-tiles.sh --remove"
     exit 1
   fi
   [ "$pages" -gt 0 ] || { echo "demo-login-tiles: NOTHING READ: no theme/web/login.html or deployment/web/login.html under the project ($folders web folder(s) found)"; exit 3; }
@@ -154,7 +161,7 @@ if [ "$MODE" = add ]; then
 $(webs)
 EOF
   gits "$root"; rtop="$GTOP"; holds=0
-  hasbare() { tr -d '\r' < "$root/.gitignore" 2>/dev/null | grep -qxF "$NAME"; }
+  hasbare() { [ -f "$root/.gitignore" ] && tr -d '\r' < "$root/.gitignore" 2>/dev/null | grep -qxF "$NAME"; }
   while IFS= read -r w; do   # then the ignore line, in the repository that holds the folder; then the password
     [ -n "$w" ] && [ -f "$w/login.html" ] || continue
     rel="${w#"$root"/}/$NAME"; gits "$w"

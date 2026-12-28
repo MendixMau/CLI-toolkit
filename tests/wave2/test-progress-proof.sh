@@ -80,15 +80,17 @@ is "a later change of the first module: it and what is built on it" "$(n 'Change
 is "a later change of the second: only the second" "$(n 'Changed after its module build')/$(n 'Closed [^ ]+ 2026')" "1/1"
 { both; echo '10:00 hotfix check'; } | log; page; is "a change nobody can place counts for both" "$(n 'Changed after its module build')" 2
 # "commit" rows: commit-guard.sh writes one only for a model change without a check of its own (an edit in Studio Pro)
-{ both; echo '10:00 commit check'; } | log; page
+{ both; echo '10:00 commit check'; } | log; page; hasnt "a commit nobody can place is no guess" "may belong to a closed module"
 is "a commit row after the last module build counts for both" "$(n 'Changed after its module build \(1 row check since\)')/$(n 'Closed [^ ]+ 2026')" "2/0"
 hasnt "and the page does not call both signed off" "2 of 2 modules signed off"
 { both; echo '10:00 commit check'; echo '10:05 commit check'; } | log; page
 is "a second one after it counts for both as well" "$(n 'Changed after its module build \(2 row checks since\)')" 2
 both | log; page
+has "a commit while the second is built is named for the first" "may belong to a closed module: Order (1)."
 is "a commit row while the second is built does not reopen the first" "$(n 'Closed [^ ]+ 2026')" 2; has "both signed off" "2 of 2 modules signed off"
 { both; echo '10:00 03-mgmt check'; echo '10:05 commit check'; } | log; page
 is "a commit row after a later check of the second: only the second" "$(n 'Changed after its module build \(2 row checks since\)')/$(n 'Closed [^ ]+ 2026')" "1/1"
+has "and the page says that this is a guess" "may belong to a closed module: Order (2)."
 { echo '08:00 01-order check'; echo '08:10 Order build'; echo '08:20 commit check'; echo '09:00 03-mgmt check'; echo '09:10 OrderMgmt build'; } | log; page
 is "a commit row right after the first module build reopens the first" "$(n 'Changed after its module build \(1 row check since\)')/$(n 'Closed [^ ]+ 2026')" "1/1"
 { both; echo '10:00 01-order check'; echo '10:10 Order build'; echo '10:20 OrderMgmt build'; } | log; page

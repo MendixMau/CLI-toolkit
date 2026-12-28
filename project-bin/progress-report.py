@@ -1315,7 +1315,7 @@ def integrity_results(proj):
 
 def plan_tests(proj):
     """({test id: {"mods", "kind"}}, {ids marked N/A <reason>}) of the test plan. The rows that count are the gate's (plan_kinds in
-    bin/gate-check.sh, owed in bin/test-report.js; keep them equal): a Module column, or a T-/invariant id in a table with an Id only."""
+    bin/gate-check.sh, owed in bin/test-report.js; tests/wave2/test-plan-readers.sh compares them): a Module column, or a T-/invariant id in a table with an Id only."""
     out, na, h = collections.OrderedDict(), set(), None
     inv = set(str(r.get("invariant")) for r in integrity_results(proj) if r.get("invariant"))
     for ln in plan_file(proj).splitlines():
@@ -1370,11 +1370,12 @@ def module_tests(proj, mod, after=0):
     return len(mine), v["pass"], v["fail"], v["none"], sum(1 for s, t in mine if s == "pass" and t < after)
 
 def changes_since(proj, x, mod, t, by_n):
-    """How many gated changes after <t> can have touched this module: its own plan rows (what its close row depends on, or a row
+    """(how many, how many more were put on another module by a guess). How many gated changes after <t> can have touched this module: its own plan rows (what its close row depends on, or a row
     that names it), and rows nobody can place: named by no plan row, or by one that leads to no module. A row of another
     module does not count. A "commit" row counts too: bin/commit-guard.sh writes one only when no passing check followed the last model
     change, so for an edit in Studio Pro it is the only trace. It belongs to the module(s) of the check before it; with a build
-    in between, or no check before it, nobody can place it and it counts for every module."""
+    in between, or no check before it, nobody can place it and it counts for every module. That is a guess: the edit can be of
+    any module, so the commit rows put on another module are counted apart and the page says them (proof_tables)."""
     closes = {m.group(1): r for r in by_n.values() for m in [VERIFY_STEP.search(r.get("step") or "") if (r.get("kind") or "").strip().upper() == "HARNESS" else None] if m}
     closes[mod] = x
     text = lambda r: " ".join(str(r.get(k) or "") for k in ("step", "produces"))
@@ -1388,13 +1389,14 @@ def changes_since(proj, x, mod, t, by_n):
         out = {m for m, c in closes.items() if row in _dep_rows(c, by_n) or hit(row, _dep_scripts(c, by_n))} if claim else set()
         if not out: out = {m for m in closes for r in claim if re.search(r"(?<![A-Za-z0-9_])%s(?![A-Za-z0-9_])" % re.escape(m), text(r))}
         own[row] = out; return out
-    n, last = 0, set()   # last: the modules of the check before this row; empty = nobody can place it
+    n, other, last = 0, 0, set()   # last: the modules of the check before this row; empty = nobody can place it
     for r in gate_log(proj):
         if r["gate"] == "build": last = set()
         if r["gate"] not in ("check", "layout", "upgrade"): continue
         last = o = last if r["row"] == "commit" else owners(r["row"])
         if r["t"] > t and (not o or mod in o): n += 1
-    return n
+        elif r["t"] > t and r["row"] == "commit": other += 1
+    return n, other
 
 def gate_evidence(proj, ev, x, by_n):
     """The Mendix CLI route's evidence for a module-close row (see VERIFY_STEP)."""
@@ -1403,7 +1405,7 @@ def gate_evidence(proj, ev, x, by_n):
     if not b: return ev
     b = b[-1]; ev["day"] = datetime.datetime.fromtimestamp(b["t"]).strftime("%Y-%m-%d")
     if b["result"] != "PASS": ev["form"] = "unclean"; ev["why"] = "the module build says %s" % b["result"]; return ev
-    ev["since"] = changes_since(proj, x, mod, b["t"], by_n)
+    ev["since"], ev["other"] = changes_since(proj, x, mod, b["t"], by_n)
     if ev["since"]: ev["form"] = "stale"; return ev
     # As in the Stage 6 gate, a test proves the model it ran on: one older than the module build proves an earlier model.
     n, ok, bad, none, old = module_tests(proj, mod, b["t"]); ev["tests"] = "%d of %d tests passed" % (ok, n)
@@ -1545,7 +1547,7 @@ def finish_plan(phases, proj, generated, source):
                 if ev:
                     if last.get(ev["mod"], (None, None))[1] is x:
                         form, label, detail = module_status(ev)
-                        mods_here.append({"mod": ev["mod"], "form": form, "label": label, "detail": detail, "n": x.get("number")})
+                        mods_here.append({"mod": ev["mod"], "form": form, "label": label, "detail": detail, "n": x.get("number"), "other": ev.get("other", 0)})
                     continue   # its module's status says it; not a row of the list
                 rows.append({"n": x.get("number"), "kind": x.get("kind"), "step": (x.get("step") or "")[:140], "state": x.get("state") or "", "cls": "harness"})
                 continue
@@ -2122,6 +2124,8 @@ def proof_tables(proj, bp):
             look = ("%d of %d" % (ln, lt) if lt else "none") + (" (%s)" % why if why else "")
             o.append("<tr><td>%s</td><td>%s</td><td>%s</td><td>%d</td><td>%d</td><td>%s</td><td>%d</td></tr>" % (esc(m), esc(when(b[-1])) if b else "never", ("%d of %d" % (ok, n)) if n else "no test planned", bad, none, esc(look), open_findings(proj, m)))
         o.append("</table></div>")
+        guess = ["%s (%d)" % (m["mod"], m["other"]) for m in bp.get("signoffs") or [] if m["form"] == "verified" and m.get("other")]
+        if guess: o.append("<p class=note>Changes that may belong to a closed module: %s. They were committed after its module build without a row check, and are counted for the other module that was checked just before. The gate log does not say which module such a change touched. If it was the one named here, build it again.</p>" % esc(", ".join(guess)))
         loose = [test_state(proj).get(i, ("none", 0))[0] for i, q in planned.items() if not q["mods"]]
         if loose: o.append("<p class=note>%d planned test%s no module, so in no line above: %d passed, %d failed, %d did not run.</p>" % (len(loose), " names" if len(loose) == 1 else "s name", loose.count("pass"), loose.count("fail"), loose.count("none")))
         if na: o.append("<p class=note>%d planned test%s marked N/A in the test plan, not counted.</p>" % (len(na), "" if len(na) == 1 else "s"))

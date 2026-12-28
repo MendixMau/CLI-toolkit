@@ -30,6 +30,7 @@ const wrong = (what, b) => {
   if (what === 'mode') {
     if (!MODES.includes(b.mode)) return `unknown mode ${JSON.stringify(b.mode)}: one of ${MODES.join(', ')}`;
     if (b.count !== undefined && !Number.isInteger(b.count)) return `count must be a whole number, got ${JSON.stringify(b.count)}`;
+    if (b.method && !http.METHODS.includes(String(b.method).toUpperCase())) return `unknown HTTP method ${JSON.stringify(b.method)}: the fault would hit no request`;
     return num('count', 0, 1e9) || num('status', 200, 599);
   }
   if (what === 'profile') {

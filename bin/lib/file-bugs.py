@@ -21,7 +21,7 @@ TOKEN_WORDS = "module entity doc attr app host user path ip url email token key 
 GENERIC_ATTRS = {"name", "description", "title", "status", "type", "value", "date", "code", "email", "amount",
                  "number", "count", "active", "created", "changed", "owner", "text", "comment", "notes", "price",
                  "quantity", "address", "phone", "state", "category", "label", "order", "result", "message"}
-FILE_EXT = set("mpr mdl md json jsonl sh py js ts tsx jsx css scss html htm xml yaml yml txt log sql zip mpk jar java "
+FILE_EXT = set("mpr mdl scm md json jsonl sh py js ts tsx jsx css scss html htm xml yaml yml txt log sql zip mpk jar java "
                "exe dll png jpg jpeg gif svg pdf csv toml ini cfg conf lock tsv properties tmp bak swp map gz tar "
                "mjs cjs rb go rs c h cpp class so dylib bat ps1 cmd env pem key crt".split())
 # Names that are ordinary words, short, or mxcli/MDL/Mendix words: matched as whole words or identifier
@@ -66,8 +66,8 @@ RE_KVS = re.compile(r"(?i)([\"']?)(?<![a-z0-9])((?:[a-z0-9_.-]*)" + SHORTW + r"(
                     r"(\"[^\"\n]*\"|'[^'\n]*'|[^\s,;}\]]+)")
 RE_PHRASE = re.compile(r"(?i)\b([a-z0-9_.-]*pass[ _-]?phrase)([ \t]*(?:[:=]|\bis\b)[ \t]*)([^\n]+)")
 RE_FLAGS = re.compile(r"(?i)(?<![\w-])(--?(?:[a-z0-9_-]*[_-])?" + SHORTW + r")([ \t]+|=)(\"[^\"\n]*\"|'[^'\n]*'|[^\s,;]+)")
-RE_USERPW = re.compile(r"(?<!\S)(-u|--user)([ \t]+|=|)([^\s:]+:\S+)")          # curl -u name:password, -uname:password
-RE_MYSQL = re.compile(r"(?i)\b((?:mysql|mariadb)[\w-]*[ \t](?:[^\n|;]*?[ \t])?-p)([^\s]+)")   # mysql -pSecret
+RE_USERPW = re.compile(r"(?<!\S)(-u(?!ser:)|--user)([ \t]+|=|)([^\s:]+:\S+)")   # curl -u name:password, -uname:password; not -user:x
+RE_MYSQL = re.compile(r"(?i)\b((?:mysql|mariadb)[\w-]*[ \t](?:[^\n|;]*?[ \t])?-p)(?!\d{1,5}:\d{1,5}(?!\S))([^\s]+)")   # mysql -pSecret; not docker's -p3306:3306
 # "the password is Zomer12", "wachtwoord was x", "password Zomer12": prose. A word of PW_PROSE is not a password.
 RE_PWIS = re.compile(r"(?i)\b((?:password|passwd|pwd|wachtwoord|passcode|pass|pw)[ \t]+(?:(?:(?:is|was|has been)[ \t]+)?(?:changed|set|reset)[ \t]+to[ \t]+|(?:is|was|=|:)[ \t]+(?:(?:still|now|just|always|simply)[ \t]+)?|(?=[^\s]*\d)(?=\S{6})))"
                      r"(\"[^\"\n]*\"|'[^'\n]*'|`[^`\n]*`|[^\s,;)]+)")
@@ -77,6 +77,8 @@ PW_PROSE = set("not set empty missing wrong required invalid refused rejected ac
 RE_HOSTKV = re.compile(r"(?i)(?<![\w.-])((?:[\w.-]*(?:host|hostname|server|endpoint)|data source)[ \t]*=[ \t]*|host(?:name)?:[ \t]*)(\"[^\"\n]*\"|'[^'\n]*'|[^\s,;)\"']+)")
 RE_PHONE = re.compile(r"(?<![\w.+-])(?:\+\d{1,3}[ .-]?(?:\(0?\d*\)[ .-]?)?\d(?:[ .-]?\d){6,12}|0[1-9]\d{0,2}[ -]\d(?:[ -]?\d){5,8}|0[1-9]\d{8}"
                       r"|00[1-9](?:[ .-]?\d){8,13}|\(0\d{1,4}\)[ ]?\d(?:[ -]?\d){5,7}|\(\d{3}\)[ ]?\d{3}-\d{4}|\d{3}-\d{3}-\d{4})(?![\w-])")
+# 0031612345678 is a phone number and an ID can look the same: a number without separators stays only right after one of these words.
+RE_IDWORD = re.compile(r"(?i)(?<![a-z])(?:id|ean|gtin|barcode|sku)[\"']?[ \t]*[:=#]?[ \t]*[\"']?$")
 RE_EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+")
 RE_URL = re.compile(r"\b[a-z][a-z0-9+.-]*://[^\s)>\]\"',;]*[^\s)>\]\"',;.]")
 # any dotted name whose last label is lowercase letters and not a file extension (all TLDs, no fixed list)
@@ -341,8 +343,19 @@ def hex_ok(t, m):
     return len(s) in (40, 64) and bool(RE_COMMITCTX.search(t[max(0, m.start() - 12):m.start()]))
 
 
-def looks_pw(v):
-    v = v.strip("\"'")
+# After PASS in capitals (a test result) these are no password: a commit, a file name (with a line number), an ID such as UC-0012.
+RE_PASSREF = re.compile(r"(?:[0-9a-f]{7,40}|[\w./-]+\.(?:" + "|".join(sorted(FILE_EXT)) + r")(?::\d+)*|[A-Z]{1,4}-\d{1,6})")
+
+
+def is_phone(m):
+    return not (m.group(0).isdigit() and len(m.group(0)) == 13 and RE_IDWORD.search(m.string[max(0, m.start() - 16):m.start()]))
+
+
+def looks_pw(v, ref_ok=True):
+    """ref_ok: `PASS 3f2a91c` and `PASS: x.scm`. Not after PASS=, which is how a password is set in a shell."""
+    v = v.strip("\"'`().")
+    if ref_ok and RE_PASSREF.fullmatch(v):
+        return False
     return len(v) >= 6 and bool(re.search(r"\d", v)) and bool(re.search(r"[A-Za-z]", v))
 
 
@@ -350,11 +363,11 @@ def secrets_out(t):
     """The short password forms. Run again over its own output it changes nothing: scan() relies on that."""
     def isval(m):
         v = m.group(2).strip("\"'`").rstrip(".:!?")
-        if re.match(r"PASS\s", m.group(1)) and not looks_pw(v):
+        if re.match(r"PASS\s", m.group(1)) and not looks_pw(v, "=" not in m.group(1)):
             return m.group(0)
         return m.group(0) if v.lower() in PW_PROSE or v.startswith("<redacted>") else m.group(1) + "<redacted>"
     t = RE_PHRASE.sub(lambda m: m.group(1) + m.group(2) + "<redacted>", t)
-    t = RE_KVS.sub(lambda m: m.group(0) if m.group(2) == "PASS" and not looks_pw(m.group(4)) else
+    t = RE_KVS.sub(lambda m: m.group(0) if m.group(2) == "PASS" and not looks_pw(m.group(4), "=" not in m.group(3)) else
                    m.group(1) + m.group(2) + m.group(1) + m.group(3) + "<redacted>", t)
     t = RE_FLAGS.sub(lambda m: m.group(1) + m.group(2) + "<redacted>", t)
     t = RE_MYSQL.sub(lambda m: m.group(1) + "<redacted>", t)
@@ -633,7 +646,7 @@ class Redactor:
             t = self.own_paths.sub("<path>", t)
         t = RE_PATH.sub("<path>", t)
         t = host_kv_out(t)
-        t = RE_PHONE.sub("<phone>", t)
+        t = RE_PHONE.sub(lambda m: "<phone>" if is_phone(m) else m.group(0), t)
         def bare(m):
             if split_allowed(m.group(0)):
                 return hold(split_allowed(m.group(0))[0])
@@ -691,7 +704,7 @@ class Redactor:
             bad.append("password in short form")
         if host_kv_out(t) != t:
             bad.append("host value")
-        if RE_PHONE.search(t):
+        if any(is_phone(m) for m in RE_PHONE.finditer(t)):
             bad.append("phone number")
         if self.own_paths and self.own_paths.search(t):
             bad.append("path")
