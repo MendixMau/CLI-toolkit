@@ -26,7 +26,11 @@ image per page for an independent reviewer, so a module's visual review costs ab
    `{"tab": ["<tab container>", "<caption>"]}`, `{"page": "<Module.Page>"}` (reach that page first), `{"waitFor": "<css>"}`;
    optional `"roles"` per page and a top-level `"dateFormat"` regex (header of `bin/look-capture.js`).
    Example: `"Orders.Order_Edit": { "steps": [ {"go": "orders"}, {"first": "orderGrid"}, {"click": "editButton"} ] }`.
-3. Commit the model before the module-close capture. The report stamps `VALID AT` with the commit the capture ran on;
+3. axe-core for the accessibility check; without it the check reads UNMEASURED, never clean. Playwright installed in `tests/`:
+   `(cd tests && npm i -D axe-core)` (a `package.json` that init or sync wrote there since 2026-12-28 has it already). Playwright
+   from anywhere else (preinstalled, global): `npm i --prefix .mendix-serve axe-core`, once per checkout. An install in `tests/`
+   would there fetch a second Playwright without its browser, and the journeys fail with `Executable doesn't exist`.
+4. Commit the model before the module-close capture. The report stamps `VALID AT` with the commit the capture ran on;
    a capture of an uncommitted model can be reviewed but `report` refuses it (demo users switched on do not count).
 
 ## The run
@@ -51,6 +55,23 @@ It prints the time per step and the packet path, `design/ui-reviews/fast-look/<r
 
 Completion: the report's headline is M of M pages (or each missing page is waived, with its `NOT DONE` line), 0 P1 and 0 P2, and the
 gate's `look` row names the module discharged.
+
+## Page checks: reported, never blocking
+
+`PACKET.md`, `page-checks.txt`, the report and the end of the run name the pages with a problem, over all pages asked for
+("37 of 38 pages measured, 1 with a problem"). One role whose visit failed, was not done loading or ended elsewhere (sign-in, a
+"not found" message) makes the page UNMEASURED, with the role's name:
+
+| Check | What it names | What it cannot see |
+|---|---|---|
+| Accessibility | serious and critical axe findings (WCAG 2.1 A and AA) per page and role at the first width, and fields with a missing or empty label | keyboard order, alt text that says nothing, colour in states nobody opened. `aria-required-children` on an empty Data grid 2 is Mendix's own and counted apart |
+| Page title and H1 | no title or only the app's name, a stock or document name, a title two pages share; no H1 or more than one. A popup is judged on its header | a title that is wrong but looks normal: the reviewer |
+| Demo data | text that reads as filler ("Test 2", lorem ipsum, "Name 1" and "Name 2", 3 equal rows); lists with no row or 1 row for every role shot ("to check"; not on a page that opens one record) | plausible but wrong values. Lists that are empty for one role: `bin/demo-coverage.js` at Stage 6 |
+
+The reviewer grades one only when it harms a user (scale in the packet) and dismisses the rest like any flag. A list may be empty on purpose.
+Before the final LOOK run `bin/fast-look.sh --all` on the last model commit and copy each module's `page-checks.txt` into that
+report. `--changed` leaves axe out. Cost, measured on a 38-page app: axe takes 0.4 s per page and role (17 to 19 s of browser time for 45, 6 at a time, so 3 s of a 41 s
+capture); the title, H1 and demo data checks are part of the dom-check, under 0.1 s per page and width.
 
 ## What --changed may skip (`bin/model-impact.py`)
 
@@ -80,7 +101,7 @@ Start the app once per session and keep the server up. Speed experiments E1, E2,
 
 - Opening a "New" page creates a draft object: the capture runs on the dev database. Throw-away data only.
 - dom-check (header of `bin/look-dom-check.js`) caught 6 of 13 known findings in its field run and every layout-class
-  one; `unlabeled`, `reqNoMark`, `console` and `http` have no proven positive yet. Expect a few false flags on a new app.
+  one; `reqNoMark`, `console` and `http` have no proven positive yet. Expect a few false flags on a new app.
 - A page state the recipe never reaches (a message after Submit) is not shot: add a recipe step.
 - A trial runtime has 6 sessions: the capture signs every role out and checks the logout answered 200.
 - Tiles hide a wireframe's `.wf-contract`, `.wf-notes` and `.wf-state` only; a project that names its contract table otherwise sees

@@ -147,12 +147,14 @@ design spec that would compete with `ds.css`); any CSS, Tailwind, React or `--st
 the landing-page patterns; its chart colours (chart series come from the `dataviz` palette);
 its spacing scale (the toolkit's is `design-spacing.md`, 8/16/24/32/48).
 
-**Record it** in `PROJECT.md` as a line of its own, with the commit and rows so the direction can be
+**Record it** in `PROJECT.md`'s Decisions table, stage `3-direction`, with the commit and rows so the direction can be
 reproduced:
-`Design direction: <name> — ui-ux-pro-max @ 09170ee; colors.csv "<Product Type>", styles.csv "<Style ID>", typography.csv "<pairing>" — CONFIRMED, user, <date>: "<their words>"`
+`| 3-direction | Design direction: <name> — ui-ux-pro-max @ 09170ee; colors.csv "<Product Type>", styles.csv "<Style ID>", typography.csv "<pairing>" | CONFIRMED | consentBy: <person>, consentAt: <date>; "<their words>" |`
 and repeat the source rows at the top of `design/brand.md`. On (b), record
-`Design direction: Atlas defaults (ideation library offered, declined) — CONFIRMED, user, <date>`.
-Never a `| 3 | … | CONFIRMED |` row: `gate-check.sh` reads any such row as the Stage 3 sign-off.
+`| 3-direction | Design direction: Atlas defaults (ideation library offered, declined) | CONFIRMED | consentBy: <person>, consentAt: <date> |`.
+Never stage `3`: `gate-check.sh` reads any `| 3 | … | CONFIRMED |` row as the Stage 3 sign-off. Not asked (`Interview mode: auto`):
+`<toolkit>/bin/register.sh add <project> --stage 3-direction --assumed --rejected "<alternative>" --decision "<text>"`, so the process
+map and the "confirm before release" list still show it.
 
 **Ask the navigation layout in the same interview.** Top-bar nav vs side-nav (and similar
 high-level layout defaults) is a first-class design input, not a background rule: include it
@@ -329,11 +331,12 @@ before the build started.*
 **Home-screen options.** For each role's home screen only, draw a second layout,
 `design/options/<Screen>.B.html` (linking `../wireframes/wireframe.css` and `../ds.css`): at most 1
 extra file per role. The user picks A or B at the Stage 3 gate; record
-`Home layout <role>: <A or B> — <why> — CONFIRMED` in `PROJECT.md`, a line of its own and never a
-`| 3 | … |` row (that reads as the Stage 3 sign-off), and a picked B
+`| 3-home | Home layout <role>: <A or B> — <why> | CONFIRMED | consentBy: <person>, consentAt: <date> |` in the Decisions table
+(stage `3` would read as the Stage 3 sign-off; `ASSUMED` in auto mode, as `3-direction` in Step 0b), and a picked B
 replaces the wireframe (fix its two links) before the wireframes are frozen; then re-assemble. No
 options for a home screen drawn FAITHFUL from a screenshot (Step 2) or SUPPLIED (Step 2a), nor for
-`Build type: poc` (one approval stop). *Failure: one home layout was shown, and the disagreement came
+`Build type: poc` (one approval stop), nor in `Entry mode: Change an existing app` unless the change is a
+new home page (`existing-app-change.md`: no re-layout of what you did not come for). *Failure: one home layout was shown, and the disagreement came
 after the build.*
 
 Every wireframe also carries a **binding annotation** the build loop will check:

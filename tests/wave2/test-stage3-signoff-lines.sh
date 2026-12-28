@@ -26,4 +26,36 @@ done < <(grep -oE '`[^`]*(Home layout|Design direction:)[^`]*CONFIRMED[^`]*`' "$
 reg '| 3 | Home layout, Clerk: A — shorter | CONFIRMED | user |'
 has_confirmed_decision 3 && ok "control: the same choice as a table row does read as the sign-off" || bad "control: the table row is not read"
 
+# The other half: a choice auto-mode assumed stays visible to a person. As a plain line (#206) it was in neither the
+# "confirm before release" list nor the process map.
+eval "$(awk '/^auto_hand_pending\(\) \{/,/^\}/' "$GATE"; awk '/^has_auto_assumed_decision\(\) \{/,/^\}/' "$GATE")"
+resolve_stage_file() { :; }
+FIX="$TK/tests/wave2/fixtures/process-map"
+P="$T/p"; mkdir -p "$P"; cp "$FIX/PROJECT.md" "$P/PROJECT.md"
+REGISTER="$P/PROJECT.md"; before="$(auto_hand_pending | wc -l | tr -d ' ')"
+for s in 3-home 3-direction; do
+  "$TK/bin/register.sh" add "$P" --stage $s --decision "Fixture $s: choice A" --assumed --rejected "choice B" >/dev/null || bad "register.sh add --stage $s"
+done
+[ "$(auto_hand_pending | wc -l | tr -d ' ')" -eq $((before+2)) ] && auto_hand_pending | grep -q '(Stage 3-home)' \
+  && ok "auto_hand_pending lists the assumed home layout and direction" || bad "auto_hand_pending: $(auto_hand_pending | tr '\n' ' ')"
+n="$("$TK/bin/register.sh" list "$P" --hand | grep -c 'Fixture 3-')"; [ "$n" -eq 2 ] && ok "register.sh list --hand agrees" || bad "register.sh list --hand: $n of 2"
+reg '| 3-home | Home layout Clerk: A | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-28T08:00:00Z |'
+has_auto_assumed_decision 3 && bad "an assumed home layout signs Stage 3 off in auto mode" || ok "assumed: not a Stage 3 sign-off in auto mode either"
+for c in '**3-home**' '`3-direction`' '3-Home' '**Stage 3-Direction**'; do
+  for st in ASSUMED CONFIRMED; do
+    reg "| $c | Home layout Clerk: A | $st | consentBy: auto-mode, consentAt: 2026-12-28T08:00:00Z |"
+    if auto_hand_pending | grep -qE '\(Stage 3-(home|direction)\)' && ! has_confirmed_decision 3 && ! has_auto_assumed_decision 3; then ok "$c $st: listed, not a sign-off"; else bad "$c $st: $(auto_hand_pending)"; fi
+  done
+  mkdir -p "$T/l"; cp "$REGISTER" "$T/l/PROJECT.md"; "$TK/bin/register.sh" list "$T/l" --hand | grep -q 'Home layout Clerk' && ok "$c: register.sh list --hand agrees" || bad "$c: register.sh list --hand"
+done
+if command -v node >/dev/null 2>&1; then
+  cp -R "$FIX" "$T/map"
+  for s in 3-home 3-direction; do
+    "$TK/bin/register.sh" add "$T/map" --stage $s --decision "Fixture $s: choice A" --assumed --rejected "choice B" >/dev/null
+    node "$TK/project-bin/process-map.js" anchor --project "$T/map" >"$T/pm.log" 2>&1
+    node "$TK/project-bin/process-map.js" build --project "$T/map" >>"$T/pm.log" 2>&1
+    grep -q "Fixture $s: choice A" "$T/map/design/process-map.html" 2>/dev/null && ok "the process map shows the assumed $s row" || bad "process map lacks $s: $(tail -n 2 "$T/pm.log")"
+  done
+fi
+
 printf 'pass=%d fail=%d\n' "$PASS" "$FAIL"; [ "$FAIL" -eq 0 ]

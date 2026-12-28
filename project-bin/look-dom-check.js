@@ -25,10 +25,19 @@
 //   escapeNav    PROVEN    (>= 768 px) Escape with no popup open closes the open sidebar; its own function, called by
 //                          bin/look-capture.js after the shot because it presses a key. Fix: theme/web/js/ham-phone-nav.js
 //                          from the UI kit (<toolkit>/bin/ui-kit.sh <project-root> --no-model), then rebuild
-//   unlabeled, reqNoMark, console, http   UNPROVEN (no positive case in either field build)
+//   pageTitle    PROVEN    no page title (browser tab; a popup's header), a stock one ("New page") or the document name.
+//                          A title two pages share is found by the packet, which sees every page
+//   h1           PROVEN    no visible H1 on a page, or more than one; a popup has its header instead
+//   fakeData     PROVEN    text in a list row or field that reads as filler ("Test 2", "asdf", lorem ipsum, "Name 1" and
+//                          "Name 2"), or 3+ rows with the same text. Few or no rows: the packet, over all roles
+// Accessibility is axe(), not a flag here: it needs axe-core and says why when it did not measure.
+//   unlabeled    PROVEN    a field whose label is missing or empty. axe passes an empty one (Mendix still draws its <label>)
+//   reqNoMark, console, http   UNPROVEN (no positive case in either field build)
 // Producer of what it reads: the live page; consumer of its output: bin/fast-look-packet.py (flags grouped by check
 // and page) and the reviewer brief.
 'use strict';
+const fs = require('fs'), path = require('path');
+const { countLists } = require('./demo-coverage');
 
 function attach(page) {
   const st = { console: [], http: [] };
@@ -192,11 +201,54 @@ function CHECK(arg) {
       if (hs.length) add('gridScroll', `${(g.closest('[class*="mx-name-"]') || g).className.toString().match(/mx-name-\S+/)?.[0] || 'grid'} +${g.scrollWidth - g.clientWidth}px, cut: ${hs.join(', ')}`); } }
   // extra: error text on screen (the judge's shoot.js 'bad' regex): a widget error box or a leaked null/undefined
   for (const e of leaves) { const t = e.textContent.trim(); if (/unable to|exception|error occurred|could not|\bundefined\b|\bnull\b|check (the )?parent widget/i.test(t) && !e.closest('.modal-dialog .mx-dialog-body')) add('errorText', t.slice(0, 70)); }
-  return { flags: out, dialog: dialogOpen, words, url: location.pathname, h1: [...document.querySelectorAll('h1, .mx-title')].filter(vis).map(txt).slice(0, 2) };
+  // page title and H1. A popup is named by its header; the title and H1 under it belong to the page it was opened from.
+  const flat = s => (s || '').replace(/\s+/g, ' ').trim();
+  const head = dialogOpen && scope.querySelector('.modal-header');
+  const title = dialogOpen ? flat(head ? head.textContent : '').replace(/^\u00d7\s*/, '') : flat(document.title);
+  // an app may put its name in front ("App - Orders"): an empty title then leaves the name and the dash
+  const own = flat(title.replace(/^.*\s[-|\u2013\u2014](\s|$)/, ''));
+  if (!own) add('pageTitle', title ? `empty after "${title}"` : 'none');
+  else if (/^(untitled|new page|page ?\d*|title|mendix|to ?do|tbd)$/i.test(own) || /^[A-Z][A-Za-z0-9]*_[A-Za-z0-9_]+$/.test(own)) add('pageTitle', `"${own}"`);
+  if (!dialogOpen) { const hs = [...document.querySelectorAll('h1')].filter(vis).map(txt).filter(Boolean);
+    // an H1 for screen readers only is rendered but clipped or a pixel wide; one with display: none is there for nobody
+    const sr = hs.length ? null : [...document.querySelectorAll('h1')].find(e => flat(e.textContent) && e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden' && !e.closest('[aria-hidden="true"]'));
+    if (hs.length !== 1) add('h1', hs.length ? `${hs.length} H1s: ${hs.slice(0, 3).join(' / ')}` : sr ? `for screen readers only: "${flat(sr.textContent).slice(0, 50)}"` : 'no visible H1'); }
+  // filler data: whole values only (a heading "Test results" is not data), in list rows and in fields
+  const FILL = /^(test(ing)?|asdf\w*|qwerty|foo|bar|foobar|dummy|x{3,}|a{3,}|john doe|jane doe)[\s_-]*\d*$|lorem ipsum|dolor sit amet/i;
+  const SERIES = /^(name|customer|client|user|person|employee|supplier|product|item|company|project|task|title|description|text|value|record|entry) ?#?\d+$/i;
+  const rowSel = '.widget-datagrid-grid-body [role="row"], .widget-datagrid-grid-body .tr, .mx-listview > ul > li, .widget-gallery-item, .mx-templategrid-item, .mx-datagrid tbody tr';
+  const val = [...leaves.filter(e => e.closest(rowSel)).map(e => flat(e.textContent)), ...visAll.filter(e => e.matches('input[type=text], textarea')).map(e => flat(e.value))].filter(Boolean);
+  for (const v of val) if (FILL.test(v)) add('fakeData', v.slice(0, 50));
+  const series = [...new Set(val.filter(v => SERIES.test(v)))]; if (series.length > 1) add('fakeData', series.slice(0, 3).join(', '));
+  const same = new Map(); for (const r of visAll.filter(e => e.matches(rowSel))) { const t = flat(r.textContent); if (t) same.set(r.parentElement, [...(same.get(r.parentElement) || []), t]); }
+  for (const ts of same.values()) if (ts.length > 2 && new Set(ts).size === 1) add('fakeData', `${ts.length} rows all "${ts[0].slice(0, 40)}"`);
+  return { flags: out, dialog: dialogOpen, words, title, url: location.pathname, h1: [...document.querySelectorAll('h1, .mx-title')].filter(vis).map(txt).slice(0, 2) };
+}
+
+// The rows of every list in the page's own content, for the packet's "few or no rows" line. Not on a popup visit (the
+// lists under it are judged on their own page), not in the header or side bar (a "signed in as" list has one row).
+function LISTS(src) {
+  if (document.querySelector('.modal-dialog')) return [];
+  const chrome = '.region-topbar, .region-sidebar, .mx-navigationtree, header, nav';
+  return new Function('return (' + src + ')()')().filter(l => ![...document.querySelectorAll('.mx-name-' + l.name)].some(e => e.closest(chrome)));
+}
+
+// Where a visit ended instead of on its page, or null: a click can land on the sign-in page, on a "not found" page, or (Mendix, for
+// a page or object it cannot open) on the home page under a message box. A popup page is
+// .mx-window, a message box .mx-dialog-info, -warning or -error. went = the last step was a URL. After a click only a box that
+// says "not found" counts: a recipe may open any other box on purpose.
+function elsewhere(went) {
+  const seen = e => !!e && e.getClientRects().length > 0, flat = e => (e.textContent || '').replace(/\s+/g, ' ').trim();
+  if (/\/login\.html$/.test(location.pathname) || seen(document.querySelector('#loginForm, #usernameInput'))) return 'the sign-in page';
+  const box = [...document.querySelectorAll('.mx-dialog-info, .mx-dialog-warning, .mx-dialog-error')].find(seen);
+  if (box && (went || /not found/i.test(box.textContent))) return `a message box: "${flat(box.querySelector('.modal-body, .mx-dialog-body') || box).slice(0, 80)}"`;
+  const h = [document.title, ...[...document.querySelectorAll('h1, h2')].filter(seen).map(flat)].find(t => /^((error )?404( error)?|(404\W+)?((page|file) )?not found)[.!]?$/i.test(t.trim()));
+  return h ? `a "${h.trim().slice(0, 60)}" page` : null;
 }
 
 async function run(page, width, opts) {
   const r = await page.evaluate(CHECK, { width, okDate: (opts && opts.okDate) || null });
+  r.lists = await page.evaluate(LISTS, countLists.toString()).catch(() => null);
   const st = page.__dc || { console: [], http: [] };
   if (st.console.length) r.flags.console = [...new Set(st.console)].slice(0, 8);
   if (st.http.length) r.flags.http = [...new Set(st.http)].slice(0, 8);
@@ -217,4 +269,43 @@ async function escapeNav(page, width) {
     const t = e && document.querySelector(`[aria-controls="${e.id}"]`); if (t) t.click(); });
   return `Escape closes the sidebar (${a.px} px before); fix: <toolkit>/bin/ui-kit.sh <project-root> --no-model, then rebuild`;
 }
-module.exports = { attach, begin, run, escapeNav, CHECK };
+// ---------- accessibility (axe-core, WCAG 2.1 A and AA) ----------
+// axeSource(root) -> { src, version } or { why }: axe-core is an npm package of the project, never shipped here. The fix
+// goes in tests/ only when Playwright is installed there. Elsewhere (a preinstalled Playwright) an npm install in tests/ would
+// fetch the pinned Playwright, whose browser is not there, or write a package.json that keeps sync from writing that pin.
+// .mendix-serve/ is ignored by git and no script empties it; delete it by hand and the check reads UNMEASURED again.
+function axeSource(root) {
+  const dirs = [path.join(root, 'tests'), root, path.join(root, '.mendix-serve'), __dirname];
+  const fix = fs.existsSync(path.join(root, 'tests', 'node_modules', 'playwright')) ? '(cd tests && npm i -D axe-core)' : 'npm i --prefix .mendix-serve axe-core';
+  try {
+    const f = process.env.AXE_PATH || path.join(path.dirname(require.resolve('axe-core', { paths: dirs })), 'axe.min.js');
+    const src = fs.readFileSync(f, 'utf8'); let version = '?';
+    try { version = JSON.parse(fs.readFileSync(path.join(path.dirname(f), 'package.json'), 'utf8')).version; } catch { /* a copied file */ }
+    return { src, version };
+  } catch { return { why: 'axe-core is not installed: ' + fix }; }
+}
+// axe(page, source) -> { rules, bad: [{id, impact, n, where}], minor, widget } or { why }. bad = serious or critical, once per
+// rule with the widget names. widget = nodes left out: Mendix's Data grid 2 draws its empty message as a row that is not
+// one (aria-required-children, every empty grid of a trial app), which no app can change. 0 rules evaluated is no pass.
+async function axe(page, source) {
+  if (!source || !source.src) return { why: (source && source.why) || 'axe did not run' };
+  try {
+    await page.evaluate(source.src);
+    const r = await page.evaluate(async () => {
+      const box = [...document.querySelectorAll('.modal-dialog')].filter(e => e.getClientRects().length).pop() || document;
+      const x = await window.axe.run(box, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] }, resultTypes: ['violations'] });
+      const at = n => { try { return document.querySelector([].concat(n.target).pop()); } catch { return null; } };
+      const emptyGrid = (v, n) => { const e = at(n); return v.id === 'aria-required-children' && !!e && e.matches('.widget-datagrid-grid-body') && !!e.querySelector('.empty-placeholder'); };
+      const name = n => { const e = at(n), w = e && e.closest('[class*="mx-name-"]'); return w ? w.className.toString().match(/mx-name-[\w-]+/)[0] : [].concat(n.target).join(' ').slice(0, 60); };
+      const out = { rules: x.passes.length + x.violations.length + x.incomplete.length, bad: [], minor: 0, widget: 0 };
+      for (const v of x.violations) {
+        const nodes = v.nodes.filter(n => !emptyGrid(v, n)); out.widget += v.nodes.length - nodes.length; if (!nodes.length) continue;
+        if (v.impact !== 'serious' && v.impact !== 'critical') { out.minor++; continue; }
+        out.bad.push({ id: v.id, impact: v.impact, n: nodes.length, where: [...new Set(nodes.map(name))].slice(0, 4) });
+      }
+      return out;
+    });
+    return r.rules ? r : { why: 'axe evaluated 0 rules' };
+  } catch (e) { return { why: 'axe failed: ' + String(e.message).split('\n')[0].slice(0, 100) }; }
+}
+module.exports = { attach, begin, run, escapeNav, axe, axeSource, elsewhere, CHECK };

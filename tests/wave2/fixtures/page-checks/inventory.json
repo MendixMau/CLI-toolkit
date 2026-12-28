@@ -1,0 +1,130 @@
+{
+ "modules": [
+  "AppShell",
+  "FoodSafety"
+ ],
+ "pages": [
+  {
+   "qname": "FoodSafety.Checklist_Overview",
+   "module": "FoodSafety",
+   "name": "Checklist_Overview",
+   "url": "checklist-overview",
+   "params": [],
+   "popup": false,
+   "roles": [
+    "FoodSafety.Administrator",
+    "FoodSafety.Auditor"
+   ]
+  },
+  {
+   "qname": "FoodSafety.Conflict_Overview",
+   "module": "FoodSafety",
+   "name": "Conflict_Overview",
+   "url": "conflict-overview",
+   "params": [],
+   "popup": false,
+   "roles": [
+    "FoodSafety.Inspector",
+    "FoodSafety.TeamLead",
+    "FoodSafety.LegalOfficer",
+    "FoodSafety.Auditor",
+    "FoodSafety.Administrator"
+   ]
+  },
+  {
+   "qname": "FoodSafety.ContactLink_Overview",
+   "module": "FoodSafety",
+   "name": "ContactLink_Overview",
+   "url": "contact-link-overview",
+   "params": [],
+   "popup": false,
+   "roles": [
+    "FoodSafety.Administrator",
+    "FoodSafety.Auditor"
+   ]
+  },
+  {
+   "qname": "FoodSafety.Dashboard",
+   "module": "FoodSafety",
+   "name": "Dashboard",
+   "url": "dashboard",
+   "params": [],
+   "popup": false,
+   "roles": [
+    "FoodSafety.TeamLead",
+    "FoodSafety.Auditor"
+   ]
+  },
+  {
+   "qname": "FoodSafety.Holiday_New",
+   "module": "FoodSafety",
+   "name": "Holiday_New",
+   "url": "",
+   "params": [
+    {
+     "name": "Form",
+     "entity": "FoodSafety.HolidayForm",
+     "required": true
+    }
+   ],
+   "popup": true,
+   "roles": [
+    "FoodSafety.Administrator"
+   ]
+  },
+  {
+   "qname": "FoodSafety.Holiday_Overview",
+   "module": "FoodSafety",
+   "name": "Holiday_Overview",
+   "url": "holiday-overview",
+   "params": [],
+   "popup": false,
+   "roles": [
+    "FoodSafety.Administrator",
+    "FoodSafety.Auditor"
+   ]
+  },
+  {
+   "qname": "FoodSafety.LabLog_Overview",
+   "module": "FoodSafety",
+   "name": "LabLog_Overview",
+   "url": "lab-log-overview",
+   "params": [],
+   "popup": false,
+   "roles": [
+    "FoodSafety.Administrator",
+    "FoodSafety.Auditor"
+   ]
+  },
+  {
+   "qname": "FoodSafety.Penalty_Edit",
+   "module": "FoodSafety",
+   "name": "Penalty_Edit",
+   "url": "",
+   "params": [
+    {
+     "name": "Form",
+     "entity": "FoodSafety.PenaltyForm",
+     "required": true
+    }
+   ],
+   "popup": true,
+   "roles": [
+    "FoodSafety.LegalOfficer"
+   ]
+  },
+  {
+   "qname": "FoodSafety.Start",
+   "module": "FoodSafety",
+   "name": "Start",
+   "url": "start",
+   "params": [],
+   "popup": false,
+   "roles": [
+    "FoodSafety.Inspector",
+    "FoodSafety.TeamLead",
+    "FoodSafety.LegalOfficer"
+   ]
+  }
+ ]
+}

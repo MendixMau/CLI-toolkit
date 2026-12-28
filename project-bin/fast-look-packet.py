@@ -6,6 +6,7 @@ the reviewer's verdicts (bin/fast-look.sh steps 5 and 6; skills/fast-look.md).
   fast-look-packet.py packet <run-dir> --module M --inventory <inventory.json> [--impact <impact.json>]
         -> <run-dir>/<M>/PACKET.md   reviewer brief (with the severity scale), tiles to read, flag groups, NOT DONE pages
            <run-dir>/<M>/VERDICTS.md the form the reviewer fills (one section per page)
+           <run-dir>/<M>/page-checks.txt the "Page checks" section on its own (fast-look.sh prints it)
   fast-look-packet.py report <run-dir> --module M --root <project-root> [--date YYYY-MM-DD]
         -> design/ui-reviews/ui-review-<M>-fast-<date>.html, the module's LOOK report in the shape the look obligation
            reads (bin/lib/obligation-check.sh): "N of M pages" headline, VALID AT, Reviewer, PROOF-OF-LOOK @1280 and
@@ -17,7 +18,7 @@ than a hand LOOK; a shot page has no verdict section or no WIREFRAME-MATCH line;
 Reviewer line is missing or names the lead or a builder, whatever else it says (the visual round wants an independent reviewer); the capture was
 taken on an uncommitted model or on another commit than HEAD (its shots could not prove the VALID AT stamp); the run
 was a --changed run (a changed-only packet never discharges a module: pre-existing defects on unchanged pages are
-never re-found, E5). Exit: 0 ok · 1 refused · 2 usage.
+never re-found, E5). The page checks (accessibility, title and H1, demo data) never refuse it. Exit: 0 ok · 1 refused · 2 usage.
 """
 import collections, datetime, glob, html, json, os, re, subprocess, sys
 
@@ -28,7 +29,10 @@ SEVERITY = """Severity (use the LOWER level when unsure; a P1 names what the use
       sideways page scroll, words broken mid-word, a region the wireframe shows missing (a structural divergence),
       two date formats, an empty list with no empty-state sentence.
   P3  polish: spacing, alignment, a pager on a one-page list, wording, colour or weight inconsistency.
-  Not a finding: differences in demo data, an intentional divergence already accepted in PROJECT.md."""
+  Page checks (accessibility, title and H1, demo data): a P-line only when it harms a user you can name; the script
+  lists the page in the report either way. Demo data too thin to do the page's task: P1 on a role's main task page,
+  P2 elsewhere. A page is graded once, at its highest severity.
+  Not a finding: demo data that differs from the wireframe's, an intentional divergence already accepted in PROJECT.md."""
 
 
 def read_jsonl(p):
@@ -36,11 +40,104 @@ def read_jsonl(p):
         return [json.loads(l) for l in f if l.strip()]
 
 
+def axe_text(b):
+    return '%s (%s) x%d: %s' % (b['id'], b['impact'], b['n'], ', '.join(b['where']))
+
+
+def page_checks(allrows, pages, inv):
+    """The report-only section, as lines: accessibility, page title and H1, demo data. `pages` is the denominator (every
+    page asked for). One visit that failed, did not finish loading or landed elsewhere makes its page UNMEASURED, with the
+    role: another role's good visit does not speak for it. allrows: every module, for a title two pages share."""
+    ok = collections.OrderedDict((q, []) for q in pages)
+    lost = collections.defaultdict(list)
+    titles = collections.defaultdict(set)
+    # a page with a required parameter shows one record: one contact or no extension on it says nothing about the data
+    record = {p['qname'] for p in inv['pages'] if any(x.get('required') for x in p.get('params') or [])}
+    for r in allrows:
+        why = 'failed (%s)' % r['fail'][:80] if r.get('fail') else 'landed on %s' % r['wrongPage'] if r.get('wrongPage') else \
+              'landed on the sign-in page' if 'landed on sign-in' in (r.get('refused') or '') else \
+              'was not done loading' if r.get('readyTimeout') else None
+        if why and r['page'] in ok:
+            w = 'the visit as %s %s' % (r.get('role', '?'), why)
+            if w not in lost[r['page']]: lost[r['page']].append(w)
+        if not r.get('ok') or r.get('wrongPage'): continue
+        c = r.get('check') or {}
+        if c.get('title') and not c.get('dialog'): titles[c['title']].add(r['page'])
+        if r['page'] in ok: ok[r['page']].append(r)
+
+    def section(name, measured, why, hits, word='with a problem'):
+        n = len(pages); m = len(measured); out = []
+        one = len(set(why.values())) == 1   # one reason for every page: no list
+        if not m: out.append('%s: UNMEASURED on all %d pages%s' % (name, n, ': ' + list(why.values())[0] if one else ''))
+        else: out.append('%s: %d of %d pages measured, %d %s' % (name, m, n, len(hits), word))
+        out += ['  - %s: %s' % (q, '; '.join(h)) for q, h in hits.items()]
+        if m or not one:
+            by = collections.OrderedDict()
+            for q, w in why.items(): by.setdefault(w, []).append(q)
+            out += ['  - UNMEASURED %s: %s' % (', '.join(qs), w) for w, qs in by.items()]
+        return out
+
+    def split(has, reason):
+        why = collections.OrderedDict((q, '; '.join(lost[q]) if lost.get(q) else 'not shot' if not rs else reason(rs))
+                                      for q, rs in ok.items() if lost.get(q) or not rs or not has(rs))
+        return [q for q in ok if q not in why], why
+
+    # accessibility: axe runs once per page and role, at the first width; each run it made has to have measured. A role that
+    # was refused the page has no run and does not count against it
+    ax = lambda rs: [r['axe'] for r in rs if r.get('axe')]
+    m, why = split(lambda rs: ax(rs) and all(a.get('rules') for a in ax(rs)),
+                   lambda rs: next((a['why'] for a in ax(rs) if a.get('why')), 'this capture has no accessibility run'))
+    hits = collections.OrderedDict()
+    for q, rs in ok.items():
+        t = list(collections.OrderedDict.fromkeys(axe_text(b) for a in ax(rs) for b in a.get('bad') or []))
+        # an empty label text still draws an empty <label for=...>, which axe passes: dom-check's own label test sees it
+        lab = sorted({x for r in rs for x in ((r.get('check') or {}).get('flags') or {}).get('unlabeled', [])})
+        if lab: t.append('field without a label: ' + ', '.join(lab[:4]))
+        if t: hits[q] = t
+    L = section('Accessibility (axe, WCAG 2.1 A and AA, serious or critical)', m, why, hits)
+    own = [q for q, rs in ok.items() if any(a.get('widget') for a in ax(rs))]
+    if own: L.append("  - left out, Mendix's own: the empty Data grid 2 breaks aria-required-children on %d page(s)" % len(own))
+
+    old = lambda rs: 'this capture predates the check'
+    m, why = split(lambda rs: all('title' in (r.get('check') or {}) for r in rs), old)
+    hits = collections.OrderedDict()
+    for q, rs in ok.items():
+        t = []
+        for k, label in (('pageTitle', 'title'), ('h1', 'H1')):
+            s = list(collections.OrderedDict.fromkeys(x for r in rs for x in ((r.get('check') or {}).get('flags') or {}).get(k, [])))
+            if s: t.append('%s: %s' % (label, ' / '.join(s[:3])))
+        for title in sorted({r['check']['title'] for r in rs if (r.get('check') or {}).get('title') and not r['check'].get('dialog')}):
+            others = sorted(titles[title] - {q})
+            # the app's name comes first in every tab title ("App - Orders"): a page showing only that has no title set
+            # so it has to be the start of most other titles, 3 at least: "Orders" beside "Orders - archive" is a real title
+            pre = sum(1 for x in titles if re.match(re.escape(title) + r'\s+[-|\u2013\u2014]\s', x))
+            if pre > 2 and pre * 2 > len(titles) - 1: t.append('title: only the app\'s name, "%s"' % title)
+            elif others and not any(x.startswith('title') for x in t): t.append('title: "%s" is also the title of %s' % (title, ', '.join(others[:3])))
+        if t: hits[q] = t
+    L += section('Page title and H1', m, why, hits)
+
+    m, why = split(lambda rs: all((r.get('check') or {}).get('lists') is not None for r in rs), old)
+    hits = collections.OrderedDict()
+    for q, rs in ok.items():
+        t = list(collections.OrderedDict.fromkeys(x for r in rs for x in ((r.get('check') or {}).get('flags') or {}).get('fakeData', [])))[:4]
+        t = ['reads as filler: ' + ' / '.join(t)] if t else []
+        most = collections.OrderedDict()
+        for r in rs:
+            for l in (r.get('check') or {}).get('lists') or []: most[l['name']] = max(most.get(l['name'], 0), l['items'])
+        if q not in record: t += ['%s: %s' % (label, ', '.join(k for k, v in most.items() if v == n)) for n, label in ((0, 'no rows'), (1, '1 row')) if n in most.values()]
+        if t: hits[q] = t
+    return L + section('Demo data (lists with 0 or 1 rows for every role shot, filler text)', m, why, hits, 'to check')
+
+
 def groups(rows):
     """(check, page) -> widths, roles, visits, samples. The unit of review: one defect echoes over widths and roles."""
     g = collections.OrderedDict()
     for r in rows:
-        for k, v in sorted(((r.get('check') or {}).get('flags') or {}).items()):
+        flags = dict((r.get('check') or {}).get('flags') or {})
+        bad = (r.get('axe') or {}).get('bad')
+        if bad: flags['axe'] = [axe_text(b) for b in bad]
+        if r.get('wrongPage'): flags = dict(wrongPage=[r['wrongPage']])   # the other flags are about that page, not this one
+        for k, v in sorted(flags.items()):
             x = g.setdefault((k, r['page']), dict(check=k, page=r['page'], widths=set(), roles=set(), visits=0, samples=[]))
             x['widths'].add(r['w']); x['roles'].add(r.get('role', '')); x['visits'] += 1
             for s in v:
@@ -63,7 +160,8 @@ def git(root, *a):
 
 def packet(run, mod, inv_path, impact_path=None):
     inv = json.load(open(inv_path, encoding='utf-8'))
-    rows = [r for r in read_jsonl(os.path.join(run, 'results.jsonl')) if r.get('module') == mod]
+    allrows = read_jsonl(os.path.join(run, 'results.jsonl'))
+    rows = [r for r in allrows if r.get('module') == mod]
     meta = json.load(open(os.path.join(run, 'meta.json'), encoding='utf-8')) if os.path.exists(os.path.join(run, 'meta.json')) else {}
     tiles = []
     ti = os.path.join(run, 'tiles', 'INDEX.json')
@@ -94,10 +192,13 @@ def packet(run, mod, inv_path, impact_path=None):
          '`design/ui-reviews/fast-look/%s/%s/VERDICTS.md` (the form is already there), then the lead runs `bin/fast-look.sh report %s`.' % (os.path.basename(os.path.normpath(run)), mod, mod),
          'Full-size shots are under `shots/<role>/%s/` when a tile is too small to judge.' % mod, '',
          SEVERITY, '',
-         'Budget: about 1 minute for the module. The flags are a mechanical first pass (layout only); wording, style',
+         'Budget: about 1 minute for the module. The flags are a mechanical first pass; wording, style',
          'consistency, wireframe divergence, links and data logic are yours alone.', '',
          '## Tiles (%d)' % len(tiles), '']
     L += ['- `%s`%s' % (os.path.join('tiles', t['file']), '' if t.get('wireframe') else ' (no wireframe)') for t in tiles]
+    checks = page_checks(allrows, asked, inv)
+    with open(os.path.join(d, 'page-checks.txt'), 'w', encoding='utf-8') as f: f.write('\n'.join(checks) + '\n')
+    L += ['', '## Page checks (report only: they never hold the module)', ''] + [l if l.startswith('  ') else '- ' + l for l in checks]
     L += ['', '## dom-check flags, grouped by check and page (%d groups)' % len(fl), '']
     if fl:
         L += ['| check | page | widths | roles | visits | e.g. |', '|---|---|---|---|---|---|']
@@ -162,7 +263,8 @@ def report(run, mod, root, date=None):
     vf = os.path.join(run, mod, 'VERDICTS.md')
     if not os.path.exists(vf): sys.stderr.write('fast-look report: no %s — run the capture first\n' % vf); return 1
     reviewer, pages = parse_verdicts(open(vf, encoding='utf-8').read())
-    rows = [r for r in read_jsonl(os.path.join(run, 'results.jsonl')) if r.get('module') == mod]
+    allrows = read_jsonl(os.path.join(run, 'results.jsonl'))
+    rows = [r for r in allrows if r.get('module') == mod]
     inv = json.load(open(os.path.join(run, 'inventory.json'), encoding='utf-8'))
     module_pages = [p['qname'] for p in inv['pages'] if p['module'] == mod]
     shot = sorted({r['page'] for r in rows if r.get('ok')})
@@ -232,6 +334,7 @@ def report(run, mod, root, date=None):
             H.append('<p>No findings.</p>')
         if v['dismissed']:
             H.append('<p>Flags dismissed: ' + '; '.join('%s (%s)' % (e(c), e(w)) for c, w in v['dismissed']) + '</p>')
+    H.append('<h2>Page checks (report only)</h2><pre>%s</pre>' % e('\n'.join(page_checks(allrows, module_pages, inv))))
     H.append('<h2>dom-check flag groups (%d)</h2>' % len(fl))
     if fl:
         H.append('<table><tr><th>check</th><th>page</th><th>widths</th><th>e.g.</th></tr>' + ''.join(

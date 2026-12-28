@@ -1585,7 +1585,8 @@ auto_assumed_hint() {
 }
 
 # auto_hand_pending → one id per line ("PROJECT.md:42 (Stage 3)") for every ✋-stage (0, 3, 4, 7)
-# Decisions row still stamped consentBy: auto-mode, plus a triage.md whose "Confirmed by:" names
+# Decisions row still stamped consentBy: auto-mode (3-home and 3-direction are Stage 3's design choices,
+# skills/design-artifacts.md: listed here, never read as its sign-off), plus a triage.md whose "Confirmed by:" names
 # auto-mode or the auto interview mode (field shape: "ASSUMED under Interview mode: auto on <date>").
 auto_hand_pending() {
   local f="$REGISTER" t
@@ -1596,7 +1597,8 @@ auto_hand_pending() {
         if (h == "stage") { intab = 1; hdr = 1; next }
         if ($2 ~ /^[ \t:]*-+[ \t:-]*$/) next
         s = $2; gsub(/^[ \t]+|[ \t]+$/, "", s); sub(/^[Ss]tage[ \t]*/, "", s)
-        if (s !~ /^[0347]$/) next
+        c = tolower($2); gsub(/[`* \t]|stage/, "", c); if (c ~ /^3-(home|direction)$/) s = c   # bold, in backticks or capitalised
+        if (s !~ /^([0347]|3-home|3-direction)$/) next
         row = tolower($0); gsub(/[`*]/, "", row)
         if (row !~ autore) next
         n++; id[n] = name ":" FNR " (Stage " s ")"; tab[n] = intab

@@ -41,6 +41,7 @@ grep -qx 'theme-cache/' "$d/.gitignore" && ok "theme-cache/ added to .gitignore"
 case "$out" in *"⚠️  theme-cache is tracked"*"rm -r --cached app/theme-cache/"*) ok "the tracked app/theme-cache/ is a warning with the exact untrack command" ;; *) bad "no untrack warning" ;; esac
 [ -n "$(git -C "$d" ls-files app/theme-cache)" ] && ok "sync never untracks it itself" || bad "sync ran git rm"
 grep -q '"playwright": "[0-9]' "$d/tests/package.json" 2>/dev/null && ok "tests/package.json pins playwright" || bad "tests/package.json: $(cat "$d/tests/package.json" 2>&1)"
+grep -q '"axe-core": "[0-9]' "$d/tests/package.json" 2>/dev/null && node -e 'JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"))' "$d/tests/package.json" && ok "and axe-core, in valid JSON" || bad "no axe-core pin"
 case "$out" in *"npm install"*) ok "the sync output says npm install" ;; *) bad "no npm install step printed" ;; esac
 port="$(cat "$d/.mendix-port")"; printf '{"devDependencies":{"playwright":"9.9.9"}}\n' > "$d/tests/package.json"
 bash "$SYNC" "$d" >/dev/null 2>&1
