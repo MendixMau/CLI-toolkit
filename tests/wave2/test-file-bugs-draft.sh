@@ -93,6 +93,12 @@ Server=dbsrv01;Database=x|dbsrv01
 call +31 6 1234 5678|1234
 call 06-12345678|12345678
 call (555) 123-4567|123-4567
+call 0031 6 1234 5678|1234
+call (020) 123 4567|123 4567
+curl -uann:Zomerdag x|Zomerdag
+mysql -h x -pZomerdag db|Zomerdag
+password was changed to Zomerdag|Zomerdag
+PASS=Zomer12x|Zomer12x
 EOF
 export HOME="$W/hoofd"; mkdir -p "$HOME"; tot=0; bads=""
 "$PY" - "$W/forms" "$Z/docs/bugs.jsonl" <<'PYE'
@@ -108,11 +114,12 @@ no draft: $l"; elif grep -qF -- "${l##*|}" "$f"; then bads="$bads
 kept: $l"; elif ! grep -q '^next' "$f"; then bads="$bads
 lost the next line: $l"; fi
 done < "$W/forms"
-[ $tot = 32 ] && [ $rc = 0 ] && [ -z "$bads" ] && ok "D9 32 of 32 private strings are out of a draft that was written" || bad "D9 of $tot:" "$bads"
+[ $tot = 38 ] && [ $rc = 0 ] && [ -z "$bads" ] && ok "D9 38 of 38 private strings are out of a draft that was written" || bad "D9 of $tot:" "$bads"
 grep -q 'no module, entity or document name was found' <<<"$z" && ! grep -q 'no module, entity' <<<"$(run)" && ok "D11 no model names found is said, and only then" || bad "D11" "$z"
 cat > "$W/keep" <<'EOF'
 PASS=26 FAIL=0 and pass: 4
 the password is not set
+PASS: nothing owed, and PASS=refused
 --check says the password file is missing
 opens /p/orders on Mendix 11.18.0 with CLI 0.9.0-beta
 on 2026-12-28 at 10:18, 4549 names, 339 pages
@@ -125,5 +132,5 @@ json.dump({"id": "PBUG-90", "target": "toolkit", "title": "keep", "repro": open(
 PYE
 o="$(bash "$SUT" --project "$Z" 2>/dev/null)"; miss=""; k=0; while IFS= read -r l; do k=$((k+1)); grep -qF -- "$l" <<<"$o" || miss="$miss
 $l"; done < "$W/keep"
-[ $k = 7 ] && [ -z "$miss" ] && ok "D10 7 of 7 ordinary lines are unchanged" || bad "D10 changed:$miss" "$o"
+[ $k = 8 ] && [ -z "$miss" ] && ok "D10 8 of 8 ordinary lines are unchanged" || bad "D10 changed:$miss" "$o"
 echo "passed $P, failed $F"; [ $F = 0 ]

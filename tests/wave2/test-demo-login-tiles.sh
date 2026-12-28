@@ -93,6 +93,10 @@ cp -R "$R" "$W/norepo2"; git init -q "$R"; verdict "no repository, then git init
 R="$W/norepo2"; git init -q "$R/app"; verdict "no repository, then git init in app/" 2 "$o" "$R/app"
 mk later app; R="$W/later"; T="$R/bin/demo-login-tiles.sh"; o="$(DEMO_PW="$PW" bash "$T" 2>&1)"; git init -q "$R/app"; verdict "one repository, then git init in app/" 2 "$o" "$R/app"
 mk sub app; R="$W/sub"; T="$R/bin/demo-login-tiles.sh"; git init -q "$R/app/theme"; o="$(DEMO_PW="$PW" bash "$T" 2>&1)"; verdict "theme/ is a repository of its own" 2 "$o" "$R/app/theme" "$R"
+mk moved app; R="$W/moved"; T="$R/bin/demo-login-tiles.sh"; o="$(DEMO_PW="$PW" bash "$T" 2>&1)"; DEMO_PW="$PW" bash "$T" >/dev/null 2>&1; mkdir "$R/app2"; mv "$R/app/theme" "$R/app2/theme"
+[ -s "$R/app2/theme/web/demo-login.local.js" ] || bad "T15 moved: no password file in app2, nothing tested"
+[ "$(tr -d '\r' < "$R/.gitignore" | grep -cxF demo-login.local.js)" = 1 ] && verdict "theme/ moved to app2/ afterwards" 1 "$o" "$R" || bad "T15 moved: the bare name is not once in .gitignore" "$(cat "$R/.gitignore")"
+git -C "$R" add -f app2/theme/web/demo-login.local.js; c="$(bash "$T" --check 2>&1)"; rc=$?; [ $rc = 1 ] && grep -q 'app2/theme/web/demo-login.local.js is in git' <<<"$c" && ok "T15 a password file in git in a folder the script does not know fails --check" || bad "T15 stray $rc" "$c"
 bare norule; echo x > "$R/app/theme/web/demo-login.local.js"; o="$(bash "$T" --check 2>&1)"; rc=$?; [ $rc = 1 ] && grep -q 'no ignore line for a later one' <<<"$o" && ok "T15 no repository and no ignore line: --check fails" || bad "T15 norule $rc" "$o"
 for k in ignored seen; do
   bare "own$k"; git init -q "$R/app"; gc "$R/app" add -A; gc "$R/app" commit -qm i; git init -q "$R"; [ $k = seen ] || printf '/app/\n' >> "$R/.gitignore"

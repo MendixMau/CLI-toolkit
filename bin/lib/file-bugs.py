@@ -59,22 +59,24 @@ RE_HDR = re.compile(r"(?im)^([ \t]*(?:set-cookie|cookie|www-authenticate|x-[\w-]
 RE_KV = re.compile(r"(?i)([\"']?)\b((?:[a-z0-9_.-]*" + KEYW + r"[a-z0-9_.-]*|authorization))\1(\s*[:=]\s*)(\"[^\"]*\"|'[^']*'|[^\s,;}\]]+)")
 RE_FLAG = re.compile(r"(?i)(--?[a-z0-9_-]*" + KEYW + r"[a-z0-9_-]*)([ \t]+|=)(\"[^\"]*\"|'[^']*'|[^\s,;]+)")
 # Short password words (DEMO_PW=, pass:, dbPass=, passphrase:). Apart from KEYW because "pass" is also a test result: a value of at
-# most three digits stays (PASS=26, pass: 4). A phrase runs to the end of its line.
+# most three digits stays (PASS=26, pass: 4), and so does what follows PASS in capitals alone (PASS: nothing owed), unless it looks
+# like a password itself: letters and digits, six or more (PASS=Zomer12x). A phrase runs to the end of its line.
 SHORTW = r"(?:pw|pass|passcode|pass[ _-]?phrase|passwort|wachtwoord)"
 RE_KVS = re.compile(r"(?i)([\"']?)(?<![a-z0-9])((?:[a-z0-9_.-]*)" + SHORTW + r"(?:\d+|[_.-][a-z0-9_.-]*)?)\1([ \t]*[:=][ \t]*)(?!\d{1,3}(?![^\s,;)]))"
                     r"(\"[^\"\n]*\"|'[^'\n]*'|[^\s,;}\]]+)")
 RE_PHRASE = re.compile(r"(?i)\b([a-z0-9_.-]*pass[ _-]?phrase)([ \t]*(?:[:=]|\bis\b)[ \t]*)([^\n]+)")
 RE_FLAGS = re.compile(r"(?i)(?<![\w-])(--?(?:[a-z0-9_-]*[_-])?" + SHORTW + r")([ \t]+|=)(\"[^\"\n]*\"|'[^'\n]*'|[^\s,;]+)")
-RE_USERPW = re.compile(r"(?<!\S)(-u|--user)([ \t]+|=)([^\s:]+:\S+)")          # curl -u name:password
+RE_USERPW = re.compile(r"(?<!\S)(-u|--user)([ \t]+|=|)([^\s:]+:\S+)")          # curl -u name:password, -uname:password
+RE_MYSQL = re.compile(r"(?i)\b((?:mysql|mariadb)[\w-]*[ \t](?:[^\n|;]*?[ \t])?-p)([^\s]+)")   # mysql -pSecret
 # "the password is Zomer12", "wachtwoord was x", "password Zomer12": prose. A word of PW_PROSE is not a password.
-RE_PWIS = re.compile(r"(?i)\b((?:password|passwd|pwd|wachtwoord|passcode|pass|pw)[ \t]+(?:(?:is|was|=|:)[ \t]+(?:(?:still|now|just|always|simply)[ \t]+)?|(?=[^\s]*\d)(?=\S{6})))"
+RE_PWIS = re.compile(r"(?i)\b((?:password|passwd|pwd|wachtwoord|passcode|pass|pw)[ \t]+(?:(?:(?:is|was|has been)[ \t]+)?(?:changed|set|reset)[ \t]+to[ \t]+|(?:is|was|=|:)[ \t]+(?:(?:still|now|just|always|simply)[ \t]+)?|(?=[^\s]*\d)(?=\S{6})))"
                      r"(\"[^\"\n]*\"|'[^'\n]*'|`[^`\n]*`|[^\s,;)]+)")
 PW_PROSE = set("not set empty missing wrong required invalid refused rejected accepted shown stored visible hidden in on too never a an the "
                "printed correct incorrect valid unset ignored lost kept removed redacted there gone short long weak expired blank "
                "changed read sent asked written used needed known unknown".split())
 RE_HOSTKV = re.compile(r"(?i)(?<![\w.-])((?:[\w.-]*(?:host|hostname|server|endpoint)|data source)[ \t]*=[ \t]*|host(?:name)?:[ \t]*)(\"[^\"\n]*\"|'[^'\n]*'|[^\s,;)\"']+)")
 RE_PHONE = re.compile(r"(?<![\w.+-])(?:\+\d{1,3}[ .-]?(?:\(0?\d*\)[ .-]?)?\d(?:[ .-]?\d){6,12}|0[1-9]\d{0,2}[ -]\d(?:[ -]?\d){5,8}|0[1-9]\d{8}"
-                      r"|\(\d{3}\)[ ]?\d{3}-\d{4}|\d{3}-\d{3}-\d{4})(?![\w-])")
+                      r"|00[1-9](?:[ .-]?\d){8,13}|\(0\d{1,4}\)[ ]?\d(?:[ -]?\d){5,7}|\(\d{3}\)[ ]?\d{3}-\d{4}|\d{3}-\d{3}-\d{4})(?![\w-])")
 RE_EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+")
 RE_URL = re.compile(r"\b[a-z][a-z0-9+.-]*://[^\s)>\]\"',;]*[^\s)>\]\"',;.]")
 # any dotted name whose last label is lowercase letters and not a file extension (all TLDs, no fixed list)
@@ -339,14 +341,23 @@ def hex_ok(t, m):
     return len(s) in (40, 64) and bool(RE_COMMITCTX.search(t[max(0, m.start() - 12):m.start()]))
 
 
+def looks_pw(v):
+    v = v.strip("\"'")
+    return len(v) >= 6 and bool(re.search(r"\d", v)) and bool(re.search(r"[A-Za-z]", v))
+
+
 def secrets_out(t):
     """The short password forms. Run again over its own output it changes nothing: scan() relies on that."""
     def isval(m):
         v = m.group(2).strip("\"'`").rstrip(".:!?")
+        if re.match(r"PASS\s", m.group(1)) and not looks_pw(v):
+            return m.group(0)
         return m.group(0) if v.lower() in PW_PROSE or v.startswith("<redacted>") else m.group(1) + "<redacted>"
     t = RE_PHRASE.sub(lambda m: m.group(1) + m.group(2) + "<redacted>", t)
-    t = RE_KVS.sub(lambda m: m.group(1) + m.group(2) + m.group(1) + m.group(3) + "<redacted>", t)
+    t = RE_KVS.sub(lambda m: m.group(0) if m.group(2) == "PASS" and not looks_pw(m.group(4)) else
+                   m.group(1) + m.group(2) + m.group(1) + m.group(3) + "<redacted>", t)
     t = RE_FLAGS.sub(lambda m: m.group(1) + m.group(2) + "<redacted>", t)
+    t = RE_MYSQL.sub(lambda m: m.group(1) + "<redacted>", t)
     t = RE_USERPW.sub(lambda m: m.group(1) + m.group(2) + "<redacted>", t)
     return RE_PWIS.sub(isval, t)
 

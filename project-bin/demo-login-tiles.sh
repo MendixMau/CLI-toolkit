@@ -12,6 +12,7 @@
 #   theme/web/demo-login.local.js   names AND the password. Not written before it is ignored in the repository
 #                                   that holds this folder (it can be another one than the project's); with no repository
 #                                   yet, before an ignore line for a later `git init` stands in the app folder's .gitignore.
+#                                   The bare name also goes in the project root's .gitignore, when that repository holds the folder.
 #                                   Git gives any other error: refused, nothing written.
 #   theme/web/login.html            a loader between <!-- DEMO-LOGIN-BEGIN --> and <!-- DEMO-LOGIN-END -->: no name, no
 #                                   password; it does nothing unless the address is localhost, 127.0.0.1 or [::1]
@@ -33,7 +34,7 @@ while [ $# -gt 0 ]; do
     --check) MODE=check ;;
     --strict) STRICT=1 ;;
     --project) [ -d "${2:-}" ] || { echo "usage: --project <dir>" >&2; exit 2; }; root="$(cd "$2" && pwd)"; shift ;;
-    -h|--help) sed -n '2,31p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,28p' "$0"; exit 0 ;;
     *) echo "usage: demo-login-tiles.sh [--remove | --check [--strict]] [--project DIR]" >&2; exit 2 ;;
   esac
   shift
@@ -69,6 +70,12 @@ ignored() {
       _a="$(appdir "$1")"; git -C "$_a" --git-dir="$TMPG/.git" --work-tree="$_a" check-ignore -q -- "${1#"$_a"/}/$NAME" 2>/dev/null ;;
     *) return 1 ;;
   esac
+}
+addline() {  # addline <folder> <line>: at the end of its .gitignore, with the line ends that file has
+  gi="$1/.gitignore"; nl=""; eol=""
+  [ -s "$gi" ] && [ -n "$(tail -c 1 "$gi")" ] && nl=1
+  if [ -f "$gi" ] && [ "$(tr -cd '\r' < "$gi" | wc -c | tr -d ' ')" -gt 0 ]; then eol=$(printf '\r'); fi
+  { [ -z "$nl" ] || printf '%s\n' "$eol"; printf '%s%s\n' "$2" "$eol"; } 2>/dev/null >> "$gi"
 }
 # block <page>: none | empty | filled | broken
 block() {
@@ -109,6 +116,12 @@ if [ "$MODE" = check ]; then
   done <<EOF
 $(webs)
 EOF
+  # anywhere in the project's repository, also in a folder this script does not know
+  stray="$(git -C "$root" ls-files -- ":(glob)**/$NAME" 2>/dev/null)"
+  while IFS= read -r f; do case "$f" in ""|theme/web/*|deployment/web/*|app/theme/web/*|app/deployment/web/*|apps/*/theme/web/*|apps/*/deployment/web/*) ;;
+    *) echo "FAIL $f is in git and holds a password: git rm --cached it and change the password"; bad=1 ;; esac; done <<EOF
+$stray
+EOF
   if [ "$bad" = 1 ]; then
     [ "$STRICT" = 0 ] || echo "Run: bin/demo-login-tiles.sh --remove"
     exit 1
@@ -140,23 +153,27 @@ if [ "$MODE" = add ]; then
   done <<EOF
 $(webs)
 EOF
+  gits "$root"; rtop="$GTOP"; holds=0
+  hasbare() { tr -d '\r' < "$root/.gitignore" 2>/dev/null | grep -qxF "$NAME"; }
   while IFS= read -r w; do   # then the ignore line, in the repository that holds the folder; then the password
     [ -n "$w" ] && [ -f "$w/login.html" ] || continue
     rel="${w#"$root"/}/$NAME"; gits "$w"
-    ignored "$w" && continue
+    if ! ignored "$w"; then
     # In the app folder's .gitignore: read by a repository there, by any above it, and by one that is made later in either place.
     d="$(appdir "$w")"; line="${w#"$d"/}/$NAME"
     if [ "$GS" = repo ]; then case "$(cd "$d" && pwd -P)/" in "${GTOP%/}/"*) ;; *)   # theme/ is a repository of its own
       d="$GTOP"; line="$(git -C "$w" rev-parse --show-prefix 2>/dev/null)$NAME" ;; esac; fi
-    gi="$d/.gitignore"; nl=""; eol=""
-    [ -s "$gi" ] && [ -n "$(tail -c 1 "$gi")" ] && nl=1
-    if [ -f "$gi" ] && [ "$(tr -cd '\r' < "$gi" | wc -c | tr -d ' ')" -gt 0 ]; then eol=$(printf '\r'); fi
-    { [ -z "$nl" ] || printf '%s\n' "$eol"; printf '/%s%s\n' "$line" "$eol"; } 2>/dev/null >> "$gi"
-    ignored "$w" || { echo "demo-login-tiles: git does not ignore $rel (is $gi writable, or is there a later '!' line?); no password was written" >&2; exit 3; }
-    echo "added /$line to $gi"
+    addline "$d" "/$line"
+    ignored "$w" || { echo "demo-login-tiles: git does not ignore $rel (is $d/.gitignore writable, or is there a later '!' line?); no password was written" >&2; exit 3; }
+    echo "added /$line to $d/.gitignore"
+    fi
+    [ "$GS" = repo ] && [ "$GTOP" = "$rtop" ] && holds=1
   done <<EOF
 $(webs)
 EOF
+  # The bare name too, in the project root, when that is the repository that holds a folder: a theme/ that is moved later (to
+  # app2/) leaves its line behind. After the loop: before it, it would hide that a folder has no line of its own.
+  if [ "$holds" = 1 ] && ! hasbare; then addline "$root" "$NAME"; if hasbare; then echo "added $NAME to $root/.gitignore"; fi; fi
   [ "$n" -gt 0 ] || { echo "demo-login-tiles: no theme/web/login.html under the project; nothing was changed" >&2; exit 3; }
 fi
 

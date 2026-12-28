@@ -18,8 +18,8 @@
 #
 # REDACTION. Paths: this project's folder, the home folder, drive letters, and the roots of _ROOTS in the engine (/home, /root,
 # /opt, /srv, /tmp, ...; an absolute path under another root stays). User and host names, host= values, mail addresses, phone
-# numbers, IPs, tokens, passwords in the forms password/pw/pass/passphrase = or : value, --pass value, -u name:value and "password
-# is value", URLs other than the two trackers, and the project's own names: the .mpr, modules from PROJECT.md, and every Module.Name in scripts/*.scm (and
+# numbers, IPs, tokens, passwords in the forms password/pw/pass/passphrase = or : value, --pass value, -u name:value, mysql -pvalue and
+# "password is value" (a value of up to three digits after pw or pass stays, and so do the words after PASS in capitals), URLs other than the two trackers, and the project's own names: the .mpr, modules from PROJECT.md, and every Module.Name in scripts/*.scm (and
 # mdlsource/ of an older project). Plus a deny list, REQUIRED for --draft, --links and --json: <project>/.leakguard-deny
 # or $LEAKGUARD_DENY. The result is scanned again; a row that still looks private is held back and counted.
 # With no model name found it says so. It is a filter, not a promise: a person reads the draft.
