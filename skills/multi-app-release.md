@@ -51,7 +51,7 @@ two apps with one reader.
 |---|---|---|---|
 | **1. Expand** | publisher | A new contract file `orders-v2.openapi.json` with its own `x-json-structure` name; `rest/orders/v2` beside `v1`; `v1` unchanged | `contract-check.sh check` OK for the publisher, both paths answer |
 | **2. Switch** | each reader, one at a time | Reads `v2` when a constant (`OrderApi_Use`, default `v1`) says so. The switch chooses **address and mapping together** | the reader stored a record through `v2`; its name moves from `x-consumers` of `v1` to that of `v2` |
-| **3. Take away** | reader, then publisher | The reader drops the switch, the `v1` address, mapping and structure. When `x-consumers` of `v1` is `[]` and no app holds its address, the publisher removes the service and the contract file goes | `check` exit 0, `v1` answers 404, the reader still reads |
+| **3. Take away** | reader, then publisher | The reader drops the switch, the `v1` address, mapping and structure. When `x-consumers` of `v1` is `[]` and no app holds its address, the publisher removes the service and the contract file goes | `check` exit 0, or 3 with only the request body rows; `v1` answers 404, the reader still reads |
 
 - **Added fields stay inside a version; anything else is a new version**: a field removed, renamed or of another type, a
   parameter or a field of a request body that became required.
