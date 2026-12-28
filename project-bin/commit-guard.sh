@@ -10,6 +10,7 @@
 #                row of docs/progress/GATE-LOG.tsv is PASS and no staged model file, nor the .mpr, changed after it. No such
 #                row: the hook runs the check itself (seconds) and goes by that. FAIL, or the check cannot run: refused.
 #                Several apps under apps/: a log row does not name its app, so each staged app is checked.
+#                In small-app mode the commit of docs/trace.md also prints what the hand-over still owes (a note, no refusal).
 #             3. Warns, never refuses, when tests/ still names a text that the commit removes from the model (bin/copy-check.js).
 # pre-push    A push with model files is refused while the newest `build` row is FAIL. No build row yet, or a build older
 #             than the model: allowed, because a session must be able to push its branch (#28); the full build is owed at
@@ -35,6 +36,11 @@ case "$mode" in
 pre-commit)
   [ ! -f "$root/bin/check-staged-secrets.sh" ] || bash "$root/bin/check-staged-secrets.sh" || exit 1
   files="$(git -c core.quotePath=false diff --cached --name-only --no-renames | model_files)"
+  # Small-app mode: the commit that brings docs/trace.md (the last hand-over document) says what is still owed. Never refused.
+  if [ -f "$root/bin/judge-state.py" ] && git diff --cached --name-only --relative="$rel" | grep -qx 'docs/trace.md' \
+     && grep -q '^handover_note()' "$root/bin/mendix-gate.sh" 2>/dev/null; then
+    (unset GIT_DIR GIT_INDEX_FILE GIT_WORK_TREE; sh "$root/bin/mendix-gate.sh" handover) >&2 </dev/null || true
+  fi
   [ -n "$files" ] || exit 0
   # Tests that still assert a text this commit removes from the model: named, never refused (bin/copy-check.js).
   if [ -f "$root/bin/copy-check.js" ] && command -v node >/dev/null 2>&1; then node "$root/bin/copy-check.js" 2>&1 | grep -vE 'none asserted in|no commit yet' >&2 || true; fi

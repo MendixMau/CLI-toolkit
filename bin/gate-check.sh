@@ -2935,46 +2935,22 @@ stage6_judge_check() {
   local py; ls "$PROJECT_DIR"/docs/judge*/judge.json >/dev/null 2>&1 || return 0
   . "$TOOLKIT_DIR/bin/lib/portable.sh"
   py="$(resolve_py)" || { echo "PENDING|judge report not read (no Python 3 found — cannot evaluate, which is not a pass)"; return; }
-  "$py" - "$(native_path "$PROJECT_DIR/docs")" "$(native_path "$1")" "$(native_path "${REGISTER:-}")" <<'PYEOF'
-import sys, re, json, os, glob
-docs, close, register = sys.argv[1:4]
-def rd(p):
-    return open(p, encoding="utf-8", errors="replace").read() if os.path.isfile(p) else ""
-def say(s):
-    return re.sub(r"[|\s]+", " ", str(s)).encode("ascii", "replace").decode("ascii")
-def order(p):
-    m = re.search(r"judge\D*(\d*)$", os.path.basename(os.path.dirname(p)))
-    try:
-        j = json.loads(rd(p))
-    except ValueError:
-        j = None
-    judged = str(j.get("judged") or "") if isinstance(j, dict) else ""
-    return (judged[:10], int(m.group(1) or 0) if m else 0, judged), p, j
-def short(p):
-    return "docs/" + os.path.relpath(p, docs).replace(os.sep, "/")
-reports = [order(p) for p in sorted(glob.glob(os.path.join(docs, "judge*", "judge.json")))]
-for _, p, j in reports:
-    why = ("no findings list" if not isinstance(j, dict) or not isinstance(j.get("findings"), list)
-           else "" if re.match(r"\d{4}-\d\d-\d\d", str(j.get("judged") or "")) else "no 'judged' date (YYYY-MM-DD)")
-    if why:
-        print("FAIL|%s cannot be read as a judge report (%s), so the newest report is not known: repair it, or remove it if a later round replaced it" % (short(p), why))
-        sys.exit(0)
-_, path, j = max(reports, key=lambda x: x[0])
-name = short(path)
-sha = str(j.get("commit") or "")[:7]
-def named(fid, line):
-    return re.search(r"\b%s\b" % re.escape(fid), line) and (not sha or sha in line)
-def closed(fid):
-    fixed = any(re.match(r"\s*(?:[-*]\s*)?judge\s", l) and named(fid, l) and re.search(r"\bfixed\b.*\bT-\d+\b", l) for l in rd(close).splitlines())
-    return fixed or any(named(fid, l) and "CONFIRMED" in l and not re.search(r"consentBy:\s*auto-mode", l) for l in rd(register).splitlines())
-left = [f for f in j["findings"] if isinstance(f, dict) and (f.get("severity") == "P1" or (f.get("severity") == "P2" and f.get("aspect") == "security"))
-        and not closed(str(f.get("id")))]
-if left:
-    print("FAIL|%d serious judge finding(s) open in %s (judged commit %s): %s. Fix, then judge again with a new agent, or write 'judge %s (%s): fixed, T-<nn>' "
-          "in docs/progress/STAGE6-CLOSE.md; or a person accepts it: a CONFIRMED row in PROJECT.md naming %s and %s (skills/build-judge.md)"
-          % (len(left), name, sha or "not stated", "; ".join("%s %s %s: %s" % (say(f.get("id")), say(f.get("severity")), say(f.get("aspect")), say(f.get("title"))[:120]) for f in left[:4]),
-             say(left[0].get("id")), sha, say(left[0].get("id")), sha))
-PYEOF
+  "$py" -I "$(native_path "$TOOLKIT_DIR/project-bin/judge-state.py")" open "$(native_path "$PROJECT_DIR/docs")" "$(native_path "$1")" "$(native_path "${REGISTER:-}")" \
+    || echo "PENDING|judge report not read (project-bin/judge-state.py failed), which is not a pass"
+}
+
+# handover_check: small-app mode's one hand-over check, "<PENDING|PASS|WAIVED>|<what is owed>|<text>" or nothing (another
+# mode, or no model work yet). skills/poc-build.md "Done when": the judge report and the must-haves mark. Why, and the rules:
+# project-bin/judge-state.py. Said, never enforced: no exit code and no stage verdict reads it.
+handover_check() {
+  local py must=""
+  [ "$BUILD_TYPE" = poc ] || return 0
+  # An earlier stage's query does not run the obligations: judge-state.py then looks for the mark itself.
+  case "$REQUESTED_STAGE" in ""|[567]) must=ok; case ", ${MXTK_OB_OPEN:-}" in *", must-haves "*) must=open ;; esac ;; esac
+  . "$TOOLKIT_DIR/bin/lib/portable.sh"
+  py="$(resolve_py)" || { echo "PENDING|judge|judge report not read (no Python 3 found), which is not a pass"; return 0; }
+  "$py" -I "$(native_path "$TOOLKIT_DIR/project-bin/judge-state.py")" handover "$(native_path "$PROJECT_DIR")" --small-app \
+    --must-haves "$must" --register "$(native_path "${REGISTER:-}")" || echo "PENDING|judge|judge report not read (project-bin/judge-state.py failed), which is not a pass"
 }
 
 # The verdict, and for a project whose only test surface is the older pair one note behind it. The note changes no verdict.
@@ -5038,6 +5014,17 @@ if [ -n "$NEXT_UP" ]; then
     printf "Next up: Stage %s (%s) — nothing there yet, which is not a failure.\n" "$NEXT_UP" "$TBL_VALUE"
   fi
 fi
+# Small-app mode: the last word of the run, because stages that read MANUAL and WAIVED look finished without it.
+# bin/status.sh, the Current stage line and the board below repeat it. HO_OWED: "judge, must-haves", or empty.
+HO_OWED=""; HO_LINE="$(handover_check | tr -d '\r')"
+if [ -n "$HO_LINE" ]; then
+  HO_STATUS="${HO_LINE%%|*}"; HO_LINE="${HO_LINE#*|}"
+  [ "$HO_STATUS" != PENDING ] || HO_OWED="${HO_LINE%%|*}"
+  HO_LINE="${HO_LINE#*|}"
+  [ -z "$HO_OWED" ] || HO_LINE="not finished, still to do before you say done or hand over: $HO_LINE"
+  echo "Hand-over (small-app mode): $HO_STATUS — $HO_LINE"
+  [ -z "$HO_OWED" ] || echo "  not needed here, with a reason: $0 $PROJECT_DIR --waive artifact/judge-report --reason \"...\" (the other one: --waive must-haves)"
+fi
 if [ "$N_WAIVED" = "0" ] && { [ "$N_PENDING" -ge 4 ] || [ "$N_FAIL" -ge 3 ]; }; then
   # Said once, and only where it could actually apply: a project with several empty stages is
   # either young (in which case this is noise it can ignore) or joined late (in which case it is
@@ -5244,6 +5231,8 @@ HTML_HEAD
     printf '<tr><td>%s</td><td>%s</td><td><span class="status %s">%s</span></td><td>%s</td></tr>\n' \
       "$stage" "$row_title" "$row_status" "$row_status" "$row_note"
   done
+  [ -z "${HO_LINE:-}" ] || printf '<tr><td>⇥</td><td>Hand-over (small-app mode)</td><td><span class="status %s">%s</span></td><td>%s</td></tr>\n' \
+    "$HO_STATUS" "$HO_STATUS" "$(printf '%s' "$HO_LINE" | sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g')"
 
   printf '</table>\n<h2>Pages in this repository</h2>\n<ul class="pages">\n'
   board_pages
@@ -5355,6 +5344,7 @@ if { [ "$WRITE_HTML" = "1" ] || [ "$_single_query" = "1" ]; } && [ -n "$REGISTER
   [ -n "$_manual" ] && _line="$_line · manual: $_manual"
   [ -n "$_waivedl" ] && _line="$_line · waived: $_waivedl"
   [ -n "$_mapowed" ] && _line="$_line · process map owed: $_mapowed"
+  [ -n "${HO_OWED:-}" ] && _line="$_line · hand-over owed: $HO_OWED"
   # "· last exec <date>" (#767): the newest docs/BUILD-LOG.md row this readout saw. Read back by
   # mxtk_stage_stale_note below and in status.sh, so a build that keeps exec-ing after its last
   # gate-check run is told its readout is stale. Inside the parenthesis on purpose: status.sh,
