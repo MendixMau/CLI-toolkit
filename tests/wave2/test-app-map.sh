@@ -5,6 +5,7 @@
 #   tangle/     8 own modules that all reach each other, one dependency that exists only in expressions (Samples -> Customers)
 #   demo/       6 own modules, five in a tangle and DemoData on top of them
 #   stopped/    the app of tangle/, read with a step limit so low that the CLI stopped: run 1 and 2 half way, 3 to 5 at once
+#   ours/       the app of tangle/, read with --ours FeedbackModule
 #   protected/  the app of tangle/ with Samples (own) and DataWidgets (Marketplace) set to protected
 # The counts below were read from the units on disk by a second reader that shares no code with the script. No CLI needed.
 # Usage: bash tests/wave2/test-app-map.sh [path-to-app-map.sh]
@@ -92,6 +93,34 @@ ok "no answer: exit" "$RC" 2
 has "with the CLI's reason" "$OUT" "could not be opened"
 ok "and no page" "$(ls "$W/none/analysis/app-map.html" 2>/dev/null)" ""
 mkdir -p "$W/nomodel"; run nomodel "$F/tangle"; ok "no model: exit" "$RC" 2
+
+# an answer whose form changed: never a 0 that looks whole. form <name> <sed> <exit> <text>
+form() { mkdir -p "$W/f-$1"; sed "$2" "$F/tangle/1.out" > "$W/f-$1/1.out"; run old "$W/f-$1"; ok "$1: exit" "$RC" "$3"; has "$1: said" "$OUT" "$4"; }
+proj old app; run old "$F/tangle"
+form "no documents listed" 's/^\((row inventory Orders .*\)(documents [^)]*\( [^)]*)\)*) (excluded/\1(documents) (excluded/' 3 "NOT READ  inventory of Orders"
+ok "and its counts are null" "$(q old 'counts("Orders")')" "Orders:None/None/None/None/None"
+form "Microflow under a longer name" 's/(Microflow \. /(MicroflowDocument . /' 3 "type this script does not know (MicroflowDocument)"
+form "Microflow under its full name" 's/(Microflow \. /(Microflows$Microflow . /' 3 "type this script does not know (Microflows\$Microflow)"
+form "no kinds" 's/^(row kinds Orders .*/(row kinds Orders ())/' 3 "Orders -> Shared: 210 references, but 0 when listed one by one"
+form "no uses" 's/^(row used-by Customers .*/(row used-by Customers ())/' 3 "Orders -> Customers: 48 references, but 0 uses"
+# no map at all: the pages of the map before stay as they were, and none is offered as the answer
+run old "$F/tangle"; before="$(cat "$W"/old/analysis/*.* "$W"/old/analysis/app-facts/* | cksum)"
+form "a field that is gone" 's/(entities [0-9]*) //' 2 "in a form this script does not know (KeyError"
+hasnt "no page is offered" "$OUT" "app-map.html"; hasnt "nor a layer page" "$OUT" "layers:"; hasnt "nor a traceback" "$OUT" "Traceback"
+form "a count that is no number" 's/(entities [0-9]*)/(entities many)/' 2 "in a form this script does not know (ValueError"
+ok "the map before is untouched" "$(cat "$W"/old/analysis/*.* "$W"/old/analysis/app-facts/* | cksum)" "$before"
+
+run old "$F/tangle" --not-ours Customers,Invoices,Orders,Reports,Samples,Shared,Shell,Templates
+ok "no module is ours: exit" "$RC" 0
+has "and there is no layer page, not an old one" "$OUT$(ls "$W/old/analysis")" "layers: none, no module is ours"
+ok "really gone" "$(ls "$W/old/analysis/app-layer-map.html" 2>/dev/null)" ""
+OUT="$(bash "$R/bin/app-layer-map.sh" "$W/old" 2>&1)"; RC=$?; ok "bin/app-layer-map.sh by itself: exit" "$RC" 2; hasnt "with a reason, no traceback" "$OUT" "Traceback"
+run old "$F/ours" --ours FeedbackModule
+ok "--ours: judged like the others" "$RC $(q old 'mod["FeedbackModule"]["kind"], mod["FeedbackModule"]["pages"], len(mod["FeedbackModule"]["unused"]), len(dep["scope"]["own_modules"])')" "0 ('own', 6, 3, 9)"
+run old "$F/ours" --ours Shared --not-ours Shared; ok "a name in both: exit" "$RC" 2
+OUT="$(MXTK_APPMAP_MINUTES=0 MXTK_APPMAP_REPLAY="$F/stopped" bash "$T" "$W/old" 2>&1)"; RC=$?
+ok "the time limit is over after the first run: exit" "$RC $(q old 'man["cli_runs"]')" "3 1"
+has "and it is said" "$OUT" "the time limit of 0 minutes was used up"
 
 fresh() { bash "$T" --freshness "$W/$1" 2>&1; }
 has "freshness: still the model" "$(fresh one)" "still the saved model"

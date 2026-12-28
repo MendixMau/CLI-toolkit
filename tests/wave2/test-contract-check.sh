@@ -85,6 +85,11 @@ edit orders-v1.openapi.json "$BODY; sc['properties']['a']['type'] = 'integer'"; 
 edit orders-v1.openapi.json "$BODY; op['requestBody']['content']['application/xml'] = {'schema': {'type': 'object'}}"; want "a second media type for the body" 3 ok "ADDITIVE    orders-v1.openapi.json getOrder: request body: application/xml added"
 commit; edit orders-v1.openapi.json "$BODY"; want "a media type taken away" 1 ok "VIOLATION   orders-v1.openapi.json getOrder: request body: application/xml removed"
 fresh; edit orders-v1.openapi.json "$BODY; sc['properties']['a']['nullable'] = True"; commit; edit orders-v1.openapi.json "$BODY"; want "null taken away" 1 ok "request body: a may no longer be null"
+# allowing more under `not` forbids more: any difference there breaks
+NOT="$BODY; sc['properties']['a']['not'] = {'type': ['integer']}"
+fresh; edit orders-v1.openapi.json "$NOT"; commit; want "the same not" 3 ok "compared with HEAD"
+edit orders-v1.openapi.json "$NOT; sc['properties']['a']['not']['type'] = ['integer', 'null']"; want "a wider type under not" 1 ok "VIOLATION   orders-v1.openapi.json getOrder: request body: a: the part under \`not\` changed"
+edit orders-v1.openapi.json "$NOT; sc['properties']['a']['not'] = {'type': []}"; want "a narrower type under not" 1 ok "the part under \`not\` changed"
 # fourteen schemas that all refer to each other: following every way through them never ends. The body uses them; a change
 # far in is still found, and so is a change behind an unchanged \$ref
 RING="$BODY; N = range(14); d['components'] = {'schemas': {'S%d' % i: {'type': 'object', 'properties': dict([('p%d' % j, {'\$ref': '#/components/schemas/S%d' % j}) for j in N] + [('v', {'type': 'string'})])} for i in N}}; sc['properties']['s'] = {'\$ref': '#/components/schemas/S0'}"

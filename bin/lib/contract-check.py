@@ -530,21 +530,21 @@ def older(a, b):
 PROSE = ("description", "summary", "title", "externalDocs")
 
 
-def body_diff(old, new, files, at="request body", seen=None):
+def body_diff(old, new, files, at="request body", seen=None, neg=False):
     """-> what breaks a sender, what is only added. files: the two whole documents, for the $ref parts, and the file name.
     A pair of parts is compared once: schemas that refer to each other have no end, so a change in a shared part is
-    named at the first place it is used"""
+    named at the first place it is used. neg: inside a `not`, where allowing more forbids more; seen keeps the two apart"""
     seen = set() if seen is None else seen
     old, new = follow(old, files[0], files[2]), follow(new, files[1], files[2])
     brk, add = [], []
     if not (isinstance(old, dict) and isinstance(new, dict)):
         return ([], []) if old == new else (["%s changed" % at], [])
-    if (id(old), id(new)) in seen:
+    if (id(old), id(new), neg) in seen:
         return [], []
-    seen.add((id(old), id(new)))
+    seen.add((id(old), id(new), neg))
 
     def deeper(a, b, where):
-        x, y = body_diff(a, b, files, where, seen)
+        x, y = body_diff(a, b, files, where, seen, neg)
         brk.extend(x)
         add.extend(y)
 
@@ -554,7 +554,10 @@ def body_diff(old, new, files, at="request body", seen=None):
             a, b = filled(a, files[0], files[2]), filled(b, files[1], files[2])
         if a == b and (k in ("example", "examples") or not isinstance(a, (dict, list))):  # the same $ref can lead to another text
             continue
-        if k == "required" and not isinstance(a, list) and not isinstance(b, list):
+        if k == "not" and isinstance(a, dict) and isinstance(b, dict):
+            if any(body_diff(a, b, files, at, seen, True)):
+                brk.append("%s: the part under `not` changed" % at)
+        elif k == "required" and not isinstance(a, list) and not isinstance(b, list):
             (brk if b else add).append("%s became %s" % (at, "required" if b else "optional"))
         elif k == "nullable" and all(x in (None, True, False) for x in (a, b)):
             if bool(a) != bool(b):

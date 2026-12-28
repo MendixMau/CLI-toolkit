@@ -16,9 +16,9 @@ slice, and what a change to one module can really break.
    order) and `analysis/app-facts/*.json`. Look at both pages.
 2. **Exit 3 or a red box: parts are missing.** Name them wherever you use the map. *Failure this prevents: "Billing depends on
    nothing", written from a map that says Billing's dependencies could not be read.*
-3. A module of ours under "not ours", or the other way round? A copied-in module without its Marketplace mark counts as ours: run
-   again with `--not-ours Name`. Do not edit the data by hand.
-4. "Two ways of counting disagree" on the page: no verdict from this map. Report it (`bin/file-bugs.sh`).
+3. A module on the wrong side? One copied in without its Marketplace mark counts as ours: run again with `--not-ours Name`. One of
+   ours that still has the mark counts as theirs: `--ours Name`. Do not edit the data by hand.
+4. "A check failed" on the page: no verdict from this map. Report it (`bin/file-bugs.sh`).
 
 ## 2. What the numbers say, and what they do not
 
@@ -51,6 +51,8 @@ Shapes:
 | Inside under 30%, much out, little in | a facade, a shell, demo data or an API module: fine once it is called that |
 | Inside under 30%, much in | a shared core when many use its entities; a dumping ground when many use its unrelated flows |
 | One direction only, however heavy | layering that works. **Not a finding** |
+| Hub: one entity or flow used from most modules | every change ends up there. Normal for a log helper; for an entity, name it in the scope and look at its event handlers and access rules, where hidden regressions live |
+| One module that uses most of the others | an orchestrator or a shell; otherwise it knows too much, and every change anywhere can break it |
 
 ## 3. Three questions, in this order
 
@@ -69,8 +71,11 @@ order on the page is arithmetic: the one that puts the fewest references the wro
 **Does my change cross one?** "It is in the tangle, so test everything" is an answer nobody carries out. Instead:
 1. Everything that uses the module directly: its column in the table.
 2. Among these, the ones *below* it in the order: a look at "what is built on this" misses them.
-3. What only expressions, published services or another app reach (section 6).
-4. Write the modules and their number in the scope of the change. This narrows what the baseline must cover; it never replaces the
+3. One step is not the end: `(impact 'M.Thing 2)` names what lies two steps away. Go on while behaviour or data changes, stop where
+   a module passes nothing on. *Failure this prevents: a new
+   status value breaks a report two modules further, in a module that never uses yours.*
+4. What only expressions, published services or another app reach (section 6).
+5. Write the modules and their number in the scope of the change. This narrows what the baseline must cover; it never replaces the
    baseline (`existing-app-change.md`).
 
 ## 4. From two modules to the exact place

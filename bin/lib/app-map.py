@@ -12,6 +12,7 @@ import json
 import os
 import subprocess
 import sys
+import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -22,7 +23,9 @@ SCHEME = r"""
   (let loop ((l l) (t (make-table)))
     (if (null? l) (table->alist t) (loop (cdr l) (table-set t (car l) (+ 1 (table-ref t (car l) 0)))))))
 (define (name-of m) (string->symbol (property m 'name)))
-(define ours (review-modules))
+(define reviewed (review-modules))
+(define added '(ADDED))
+(define ours (append reviewed (filter (lambda (m) (and (memq m added) (not (memq m reviewed)))) (map name-of (modules)))))
 (define (ask part m)
   (cond
     ((eq? part 'inventory)
@@ -50,6 +53,9 @@ FIRST = r"""
 """
 
 TYPES = {"microflows": "Microflow", "nanoflows": "Nanoflow", "workflows": "Workflow", "pages": "Page", "snippets": "Snippet", "rules": "Rule"}
+# kinds of document whose name holds a counted one and that are something else
+OTHER_TYPES = ("PageTemplate",)
+FORM_ERRORS = (KeyError, ValueError, IndexError, TypeError, AttributeError)
 
 
 def die(msg):
@@ -68,12 +74,19 @@ def reader():
 # --- the CLI --------------------------------------------------------------------------------
 
 class Cli(object):
-    def __init__(self, mpr):
+    def __init__(self, mpr, added):
         self.mpr, self.runs, self.sexpr = mpr, 0, reader()
+        self.scheme = SCHEME.replace("ADDED", " ".join(added))
+        try:
+            self.minutes = float(os.environ.get("MXTK_APPMAP_MINUTES") or 30)
+        except ValueError:
+            die("MXTK_APPMAP_MINUTES must be a number of minutes")
+        self.end = time.time() + 60 * self.minutes
 
     def run(self, script):
         """-> the whole rows it showed, why it stopped ("" when it ended)"""
         self.runs += 1
+        script, secs = self.scheme + script, max(30, int(self.end - time.time()))
         replay = os.environ.get("MXTK_APPMAP_REPLAY")
         if replay:
             p = os.path.join(replay, "%d.out" % self.runs)
@@ -86,13 +99,13 @@ class Cli(object):
                 out, err = out[:i], out[i:]
         else:
             argv = [os.environ["MXTK_APPMAP_CLI"]] + os.environ["MXTK_APPMAP_RUN"].split() + [
-                self.mpr, "-", "--dry-run", "--lines-only", "--time", "900", "--fuel", "2000000000", "--output-limit", "200000000"]
+                self.mpr, "-", "--dry-run", "--lines-only", "--time", str(secs), "--fuel", "2000000000", "--output-limit", "200000000"]
             try:
-                r = subprocess.run(argv, input=script.encode("utf-8"), stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=1200,
+                r = subprocess.run(argv, input=script.encode("utf-8"), stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=secs + 60,
                                    env=dict(os.environ, NO_COLOR="1"))
                 out, err, rc = r.stdout, r.stderr, r.returncode
             except subprocess.TimeoutExpired as e:
-                out, err, rc = e.stdout or b"", b"error no answer within 20 minutes", 1
+                out, err, rc = e.stdout or b"", b"error no answer within the time limit", 1
             except OSError as e:
                 die("the CLI did not start: %s" % e)
             out, err = out.decode("utf-8", "replace"), err.decode("utf-8", "replace")
@@ -113,7 +126,7 @@ class Cli(object):
 
 
 def collect(cli):
-    rows, why = cli.run(SCHEME + FIRST)
+    rows, why = cli.run(FIRST)
     if not rows or rows[0][0] != "app":
         die("the CLI could not read this model: %s" % (why or "no answer it could be recognised by"))
     _, version, mods, ours, market = rows[0]
@@ -123,11 +136,14 @@ def collect(cli):
         todo = [t for t in want if t not in got and t not in failed]
         if not todo:
             break
+        if time.time() > cli.end:
+            failed.update((t, "not tried: the time limit of %g minutes was used up (MXTK_APPMAP_MINUTES)" % cli.minutes) for t in todo)
+            break
         if stuck == 3:  # three modules in a row gave nothing: leave this part, go on with the next one
             failed.update((t, "not tried, after three in a row stopped with: " + why) for t in todo if t[0] == todo[0][0])
             stuck = 0
             continue
-        rows, why = cli.run(SCHEME + "\n".join("(ask '%s '%s)" % t for t in todo))
+        rows, why = cli.run("\n".join("(ask '%s '%s)" % t for t in todo))
         fresh = {(r[0], r[1]): r[2:] for r in rows if (r[0], r[1]) in todo}
         got.update(fresh)
         stuck = 0 if fresh else stuck + 1
@@ -191,11 +207,13 @@ def tangles_of(nodes, edges):
     return sorted(out, key=lambda g: (-len(g), g))
 
 
-def facts(answer, not_ours):
+def facts(answer, not_ours, added):
     version, mods, ours, market, got, failed = answer
-    unknown = sorted(set(not_ours) - set(mods))
-    if unknown:
-        die("--not-ours: the app has no module %s" % ", ".join(unknown))
+    for option, names in (("--not-ours", not_ours), ("--ours", added)):
+        unknown = sorted(set(names) - set(mods))
+        if unknown:
+            die("%s: the app has no module %s" % (option, ", ".join(unknown)))
+    checks = []
     ours = [m for m in ours if m not in not_ours]
     kinds = {m: "own" if m in ours else "framework" if m == "System" else "marketplace" for m in mods}
     not_read = [{"part": p, "module": m, "why": why} for (p, m), why in failed.items() if p in ("inventory", "edges", "cycles") or m in ours]
@@ -204,6 +222,15 @@ def facts(answer, not_ours):
         r = {"name": m, "kind": kinds[m]}
         inv = fields(got[("inventory", m)]) if ("inventory", m) in got else None
         docs, exc = (pairs(inv["documents"]), pairs(inv["excluded"])) if inv else ({}, {})
+        if inv and not ("DomainModel" in docs and "ModuleSettings" in docs):  # every module has both
+            not_read.append({"part": "inventory", "module": m, "why": "the list of its documents lacks the domain model or the settings, which every module has"})
+            inv = None
+        strange = sorted(t for t in docs if inv and t not in OTHER_TYPES and (
+            "$" in t or any(t != x and (t.startswith(x) or t.endswith(x)) for x in TYPES.values())))
+        if strange:
+            checks.append("%s has documents of a type this script does not know (%s), so a count can be too low" % (m, ", ".join(strange)))
+        if inv and int(inv["persistable"][0]) > int(inv["entities"][0]):
+            checks.append("%s: more persistable entities (%s) than entities (%s)" % (m, inv["persistable"][0], inv["entities"][0]))
         for key, typ in TYPES.items():
             r[key] = docs.get(typ, 0) if inv else None
         r["entities_total"] = int(inv["entities"][0]) if inv else None
@@ -229,7 +256,7 @@ def facts(answer, not_ours):
                 inside[a] = int(n)
             else:
                 stored[(a, b)] = int(n)
-    edges, checks = [], []
+    edges = []
     for (a, b), n in stored.items():
         if a in ours and b in ours:
             sorts = {}
@@ -237,11 +264,16 @@ def facts(answer, not_ours):
                 if x[0] == b:
                     for what, k in pairs(x[1:]).items():
                         sorts[kind(what)] = sorts.get(kind(what), 0) + k
-            if sorts and sum(sorts.values()) != n:
+            if ("kinds", a) in got and sum(sorts.values()) != n:
                 checks.append("%s -> %s: %d references, but %d when listed one by one" % (a, b, n, sum(sorts.values())))
             edges.append({"from": a, "to": b, "edges": n, "kinds": sorts})
     for b in ours:
-        for a, n in pairs(got[("used-by", b)][0]).items() if ("used-by", b) in got else []:
+        used = pairs(got[("used-by", b)][0]) if ("used-by", b) in got else {}
+        for a in mods if ("used-by", b) in got else []:  # (usages) sees the stored references and more
+            n = inside.get(b, 0) if a == b else stored.get((a, b), 0)
+            if used.get(a, 0) < n:
+                checks.append("%s -> %s: %d references, but %d uses" % (a, b, n, used.get(a, 0)))
+        for a, n in used.items():
             if a in ours and a != b and (a, b) not in stored:
                 edges.append({"from": a, "to": b, "edges": n, "kinds": {"expression" if ("edges", a) in got else "not told apart": n}})
     edges.sort(key=lambda e: (-e["edges"], e["from"], e["to"]))
@@ -251,7 +283,7 @@ def facts(answer, not_ours):
     both.sort(key=lambda p: (-p["a_to_b"] - p["b_to_a"], p["a"], p["b"]))
     tangles = tangles_of(ours, by)
     # the CLI's own view of the rings (stored references, a ring through a module that is not ours included)
-    if ("cycles", "all") in got and not not_ours and not any(p == "edges" for p, _ in failed):
+    if ("cycles", "all") in got and not not_ours and not added and not any(p == "edges" for p, _ in failed):
         mine = sorted(x for x in (sorted(set(g) & set(ours)) for g in tangles_of(mods, stored)) if len(x) > 1)
         theirs = sorted(x for x in (sorted(set(map(str, g)) & set(ours)) for g in got[("cycles", "all")][0]) if len(x) > 1)
         if mine != theirs:
@@ -270,7 +302,7 @@ def facts(answer, not_ours):
         totals[key.replace("_total", "") + "_own"] = None if None in vals else sum(vals)
     inventory = {"project": {"mendix_version": str(version)}, "totals": totals, "modules": modules, "scheduled_events": sorted(events, key=lambda e: e["QualifiedName"])}
     others = [{"from": a, "to": b, "edges": n} for (a, b), n in sorted(stored.items(), key=lambda x: (-x[1], x[0]))]
-    deps = {"scope": {"own_modules": sorted(ours), "rule": "own = (review-modules), without the names given with --not-ours"},
+    deps = {"scope": {"own_modules": sorted(ours), "rule": "own = (review-modules), without the names given with --not-ours, with those of --ours"},
             "edges": edges, "edges_to_others": [e for e in others if e["from"] in ours and e["to"] not in ours],
             "edges_from_others": [e for e in others if e["from"] not in ours and e["to"] in ours],
             "bidirectional_pairs": both, "tangles": {"count": len(tangles), "list": tangles}, "cohesion": cohesion,
@@ -370,7 +402,7 @@ def page(inv, deps, man):
         p.append("<section class='bad'><h2>This map is not complete</h2>%s%s</section>" % (
             "<p>These parts could not be read, or not in full. What the page says about them is unknown, not zero.</p>" + table(
                 ["Part", "Module", "Why"], [[e(x["part"]), e(x["module"]), e(x["why"])] for x in deps["not_read"]], "l") if deps["not_read"] else "",
-            "".join("<p>Two ways of counting disagree: %s</p>" % e(x) for x in deps["checks"])))
+            "".join("<p>A check failed: %s</p>" % e(x) for x in deps["checks"])))
     p.append("<section><h2>Our modules</h2><p>%d of the %d modules are ours. Together: entities %s, microflows %s, nanoflows %s, workflows %s, pages %s.</p>%s"
              "<p><small>Uses / used by: how many of our other modules. Inside: the share of this module's references that stay in it. Unused: "
              "nothing in the model uses it, Java and page URLs not looked at; the names are in inventory.json.</small></p></section>" % (
@@ -405,7 +437,7 @@ def page(inv, deps, man):
         p.append("<p><a href='app-layer-map.html'>The order the modules stack in</a>, and the dependencies that break it.</p>")
     p.append("</section><section><h2>Modules that are not ours</h2><p>Marketplace modules and the platform's own System. Counted, not judged.</p>%s" % mods("other"))
     if deps["edges_from_others"]:
-        p.append("<p>These point into our modules. A module from elsewhere does not do that by itself: somebody changed it, or it is ours after all. %s</p>" % e(
+        p.append("<p>These point into our modules. A module from elsewhere does not do that by itself: somebody changed it, or it is ours after all (<code>--ours</code>). %s</p>" % e(
             "; ".join("%s to %s, %d" % (x["from"], x["to"], x["edges"]) for x in deps["edges_from_others"])))
     p.append("</section>")
     if inv["scheduled_events"]:
@@ -422,10 +454,16 @@ def write(path, text):
         f.write(text)
 
 
-def cmd_map(mpr, facts_dir, out, not_ours):
+def cmd_map(mpr, facts_dir, out, not_ours, added):
+    not_ours, added = ([x.strip() for x in v.split(",") if x.strip()] for v in (not_ours, added))
+    if any(not x.replace("_", "a").isalnum() for x in not_ours + added) or set(not_ours) & set(added):
+        die("--ours and --not-ours take module names with commas between them, each name once")
     snap = units(mpr)  # before the reading: a save meanwhile shows up as a change
-    cli = Cli(mpr)
-    inv, deps = facts(collect(cli), [x.strip() for x in not_ours.split(",") if x.strip()])
+    cli = Cli(mpr, added)
+    try:
+        inv, deps = facts(collect(cli), not_ours, added)
+    except FORM_ERRORS as e:
+        die("the CLI answered in a form this script does not know (%s: %s); no map made. Another CLI version? Tell the toolkit: bin/file-bugs.sh" % (type(e).__name__, e))
     version = "a recorded answer"
     if not os.environ.get("MXTK_APPMAP_REPLAY"):
         r = subprocess.run([os.environ["MXTK_APPMAP_CLI"], "--version"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
@@ -439,13 +477,14 @@ def cmd_map(mpr, facts_dir, out, not_ours):
         gone = {p: lost[p] for p in names if p in lost}
         return {"status": "fault" if any(len(v) == asked.get(p) for p, v in gone.items()) else "partial" if gone else "pass", "not_read": gone}
     man = {"schema": "app-map/1", "generated": datetime.datetime.now().astimezone().isoformat(timespec="seconds"), "mpr": os.path.basename(mpr), "cli": version,
-           "cli_runs": cli.runs, "complete": not deps["not_read"] and not deps["checks"], "not_ours": not_ours,
+           "cli_runs": cli.runs, "complete": not deps["not_read"] and not deps["checks"], "not_ours": not_ours, "ours": added,
            "sections": {"inventory": part("inventory", "unused", "protected"), "dependencies": part("edges", "kinds", "used-by", "cycles", "protected")}, "units": snap}
     if deps["checks"]:
         man["sections"]["dependencies"].update(status="fault", checks=deps["checks"])
+    shown = page(inv, deps, man)
     for name, data in (("inventory", inv), ("dependencies", deps), ("manifest", man)):
         write(os.path.join(facts_dir, name + ".json"), json.dumps(data, indent=1, sort_keys=True, ensure_ascii=False) + "\n")
-    write(out, page(inv, deps, man))
+    write(out, shown)
     for x in deps["not_read"]:
         sys.stderr.write("NOT READ  %s of %s: %s\n" % (x["part"], x["module"], x["why"]))
     for x in deps["checks"]:
@@ -465,4 +504,4 @@ if __name__ == "__main__":
         sys.stderr.reconfigure(encoding="utf-8", newline="\n")
     if sys.argv[1:2] == ["freshness"]:
         sys.exit(freshness(sys.argv[2], sys.argv[3]))
-    sys.exit(cmd_map(*sys.argv[2:6]))
+    sys.exit(cmd_map(*sys.argv[2:7]))

@@ -13,6 +13,7 @@
 # Usage:
 #   bin/app-map.sh [project-dir]                   the map -> <project>/analysis/
 #   bin/app-map.sh [project-dir] --not-ours A,B    modules that came from elsewhere without saying so: counted, not judged
+#   bin/app-map.sh [project-dir] --ours A,B        the reverse: a module with a Marketplace mark that is yours now
 #   bin/app-map.sh --freshness [project-dir]       one line: is the map still the saved model? (bin/status.sh; no CLI, no
 #                                                  output without a map)
 # Model: the project folder, its app/, the one app under apps/, or MENDIX_PROJECT=<.mpr>.
@@ -37,6 +38,8 @@
 # Anything that could not be read is null in the data, "not read" on the page and a line on stderr, never 0. One CLI run has
 # a memory limit (64 MiB, 0.9.0-beta): what a run did not reach is asked again in the next one, module by module; after
 # three modules in a row that give nothing, the rest of that part is not tried and the map says so.
+# The whole reading stops asking after 30 minutes (MXTK_APPMAP_MINUTES): what is left is then "not read".
+# An answer in a form this script does not know is exit 2; one that contradicts itself is a failed check, exit 3.
 # Exit: 0 the whole map · 3 the map is written and says which parts could not be read · 2 no map (no model, no CLI, no answer)
 #
 # Field runs (2026-12-28, CLI 0.9.0-beta, Mendix 11.18): an inspection app (16 modules, 8 own) and a weblog app (14 modules,
@@ -46,12 +49,13 @@
 set -u
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$HERE/lib/portable.sh"
-ROOT=""; NOT_OURS=""; FRESH=0
+ROOT=""; NOT_OURS=""; OURS=""; FRESH=0
 while [ $# -gt 0 ]; do
   case "$1" in
     -h|--help) sed -n '2,/^set -u/p' "$0" | sed -e '/^set -u/d' -e 's/^# \{0,1\}//'; exit 0 ;;
     --freshness) FRESH=1; shift ;;
     --not-ours) [ $# -ge 2 ] || { echo "app-map: --not-ours needs module names" >&2; exit 2; }; NOT_OURS="$2"; shift 2 ;;
+    --ours) [ $# -ge 2 ] || { echo "app-map: --ours needs module names" >&2; exit 2; }; OURS="$2"; shift 2 ;;
     -*) echo "app-map: unknown option $1 (--help)" >&2; exit 2 ;;
     *) ROOT="$1"; shift ;;
   esac
@@ -74,9 +78,11 @@ if [ -z "${MXTK_APPMAP_REPLAY:-}" ]; then
   MXTK_APPMAP_CLI=$(native_path "$MENDIX"); MXTK_APPMAP_RUN=$MX_RUN; export MXTK_APPMAP_CLI MXTK_APPMAP_RUN
 fi
 mkdir -p "$OUT/app-facts" || exit 2
-"$PY" "$PY_LIB" map "$(native_path "$MPR")" "$(native_path "$OUT/app-facts")" "$(native_path "$OUT/app-map.html")" "$NOT_OURS"; rc=$?
-[ $rc = 2 ] && exit 2
-if bash "$HERE/app-layer-map.sh" "$ROOT" >/dev/null; then echo "layers: $OUT/app-layer-map.html"
+"$PY" "$PY_LIB" map "$(native_path "$MPR")" "$(native_path "$OUT/app-facts")" "$(native_path "$OUT/app-map.html")" "$NOT_OURS" "$OURS"; rc=$?
+case $rc in 0|3) ;; 2) exit 2 ;; *) echo "app-map: it stopped on an error of its own (exit $rc); no map made" >&2; exit 2 ;; esac
+if grep -q '"own_modules": \[\]' "$OUT/app-facts/dependencies.json"; then  # nothing to put in an order
+  rm -f "$OUT/app-layer-map.html" "$OUT/app-layer-map.json"; echo "layers: none, no module is ours"
+elif bash "$HERE/app-layer-map.sh" "$ROOT" >/dev/null; then echo "layers: $OUT/app-layer-map.html"
 else rm -f "$OUT/app-layer-map.html" "$OUT/app-layer-map.json"; echo "app-map: the layer page was not made" >&2; [ $rc = 0 ] && rc=3; fi
 echo "map:    $OUT/app-map.html"
 exit $rc

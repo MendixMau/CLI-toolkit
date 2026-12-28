@@ -98,7 +98,7 @@ if not man:  gaps.append("manifest.json is missing or unreadable, so the page ca
 for x in dep.get("not_read") or []:
     gaps.append("the %s of %s could not be read (%s), so edges can be missing here" % (x.get("part"), x.get("module"), x.get("why")))
 for x in dep.get("checks") or []:
-    gaps.append("two ways of counting disagree: %s" % x)
+    gaps.append("a check failed: %s" % x)
 
 # ---- the own-module graph -------------------------------------------------------------------
 edges_raw = dep.get("edges") or []
@@ -110,6 +110,8 @@ if not own:
     own = sorted({e.get("from") for e in edges_raw} | {e.get("to") for e in edges_raw} - {None})
     gaps.append("scope.own_modules is absent, so the module set was derived from the edges; "
                 "a module with no edge at all is missing from this page")
+if not own:
+    print("app-layer-map: the facts name no module of our own, so there is nothing to put in an order", file=sys.stderr); sys.exit(2)
 own = sorted(set(x for x in own if x))
 
 E = []          # (from, to, weight, kinds)
