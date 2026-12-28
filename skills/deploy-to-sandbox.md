@@ -76,7 +76,9 @@ Fill the last column of every row that ends in `?`. What each verdict asks:
 
 ## 4. Deploy, then prove which build is running
 
-1. Commit; `bin/mendix-gate.sh check` 0 errors; `bin/mendix-gate.sh build release`.
+1. `bin/demo-login-tiles.sh --remove`, if the sign-in page has demo buttons (`live-demo-autopilot.md` §2). The next command refuses while they are there: their file
+   holds the password, and on a server anybody can open it. *A push to Team Server and a publish from Studio Pro do not run that command, so do this first.*
+   Commit; `bin/mendix-gate.sh check` 0 errors; `bin/mendix-gate.sh build release`.
 2. Push to Team Server and read the ref back (`teamserver-alignment.md`). Deploy from this project, never from a second copy.
 3. Start the deployment (`platform-link.md` §4). A person does this on a Free App.
 4. **Check that the running app is the new build.** A deployment that "succeeded" was one commit behind in the field. Before the

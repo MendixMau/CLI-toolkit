@@ -32,7 +32,7 @@ STAGE_NAME = {"P": "Kickoff", "0": "Triage", "1": "Analysis", "2": "Requirements
               "3": "Architecture and design", "4": "Build plan", "5": "Build and improve",
               "6": "Verify and report"}
 TABS = [("tab-overview", "Overview"), ("tab-build", "Build"), ("tab-changes", "Changes"), ("tab-performance", "Performance"), ("tab-pages", "Pages"), ("tab-notes", "Notes, tips and bugs")]
-BUG_REPO = {"mxcli": ("mxcli", "https://github.com/mendixlabs/mxcli"), "toolkit": ("the toolkit", "https://github.com/MendixMau/mxcli-project-toolkit")}
+BUG_REPO = {"mendixcli": ("Mendix CLI", "https://github.com/mendix/mendix-cli"), "toolkit": ("the toolkit", "https://github.com/MendixMau/ham-toolkit"), "mxcli": ("mxcli (older kit)", "")}
 REPORT_FILE = "progress-report.html"   # the one place the page name lives here (--print-name prints it)
 GIT_BURST_GAP_S = 4 * 3600   # commits to one stage's artifacts less than this apart belong to one working burst; a longer gap is rework
 IDLE_GAP_S = 600          # a gap longer than this between two events counts as waiting for the user
@@ -260,10 +260,10 @@ def render_changes(w, chg, bp):
     w("</table></div></div></section>")
 
 def load_bugs(proj, tk):
-    """docs/bugs.jsonl (written by upstream's bin/file-bugs.sh (cut in this fork)) for the Bugs tab. The rows are shown as logged; the file buttons come only from
-    file-bugs.py --json, which redacts each bug and refuses without a deny list, so this page never builds a public URL
-    itself and never posts anything. The --json run makes no network call."""
-    path = os.path.join(proj, "docs", "bugs.jsonl"); out = {"rows": [], "links": {}, "note": "", "path": path, "proj": proj, "cmd": ""}
+    """docs/bugs.jsonl (written by the toolkit's bin/file-bugs.sh --add) for the Bugs tab. The rows are shown as logged; the
+    links come only from file-bugs.py --json, which redacts each bug and refuses without a deny list, so this page never
+    builds a public URL itself and never sends anything: a link opens a filled-in form, a person presses its button."""
+    path = os.path.join(proj, "docs", "bugs.jsonl"); out = {"rows": [], "links": {}, "note": "", "path": path}
     for line in read(path).splitlines():
         try: d = json.loads(line)
         except ValueError: continue
@@ -275,10 +275,7 @@ def load_bugs(proj, tk):
         if m: dirs.append(os.path.expanduser(m.group(1).strip()))
     fb = next((x for x in (os.path.join(d, "bin", "lib", "file-bugs.py") for d in dirs if d) if os.path.isfile(x)), "")
     if not fb:
-        out["note"] = "File buttons need the toolkit's bin/lib/file-bugs.py. Point to the toolkit clone with MXTK_TOOLKIT_DIR=<path> in ~/.mxcli-toolkit.env or pass --toolkit."; return out
-    out["cmd"] = os.path.join(os.path.dirname(os.path.dirname(fb)), "file-bugs.sh")  # (cut in this fork)
-    if not os.path.isfile(out["cmd"]):   # this fork ships no filing script: no button for a command that is not there
-        out["cmd"] = ""; out["note"] = "this toolkit has no filing script. Copy what still matters to docs/progress/FINDINGS.md without client names, set the row's status to filed in docs/bugs.jsonl, then run the toolkit's bin/harvest-learnings.sh."; return out
+        out["note"] = "The report links need the toolkit's bin/lib/file-bugs.py. Point to the toolkit clone with MXTK_TOOLKIT_DIR=<path> in ~/.mxcli-toolkit.env or pass --toolkit."; return out
     try:
         import subprocess
         p = subprocess.run([sys.executable, "-I", fb, "--project", proj, "--json"], capture_output=True, text=True, timeout=30)
@@ -290,31 +287,26 @@ def load_bugs(proj, tk):
     return out
 
 def render_bugs(w, bugs):
-    """Bugs tab: the project's tool bugs (mxcli or toolkit). An open bug gets buttons that copy the filing
-    command (one per repo); the person runs it, which files through gh after a y/N."""
+    """Bugs tab: the project's tool bugs (Mendix CLI or toolkit). An open bug gets a search link and a link to the tracker's
+    form with the redacted text filled in. Opening it sends nothing; a person does."""
     rows = bugs["rows"]
-    w("<div id=bugs-part><h2 id=bugs>Encountered bugs or limitations</h2><div class=sub>Problems in mxcli or the toolkit hit in this project, from docs/bugs.jsonl. New ones go to "
-      "<code>docs/progress/FINDINGS.md</code>; the toolkit's <code>bin/harvest-learnings.sh</code> drafts them for the toolkit. Nothing is posted from this page.</div>")
+    w("<div id=bugs-part><h2 id=bugs>Encountered bugs or limitations</h2><div class=sub>Problems in Mendix CLI or the toolkit hit in this project, from docs/bugs.jsonl "
+      "(<code>bin/file-bugs.sh --add</code> in the toolkit). Nothing is sent from this page: a person reads the text and sends it.</div>")
     if not rows:
-        w("<div class=card>No bugs logged in this project. When a session hits or works around a bug in Mendix CLI or the toolkit, write it in docs/progress/FINDINGS.md.</div></div>"); return
+        w("<div class=card>No bugs logged in this project. When a session hits or works around a bug in Mendix CLI or the toolkit, log it with the toolkit's bin/file-bugs.sh --add.</div></div>"); return
     n = collections.Counter(r.get("status", "open") for r in rows)
     w("<div class=card><div class=hd><b>%d bug(s): %d open, %d bundled, %d filed, %d fixed</b></div>" % (len(rows), n["open"], n["bundled"], n["filed"], n["fixed"]))
-    if bugs["note"]: w("<p class='note stale'>No file buttons: %s</p>" % esc(bugs["note"]))
+    if bugs["note"]: w("<p class='note stale'>No report links: %s</p>" % esc(bugs["note"]))
     w("</div><div class='card' style='margin-top:10px'><div class=tw><table class=crs><tr><th>Bug</th><th>For</th><th>Title</th><th>Status</th><th>Action</th></tr>")
     for r in rows:
         tgt = r.get("target", ""); label = BUG_REPO.get(tgt, (tgt or "unknown", ""))[0]; st = r.get("status", "open"); it = bugs["links"].get(r.get("id"), {})
         if st == "filed" and r.get("issue_url"): act = " ".join("<a href='%s'>%s</a>" % (esc(u), esc(re.sub(r"^https://github\.com/", "", u))) for u in [r["issue_url"]] + list((r.get("also") or {}).values()))
         elif st == "fixed": act = "<span class=sub>fixed</span>"
         elif it.get("refused"): act = "<span class=sub title='%s'>held back: redaction found something that looks private; fix the row</span>" % esc(it.get("note", ""))
-        elif it.get("title") and bugs.get("cmd"):   # filing runs gh in the person's terminal: redact, duplicate search, y/N, gh issue create
-            home = os.path.expanduser("~")   # pasted into bash (Git Bash too): forward slashes, each path quoted, ~/ kept outside the quotes
-            q = lambda x: ("~/" + shlex.quote(x[len(home) + 1:].replace(os.sep, "/"))) if x.startswith(home + os.sep) else shlex.quote(x.replace(os.sep, "/"))
-            base = "%s --project %s --file %s" % (q(bugs["cmd"]), q(bugs["proj"]), r.get("id"))
-            # a finding that is really both is two submissions, one per repo (skills/upstream-feedback.md section 1)
-            cmds = [(base, "File to " + label, "")] + [(base + " --to " + k, "also to " + BUG_REPO[k][0], " alt") for k in BUG_REPO if k != tgt and tgt in BUG_REPO]
-            act = "".join("<button type=button class='filebtn%s' data-cmd='%s' title='Copies the command; paste it in your terminal, or in Claude Code after !'>%s</button> " % (c_, esc(cmd), esc(lab_)) for cmd, lab_, c_ in cmds)
-            act += "<div class=sub><code class=cmd>%s</code></div>" % esc(base)
-        else: act = "<span class=sub>no button (see note above)</span>"
+        elif it.get("title") and str(it.get("url", "")).startswith("https://github.com/") and str(it.get("search", "")).startswith("https://github.com/"):
+            act = "<a class='filebtn alt' href='%s' target=_blank rel=noopener>1. search first</a> <a class=filebtn href='%s' target=_blank rel=noopener>2. open the filled-in form for %s</a><div class=sub>nothing is sent until you press the button there%s</div>" % (
+                esc(it["search"]), esc(it["url"]), esc(label), "; shortened, the full text is in the draft" if it.get("truncated") else "")
+        else: act = "<span class=sub>no link (see note above)</span>"
         w("<tr><td><b>%s</b><div class=sub>%s</div></td><td>%s</td><td>%s</td><td><span class='crst cr-%s'>%s</span></td><td>%s</td></tr>" % (
             esc(r.get("id", "")), esc(r.get("date", "")), esc(label), esc(r.get("title", "")), {"open": "waiting", "bundled": "waiting", "filed": "built", "fixed": "proven"}.get(st, "closed"), esc(st), act))
     w("</table></div></div></div>")
@@ -2001,10 +1993,6 @@ TABS_JS = ("(function(){var b=document.body,tabs=[].slice.call(document.querySel
   "function show(id){tabs.forEach(function(t){t.classList.toggle('on',t.id===id)});links.forEach(function(l){l.classList.toggle('on',l.getAttribute('data-tab')===id)});try{sessionStorage.setItem(K,id)}catch(e){}}\n"
   "window.__prShow=show;b.classList.add('tabbed');var s=get();show(s&&document.getElementById(s)?s:tabs[0].id);\n"
   "links.forEach(function(l){l.addEventListener('click',function(e){e.preventDefault();b.classList.remove('all');show(l.getAttribute('data-tab'));window.scrollTo(0,0)})});\n"
-  "document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('button[data-cmd]');if(!t)return;var c=t.getAttribute('data-cmd'),l=t.textContent;\n"
-  " function fb(){try{var x=document.createElement('textarea');x.value=c;document.body.appendChild(x);x.select();var ok=document.execCommand('copy');x.remove();return ok}catch(_){return false}}\n"
-  " function done(ok){t.textContent=ok?'Copied: paste in your terminal':'Copy failed: use the command below';setTimeout(function(){t.textContent=l},2000)}\n"
-  " if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(c).then(function(){done(true)},function(){done(fb())});else done(fb())});\n"
   "var a=document.getElementById('showall');if(a)a.addEventListener('click',function(e){e.preventDefault();b.classList.toggle('all');a.textContent=b.classList.contains('all')?'Tabs':'Show all'});})();\n")
 JS = "<script>\n" + TABS_JS + 'function openTarget(){var h=location.hash.slice(1);if(!h)return;var e=document.getElementById(h);if(!e)return;\n var t=e.closest&&e.closest(\'section.tab\');if(t&&window.__prShow){window.__prShow(t.id);if(t!==e)setTimeout(function(){e.scrollIntoView()},0);}\n var ph=null;for(var d=e;d;d=d.parentElement&&d.parentElement.closest(\'details\'))if(d.tagName===\'DETAILS\'){d.open=true;if(!ph&&d.classList&&d.classList.contains(\'ph\'))ph=d}\n if(ph)[].forEach.call(document.querySelectorAll(\'details.ph[open]\'),function(o){if(o!==ph)o.open=false});}\nwindow.addEventListener(\'hashchange\',openTarget);openTarget();\ndocument.addEventListener(\'toggle\',function(ev){var t=ev.target;if(!t.open||!t.classList||!t.classList.contains(\'ph\'))return;[].forEach.call(document.querySelectorAll(\'details.ph[open]\'),function(o){if(o!==t)o.open=false})},true);\n' + "</script>"
 # ----------------------------------------------------------------- render
@@ -2171,9 +2159,8 @@ def signoff_rollup(bp):
 # whatever path the tool that wrote them saw, so one pass over the finished page turns exactly three known prefixes
 # into short forms: this project's root (relative, or "."), the running user's own home ("~/...") and the toolkit
 # folder. A path that merely looks like a home (an app route /Users/123/orders, /home/456/reports) is content and is
-# never touched, and neither is an href or src value. Left alone on purpose: the copy-paste "File to ..." command (data-cmd and its code line): a command
-# that runs in a terminal anywhere needs the real path, and its home paths are already "~/".
-_KEEP_RE = re.compile(r"(data-cmd='[^']*'|<code class=cmd>.*?</code>|\b(?:href|src)=(?:'[^']*'|\"[^\"]*\"))", re.S)
+# never touched, and neither is an href or src value. Left alone on purpose: a command shown in `<code class=cmd>`, which needs the real path.
+_KEEP_RE = re.compile(r"(<code class=cmd>.*?</code>|\b(?:href|src)=(?:'[^']*'|\"[^\"]*\"))", re.S)
 def _slug(p_): return re.sub(r"[^A-Za-z0-9]", "-", p_)
 def scrub_paths(text, proj, toolkit=None):
     """Only literal, known prefixes are rewritten: this project's root, the home folder of the user running this, and

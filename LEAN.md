@@ -75,7 +75,7 @@ Cut as "MDL skills", but the lessons are about Mendix. Rewritten short for the M
 - **The gate names a missing hand-over page** at Stage 7 of a full build. It never blocks, and a small app or a changed app does not owe it.
 - **Taken in, not as files:** what is not mxcli in `preview-over-hub-tunnel.md` (proxy, proof of the new build, a real call) is in `deploy-to-sandbox.md`; in `mpr-corruption-and-sp-load-errors.md` (a commit can carry half a model) in `teamserver-alignment.md`.
 - **Stays out, because it is mxcli:** storage hash repair and script replay after a merge, the hub tunnel itself.
-- **Open:** tiles on the sign-in page that sign in as a demo user. The owner has not decided.
+- **Decided on 2026-12-28:** buttons on the sign-in page that sign in as a demo user are back, on the builder's own machine only ("demo and support" below).
 
 ## Restored 2026-12-28: page checks at module close
 - **Accessibility (axe), page title and H1, demo data**: the parts of `design-audit` and `check-page-shell` that need only the running app. They run inside `bin/fast-look.sh`, which already visits every page per role, so there is no second runner, no new obligation and nothing that blocks. Without axe-core the result is UNMEASURED.
@@ -113,8 +113,18 @@ Cut as "MDL skills", but the lessons are about Mendix. Rewritten short for the M
 
 ## Restored 2026-12-28: agent rules and method guides
 
-- **Four guides, rewritten short for the Mendix CLI, on demand:** `full-harness-audit.md` (now also the card to fill before a big run: app, roles, data, scope, what "done" means), `sandbox-ab-tool-defect-probe.md`, `retesting-learned-rules.md`, `mendix-best-practices-index.md` (13 Mendix pages, checked that day). Their commands ran here on scratch apps, except the MxBuild step and the running-app steps of the audit.
+- **Four guides, rewritten short for the Mendix CLI, on demand:** `full-harness-audit.md` (now also the card to fill before a big run: app, roles, data, scope, what "done" means), `sandbox-ab-tool-defect-probe.md`, `retesting-learned-rules.md`, `mendix-best-practices-index.md` (15 Mendix pages, checked that day). Their commands ran here on scratch apps, except the MxBuild step and the running-app steps of the audit.
 - **Agent files:** only the lines that were still missing. Review: check the coverage ledger, Measured or Judged. Gate: valid is not "what was asked", never raise a baseline, a replaced page may have lost its roles. Test: the order of sources, never an old build, assert who is signed in. Build: an open question in the brief is a stop.
 - **Lessons from the old inbox, as lines in guides that exist:** a commit that left the navigation behind and a business rule that quietly became a habit (`iterative-build-loop.md`), the first page beside its rendered wireframe (`walking-skeleton.md`), where each entity's data comes from (`architecture-blueprint.md` 6d), a report without its count is UNREVIEWED (`full-harness-audit.md`).
 - **Was on main already, not added twice:** the reason a plan row needs when it names no skill (`brd-to-build-plan.md`), and a judged verdict on a finished test run (`test-result-audit.md`).
 - **Stays out, because it is mxcli:** the lint rule numbers in the index, `SHOW` and `DESCRIBE` probes, snapshot and restore around a probe, the old report engine's layers in the audit. The counter that said when a coherence pass was due (`coherence-cadence`) stays out too: that pass is on demand here.
+
+## Restored 2026-12-28: demo and support
+- **Eleven guides**, on demand, rewritten for the Mendix CLI: `record-demo-video`, `demo-recording-polish`, `live-demo-autopilot`, `share-demo-package`, `anonymize-client-app-for-demo`, `mendix-epics-api`, `cloud-dev-environment`, `speed-setup`, `doctor-triage`, `field-run`, `upstream-feedback`. About 8,100 words, from about 21,800.
+- **`bin/demo-login-tiles.sh`**: one button per demo user on the sign-in page, on localhost only. The build for another machine refuses while they are there, and the package itself is read once more. The password file is written only after the repository that holds the folder ignores it. Left out of the old one: showing them on another host, a password per user, and the comparison with the model (it read the model through mxcli).
+- **`bin/demo-polish.js`**: the recorder and camera for a film, with its rules as a test.
+- **`bin/file-bugs.sh`** drafts a redacted report about the Mendix CLI or this toolkit; it has no code to send one. The posting options of the old script are refused.
+- **The status page `index.html` belongs in git** (owner, 2026-12-28): it links to the pages that git holds, has no path of the machine in it, and a run without news leaves it alone.
+- **`bug-submission-checklist`** is folded into `upstream-feedback.md`: smallest repeat, a check that can fail, not written or only not shown, one fault per report.
+- **Stay out, because they are mxcli:** the binary's own build and `mxcli init`, the hub tunnel, model snapshots before a local run, the BSON probes and BUG numbers of the checklist, the asks for the Studio Pro MCP server.
+- **Dropped, because the published API does not have it:** the wrapper script for the Epics board, and `epicId` and DELETE for a story as facts (now marked FIELD).

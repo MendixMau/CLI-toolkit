@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # test-file-bugs-hosts.sh: what bin/lib/file-bugs.py takes for a server name or a secret in a bug text.
 # Ported from upstream PR #981 (their #916, #932, #937): those cases only, run on the Redactor itself, because the
-# full upstream fixture drives bin/file-bugs.sh, which is cut from this fork. progress-report.py still calls the .py.
+# full upstream fixture drives the posting options, which this kit does not have (test-file-bugs-draft.sh covers the rest).
 #   H1 prose under a "security" key does not turn The / the / Each into <host>
 #   H2 real server names in config keys are still redacted, also under a security key
 #   H3 a long lowercase slash path is not an opaque secret, and is kept

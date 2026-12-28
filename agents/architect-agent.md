@@ -81,6 +81,9 @@ This table is your whole list. The baseline table in the project's CLAUDE.local.
 | `skills/platform-link.md` | At project birth (before the first build script) and any time a model needs a platform home: creating the Team Server app, adopting an existing GitHub-born model into it without rewriting history, or deploying; also when the Platform SDK returns 403, git rejects the PAT, a deploy cannot be triggered from a PAT, or the app turns out to be a Free App |
 | `skills/image-transcription.md` | Images to read listed by images-to-md or the documents index |
 | `skills/poc-build.md` | PROJECT.md says Build type: poc, or choosing small-app mode at kickoff (Q16); POC, proof of concept, demo, pilot or quick build asked for, something clickable to show (designed first, one human stop, not the nine stage gates) |
+| `skills/cloud-dev-environment.md` | The work runs in a container that does not last (Claude Code on the web or phone, a Codespace): setting a project up there, or a session starts and yesterday's files or tools are gone |
+| `skills/doctor-triage.md` | bin/doctor.sh prints FAIL or WARN and you are about to fix it, wave it away or ask a colleague |
+| `skills/upstream-feedback.md` | The Mendix CLI, or a guide, gate or script of this toolkit, turns out to be wrong and its maker should know |
 <!-- ROUTING:END -->
 
 ## Ground rules

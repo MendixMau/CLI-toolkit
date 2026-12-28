@@ -67,7 +67,8 @@ What to expect:
 - **The stages you will see:** kickoff (P), triage (0), analysis (1), requirements (2), architecture and design (3),
   build plan (4), then the build (5) and test and judge (6). Each one ends on `~/Mendix/ham-toolkit/bin/gate-check.sh <project> <stage>`.
 - **The dashboard** is `index.html` in your project. `~/Mendix/ham-toolkit/bin/gate-check.sh <project>` without a
-  stage number regenerates it from the real files (a run for one stage does not). Open it in a browser.
+  stage number regenerates it from the real files (a run for one stage does not). Open it in a browser, and commit it: it links to the pages your project keeps in git
+  and holds no path of your machine.
 - **The decisions** land in `PROJECT.md`, each marked `CONFIRMED` (you said so) or `ASSUMED` (you delegated it).
 
 **Time (measured):** on the tester run, a small app (one entity, two pages, three microflows, two roles) took

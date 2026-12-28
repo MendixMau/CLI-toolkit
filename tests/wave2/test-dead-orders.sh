@@ -10,7 +10,7 @@ ok()  { PASS=$((PASS+1)); printf '  ok   %s\n' "$1"; }
 bad() { FAIL=$((FAIL+1)); printf '  FAIL %s\n' "$1"; }
 poc="$ROOT/skills/poc-build.md"
 
-dead="$(grep -oE 'mxcli|exec\.sh|mdl-rules|check-page-shell|demo-login-tiles|security-check|page-fidelity|migrate-design-prototype|mdl-cannot-express' "$poc" | sort -u | tr '\n' ' ')"
+dead="$(grep -oE 'mxcli|exec\.sh|mdl-rules|check-page-shell|security-check|page-fidelity|migrate-design-prototype|mdl-cannot-express' "$poc" | sort -u | tr '\n' ' ')"
 [ -z "$dead" ] && ok "poc-build.md orders no cut command" || bad "poc-build.md still cites: $dead"
 missing=""
 for f in $(grep -oE '(bin|project-bin)/[A-Za-z0-9_.-]+\.(sh|js|py)|skills/[A-Za-z0-9_/-]+\.md' "$poc" | sort -u); do

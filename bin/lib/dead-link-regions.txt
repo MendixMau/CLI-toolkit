@@ -4,7 +4,6 @@
 bin/app-report.sh end
 bin/doctor.sh 9
 bin/gate-check.sh 1
-bin/lib/file-bugs.py end
 bin/lib/install-lint-rules.sh end
 bin/lib/sec014-notice.sh end
 bin/sync-project.sh 2

@@ -59,6 +59,10 @@ type mxtk_acceptance_row >/dev/null 2>&1 || [ ! -r "$_OB_LIB_DIR/acceptance-chec
 # about forty of them is a check nobody reads. Adding a new verify-group skill should cost one
 # line here or one row in obligations.tsv; that is the whole point.
 MXTK_OBLIGATIONS_NOROUTE="
+record-demo-video      a film for people, made when somebody asks; proves nothing about a module
+demo-recording-polish  how that film moves
+live-demo-autopilot    a demo in a room, on request
+share-demo-package     sending files to an outsider, on request
 verify-module          the instrument; the journeys obligation measures its output
 testing-shape          vocabulary for the plan's test shape and TEST-PLAN.md, not a pass
 harness-architecture   architecture rules for the instruments, not a pass over the app

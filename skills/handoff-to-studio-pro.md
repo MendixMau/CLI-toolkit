@@ -71,6 +71,9 @@ followed "Open and run it" from a fresh clone. Not done by a second person: say 
 
 ## 2. Their machine first
 
+**Before the project leaves:** `bin/demo-login-tiles.sh --check --strict` must say that the sign-in page has no demo buttons; `--remove` takes them out. Their password file is
+not in git, but Studio Pro packs what is in the theme folder, so a publish or an export from this folder would carry it.
+
 `bash <toolkit>/bin/doctor.sh <project>` names what is missing before anybody blames the app. Studio Pro has to be **the exact version**
 of the model: a newer one offers to convert, which nobody on an older one can undo; an older one refuses. Studio Pro has to have a
 private value for each constant that the list shows as "this machine only".

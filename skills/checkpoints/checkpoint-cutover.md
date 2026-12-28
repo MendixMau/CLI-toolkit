@@ -83,7 +83,7 @@ somewhere the script does not look — write an inbox entry by hand. Record the 
 `PROJECT.md` → `## Decisions` → `Cutover — learnings harvested:` (the PR link, or "nothing to
 harvest" with a sentence on why).
 
-If a full `bin/gate-check.sh` run or `--closeout` prints "N toolkit/mxcli bug(s) logged but not filed", the filing script is cut in this fork: list them in `docs/progress/FINDINGS.md`, run `bin/harvest-learnings.sh <project>`, and let a person file the issues.
+If a full `bin/gate-check.sh` run or `--closeout` prints a count of tool bugs that were logged but not sent: `<toolkit>/bin/file-bugs.sh --project <project> --draft` writes a redacted draft per bug, and a person reads it and sends it (`skills/upstream-feedback.md`).
 
 ## Skip Rule
 
