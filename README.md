@@ -130,7 +130,7 @@ Every artifact is a file in your project's git repository. `bin/gate-check.sh` r
 | Judge report (`docs/judge/REPORT.html`) | 6 | The independent verdict, with screenshots, video and evidence |
 | Release package and close-out (`docs/progress/STAGE6-CLOSE.md`) | 6 to 7 | A production-clean portable package that starts once as production would, and the proof behind it |
 | Cutover checklist | 7 | Migrations only: data, rollback, who cuts over and when |
-| Dashboard (`index.html`) | every gate run | Gate status per stage and per module, regenerated from the real files |
+| Dashboard (`index.html`) | every gate run | Gate status per stage and per module, regenerated from the real files; commit it |
 
 ## Proof so far
 
@@ -500,6 +500,7 @@ routing blocks of `CLAUDE.local.md`. Company conventions stay in your own reposi
 | Any question before asking the user or writing anything — query the model, then read the source, then ask the human, in that order | `skills/query-the-model.md` |
 | Before citing ANY behavioural claim about the harness, the Mendix runtime or a test tool as evidence, or counting tokens from transcripts — a claim not in the register may not be cited | `skills/measured-claims.md` |
 | Generating a new project's CLAUDE.md — baseline routing plus project-specific facts | `skills/bootstrap-project.md` |
+| The work runs in a container that does not last (Claude Code on the web or phone, a Codespace): setting a project up there, or a session starts and yesterday's files or tools are gone | `skills/cloud-dev-environment.md` |
 
 **Source — reading a legacy system (migration entry mode)**
 
@@ -636,6 +637,10 @@ routing blocks of `CLAUDE.local.md`. Company conventions stay in your own reposi
 | Someone asks for a full test, "test everything" or "does everything work", or doubts a report that says end to end: the card to fill before a big run, the order of the checks, the line the report must open with | `skills/full-harness-audit.md` |
 | Review one change request, round or branch on an app people already rely on, before it is pushed or merged — a fresh reviewer, the model diff against the base, REVIEW.md with a verdict | `skills/change-review.md` |
 | Load, performance or stress testing a page ("will it hold 1000 users", concurrent users, k6, JMeter) — record the real /xas/ calls with Playwright and replay them instead of correlating tokens by hand, and report what the number does NOT prove (requests vs users, empty data, whose limit was hit) | `skills/load-test.md` |
+| Somebody asks for a demo film or a walkthrough recording, or a film came back with "nothing happens at the start", "you do not explain the steps" — script, captions, and each claim checked against its frame | `skills/record-demo-video.md` |
+| Writing the recording script of a demo film, or it looks jerky, the scroll jumps, nobody sees where it clicks, a zoom makes people dizzy — bin/demo-polish.js | `skills/demo-recording-polish.md` |
+| A demo in a room or a call that must not depend on somebody clicking right: a script drives the app and the presenter can take over; also one-press sign-in buttons for demo users on this machine | `skills/live-demo-autopilot.md` |
+| A guide, screenshots, a film or a quick start is about to go to somebody outside the project — it has to work without your folder and give nothing away | `skills/share-demo-package.md` |
 
 **Diagnose — something is broken and it may be the tooling**
 
@@ -650,6 +655,9 @@ routing blocks of `CLAUDE.local.md`. Company conventions stay in your own reposi
 | gate-check.sh reports a Stage 0 file not found that plainly exists — ANALYSIS_BASE falls back to project root until Stage 1; move the file, do not debug the script | `skills/gate-check-file-locations.md` |
 | A Mendix CLI write, check or build returns a code the gotchas and idioms do not explain (CE0548, CE0582, CE5601, CE0148, CE2729, CE7710, CE7801, CE7811, CE7812, CE7813, CE6686, MML2002, MML5009), or a running app misbehaves: handler 404, zombie or orphan sessions, trial shutdown, Basic-auth 401/403 after wrong passwords or in parallel, one app signing another out | `skills/mendixcli-traps.md` |
 | Any time an exit code, a tool's output or a subagent's report is about to become a stated finding, and before you believe "0 findings" — verify before you conclude | `skills/tool-output-is-not-ground-truth.md` |
+| "The toolkit is slow", "can this be faster on my machine", or a request to update the toolkit and run doctor — measure, one fix, measure again | `skills/speed-setup.md` |
+| bin/doctor.sh prints FAIL or WARN and you are about to fix it, wave it away or ask a colleague — is the machine wrong, the check, or does it not matter here | `skills/doctor-triage.md` |
+| The Mendix CLI, or a guide, gate or script of this toolkit, turns out to be wrong and its maker should know — log it, prove it, draft it; a person sends | `skills/upstream-feedback.md` |
 
 **Reference — lookup tables, not method**
 
@@ -658,6 +666,9 @@ routing blocks of `CLAUDE.local.md`. Company conventions stay in your own reposi
 | Arguing with a false-green register row or a §4a/§5 rule in testing-shape.md, or wanting its worked example: the full incident behind each TS-n tag (logout helper, 403 sign-out, clipped chat panel, Docker localhost, the landing-guard code) | `skills/testing-shape-detail.md` |
 | A journey step fails oddly (combobox commits a neighbour, CSS.escape, DEMO_SPEED, admin-API curl), or arguing with a JP-n incident in journey-proof.md: the measured traps table and the full field cases behind the suite-setup and green-suite rules | `skills/journey-proof-detail.md` |
 | An MXP or MXS code needs its reason, or you want the official Mendix page behind a choice, or are about to state a Mendix best practice from memory | `skills/mendix-best-practices-index.md` |
+| An app made for one customer will be shown to others, or used in a public film or repository — nothing in it may lead back to that customer | `skills/anonymize-client-app-for-demo.md` |
+| Stories or epics have to be read from or put on the Mendix Epics board, or kept in step with the build plan | `skills/mendix-epics-api.md` |
+| Testing this toolkit itself: does its text carry a first-time reader through a real source — driver, persona, grader, friction log | `skills/field-run.md` |
 <!-- ROUTING:END -->
 
 #### Baseline routing

@@ -157,8 +157,7 @@ if [ "$CLOSEOUT" = "1" ]; then
   trap 'rc=$?; if [ -n "$CLOSEOUT_LOG" ] && [ -f "$CLOSEOUT_LOG" ]; then exec 1>&3 2>&4; cat "$CLOSEOUT_LOG" >&2; rm -f "$CLOSEOUT_LOG"; fi; exit $rc' EXIT
 fi
 
-# Bugs logged but not filed (docs/bugs.jsonl, an upstream project's log; the script that filed them, bin/file-bugs.sh,
-# is cut in this fork, HAM-PORT.md): one line on a full run and at
+# Bugs logged but not filed (docs/bugs.jsonl, written by bin/file-bugs.sh --add, which drafts and never sends): one line on a full run and at
 # --closeout, never on a stage query, never a verdict, never an exit code (CLAUDE.md guard rule 7:
 # a reminder must not block). A finding about the toolkit or mxcli that stays in the project's
 # log reaches nobody — 8 real toolkit findings sat in one project's FINDINGS.md that way. A row
@@ -171,10 +170,10 @@ bugs_unfiled_line() {
        | awk '/"status"[[:space:]]*:[[:space:]]*"open"/ || !/"status"[[:space:]]*:/ { c++ } END { print c + 0 }')"
   b="$(grep -E '^[[:space:]]*\{' "$f" 2>/dev/null | grep -cE '"status"[[:space:]]*:[[:space:]]*"bundled"')"
   if [ "${n:-0}" -gt 0 ] 2>/dev/null; then
-    echo "note: $n toolkit/mxcli bug(s) logged but not filed — this fork has no filing script: copy what still matters to docs/progress/FINDINGS.md without client names, then set the row's \"status\" to \"filed\" in docs/bugs.jsonl (clears this note) and run the toolkit's bin/harvest-learnings.sh (skills/checkpoints/checkpoint-cutover.md)"
+    echo "note: $n tool bug(s) logged but not filed — $(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/file-bugs.sh --project $PROJECT_DIR --draft writes a redacted text per bug and sends nothing; a person sends it, or decides not to. Then set the row's \"status\" to \"filed\" in docs/bugs.jsonl (clears this note; --sent does it)"
   fi
   if [ "${b:-0}" -gt 0 ] 2>/dev/null; then
-    echo "note: $b toolkit/mxcli bug(s) bundled, not yet filed — mail the toolkit-bugs-*.md file to the maintainer, then set the row's \"status\" to \"filed\" in docs/bugs.jsonl"
+    echo "note: $b tool bug(s) bundled, not yet filed — mail the toolkit-bugs-*.md file to the maintainer, then set the row's \"status\" to \"filed\" in docs/bugs.jsonl"
   fi
   return 0
 }
@@ -3580,15 +3579,15 @@ stage_protocol_paths() {
   # every stage as "(unmapped)" — noisy by design, but only after someone hits it.
   case "$1" in
 # <!-- ROUTING:BEGIN stage-map -->
-    P)  echo "skills/interview-protocol.md skills/interview-protocol-detail.md skills/grill-mode.md skills/agent-roles.md skills/dispatching.md skills/existing-app-change.md skills/platform-link.md skills/corpus-extraction-integrity.md skills/bootstrap-project.md" ;;
-    0)  echo "skills/interview-protocol.md skills/interview-protocol-detail.md skills/grill-mode.md skills/checkpoints/checkpoint-template.md skills/checkpoints/checkpoint-scope.md skills/small-project-tier.md skills/microflow-loop-antipatterns.md skills/qa-loop-goal-pattern.md skills/gate-check-file-locations.md skills/existing-app-change.md skills/existing-app-assurance.md skills/source-triage.md skills/assess-migration.md skills/migration-pipeline.md skills/migrate-general.md skills/migrate-outsystems.md skills/source-os11.md skills/os-xml-schema.md skills/source-node-express-react.md skills/extractor-quality-loop.md skills/corpus-extraction-integrity.md skills/image-transcription.md skills/document-discovery.md" ;;
-    1)  echo "skills/interview-protocol.md skills/interview-protocol-detail.md skills/grill-mode.md skills/checkpoints/checkpoint-template.md skills/checkpoints/checkpoint-extraction.md skills/dispatching.md skills/small-project-tier.md skills/qa-loop-goal-pattern.md skills/existing-app-change.md skills/migration-pipeline.md skills/source-os11.md skills/os-xml-schema.md skills/source-node-express-react.md skills/extractor-quality-loop.md skills/corpus-extraction-integrity.md skills/image-transcription.md skills/document-discovery.md skills/kb-generation.md" ;;
-    2)  echo "skills/interview-protocol.md skills/interview-protocol-detail.md skills/change-intake.md skills/change-intake-detail.md skills/grill-mode.md skills/checkpoints/checkpoint-template.md skills/checkpoints/checkpoint-brd.md skills/checkpoints/checkpoint-architecture.md skills/dispatching.md skills/small-project-tier.md skills/brd-generation.md skills/brd-validation.md skills/process-map.md skills/data-integrity-pack.md skills/existing-app-change.md skills/image-transcription.md skills/kb-generation.md" ;;
-    3)  echo "skills/interview-protocol.md skills/interview-protocol-detail.md skills/change-intake.md skills/change-intake-detail.md skills/grill-mode.md skills/checkpoints/checkpoint-template.md skills/checkpoints/checkpoint-design.md skills/dispatching.md skills/small-project-tier.md skills/modularize-domain.md skills/architecture-blueprint.md skills/marketplace-catalogue.md skills/design-artifacts.md skills/process-map.md skills/screen-brief.md skills/interaction-model.md skills/brd-to-build-plan.md skills/learned-multilingual-app.md skills/workflow-structure-rules.md skills/existing-app-change.md skills/mendix-service-seam.md skills/deploy-to-sandbox.md" ;;
-    4)  echo "skills/interview-protocol.md skills/interview-protocol-detail.md skills/change-intake.md skills/change-intake-detail.md skills/grill-mode.md skills/checkpoints/checkpoint-template.md skills/checkpoints/checkpoint-build.md skills/agent-roles.md skills/dispatching.md skills/small-project-tier.md skills/module-brief.md skills/module-folder-convention.md skills/brd-to-build-plan.md skills/coverage-ledger.md skills/learned-workflow-runtime.md skills/workflow-structure-rules.md skills/rest-integration-first-time-right.md skills/learned-constants-and-secrets.md skills/existing-app-change.md skills/mendixcli-existing-app.md" ;;
-    5|build-ready) echo "skills/interview-protocol.md skills/interview-protocol-detail.md skills/change-intake.md skills/change-intake-detail.md skills/grill-mode.md skills/dispatching.md skills/module-brief.md skills/module-folder-convention.md skills/microflow-preflight.md skills/ui-preflight-pages.md skills/design-spacing.md skills/learned-stylegallery.md skills/ui-loop.md skills/module-review.md skills/module-review-detail.md skills/fast-look.md skills/review-checklists.md skills/testing-shape.md skills/testing-shape-detail.md skills/journey-proof-detail.md skills/microflow-loop-antipatterns.md skills/learned-microflow-patterns.md skills/marketplace-catalogue.md skills/iterative-build-loop.md skills/learned-multilingual-app.md skills/unit-test.md skills/fixture-seeding.md skills/journey-proof.md skills/parallel-journeys.md skills/e2e-locators-that-lie.md skills/report-schema.md skills/process-coherence-pass.md skills/improvement-register.md skills/journey-examples.md skills/wiring-sweep.md skills/must-haves.md skills/learned-workflow-runtime.md skills/workflow-structure-rules.md skills/rest-integration-first-time-right.md skills/empty-widget-triage.md skills/learned-detection-gaps.md skills/learned-sidebar-collapse-icons.md skills/learned-page-patterns.md skills/oneshot-page-structure-patterns.md skills/learned-popup-navigation.md skills/rest-call-example.md skills/learned-popup-feedback-pattern.md skills/learned-css-that-never-applied.md skills/security-is-not-a-later-script.md skills/test-result-audit.md skills/finding-disposition.md skills/walking-skeleton.md skills/learned-constants-and-secrets.md skills/learned-ham-runs.md skills/mendixcli-traps.md skills/mendixcli-build-loop.md skills/mendixcli-gotchas.md skills/mendixcli-app-rules.md skills/mendixcli-idioms.md skills/existing-app-change.md skills/existing-app-assurance.md skills/full-harness-audit.md skills/change-review.md skills/mendixcli-existing-app.md skills/mendix-service-seam.md skills/load-test.md skills/platform-link.md skills/teamserver-alignment.md skills/deploy-to-sandbox.md" ;;
-    6)  echo "skills/interview-protocol.md skills/interview-protocol-detail.md skills/change-intake.md skills/change-intake-detail.md skills/grill-mode.md skills/checkpoints/checkpoint-template.md skills/checkpoints/checkpoint-cutover.md skills/dispatching.md skills/module-review.md skills/module-review-detail.md skills/fast-look.md skills/review-checklists.md skills/testing-shape.md skills/testing-shape-detail.md skills/journey-proof-detail.md skills/microflow-loop-antipatterns.md skills/learned-microflow-patterns.md skills/learned-multilingual-app.md skills/e2e-harness-base.md skills/unit-test.md skills/fixture-seeding.md skills/journey-proof.md skills/unhappy-path-testing.md skills/unhappy-path-reference.md skills/data-integrity-pack.md skills/parallel-journeys.md skills/monkey-test.md skills/e2e-locators-that-lie.md skills/report-schema.md skills/process-coherence-pass.md skills/e2e-evidence-report.md skills/build-judge.md skills/improvement-register.md skills/journey-examples.md skills/wiring-sweep.md skills/must-haves.md skills/learned-workflow-runtime.md skills/workflow-structure-rules.md skills/empty-widget-triage.md skills/learned-detection-gaps.md skills/learned-page-patterns.md skills/learned-css-that-never-applied.md skills/test-result-audit.md skills/learned-skill-scope-delta.md skills/finding-disposition.md skills/learned-constants-and-secrets.md skills/learned-ham-runs.md skills/mendixcli-traps.md skills/mendixcli-build-loop.md skills/mendixcli-gotchas.md skills/mendixcli-app-rules.md skills/mendixcli-idioms.md skills/existing-app-change.md skills/existing-app-assurance.md skills/full-harness-audit.md skills/change-review.md skills/mendixcli-existing-app.md skills/load-test.md skills/platform-link.md skills/teamserver-alignment.md skills/deploy-to-sandbox.md skills/handoff-to-studio-pro.md" ;;
-    7)  echo "skills/interview-protocol.md skills/interview-protocol-detail.md skills/change-intake.md skills/change-intake-detail.md skills/grill-mode.md skills/checkpoints/checkpoint-template.md skills/checkpoints/checkpoint-cutover.md skills/close-the-loop.md skills/build-judge.md skills/learned-ham-runs.md skills/mendixcli-traps.md skills/mendixcli-build-loop.md skills/mendixcli-gotchas.md skills/platform-link.md skills/teamserver-alignment.md skills/deploy-to-sandbox.md skills/handoff-to-studio-pro.md" ;;
+    P)  echo "skills/interview-protocol.md skills/interview-protocol-detail.md skills/grill-mode.md skills/agent-roles.md skills/dispatching.md skills/existing-app-change.md skills/platform-link.md skills/corpus-extraction-integrity.md skills/bootstrap-project.md skills/cloud-dev-environment.md" ;;
+    0)  echo "skills/interview-protocol.md skills/interview-protocol-detail.md skills/grill-mode.md skills/checkpoints/checkpoint-template.md skills/checkpoints/checkpoint-scope.md skills/small-project-tier.md skills/microflow-loop-antipatterns.md skills/qa-loop-goal-pattern.md skills/gate-check-file-locations.md skills/existing-app-change.md skills/existing-app-assurance.md skills/source-triage.md skills/assess-migration.md skills/migration-pipeline.md skills/migrate-general.md skills/migrate-outsystems.md skills/source-os11.md skills/os-xml-schema.md skills/source-node-express-react.md skills/extractor-quality-loop.md skills/corpus-extraction-integrity.md skills/image-transcription.md skills/document-discovery.md skills/cloud-dev-environment.md" ;;
+    1)  echo "skills/interview-protocol.md skills/interview-protocol-detail.md skills/grill-mode.md skills/checkpoints/checkpoint-template.md skills/checkpoints/checkpoint-extraction.md skills/dispatching.md skills/small-project-tier.md skills/qa-loop-goal-pattern.md skills/existing-app-change.md skills/migration-pipeline.md skills/source-os11.md skills/os-xml-schema.md skills/source-node-express-react.md skills/extractor-quality-loop.md skills/corpus-extraction-integrity.md skills/image-transcription.md skills/document-discovery.md skills/kb-generation.md skills/cloud-dev-environment.md" ;;
+    2)  echo "skills/interview-protocol.md skills/interview-protocol-detail.md skills/change-intake.md skills/change-intake-detail.md skills/grill-mode.md skills/checkpoints/checkpoint-template.md skills/checkpoints/checkpoint-brd.md skills/checkpoints/checkpoint-architecture.md skills/dispatching.md skills/small-project-tier.md skills/brd-generation.md skills/brd-validation.md skills/process-map.md skills/data-integrity-pack.md skills/existing-app-change.md skills/image-transcription.md skills/kb-generation.md skills/cloud-dev-environment.md" ;;
+    3)  echo "skills/interview-protocol.md skills/interview-protocol-detail.md skills/change-intake.md skills/change-intake-detail.md skills/grill-mode.md skills/checkpoints/checkpoint-template.md skills/checkpoints/checkpoint-design.md skills/dispatching.md skills/small-project-tier.md skills/modularize-domain.md skills/architecture-blueprint.md skills/marketplace-catalogue.md skills/design-artifacts.md skills/process-map.md skills/screen-brief.md skills/interaction-model.md skills/brd-to-build-plan.md skills/learned-multilingual-app.md skills/workflow-structure-rules.md skills/existing-app-change.md skills/mendix-service-seam.md skills/deploy-to-sandbox.md skills/cloud-dev-environment.md" ;;
+    4)  echo "skills/interview-protocol.md skills/interview-protocol-detail.md skills/change-intake.md skills/change-intake-detail.md skills/grill-mode.md skills/checkpoints/checkpoint-template.md skills/checkpoints/checkpoint-build.md skills/agent-roles.md skills/dispatching.md skills/small-project-tier.md skills/module-brief.md skills/module-folder-convention.md skills/brd-to-build-plan.md skills/coverage-ledger.md skills/learned-workflow-runtime.md skills/workflow-structure-rules.md skills/rest-integration-first-time-right.md skills/learned-constants-and-secrets.md skills/existing-app-change.md skills/mendixcli-existing-app.md skills/mendix-epics-api.md skills/cloud-dev-environment.md" ;;
+    5|build-ready) echo "skills/interview-protocol.md skills/interview-protocol-detail.md skills/change-intake.md skills/change-intake-detail.md skills/grill-mode.md skills/dispatching.md skills/module-brief.md skills/module-folder-convention.md skills/microflow-preflight.md skills/ui-preflight-pages.md skills/design-spacing.md skills/learned-stylegallery.md skills/ui-loop.md skills/module-review.md skills/module-review-detail.md skills/fast-look.md skills/review-checklists.md skills/testing-shape.md skills/testing-shape-detail.md skills/journey-proof-detail.md skills/microflow-loop-antipatterns.md skills/learned-microflow-patterns.md skills/marketplace-catalogue.md skills/iterative-build-loop.md skills/learned-multilingual-app.md skills/unit-test.md skills/fixture-seeding.md skills/journey-proof.md skills/parallel-journeys.md skills/e2e-locators-that-lie.md skills/report-schema.md skills/process-coherence-pass.md skills/improvement-register.md skills/journey-examples.md skills/wiring-sweep.md skills/must-haves.md skills/learned-workflow-runtime.md skills/workflow-structure-rules.md skills/rest-integration-first-time-right.md skills/empty-widget-triage.md skills/learned-detection-gaps.md skills/learned-sidebar-collapse-icons.md skills/learned-page-patterns.md skills/oneshot-page-structure-patterns.md skills/learned-popup-navigation.md skills/rest-call-example.md skills/learned-popup-feedback-pattern.md skills/learned-css-that-never-applied.md skills/security-is-not-a-later-script.md skills/test-result-audit.md skills/finding-disposition.md skills/walking-skeleton.md skills/learned-constants-and-secrets.md skills/learned-ham-runs.md skills/mendixcli-traps.md skills/mendixcli-build-loop.md skills/mendixcli-gotchas.md skills/mendixcli-app-rules.md skills/mendixcli-idioms.md skills/existing-app-change.md skills/existing-app-assurance.md skills/full-harness-audit.md skills/change-review.md skills/mendixcli-existing-app.md skills/mendix-service-seam.md skills/load-test.md skills/platform-link.md skills/teamserver-alignment.md skills/deploy-to-sandbox.md skills/mendix-epics-api.md skills/cloud-dev-environment.md" ;;
+    6)  echo "skills/interview-protocol.md skills/interview-protocol-detail.md skills/change-intake.md skills/change-intake-detail.md skills/grill-mode.md skills/checkpoints/checkpoint-template.md skills/checkpoints/checkpoint-cutover.md skills/dispatching.md skills/module-review.md skills/module-review-detail.md skills/fast-look.md skills/review-checklists.md skills/testing-shape.md skills/testing-shape-detail.md skills/journey-proof-detail.md skills/microflow-loop-antipatterns.md skills/learned-microflow-patterns.md skills/learned-multilingual-app.md skills/e2e-harness-base.md skills/unit-test.md skills/fixture-seeding.md skills/journey-proof.md skills/unhappy-path-testing.md skills/unhappy-path-reference.md skills/data-integrity-pack.md skills/parallel-journeys.md skills/monkey-test.md skills/e2e-locators-that-lie.md skills/report-schema.md skills/process-coherence-pass.md skills/e2e-evidence-report.md skills/build-judge.md skills/improvement-register.md skills/journey-examples.md skills/wiring-sweep.md skills/must-haves.md skills/learned-workflow-runtime.md skills/workflow-structure-rules.md skills/empty-widget-triage.md skills/learned-detection-gaps.md skills/learned-page-patterns.md skills/learned-css-that-never-applied.md skills/test-result-audit.md skills/learned-skill-scope-delta.md skills/finding-disposition.md skills/learned-constants-and-secrets.md skills/learned-ham-runs.md skills/mendixcli-traps.md skills/mendixcli-build-loop.md skills/mendixcli-gotchas.md skills/mendixcli-app-rules.md skills/mendixcli-idioms.md skills/existing-app-change.md skills/existing-app-assurance.md skills/full-harness-audit.md skills/change-review.md skills/mendixcli-existing-app.md skills/load-test.md skills/platform-link.md skills/teamserver-alignment.md skills/deploy-to-sandbox.md skills/handoff-to-studio-pro.md skills/record-demo-video.md skills/demo-recording-polish.md skills/live-demo-autopilot.md skills/share-demo-package.md skills/mendix-epics-api.md skills/cloud-dev-environment.md" ;;
+    7)  echo "skills/interview-protocol.md skills/interview-protocol-detail.md skills/change-intake.md skills/change-intake-detail.md skills/grill-mode.md skills/checkpoints/checkpoint-template.md skills/checkpoints/checkpoint-cutover.md skills/close-the-loop.md skills/build-judge.md skills/learned-ham-runs.md skills/mendixcli-traps.md skills/mendixcli-build-loop.md skills/mendixcli-gotchas.md skills/platform-link.md skills/teamserver-alignment.md skills/deploy-to-sandbox.md skills/handoff-to-studio-pro.md skills/record-demo-video.md skills/demo-recording-polish.md skills/live-demo-autopilot.md skills/share-demo-package.md skills/mendix-epics-api.md skills/cloud-dev-environment.md" ;;
     *)  echo "" ;;
 # <!-- ROUTING:END -->
   esac
@@ -5109,6 +5108,66 @@ if [ "$WRITE_HTML" = "1" ] && [ -f "$INDEX" ] && ! grep -qF "$GC_SENTINEL" "$IND
   fi
 fi
 
+# The board is committed (owner, 2026-12-28), so that somebody who opens the repository sees the status without running
+# anything. So it links to the pages that are there, and carries no path of the machine that wrote it.
+board_pages() {  # one <li> per HTML page a reader of the repository can open: git-ignored pages are not listed
+  local f all ign t label n=0 wf root
+  root="$(cd "$PROJECT_DIR" && pwd)" || return 0
+  all="$(cd "$root" && find analysis architecture design docs reports -maxdepth 4 -name '*.html' -type f 2>/dev/null \
+         | grep -vE '(^|/)(node_modules|snapshots)/|["<>&%#?]' | LC_ALL=C sort)"
+  ign="$(printf '%s\n' "$all" | git -C "$root" check-ignore --stdin 2>/dev/null)"
+  wf="$(printf '%s\n' "$all" | grep -c '^design/wireframes/')"
+  while IFS= read -r f; do
+    [ -n "$f" ] || continue
+    case "$f" in design/wireframes/*) continue ;; esac
+    case "
+$ign
+" in *"
+$f
+"*) continue ;; esac
+    case "$f" in
+      analysis/triage.html) label="What the source holds" ;;
+      analysis/brd-report.html) label="Requirements" ;;
+      architecture/blueprint.html) label="Architecture" ;;
+      architecture/module-design.html) label="Module design" ;;
+      architecture/progress-report.html) label="Progress" ;;
+      design/design-system.html) label="Design system" ;;
+      design/prototype.html) label="Clickable prototype" ;;
+      design/process-map.html) label="Processes" ;;
+      docs/improvement-register.html) label="Open improvements" ;;
+      reports/test-report.html) label="Test report" ;;
+      */judge*.html|*/judge*/*.html) label="Independent judge" ;;
+      design/ui-reviews/*) label="Page review" ;;
+      *) label="" ;;
+    esac
+    printf '<li><a href="%s">%s</a>%s</li>\n' "$(printf '%s' "$f" | sed 's/ /%20/g')" "${label:-$f}" "${label:+ <code>$f</code>}"; n=$((n + 1))
+  done <<BPEOF
+$all
+BPEOF
+  [ "$n" -gt 0 ] || printf '<li>none yet</li>\n'
+  [ "$wf" -eq 0 ] || printf '<li>%s wireframe page(s) in <code>design/wireframes/</code></li>\n' "$wf"
+}
+board_portable() {  # stdin -> stdout: this machine's folders out of the text (literal match; longest first)
+  local r p t
+  r="$(cd "$PROJECT_DIR" 2>/dev/null && pwd)"; p="$(cd "$PROJECT_DIR" 2>/dev/null && pwd -P)"; t="$TOOLKIT_DIR"
+  BP_R="$r" BP_P="$p" BP_T="$t" BP_TP="$(cd "$t" 2>/dev/null && pwd -P)" BP_H="${HOME:-}" awk '
+    function rep(s, from, to, bare,   i, out, c) {   # from/x -> to x; from alone -> bare; from-other stays
+      if (length(from) < 2) return s
+      out = ""
+      while ((i = index(s, from)) > 0) {
+        c = substr(s, i + length(from), 1)
+        if (c == "/") { out = out substr(s, 1, i - 1) to; s = substr(s, i + length(from) + 1) }
+        else if (c ~ /[A-Za-z0-9_-]/ || (c == "." && substr(s, i + length(from) + 1, 1) ~ /[A-Za-z0-9]/)) { out = out substr(s, 1, i + length(from) - 1); s = substr(s, i + length(from)) }
+        else { out = out substr(s, 1, i - 1) bare; s = substr(s, i + length(from)) }
+      }
+      return out s
+    }
+    { s = $0
+      s = rep(s, ENVIRON["BP_R"], "", "this project"); s = rep(s, ENVIRON["BP_P"], "", "this project")
+      s = rep(s, ENVIRON["BP_T"], "&lt;toolkit&gt;/", "&lt;toolkit&gt;"); s = rep(s, ENVIRON["BP_TP"], "&lt;toolkit&gt;/", "&lt;toolkit&gt;")
+      s = rep(s, ENVIRON["BP_H"], "~/", "~"); print s }'
+}
+
 if [ "$WRITE_HTML" = "1" ]; then
 {
   cat <<HTML_HEAD
@@ -5141,6 +5200,9 @@ ${GC_SENTINEL}
   /* WAIVED = declared out of scope for this project, in the register, with a reason. Blue-grey
      rather than green: it is settled, not achieved, and the board must not read as credit. */
   .WAIVED { background: #e0e7ff; color: #3730a3; }
+  h2 { font-size: 16px; margin: 24px 0 8px; }
+  .pages { font-size: 13px; line-height: 1.8; padding-left: 20px; }
+  .pages code { color: #64748b; font-size: 11px; }
   .footer { margin-top: 20px; font-size: 11px; color: #94a3b8; }
 </style>
 </head>
@@ -5175,27 +5237,30 @@ HTML_HEAD
       "$stage" "$row_title" "$row_status" "$row_status" "$row_note"
   done
 
+  printf '</table>\n<h2>Pages in this repository</h2>\n<ul class="pages">\n'
+  board_pages
   cat <<HTML_TAIL
-</table>
+</ul>
 <div class="footer">
   <!-- generated-at: $(date -u '+%Y-%m-%dT%H:%M:%SZ') -->
-  Board for root <code>$PROJECT_DIR</code>. A board carries no date in its body on purpose —
+  Commit this page with the work it describes. It carries no date in its body on purpose —
   see the comment above, which is excluded from change detection.
-  Re-run bin/gate-check.sh $PROJECT_DIR to refresh.
+  Re-run bin/gate-check.sh of the toolkit on this project to refresh.
 </div>
 </body>
 </html>
 HTML_TAIL
-} > "$INDEX.tmp.$$"
+} | board_portable > "$INDEX.tmp.$$"
 
   # Announce the path only when the board actually moved. The old unconditional "regenerated"
   # line printed on every run and so carried no information at all.
   #
   # The generated-at comment changes every run, so a naive cmp would report every board as
-  # changed and defeat this entirely. Compare with that one line filtered out.
+  # changed and defeat this entirely. Compare with that one line filtered out, and the title: it is the
+  # folder's name, which differs between two clones of one repository and is no news.
   if [ -f "$INDEX" ] \
-     && grep -v 'generated-at:' "$INDEX.tmp.$$" > "$INDEX.cmp.$$" 2>/dev/null \
-     && grep -v 'generated-at:' "$INDEX"        > "$INDEX.old.$$" 2>/dev/null \
+     && grep -vE 'generated-at:|— Conversion Dashboard<' "$INDEX.tmp.$$" > "$INDEX.cmp.$$" 2>/dev/null \
+     && grep -vE 'generated-at:|— Conversion Dashboard<' "$INDEX"        > "$INDEX.old.$$" 2>/dev/null \
      && cmp -s "$INDEX.cmp.$$" "$INDEX.old.$$"; then
     rm -f "$INDEX.tmp.$$" "$INDEX.cmp.$$" "$INDEX.old.$$"
   else
@@ -5203,6 +5268,9 @@ HTML_TAIL
     mv -f "$INDEX.tmp.$$" "$INDEX"
     echo ""
     echo "index.html updated at $INDEX"
+    if git -C "$PROJECT_DIR" check-ignore -q index.html 2>/dev/null; then
+      echo "  git ignores it, so somebody who opens the repository sees no status page: take its line out of .gitignore and commit the page"
+    elif git -C "$PROJECT_DIR" rev-parse --git-dir >/dev/null 2>&1; then echo "  commit it with this gate's work: it is the front page for whoever opens the repository"; fi
   fi
 fi
 

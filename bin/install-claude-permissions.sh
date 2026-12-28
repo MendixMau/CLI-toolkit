@@ -261,9 +261,8 @@ DENY=(
 # redirect or `cp` cannot be denied without also denying `cat`, so a hand-copied approval is caught
 # by the checksum security-check.sh verifies on every run, and by review of the files in git.
 # This is a guard rail, not a lock.
-# The six `file-bugs` entries: bin/file-bugs.sh, which filed bugs as public issues, is cut in this fork (HAM-PORT.md), but
-# its engine bin/lib/file-bugs.py is still here, and a machine can carry an upstream clone beside this one. Posting in
-# public stays a person's decision, so the denies stay.
+# The six `file-bugs` entries: bin/file-bugs.sh here only drafts and refuses these options, but a machine can carry an older
+# clone beside this one whose script does post. Sending in public stays a person's act, so the denies stay.
 # The writers of the three decision scripts allowed above (#782): `--set <value>` and `--clear`
 # are their only state-changing arguments (there is no `--set=` form; anything else reads). Every
 # profile gets these, `wrappers` included. They carry no machine path, so they are shared. One

@@ -1,0 +1,208 @@
+#!/usr/bin/env bash
+# demo-login-tiles.sh: one button per demo user on the app's own sign-in page, on the builder's machine only.
+#
+#   DEMO_PW=... bin/demo-login-tiles.sh          write the tiles (users: tests/users.json, {"role label": "login name"})
+#   bin/demo-login-tiles.sh --remove             take them out again
+#   bin/demo-login-tiles.sh --check              0 = no tiles, or tiles whose password file git can never take
+#   bin/demo-login-tiles.sh --check --strict     0 = no tiles at all. bin/mendix-gate.sh runs this before every build that
+#                                                leaves the machine (row `release`, --keep) and REFUSES on 1
+#   --project DIR                                the project root (default: the folder above this script)
+#
+# WHAT IT WRITES, per app folder (the root, app/, apps/*/) that has a sign-in page:
+#   theme/web/demo-login.local.js   names AND the password; git-ignored before it is written; never committed
+#   theme/web/login.html            a loader between <!-- DEMO-LOGIN-BEGIN --> and <!-- DEMO-LOGIN-END -->: no name, no
+#                                   password; it does nothing unless the address is localhost, 127.0.0.1 or [::1]
+#   deployment/web/                 the same two, when the app was built here before: that is the copy a running app
+#                                   serves, so a browser reload shows the tiles
+#
+# WHY IT MUST GO BEFORE A DEPLOY. The host check hides the buttons, not the file: demo-login.local.js is a static file,
+# and on a server anybody who knows its address can read every name and the password.
+#
+# The strict check reads files, never the word of a person. It prints how many pages it read, and answers 3, not 0, when
+# there was no sign-in page to read. The package itself is read once more by `mendix-gate.sh release-strip`.
+# Never prints a password. Exit: 0 done or clean · 1 check failed · 2 usage · 3 could not run, nothing changed.
+# Producer: a person or agent before a demo (skills/live-demo-autopilot.md, poc-build.md); nothing runs the write step by itself.
+set -uo pipefail
+MODE=add; STRICT=0; root="$(cd "$(dirname "$0")/.." && pwd)"
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --remove) MODE=remove ;;
+    --check) MODE=check ;;
+    --strict) STRICT=1 ;;
+    --project) [ -d "${2:-}" ] || { echo "usage: --project <dir>" >&2; exit 2; }; root="$(cd "$2" && pwd)"; shift ;;
+    -h|--help) sed -n '2,28p' "$0"; exit 0 ;;
+    *) echo "usage: demo-login-tiles.sh [--remove | --check [--strict]] [--project DIR]" >&2; exit 2 ;;
+  esac
+  shift
+done
+[ "$STRICT" = 0 ] || [ "$MODE" = check ] || { echo "usage: --strict goes with --check" >&2; exit 2; }
+NAME=demo-login.local.js
+B='<!-- DEMO-LOGIN-BEGIN -->'; E='<!-- DEMO-LOGIN-END -->'
+webs() {  # every web folder of every app in the project, one per line
+  for _a in "$root" "$root"/app "$root"/apps/*; do
+    for _w in "$_a/theme/web" "$_a/deployment/web"; do [ ! -d "$_w" ] || printf '%s\n' "$_w"; done
+  done
+}
+in_git() { git -C "$root" rev-parse --git-dir >/dev/null 2>&1; }
+tracked() { in_git && [ -n "$(git -C "$root" ls-files -- "$1" 2>/dev/null)" ]; }
+ignored() { ! in_git || git -C "$root" check-ignore -q -- "$1" 2>/dev/null; }
+# block <page>: none | empty | filled | broken
+block() {
+  awk -v b="$B" -v e="$E" '
+    index($0, b) { nb++; inb = 1; next }
+    index($0, e) { ne++; if (!inb) bad = 1; inb = 0; next }
+    inb && $0 !~ /^[ \t\r]*$/ { n++ }
+    /demo-login\.local\.js/ && !inb { stray = 1 }
+    END { if (nb + ne == 0) print (stray ? "filled" : "none"); else if (nb != 1 || ne != 1 || bad) print "broken"; else print (n || stray ? "filled" : "empty") }' "$1"
+}
+
+if [ "$MODE" = check ]; then
+  pages=0; folders=0; tiles=0; bad=0
+  while IFS= read -r w; do
+    [ -n "$w" ] || continue
+    folders=$((folders + 1)); rel="${w#"$root"/}"
+    if [ -e "$w/$NAME" ]; then
+      tiles=1
+      if [ "$STRICT" = 1 ]; then echo "FAIL $rel/$NAME is there: demo names and the password, as a file that ships with the app"; bad=1; fi
+      if tracked "$rel/$NAME"; then echo "FAIL $rel/$NAME is in git and holds a password: git rm --cached it and change the password"; bad=1
+      elif ! ignored "$rel/$NAME"; then echo "FAIL $rel/$NAME is not git-ignored and holds a password"; bad=1; fi
+    fi
+    if [ -f "$w/login.html" ]; then
+      pages=$((pages + 1)); st="$(block "$w/login.html")"
+      case "$st" in
+        filled) tiles=1; [ "$STRICT" = 0 ] || { echo "FAIL $rel/login.html has the tiles in it"; bad=1; } ;;
+        broken) tiles=1; echo "FAIL $rel/login.html has a broken pair of DEMO-LOGIN markers: repair it by hand"; bad=1 ;;
+      esac
+    fi
+  done <<EOF
+$(webs)
+EOF
+  if [ "$bad" = 1 ]; then
+    [ "$STRICT" = 0 ] || echo "Run: bin/demo-login-tiles.sh --remove"
+    exit 1
+  fi
+  [ "$pages" -gt 0 ] || { echo "demo-login-tiles: NOTHING READ: no theme/web/login.html or deployment/web/login.html under the project ($folders web folder(s) found)"; exit 3; }
+  if [ "$tiles" = 1 ]; then echo "demo-login-tiles: tiles present, on this machine only; the password file is git-ignored ($pages sign-in page(s) read)"
+  else echo "demo-login-tiles: no tiles ($pages sign-in page(s) read in $folders web folder(s))"; fi
+  exit 0
+fi
+
+PY=""
+for _c in "${PYTHON:-}" python3 python py; do  # portability-ok: this IS the interpreter probe
+  [ -n "$_c" ] || continue
+  case "$(command -v "$_c" 2>/dev/null)" in *WindowsApps*|*windowsapps*) continue ;; esac
+  "$_c" -c 'import sys; sys.exit(0 if sys.version_info[0] == 3 else 1)' >/dev/null 2>&1 && { PY="$_c"; break; }
+done
+[ -n "$PY" ] || { echo "demo-login-tiles: no Python 3; nothing was changed" >&2; exit 3; }
+
+if [ "$MODE" = add ]; then
+  case "${DEMO_PW:-}" in *[![:space:]]*) ;; *) echo "demo-login-tiles: DEMO_PW is not set (skills/mendixcli-build-loop.md \"Demo passwords\"); nothing was changed" >&2; exit 3 ;; esac
+  n=0
+  while IFS= read -r w; do   # git first: no password file is written before git is known to ignore it
+    [ -n "$w" ] && [ -f "$w/login.html" ] || continue
+    rel="${w#"$root"/}/$NAME"; n=$((n + 1))
+    case "$(block "$w/login.html")" in broken) echo "demo-login-tiles: ${rel%/*}/login.html has a broken pair of DEMO-LOGIN markers; nothing was changed" >&2; exit 3 ;; esac
+    tracked "$rel" && { echo "demo-login-tiles: $rel is in git; git rm --cached it first; nothing was changed" >&2; exit 3; }
+    if ! ignored "$rel"; then
+      gi="$root/.gitignore"; nl=""; eol=""
+      [ -s "$gi" ] && [ -n "$(tail -c 1 "$gi")" ] && nl=1
+      if [ -f "$gi" ] && [ "$(tr -cd '\r' < "$gi" | wc -c | tr -d ' ')" -gt 0 ]; then eol=$(printf '\r'); fi
+      { [ -z "$nl" ] || printf '%s\n' "$eol"; printf '/%s%s\n' "$rel" "$eol"; } 2>/dev/null >> "$gi"
+      ignored "$rel" || { echo "demo-login-tiles: git does not ignore $rel (is .gitignore writable, or is there a later '!' line?); no password was written" >&2; exit 3; }
+      echo "added /$rel to .gitignore"
+    fi
+  done <<EOF
+$(webs)
+EOF
+  [ "$n" -gt 0 ] || { echo "demo-login-tiles: no theme/web/login.html under the project; nothing was changed" >&2; exit 3; }
+fi
+
+webs | DEMO_PW="${DEMO_PW:-}" "$PY" -c '
+import json, os, re, sys
+mode, root, name, B, E = sys.argv[1:6]
+webs = [os.path.normpath(x) for x in sys.stdin.read().splitlines() if x.strip()]
+rel = lambda p: os.path.relpath(p, root).replace(os.sep, "/")
+def stop(why): sys.stderr.write("demo-login-tiles: %s; nothing was changed\n" % why); sys.exit(3)
+def read(p):
+    with open(p, encoding="utf-8", errors="surrogateescape", newline="") as f: return f.read()
+def write(p, t, private=False):
+    if private and not os.path.exists(p): os.close(os.open(p, os.O_WRONLY | os.O_CREAT, 0o600))
+    with open(p, "w", encoding="utf-8", errors="surrogateescape", newline="") as f: f.write(t)
+BLOCK = """<style>
+  .demo-login { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid rgba(128, 128, 128, .4); }
+  .demo-login[hidden] { display: none; }
+  .demo-login p { font-size: .8em; opacity: .7; margin: 0 0 .5rem; }
+  .demo-login div { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .demo-login button { font: inherit; color: inherit; background: transparent; border: 1px solid currentColor; border-radius: 6px; padding: .4rem .7rem; min-height: 44px; text-align: left; cursor: pointer; max-width: 100%; overflow-wrap: anywhere; }
+  .demo-login small { display: block; opacity: .7; }
+</style>
+<section id="demoLogin" class="demo-login" aria-label="Demo sign-in" hidden></section>
+<script>
+(function () {
+  if (["localhost", "127.0.0.1", "[::1]"].indexOf(location.hostname) < 0) { return; }
+  var box = document.getElementById("demoLogin");
+  function put(id, v) { var el = document.getElementById(id); el.value = v; el.dispatchEvent(new Event("input", { bubbles: true })); }
+  var s = document.createElement("script");
+  s.src = "NAME";
+  s.onload = function () {
+    var d = window.__DEMO_LOGIN__; window.__DEMO_LOGIN__ = undefined;
+    if (!d || !d.users || !d.users.length) { return; }
+    var p = document.createElement("p"), list = document.createElement("div");
+    p.textContent = "Demo sign-in, this machine only";
+    d.users.forEach(function (u) {
+      var b = document.createElement("button"), r = document.createElement("small");
+      b.type = "button"; b.textContent = u.login; r.textContent = u.label; b.appendChild(r);
+      b.addEventListener("click", function () { put("usernameInput", u.login); put("passwordInput", d.pw); document.getElementById("loginButton").click(); });
+      list.appendChild(b);
+    });
+    box.appendChild(p); box.appendChild(list); box.hidden = false;
+  };
+  document.head.appendChild(s);
+})();
+</script>""".replace("NAME", name)
+def splice(t, inner):
+    nl = "\r\n" if "\r\n" in t else "\n"
+    inner = (inner.replace("\n", nl) + nl) if inner else ""
+    i = t.find(B)
+    if i >= 0:
+        a = t.index("\n", i) + 1; z = t.rindex("\n", 0, t.index(E)) + 1
+        return t[:a] + inner + t[z:]
+    m = re.search(r"</form>[^\n]*\n?", t)
+    head = t[:m.end()]
+    return head + ("" if head.endswith("\n") else nl) + B + nl + inner + E + nl + t[m.end():]
+pages = [os.path.join(w, "login.html") for w in webs if os.path.isfile(os.path.join(w, "login.html"))]
+if mode == "remove":
+    done = 0
+    for w in webs:
+        f = os.path.join(w, name)
+        if os.path.exists(f): os.remove(f); print("removed " + rel(f)); done += 1
+    for p in pages:
+        t = read(p)
+        if t.count(B) + t.count(E) == 0: continue
+        if t.count(B) != 1 or t.count(E) != 1 or t.index(E) < t.index(B):
+            sys.stderr.write("demo-login-tiles: %s has a broken pair of DEMO-LOGIN markers: repair it by hand\n" % rel(p)); sys.exit(3)
+        a = t.rfind("\n", 0, t.index(B)) + 1; z = t.find("\n", t.index(E)); z = len(t) if z < 0 else z + 1
+        write(p, t[:a] + t[z:]); print("took the tiles out of " + rel(p)); done += 1
+    print("demo-login-tiles: %d file(s) changed, %d sign-in page(s) read" % (done, len(pages))); sys.exit(0)
+uf = os.path.join(root, "tests", "users.json")
+try: raw = json.loads(read(uf))
+except (OSError, ValueError) as e: stop("tests/users.json cannot be read (%s)" % type(e).__name__)
+if not isinstance(raw, dict): stop("tests/users.json is not {\"role label\": \"login name\"}")
+users, seen = [], set()
+for label, login in raw.items():
+    if isinstance(login, str) and login.strip() and login not in seen: seen.add(login); users.append({"login": login, "label": str(label)})
+if not users: stop("no login name in tests/users.json (%d entries)" % len(raw))
+for p in pages:
+    t = read(p); miss = [i for i in ("loginForm", "usernameInput", "passwordInput", "loginButton") if not re.search("id=[\"\x27]%s[\"\x27]" % i, t)]
+    if miss: stop("%s has no element with id %s, which the Mendix sign-in script needs" % (rel(p), ", ".join(miss)))
+    if B not in t and "</form>" not in t: stop("%s has no </form> to put the tiles after" % rel(p))
+data = "// demo-login-tiles.sh: HOLDS A PASSWORD. Git-ignored; never commit or deploy. --remove deletes it.\nwindow.__DEMO_LOGIN__ = " + json.dumps({"pw": os.environ["DEMO_PW"], "users": users}).replace("<", "\\u003c") + ";\n"
+for p in pages:
+    write(os.path.join(os.path.dirname(p), name), data, True)
+    t = read(p); n = splice(t, BLOCK)
+    if n != t: write(p, n)
+    print("tiles in " + rel(p))
+print("demo-login-tiles: %d tile(s): %s" % (len(users), ", ".join(u["login"] for u in users)))
+print("Not compared with the model: a tile signs in only while the model holds these demo users with this DEMO_PW.")
+print("Before the app leaves this machine: bin/demo-login-tiles.sh --remove (a release build refuses until then).")
+' "$MODE" "$root" "$NAME" "$B" "$E"

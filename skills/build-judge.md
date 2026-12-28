@@ -294,7 +294,7 @@ the BRD names = P1. Evidence: one shot per step, `works-<nn>-<role>-<step>.png`.
 | upstream/project-bin/mxcli-reports.sh pre-release block | `mendix app check` + `(diagnostics 'M 'error)` | release check row |
 | security S-check | same + role-matrix/access-view | `STAGE6-CLOSE.md` line |
 | report.json / test-report.html | `node bin/test-report.js` over `tests/results.jsonl`, then `bin/gate-check.sh <p> 6` | the page's "did not run" count, gate 6 output, re-run |
-| upstream/project-tests/e2e/demo-polish.js | `bin/judge-video.js` | `docs/judge/video/` |
+| a demo video | `bin/judge-video.js` (proof; a film to show is `record-demo-video.md`) | `docs/judge/video/` |
 
 ### 5. Demo video (`video`)
 Last of the six to run: write `judge.json` with its `commit` and `ui`, `works` and `testing` graded first, or the recorder may refuse.

@@ -95,6 +95,10 @@ This table is your whole list. The baseline table in the project's CLAUDE.local.
 | `skills/document-discovery.md` | Scanning or classifying an unstructured document folder |
 | `skills/kb-generation.md` | Extracting Excel/Word/PDF specs into a knowledge base |
 | `skills/poc-build.md` | PROJECT.md says Build type: poc, or choosing small-app mode at kickoff (Q16); POC, proof of concept, demo, pilot or quick build asked for, something clickable to show (designed first, one human stop, not the nine stage gates) |
+| `skills/mendix-epics-api.md` | Stories or epics have to be read from or put on the Mendix Epics board, or kept in step with the build plan |
+| `skills/cloud-dev-environment.md` | The work runs in a container that does not last (Claude Code on the web or phone, a Codespace): setting a project up there, or a session starts and yesterday's files or tools are gone |
+| `skills/doctor-triage.md` | bin/doctor.sh prints FAIL or WARN and you are about to fix it, wave it away or ask a colleague |
+| `skills/upstream-feedback.md` | The Mendix CLI, or a guide, gate or script of this toolkit, turns out to be wrong and its maker should know |
 <!-- ROUTING:END -->
 - Follow `query-the-model.md` before asking anything: check the KB/source, the current Mendix model (via a query, not the BRD), and only ask the user the part that's a genuine decision.
 - Run the full interview protocol from `conversion-runbook.md` §1 at every gate: homework first, 2-4 options with evidence, assumptions stated out loud, user answers in the terminal, decision written to the stage HTML *and* `PROJECT.md`, unknowns default + `ASSUMED` + proceed.

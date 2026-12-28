@@ -1357,6 +1357,7 @@ else
 fi
 ok "$ENV_LANE"
 [ "${MC_ROUTE:-0}" = 1 ] && note "Mendix CLI route: the lane changes nothing for bin/mendix-serve.sh and bin/mendix-gate.sh."
+[ "${MC_ROUTE:-0}" = 1 ] && [ "$ENV_LANE" = cloud ] && note "This container does not last: commit and push at every gate. skills/cloud-dev-environment.md"
 # check-dead-links: off (mxcli route)
 [ "${MC_ROUTE:-0}" = 1 ] || case "$ENV_LANE" in
   cloud)

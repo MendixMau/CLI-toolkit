@@ -11,7 +11,6 @@ asking-mechanics.md
 baseline-incident-history.md
 bug-submission-checklist.md
 build-company-brain.md
-cloud-dev-environment.md
 company-brain.md
 context-cost-research-2026-09-30.md
 conv009_max_microflow_objects.star
@@ -20,8 +19,6 @@ conv020_action_user_feedback.star
 css-focus-ring-and-atlas-carriers.md
 data_change_microflows.star
 decompose-app.md
-demo-recording-polish.md
-doctor-triage.md
 entity_business_key.star
 err001_error_swallowed.star
 existing-app-mode-design.md
@@ -45,7 +42,6 @@ learned-skill-ux-audit.md
 learned-workflow-patterns.md
 lint-that-actually-runs.md
 live-checklist.md
-live-demo-autopilot.md
 look-review-file.md
 loop001_expensive_action_in_loop.star
 mdl-agent.md
@@ -54,7 +50,6 @@ mdl-deltas-card.md
 mendix-agent-setup.md
 mendix-agent-ui.md
 mendix-agents.md
-mendix-epics-api.md
 mobile-auto-test-prompt.md
 mobile-dev-loop-prompt.md
 module-dependency-review.md
@@ -78,7 +73,6 @@ post-mortem-inverted-evidence-2026-09-02.md
 preflight-skill-baseline-2026-08-31.md
 preview-over-hub-tunnel.md
 process-learnings.md
-record-demo-video.md
 rehost-app.md
 rest-between-mendix-apps.md
 restart-sp-reopen-and-hang-detection.md
@@ -91,8 +85,6 @@ rules-page.md
 rules-workflow.md
 scriptable-sp-verification.md
 sec014_external_role_write.star
-share-demo-package.md
-speed-setup.md
 studio-tools.md
 token-path-ab-2026-09-09.md
 toolkit-guide.html
@@ -103,7 +95,6 @@ txt001_build_words_in_user_text.star
 txt002_non_iso_date_in_user_text.star
 ui001_widget_layout_traps.star
 upgrade-toolkit.md
-upstream-feedback.md
 ux001_confirm_before_destructive.star
 ux002_decisions_captioned.star
 watch-restart.md

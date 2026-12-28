@@ -66,6 +66,8 @@
 #   etc/StudioPro.conf         DTAPMode D -> P (the package template always writes D); the model's MxAdmin and debugger
 #                              passwords removed: the deployment sets RUNTIME_ADMINUSER_PASSWORD, and P mode refuses to
 #                              start without a compliant one.
+#   demo sign-in tiles         never in a package (bin/demo-login-tiles.sh): refused before the build when they are in the
+#                              app, and FAIL (exit 3, package deleted) when the finished package holds them.
 # Why: 3 of 4 builds (2026-12-15) shipped DTAPMode D packages with DemoSeedOnStart = "true" overrides; a judge signed
 # in as MxAdmin with the 1-character dev password. The dev runtime keeps them (run-settings.scm, B-3): only the
 # package is stripped. Shared with SampleAppD's strip (3fc404f) and KYB's leak check (a removed value still in etc/ WARNs).
@@ -189,6 +191,24 @@ def verify(name, text):
         elif not s.startswith('#'):
             bad += ['DTAPMode ' + v for v in VDTAP.findall(ln.split('#')[0]) if v.upper() != 'P']
     return bad
+# Demo sign-in tiles (bin/demo-login-tiles.sh): a password file and a changed sign-in page. Never in a package: read here from
+# the package itself, whatever the project folder says. Exit 3, and nothing is stripped or rewritten.
+def tiles(names, read):
+    names = [n.replace('\\', '/') for n in names if not n.endswith('/')]; pages = [n for n in names if n.lower().endswith(('.html', '.htm'))]
+    hit = [n for n in names if n.rsplit('/', 1)[-1].lower() == 'demo-login.local.js']
+    for n in pages:
+        t = read(n).decode('utf-8', 'replace')
+        a, z = t.find('DEMO-LOGIN-BEGIN -->'), t.rfind('<!-- DEMO-LOGIN-END')
+        if 'demo-login.local.js' in t or (a >= 0 and (z < a or t[a + 20:z].strip())): hit.append(n)
+    if hit:
+        print('release strip FAIL: demo sign-in tiles are in the package: %s. Run bin/demo-login-tiles.sh --remove and build again' % ', '.join(sorted(hit))); sys.exit(3)
+    print('demo sign-in tiles: none in the package (%d file names, %d HTML page(s) read)%s' % (len(names), len(pages), '' if pages else '; it holds no page to read'))
+if os.path.isdir(src):
+    _all = [os.path.relpath(os.path.join(dp, f), src).replace(os.sep, '/') for dp, _, fs in os.walk(src) for f in fs]
+    tiles(_all, lambda n: open(os.path.join(src, n), 'rb').read())
+elif zipfile.is_zipfile(src):
+    with zipfile.ZipFile(src) as _z:
+        _by = {i.filename.replace('\\', '/'): i for i in _z.infolist()}; tiles(list(_by), lambda n: _z.read(_by[n]))
 files = {}; etc = {}  # etc: every other etc/ file, for the leak check
 if os.path.isdir(src):
     for dp, _, fs in os.walk(os.path.join(src, 'etc')):
@@ -540,6 +560,12 @@ print(" ".join(str(s.getsockname()[1]) for s in ss), end="")') || { echo "packag
 
 do_build() {
   merge_marker build || return 1
+  if [ $keep = 1 ] || [ $run = 1 ]; then  # a package that leaves the machine: refused before the long build, read again after it
+    if [ -f "$root/bin/demo-login-tiles.sh" ]; then
+      dt=$(bash "$root/bin/demo-login-tiles.sh" --check --strict --project "$root" 2>&1); dtrc=$?; printf '%s\n' "$dt"
+      [ $dtrc -ne 1 ] || { echo "GATE build REFUSED: demo sign-in tiles are still in the app; no package was made"; note build FAIL 0; return 1; }
+    else echo "demo-login-tiles: bin/demo-login-tiles.sh is not here; only the package itself is read"; fi
+  fi
   out_dir=$(mktemp -d "${TMPDIR:-/tmp}/mendix-gate.XXXXXX") || return 2
   case "$out_dir/" in "$root"/*|"$(dirname "$root")/") echo "mendix-gate: refusing an output dir in or next to the project" >&2; return 2 ;; esac
   t0=$(date +%s); rc=3; how=
@@ -567,7 +593,8 @@ do_build() {
     prc=0
     if [ $keep = 1 ] || [ $run = 1 ]; then
       if [ $run = 1 ]; then release_strip "$out_dir/app.zip" "$out_dir/.dev-admin-pw"; else release_strip "$out_dir/app.zip"; fi
-      case $? in 0) note release-strip PASS 0 ;; 1) note release-strip FAIL 0; prc=1; run=0 ;; *) note release-strip NOT-RUN 0 ;; esac
+      case $? in 0) note release-strip PASS 0 ;; 1) note release-strip FAIL 0; prc=1; run=0 ;;
+        3) note release-strip FAIL 0; prc=1; run=0; keep=0; echo "GATE build REFUSED: the package is deleted, it holds a demo password" ;; *) note release-strip NOT-RUN 0 ;; esac
       [ $run = 1 ] || rm -f "$out_dir/.dev-admin-pw"  # read only by the start check
     fi
     if [ $run = 1 ]; then

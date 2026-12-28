@@ -132,6 +132,10 @@ case "$CMD" in
     ;;
   push)
     _need_ts
+    # The transplant copies theme/ from disk, git-ignored files included: demo sign-in tiles carry a password.
+    [ -f "$(dirname "$0")/demo-login-tiles.sh" ] || { echo "ts-sync: REFUSING to push: demo-login-tiles.sh is not next to this script, so the demo sign-in tiles cannot be checked. Run the toolkit's bin/sync-project.sh." >&2; exit 1; }
+    bash "$(dirname "$0")/demo-login-tiles.sh" --check --strict --project "$PROJECT_ROOT" || {
+      [ $? -eq 3 ] || { echo "ts-sync: REFUSING to push: demo sign-in tiles are in the app (above)." >&2; exit 1; }; }
     _transplant "$MODEL_DIR" "$PROJECT_ROOT" "$TS_CLONE" "GitHub $(git -C "$PROJECT_ROOT" rev-parse --abbrev-ref HEAD 2>/dev/null || echo '?')"
     ;;
   pull)

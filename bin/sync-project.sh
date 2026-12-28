@@ -1705,6 +1705,10 @@ if [ "$WIRED" -eq 1 ] && [ -e "$PROJECT_DIR/.git" ] \
     echo "Added: $_gi_l to .gitignore (progress report made by hand)"; CHANGES=$((CHANGES + 1))
   else echo "Note: git does not ignore .claude/progress-report-by-hand*.html — check $PROJECT_DIR/.gitignore for a later '!' line, or that it can be written."; fi
 fi
+# The status page is committed (owner, 2026-12-28). Said, never changed here: a project may keep it out on purpose.
+if [ "$WIRED" -eq 1 ] && [ -e "$PROJECT_DIR/.git" ] && git -C "$PROJECT_DIR" check-ignore -q --no-index index.html 2>/dev/null; then
+  echo "Note: git ignores index.html, the project's status page. Whoever opens the repository sees no status; to change that, take its line out of .gitignore, run bin/gate-check.sh and commit the page."
+fi
 
 # ── Mendix CLI route: the files a fresh clone lacks (HAM kit, field round 3) ─────────────────
 # A fresh-clone reproducibility test of an unattended build: .mendix-port is gitignored (each checkout

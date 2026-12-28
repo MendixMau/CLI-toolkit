@@ -61,7 +61,7 @@ that no route is left dead.
   reload, coherence-cadence, build-plan-status, affected-tests, metrics-ledger/trend, script-owners, model-scope,
   model-stamp, install-project-hooks, module-close, review-module, session-check, close-task, fixture-manifest, and
   the mxpatch/mxunit/wf-*/mf-canvas python helpers.
-- **bin:** exec-approval, mdl-rules, mdl-scan, bug-lookup, file-bugs, run-hub, the mxcli wire-agents, init-agents, and the
+- **bin:** exec-approval, mdl-rules, mdl-scan, bug-lookup, file-bugs (back since 2026-12-28 for the Mendix CLI, drafts only), run-hub, the mxcli wire-agents, init-agents, and the
   bug-logs/mxcli-bugs.md ledger (cut in this fork).
 - Kept although it names mxcli: `conversion-runbook.md`, with banners on Stage 5, 6, 7 and §4.
 - Merged from upstream but inert on this route (catch-up 2026-12-15; do not cite them as active): the
