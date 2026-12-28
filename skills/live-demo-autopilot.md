@@ -26,7 +26,7 @@ Every scene starts with an **anchor**: the right user on the right page. Without
 `DEMO_PW=... bin/demo-login-tiles.sh` puts one button per demo user on the app's own sign-in page (`tests/users.json` says which). One press signs in, and no
 password is typed or shown.
 
-- **Only on this machine.** The buttons do not show on another address than localhost, but the file with the password would be on a server for anybody who knows its
+- **Only on this machine.** The script writes the password file only when the repository that holds the sign-in page ignores it, and stops when git gives an error. The buttons do not show on another address than localhost, but the file with the password would be on a server for anybody who knows its
   name. So `bin/mendix-gate.sh build release` and every build with `--keep` refuse while the tiles are there, and the package is read once more.
 - After the demo: `bin/demo-login-tiles.sh --remove`.
 - Several users in one demo: press another tile after signing out. Do not carry session cookies from one browser to another.
@@ -44,11 +44,14 @@ password is typed or shown.
 8. **The panel steals the keyboard** when it opens: ignore its keys for the first 3 seconds, or the run stands on pause at the start.
 9. **Sign out yourself on stop.** Playwright closes the browser at a stop signal before your code runs (`handleSIGINT: false`, `handleSIGTERM: false`,
    `handleSIGHUP: false`).
+10. **Word guard.** Words that may never be on the screen ("mock", a customer's name) are replaced while the demo runs, and the log counts each hit. Use a
+    `MutationObserver` that writes only when the text really changes: one that writes at every change freezes the page (`learned-ham-runs.md`). A hit is a text
+    to repair in the app afterwards, and the guard never hides that a part is a stand-in.
 
 ## 4. The clock and the seats of a runtime without a licence
 
 - It stops by itself after 2 to 4 hours (`mendixcli-gotchas.md`, "Trial runtime licence"). **Restart less than an hour before the demo,** keep the data, and show the start time in the panel.
-- It has 6 sessions. A closed browser gives none back, and neither does a sign-out that you did not check or, seen on 0.0.7-beta, a restart that keeps the data. `tests/lib.js` has a `logout` that waits for the server.
+- It has 6 sessions. A closed browser gives none back, and neither does a sign-out that you did not check or, seen on 0.0.7-beta, a restart that keeps the data. `logout` of `tests/lib.js` (`bin/init-project.sh` makes that file from the toolkit's `project-bin/journeys-lib.js`) waits for the server's answer to the sign-out.
 - Make one real call to each outside service on the day itself.
 
 ## 5. Prove it before the audience does
@@ -58,6 +61,9 @@ pause for 11 minutes and resume. Save one picture per scene and look at each.
 
 **Done when** the last line says `N of N steps passed`, the stop and the long pause were both in that run, every session is signed out, and a person has pressed
 pause, take over, redo and stop once.
+
+**Portability.** The field builds placed windows, opened the browser and looked for processes with macOS commands. On Windows and Linux write those three parts
+again and rehearse them. Find Playwright the way `bin/demo-polish.js` does, never by a fixed path.
 
 ## 6. The strongest ending: change the app in the room
 

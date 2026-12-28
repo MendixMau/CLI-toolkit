@@ -5156,16 +5156,23 @@ board_portable() {  # stdin -> stdout: this machine's folders out of the text (l
       out = ""
       while ((i = index(s, from)) > 0) {
         c = substr(s, i + length(from), 1)
-        if (c == "/") { out = out substr(s, 1, i - 1) to; s = substr(s, i + length(from) + 1) }
+        if (c == "/" || c == "\\") { out = out substr(s, 1, i - 1) to; s = substr(s, i + length(from) + 1) }
         else if (c ~ /[A-Za-z0-9_-]/ || (c == "." && substr(s, i + length(from) + 1, 1) ~ /[A-Za-z0-9]/)) { out = out substr(s, 1, i + length(from) - 1); s = substr(s, i + length(from)) }
         else { out = out substr(s, 1, i - 1) bare; s = substr(s, i + length(from)) }
       }
       return out s
     }
+    function all(s, from, to, bare,   d, r, b, q, n, i) {   # /c/x is also written C:/x and C:\\x under Git Bash
+      s = rep(s, from, to, bare)
+      if (from !~ /^\/[A-Za-z]\//) return s
+      d = substr(from, 2, 1); r = substr(from, 3); b = ""; n = split(r, q, "/"); for (i = 2; i <= n; i++) b = b "\\" q[i]   # no gsub: awks differ on a backslash
+      s = rep(s, toupper(d) ":" r, to, bare); s = rep(s, tolower(d) ":" r, to, bare)
+      s = rep(s, toupper(d) ":" b, to, bare); return rep(s, tolower(d) ":" b, to, bare)
+    }
     { s = $0
-      s = rep(s, ENVIRON["BP_R"], "", "this project"); s = rep(s, ENVIRON["BP_P"], "", "this project")
-      s = rep(s, ENVIRON["BP_T"], "&lt;toolkit&gt;/", "&lt;toolkit&gt;"); s = rep(s, ENVIRON["BP_TP"], "&lt;toolkit&gt;/", "&lt;toolkit&gt;")
-      s = rep(s, ENVIRON["BP_H"], "~/", "~"); print s }'
+      s = all(s, ENVIRON["BP_R"], "", "this project"); s = all(s, ENVIRON["BP_P"], "", "this project")
+      s = all(s, ENVIRON["BP_T"], "&lt;toolkit&gt;/", "&lt;toolkit&gt;"); s = all(s, ENVIRON["BP_TP"], "&lt;toolkit&gt;/", "&lt;toolkit&gt;")
+      s = all(s, ENVIRON["BP_H"], "~/", "~"); print s }'
 }
 
 if [ "$WRITE_HTML" = "1" ]; then

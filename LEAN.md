@@ -121,7 +121,7 @@ Cut as "MDL skills", but the lessons are about Mendix. Rewritten short for the M
 
 ## Restored 2026-12-28: demo and support
 - **Eleven guides**, on demand, rewritten for the Mendix CLI: `record-demo-video`, `demo-recording-polish`, `live-demo-autopilot`, `share-demo-package`, `anonymize-client-app-for-demo`, `mendix-epics-api`, `cloud-dev-environment`, `speed-setup`, `doctor-triage`, `field-run`, `upstream-feedback`. About 7,900 words, from about 21,800.
-- **`bin/demo-login-tiles.sh`**: one button per demo user on the sign-in page, on localhost only. The build for another machine refuses while they are there, and the package itself is read once more. Left out of the old one: showing them on another host, a password per user, and the comparison with the model (it read the model through mxcli).
+- **`bin/demo-login-tiles.sh`**: one button per demo user on the sign-in page, on localhost only. The build for another machine refuses while they are there, and the package itself is read once more. The password file is written only after the repository that holds the folder ignores it. Left out of the old one: showing them on another host, a password per user, and the comparison with the model (it read the model through mxcli).
 - **`bin/demo-polish.js`**: the recorder and camera for a film, with its rules as a test.
 - **`bin/file-bugs.sh`** drafts a redacted report about the Mendix CLI or this toolkit; it has no code to send one. The posting options of the old script are refused.
 - **The status page `index.html` belongs in git** (owner, 2026-12-28): it links to the pages that git holds, has no path of the machine in it, and a run without news leaves it alone.

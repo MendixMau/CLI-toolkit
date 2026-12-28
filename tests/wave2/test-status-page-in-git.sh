@@ -37,4 +37,10 @@ o="$(bash "$BIN/gate-check.sh" "$R" 2>&1 </dev/null)"; o2="$(bash "$BIN/sync-pro
 grep -q 'git ignores it' <<<"$o" && grep -q "Note: git ignores index.html" <<<"$o2" && cmp -s "$W/gi" "$R/.gitignore" && ok "S4 an ignored page is named by the gate and by sync, and .gitignore is not edited" || bad "S4" "$(grep -n 'index.html' <<<"$o
 $o2")"
 echo '<h1>Our own page</h1>' > "$I"; bash "$BIN/gate-check.sh" "$R" >/dev/null 2>&1 </dev/null; grep -q 'Our own page' "$I" && ok "S5 a page the project wrote itself is kept" || bad "S5 overwritten"
+
+# S6: Git Bash says /c/Work/acme where a Windows program wrote C:/Work/acme or C:\Work\acme. The function itself, with those folders
+o="$(sed -n '/^board_portable()/,/^}/p' "$BIN/gate-check.sh" > "$W/bp.sh"; . "$W/bp.sh"; cd() { :; }; pwd() { echo /c/Work/acme; }; PROJECT_DIR=x; TOOLKIT_DIR=/d/kit; HOME=/c/People/jo
+  printf '%s\n' 'a C:/Work/acme/x.html b' 'a c:\Work\acme\x.html b' 'a /c/Work/acme b' 'a D:/kit/bin/y b' 'a C:/People/jo/z b' 'a C:/Work/acme-other/x b' | board_portable)"
+w="$(printf '%s\n' 'a x.html b' 'a x.html b' 'a this project b' 'a &lt;toolkit&gt;/bin/y b' 'a ~/z b' 'a C:/Work/acme-other/x b')"
+[ "$o" = "$w" ] && ok "S6 5 of 5 drive-letter forms are out, another folder's name stays" || bad "S6" "$o"
 echo "passed $P, failed $F"; [ $F = 0 ]

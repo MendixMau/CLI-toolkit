@@ -17,7 +17,7 @@ FENCE = "`" * 3
 STOP_NAMES = {"system", "administration", "atlas_core", "atlas_web_content", "marketplace",
               "mxmodelreflection", "root", "user", "admin", "test", "mendix", "mxcli", "module",
               "entity", "app", "main"}
-TOKEN_WORDS = "module entity doc attr app host user path ip url email token key redacted commit"
+TOKEN_WORDS = "module entity doc attr app host user path ip url email token key redacted commit phone"
 GENERIC_ATTRS = {"name", "description", "title", "status", "type", "value", "date", "code", "email", "amount",
                  "number", "count", "active", "created", "changed", "owner", "text", "comment", "notes", "price",
                  "quantity", "address", "phone", "state", "category", "label", "order", "result", "message"}
@@ -58,6 +58,23 @@ RE_AUTH = re.compile(r"(?i)\b((?:proxy-)?authorization)(\s*[:=]\s*)[\"']?(?:basi
 RE_HDR = re.compile(r"(?im)^([ \t]*(?:set-cookie|cookie|www-authenticate|x-[\w-]*(?:auth|token|key|secret)[\w-]*)[ \t]*:(?![ \t]*<redacted>[ \t]*$)[ \t]*)(.+)$")
 RE_KV = re.compile(r"(?i)([\"']?)\b((?:[a-z0-9_.-]*" + KEYW + r"[a-z0-9_.-]*|authorization))\1(\s*[:=]\s*)(\"[^\"]*\"|'[^']*'|[^\s,;}\]]+)")
 RE_FLAG = re.compile(r"(?i)(--?[a-z0-9_-]*" + KEYW + r"[a-z0-9_-]*)([ \t]+|=)(\"[^\"]*\"|'[^']*'|[^\s,;]+)")
+# Short password words (DEMO_PW=, pass:, dbPass=, passphrase:). Apart from KEYW because "pass" is also a test result: a value of at
+# most three digits stays (PASS=26, pass: 4). A phrase runs to the end of its line.
+SHORTW = r"(?:pw|pass|passcode|pass[ _-]?phrase|passwort|wachtwoord)"
+RE_KVS = re.compile(r"(?i)([\"']?)(?<![a-z0-9])((?:[a-z0-9_.-]*)" + SHORTW + r"(?:\d+|[_.-][a-z0-9_.-]*)?)\1([ \t]*[:=][ \t]*)(?!\d{1,3}(?![^\s,;)]))"
+                    r"(\"[^\"\n]*\"|'[^'\n]*'|[^\s,;}\]]+)")
+RE_PHRASE = re.compile(r"(?i)\b([a-z0-9_.-]*pass[ _-]?phrase)([ \t]*(?:[:=]|\bis\b)[ \t]*)([^\n]+)")
+RE_FLAGS = re.compile(r"(?i)(?<![\w-])(--?(?:[a-z0-9_-]*[_-])?" + SHORTW + r")([ \t]+|=)(\"[^\"\n]*\"|'[^'\n]*'|[^\s,;]+)")
+RE_USERPW = re.compile(r"(?<!\S)(-u|--user)([ \t]+|=)([^\s:]+:\S+)")          # curl -u name:password
+# "the password is Zomer12", "wachtwoord was x", "password Zomer12": prose. A word of PW_PROSE is not a password.
+RE_PWIS = re.compile(r"(?i)\b((?:password|passwd|pwd|wachtwoord|passcode|pass|pw)[ \t]+(?:(?:is|was|=|:)[ \t]+(?:(?:still|now|just|always|simply)[ \t]+)?|(?=[^\s]*\d)(?=\S{6})))"
+                     r"(\"[^\"\n]*\"|'[^'\n]*'|`[^`\n]*`|[^\s,;)]+)")
+PW_PROSE = set("not set empty missing wrong required invalid refused rejected accepted shown stored visible hidden in on too never a an the "
+               "printed correct incorrect valid unset ignored lost kept removed redacted there gone short long weak expired blank "
+               "changed read sent asked written used needed known unknown".split())
+RE_HOSTKV = re.compile(r"(?i)(?<![\w.-])((?:[\w.-]*(?:host|hostname|server|endpoint)|data source)[ \t]*=[ \t]*|host(?:name)?:[ \t]*)(\"[^\"\n]*\"|'[^'\n]*'|[^\s,;)\"']+)")
+RE_PHONE = re.compile(r"(?<![\w.+-])(?:\+\d{1,3}[ .-]?(?:\(0?\d*\)[ .-]?)?\d(?:[ .-]?\d){6,12}|0[1-9]\d{0,2}[ -]\d(?:[ -]?\d){5,8}|0[1-9]\d{8}"
+                      r"|\(\d{3}\)[ ]?\d{3}-\d{4}|\d{3}-\d{3}-\d{4})(?![\w-])")
 RE_EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+")
 RE_URL = re.compile(r"\b[a-z][a-z0-9+.-]*://[^\s)>\]\"',;]*[^\s)>\]\"',;.]")
 # any dotted name whose last label is lowercase letters and not a file extension (all TLDs, no fixed list)
@@ -93,9 +110,11 @@ PKG_PUBLIC_ORGS = set("springframework apache junit slf4j mendix google fasterxm
 CALL_TLD_NOT = set("com org net io dev app co uk de nl be fr eu ch at us info biz cloud local lan corp internal intra "
                    "int edu gov mil".split())
 _SEG = r"[^\\/\s\"',;)]+(?: [\w.-]+){0,2}"
-RE_PATH = re.compile(r"(?i:/(?:users|home)/)(?:" + _SEG + r"[\\/]+)*[^\s\"',;)]*"
-                     r"|(?i:[a-z]:\\+users\\+)(?:" + _SEG + r"\\+)*[^\s\"',;)]*"
-                     r"|(?<![\w.])~/[^\s\"',;)]+|/Volumes/[^\s\"',;)]+")
+# Absolute folders where people keep work. /usr, /etc and /bin stay: they name no project. A route such as /p/orders stays too.
+# In quotes a path runs to the closing quote, so that a folder name with a space goes whole.
+_ROOTS = (r"(?:(?i:/(?:users|home)/)|(?<![\w.~>/-])/(?i:root|opt|srv|tmp|var|private|mnt|media|data|workspaces?|work|projects?|repos?|clients?|"
+          r"customers?|builds?|code|git|storage|export|volumes|[c-h])/|(?<![A-Za-z0-9])[A-Za-z]:[\\/]+(?=[^\s\"',;)])|(?<![\\\w])\\{2,8}(?=[\w.-]+\\)|(?<![\w.])~/)")
+RE_PATH = re.compile(r"(?<=[\"'`])" + _ROOTS + r"[^\"'`\n]*|" + _ROOTS + r"(?:" + _SEG + r"[\\/]+)*[^\s\"',;)]*")
 RE_IP4 = re.compile(r"(?<![\w.])(?<!v)(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)(?![\w.])")
 RE_IP6 = re.compile(r"(?<![\w:])(?:(?:[0-9A-Fa-f]{1,4}:){7}[0-9A-Fa-f]{1,4}|[0-9A-Fa-f:]*::[0-9A-Fa-f:]*)(?:%\w+)?(?![\w:])")
 RE_OPAQUE = re.compile(r"(?<![A-Za-z0-9+/=_-])[A-Za-z0-9+/=_-]{32,}(?![A-Za-z0-9+/=_-])")
@@ -320,6 +339,29 @@ def hex_ok(t, m):
     return len(s) in (40, 64) and bool(RE_COMMITCTX.search(t[max(0, m.start() - 12):m.start()]))
 
 
+def secrets_out(t):
+    """The short password forms. Run again over its own output it changes nothing: scan() relies on that."""
+    def isval(m):
+        v = m.group(2).strip("\"'`").rstrip(".:!?")
+        return m.group(0) if v.lower() in PW_PROSE or v.startswith("<redacted>") else m.group(1) + "<redacted>"
+    t = RE_PHRASE.sub(lambda m: m.group(1) + m.group(2) + "<redacted>", t)
+    t = RE_KVS.sub(lambda m: m.group(1) + m.group(2) + m.group(1) + m.group(3) + "<redacted>", t)
+    t = RE_FLAGS.sub(lambda m: m.group(1) + m.group(2) + "<redacted>", t)
+    t = RE_USERPW.sub(lambda m: m.group(1) + m.group(2) + "<redacted>", t)
+    return RE_PWIS.sub(isval, t)
+
+
+def host_kv_out(t):
+    """host=dbsrv01 is a server name although it has no dot. A value that is already a placeholder or no name stays."""
+    def one(m):
+        v = m.group(2).strip("\"'")
+        if v[:1] in ("\x00", "\x01") or re.match(r"(?i)^(?:<(?:host|url|ip|path|redacted|email|token|user)>|localhost|127\.0\.0\.1|\[?::1\]?|0\.0\.0\.0|true|false|null|none)(?![\w.])", v) \
+                or v.lower() in PROSE_STARTERS:
+            return m.group(0)
+        return m.group(1) + "<host>"
+    return RE_HOSTKV.sub(one, t)
+
+
 class Redactor:
     def __init__(self, project, extra_names):
         self.project = project
@@ -332,6 +374,11 @@ class Redactor:
         self.hosts = {h for h in self.hosts if not self._generic(h)}
         self.mods, self.ents, self.attrs, self.docs, self.app = {}, {}, {}, {}, None
         self._names(extra_names)
+        self.names_found = len(self.mods) + len(self.ents) + len(self.docs) + len(self.attrs)
+        if not self.names_found:
+            self.warnings.append("no module, entity or document name was found in scripts/*.scm, mdlsource/ or PROJECT.md, so none is "
+                                 "taken out: read each text for them, or name them with --name")
+        self.own_paths = self._own_paths()
         self._compile()
 
     # --- identity sources -------------------------------------------------------------
@@ -393,6 +440,17 @@ class Redactor:
                         "%s (the toolkit clone's denylist: bin/init-project.sh appends each new project's name to "
                         "it; fix or remove that line there)" % f)
         return pats
+
+    def _own_paths(self):
+        """This project's folder and the home folder, as they are written, wherever they lie."""
+        own = set()
+        for d in (self.project, os.path.expanduser("~")):
+            for x in (d, os.path.realpath(d)):
+                x = x.rstrip("/\\")
+                if len(x) >= 4:
+                    own.update((x, x.replace("\\", "/")))
+        alts = "|".join(re.escape(x) for x in sorted(own, key=lambda x: -len(x)))
+        return re.compile(r"(?:" + alts + r")(?![\w-])[^\s\"'`,;)]*", re.I if os.name == "nt" else 0) if own else None
 
     def _generic(self, w):
         lw = w.lower()
@@ -556,10 +614,15 @@ class Redactor:
         t = RE_HDR.sub(lambda m: m.group(1) + "<redacted>", t)
         t = RE_KV.sub(lambda m: m.group(1) + m.group(2) + m.group(1) + m.group(3) + "<redacted>", t)
         t = RE_FLAG.sub(lambda m: m.group(1) + m.group(2) + "<redacted>", t)
+        t = secrets_out(t)
         t = RE_HEXTOK.sub(lambda m: hold(m.group(0)) if hex_ok(t, m) else "<token>", t)
         t = RE_EMAIL.sub("<email>", t)
         t = RE_URL.sub(lambda m: hold(url_clean(m.group(0))) if url_clean(m.group(0)) != "<url>" else "<url>", t)
+        if self.own_paths:
+            t = self.own_paths.sub("<path>", t)
         t = RE_PATH.sub("<path>", t)
+        t = host_kv_out(t)
+        t = RE_PHONE.sub("<phone>", t)
         def bare(m):
             if split_allowed(m.group(0)):
                 return hold(split_allowed(m.group(0))[0])
@@ -600,7 +663,7 @@ class Redactor:
             bad.append("authorization header")
         for m in RE_HDR.finditer(t):
             bad.append("secret header " + m.group(1).strip()[:20])
-        for label, rx in (("home path", RE_PATH), ("email", RE_EMAIL), ("token", RE_TOKENS), ("private key", RE_PRIVKEY)):
+        for label, rx in (("path", RE_PATH), ("email", RE_EMAIL), ("token", RE_TOKENS), ("private key", RE_PRIVKEY)):
             if rx.search(t):
                 bad.append(label)
         if ip4_hits(t):
@@ -613,6 +676,14 @@ class Redactor:
         for m in RE_KV.finditer(t):
             if m.group(4).strip("\"'") != "<redacted>":
                 bad.append("secret assignment " + m.group(2))
+        if secrets_out(t) != t:
+            bad.append("password in short form")
+        if host_kv_out(t) != t:
+            bad.append("host value")
+        if RE_PHONE.search(t):
+            bad.append("phone number")
+        if self.own_paths and self.own_paths.search(t):
+            bad.append("path")
         for m in RE_FLAG.finditer(t):
             if m.group(3).strip("\"'") != "<redacted>":
                 bad.append("secret flag " + m.group(1))

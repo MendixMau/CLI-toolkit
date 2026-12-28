@@ -8,6 +8,9 @@
 #   D6 an edited draft is kept; --sent records only an issue of the two trackers
 #   D7 the progress page offers links, no posting command
 #   D8 a deny list that is not git-ignored is named: it is itself a list of private names
+#   D9 one fixture string per password form, path root, host and phone form: gone from the draft, or the row is held back
+#   D10 ordinary words, test counts, versions, dates and routes stay readable
+#   D11 no model names found is said
 # Names and secrets below are invented. The .scm line has the form of a real row script (scripts/<row>.scm).
 #
 # Usage: bash tests/wave2/test-file-bugs-draft.sh [path-to-bin/file-bugs.sh]
@@ -54,4 +57,73 @@ c="$(grep -nE 'urllib\.request|http\.client|import socket|import requests|issue"
 if [ -s "$W/r.html" ]; then
   grep -q "href='https://github.com/MendixMau/ham-toolkit/issues/new?" "$W/r.html" && ! grep -qE 'data-cmd|file-bugs.sh --project [^<]* --file' "$W/r.html" && grep -q 'nothing is sent until you press' "$W/r.html" && ok "D7 the progress page links to the form, and offers no posting command" || bad "D7" "$(grep -o 'bugs-part.*' "$W/r.html" | cut -c1-900)"
 else bad "D7 no page" "$(cat "$W/pr.log")"; fi
+
+# --- D9: "<text>|<what must be gone>". Each string alone in a row of its own, so that one rule cannot hide another -----------
+Z="$W/zonkclient"; mkdir -p "$Z/docs"; echo 'Initrode' > "$Z/.leakguard-deny"; S=/   # $S: split, for the leak guard
+cat > "$W/forms" <<EOF
+DEMO_PW=Zomer12x bin/x.sh|Zomer12x
+export demoPw=Zomer12x|Zomer12x
+DEMO_PW_ADMIN='Zomer 12x'|Zomer 12x
+pw: Zomerdag|Zomerdag
+pass: Zomerdag|Zomerdag
+dbpass=Zomerdag|Zomerdag
+"pass": "Zomerdag"|Zomerdag
+passphrase: vier losse kleine woorden|woorden
+passphrase=Zomerdag|Zomerdag
+login --pass Zomerdag|Zomerdag
+curl -u ann:Zomerdag x|Zomerdag
+the password is Zomerdag|Zomerdag
+password was still "Zomer dag"|Zomer dag
+password Zomer12x works|Zomer12x
+open ${S}root/clients/zonkco/a.mpr|zonkco
+open ${S}opt/zonkco/a|zonkco
+open ${S}srv/work/zonkco/a|zonkco
+open ${S}tmp/zonkco/a|zonkco
+open ${S}workspace/zonkco/a|zonkco
+open ${S}mnt/c/zonkco/a|zonkco
+open ${S}c/Work/zonkco/a|zonkco
+open C:\\Work\\zonkco\\a.mpr|zonkco
+open D:/Projects/zonkco/a.mpr|zonkco
+open "${S}opt/north zonkco/a b/c.mpr"|zonkco
+open \\\\filer\\zonkco\\a|zonkco
+open $Z/app/a.mpr|zonkclient
+open $W/hoofd/oldzonk/a|oldzonk
+host=dbsrv01 port=5432|dbsrv01
+Server=dbsrv01;Database=x|dbsrv01
+call +31 6 1234 5678|1234
+call 06-12345678|12345678
+call (555) 123-4567|123-4567
+EOF
+export HOME="$W/hoofd"; mkdir -p "$HOME"; tot=0; bads=""
+"$PY" - "$W/forms" "$Z/docs/bugs.jsonl" <<'PYE'
+import json, sys
+with open(sys.argv[2], "w", encoding="utf-8") as f:
+    for i, l in enumerate(open(sys.argv[1], encoding="utf-8").read().splitlines(), 1):
+        f.write(json.dumps({"id": "PBUG-%02d" % i, "target": "toolkit", "title": "row %d" % i, "repro": "x " + l.rsplit("|", 1)[0] + "\nnext", "expected": "b", "actual": "c", "status": "open"}) + "\n")
+PYE
+z="$(bash "$SUT" --project "$Z" --draft 2>&1)"; rc=$?; i=0; held=0
+while IFS= read -r l; do i=$((i+1)); tot=$((tot+1)); id="$(printf 'PBUG-%02d' $i)"; f="$(ls "$Z"/submissions/$id-*.md 2>/dev/null)"
+  if [ -z "$f" ]; then held=$((held+1)); bads="$bads
+no draft: $l"; elif grep -qF -- "${l##*|}" "$f"; then bads="$bads
+kept: $l"; elif ! grep -q '^next' "$f"; then bads="$bads
+lost the next line: $l"; fi
+done < "$W/forms"
+[ $tot = 32 ] && [ $rc = 0 ] && [ -z "$bads" ] && ok "D9 32 of 32 private strings are out of a draft that was written" || bad "D9 of $tot:" "$bads"
+grep -q 'no module, entity or document name was found' <<<"$z" && ! grep -q 'no module, entity' <<<"$(run)" && ok "D11 no model names found is said, and only then" || bad "D11" "$z"
+cat > "$W/keep" <<'EOF'
+PASS=26 FAIL=0 and pass: 4
+the password is not set
+--check says the password file is missing
+opens /p/orders on Mendix 11.18.0 with CLI 0.9.0-beta
+on 2026-12-28 at 10:18, 4549 names, 339 pages
+/usr/bin/env and scripts/tmp/x.scm and tests/data/y.json
+host=localhost and host: the machine
+EOF
+"$PY" - "$W/keep" "$Z/docs/bugs.jsonl" <<'PYE'
+import json, sys
+json.dump({"id": "PBUG-90", "target": "toolkit", "title": "keep", "repro": open(sys.argv[1]).read(), "expected": "b", "actual": "c", "status": "open"}, open(sys.argv[2], "w"))
+PYE
+o="$(bash "$SUT" --project "$Z" 2>/dev/null)"; miss=""; k=0; while IFS= read -r l; do k=$((k+1)); grep -qF -- "$l" <<<"$o" || miss="$miss
+$l"; done < "$W/keep"
+[ $k = 7 ] && [ -z "$miss" ] && ok "D10 7 of 7 ordinary lines are unchanged" || bad "D10 changed:$miss" "$o"
 echo "passed $P, failed $F"; [ $F = 0 ]

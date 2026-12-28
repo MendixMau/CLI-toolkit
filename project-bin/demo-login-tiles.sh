@@ -3,13 +3,16 @@
 #
 #   DEMO_PW=... bin/demo-login-tiles.sh          write the tiles (users: tests/users.json, {"role label": "login name"})
 #   bin/demo-login-tiles.sh --remove             take them out again
-#   bin/demo-login-tiles.sh --check              0 = no tiles, or tiles whose password file git can never take
+#   bin/demo-login-tiles.sh --check              0 = no tiles, or tiles whose password file is untracked and ignored
 #   bin/demo-login-tiles.sh --check --strict     0 = no tiles at all. bin/mendix-gate.sh runs this before every build that
 #                                                leaves the machine (row `release`, --keep) and REFUSES on 1
 #   --project DIR                                the project root (default: the folder above this script)
 #
 # WHAT IT WRITES, per app folder (the root, app/, apps/*/) that has a sign-in page:
-#   theme/web/demo-login.local.js   names AND the password; git-ignored before it is written; never committed
+#   theme/web/demo-login.local.js   names AND the password. Not written before it is ignored in the repository
+#                                   that holds this folder (it can be another one than the project's); with no repository
+#                                   yet, before an ignore line for a later `git init` stands in the app folder's .gitignore.
+#                                   Git gives any other error: refused, nothing written.
 #   theme/web/login.html            a loader between <!-- DEMO-LOGIN-BEGIN --> and <!-- DEMO-LOGIN-END -->: no name, no
 #                                   password; it does nothing unless the address is localhost, 127.0.0.1 or [::1]
 #   deployment/web/                 the same two, when the app was built here before: that is the copy a running app
@@ -30,7 +33,7 @@ while [ $# -gt 0 ]; do
     --check) MODE=check ;;
     --strict) STRICT=1 ;;
     --project) [ -d "${2:-}" ] || { echo "usage: --project <dir>" >&2; exit 2; }; root="$(cd "$2" && pwd)"; shift ;;
-    -h|--help) sed -n '2,28p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,31p' "$0"; exit 0 ;;
     *) echo "usage: demo-login-tiles.sh [--remove | --check [--strict]] [--project DIR]" >&2; exit 2 ;;
   esac
   shift
@@ -43,9 +46,30 @@ webs() {  # every web folder of every app in the project, one per line
     for _w in "$_a/theme/web" "$_a/deployment/web"; do [ ! -d "$_w" ] || printf '%s\n' "$_w"; done
   done
 }
-in_git() { git -C "$root" rev-parse --git-dir >/dev/null 2>&1; }
-tracked() { in_git && [ -n "$(git -C "$root" ls-files -- "$1" 2>/dev/null)" ]; }
-ignored() { ! in_git || git -C "$root" check-ignore -q -- "$1" 2>/dev/null; }
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_COMMON_DIR GIT_PREFIX  # set by git inside a hook: they would answer for another folder
+TMPG=""; trap '[ -z "$TMPG" ] || rm -rf "$TMPG"' EXIT
+gits() {  # gits <web folder>: GS=repo|none|err, GTOP=its repository, GMSG=what git said. Only "no repository here or above" is `none`
+  GTOP="$(LC_ALL=C git -C "$1" rev-parse --show-toplevel 2>&1)" && { GS=repo; GTOP="$(cd "$GTOP" 2>/dev/null && pwd -P)" && [ -n "$GTOP" ] || { GS=err; GMSG="its repository folder cannot be opened"; }; return 0; }
+  GMSG="$(printf '%s\n' "$GTOP" | head -1)"; GTOP=""
+  case "$GMSG" in *"not a git repository (or any"*) GS=none ;; *) GS=err ;; esac
+}
+appdir() { (cd "$1/../.." && pwd); }
+# tracked <web folder>: 0 yes, 1 no, 2 git gave an error. After gits.
+tracked() {
+  [ "$GS" = repo ] || return 1
+  _t="$(git -C "$1" ls-files -- "$NAME" 2>/dev/null)" || return 2
+  [ -n "$_t" ]
+}
+# ignored <web folder>: after gits. With no repository the question goes to an empty one made for it, with the app folder as its
+# files: that is what a later `git init` there would answer.
+ignored() {
+  case "$GS" in
+    repo) git -C "$1" check-ignore -q -- "$NAME" 2>/dev/null ;;
+    none) [ -n "$TMPG" ] || { TMPG="$(mktemp -d "${TMPDIR:-/tmp}/tiles-git.XXXXXX")" && git init -q "$TMPG" >/dev/null 2>&1 || return 1; }
+      _a="$(appdir "$1")"; git -C "$_a" --git-dir="$TMPG/.git" --work-tree="$_a" check-ignore -q -- "${1#"$_a"/}/$NAME" 2>/dev/null ;;
+    *) return 1 ;;
+  esac
+}
 # block <page>: none | empty | filled | broken
 block() {
   awk -v b="$B" -v e="$E" '
@@ -57,20 +81,28 @@ block() {
 }
 
 if [ "$MODE" = check ]; then
-  pages=0; folders=0; tiles=0; bad=0
+  pages=0; folders=0; tiles=0; bad=0; ign=0; norepo=0
   while IFS= read -r w; do
     [ -n "$w" ] || continue
     folders=$((folders + 1)); rel="${w#"$root"/}"
     if [ -e "$w/$NAME" ]; then
       tiles=1
       if [ "$STRICT" = 1 ]; then echo "FAIL $rel/$NAME is there: demo names and the password, as a file that ships with the app"; bad=1; fi
-      if tracked "$rel/$NAME"; then echo "FAIL $rel/$NAME is in git and holds a password: git rm --cached it and change the password"; bad=1
-      elif ! ignored "$rel/$NAME"; then echo "FAIL $rel/$NAME is not git-ignored and holds a password"; bad=1; fi
+      gits "$w"; tracked "$w"; t=$?
+      if [ "$GS" = err ] || [ $t = 2 ]; then echo "FAIL $rel/$NAME holds a password, and git did not say whether it would take it: ${GMSG:-git ls-files failed}"; bad=1
+      elif [ $t = 0 ]; then echo "FAIL $rel/$NAME is in git and holds a password: git rm --cached it and change the password"; bad=1
+      elif ! ignored "$w"; then
+        if [ "$GS" = none ]; then echo "FAIL $rel/$NAME holds a password; there is no git repository yet, and no ignore line for a later one"
+        else echo "FAIL $rel/$NAME is not git-ignored and holds a password"; fi; bad=1
+      elif [ "$GS" = none ]; then norepo=$((norepo + 1)); else ign=$((ign + 1)); fi
     fi
     if [ -f "$w/login.html" ]; then
       pages=$((pages + 1)); st="$(block "$w/login.html")"
       case "$st" in
-        filled) tiles=1; [ "$STRICT" = 0 ] || { echo "FAIL $rel/login.html has the tiles in it"; bad=1; } ;;
+        filled) tiles=1; [ "$STRICT" = 0 ] || { echo "FAIL $rel/login.html has the tiles in it"; bad=1; }
+          # git's own copy, not the file: a loader that was committed reaches every clone
+          if git -C "$w" show :./login.html 2>/dev/null | grep -qF "$B"; then
+            echo "NOTE $rel/login.html is in git with the tiles' loader in it (no name, no password): take it out with --remove and commit"; fi ;;
         broken) tiles=1; echo "FAIL $rel/login.html has a broken pair of DEMO-LOGIN markers: repair it by hand"; bad=1 ;;
       esac
     fi
@@ -82,7 +114,7 @@ EOF
     exit 1
   fi
   [ "$pages" -gt 0 ] || { echo "demo-login-tiles: NOTHING READ: no theme/web/login.html or deployment/web/login.html under the project ($folders web folder(s) found)"; exit 3; }
-  if [ "$tiles" = 1 ]; then echo "demo-login-tiles: tiles present, on this machine only; the password file is git-ignored ($pages sign-in page(s) read)"
+  if [ "$tiles" = 1 ]; then echo "demo-login-tiles: tiles present; password file(s): $ign ignored by the repository that holds them, $norepo with no repository yet and an ignore line for a later one ($pages sign-in page(s) read)"
   else echo "demo-login-tiles: no tiles ($pages sign-in page(s) read in $folders web folder(s))"; fi
   exit 0
 fi
@@ -98,19 +130,30 @@ done
 if [ "$MODE" = add ]; then
   case "${DEMO_PW:-}" in *[![:space:]]*) ;; *) echo "demo-login-tiles: DEMO_PW is not set (skills/mendixcli-build-loop.md \"Demo passwords\"); nothing was changed" >&2; exit 3 ;; esac
   n=0
-  while IFS= read -r w; do   # git first: no password file is written before git is known to ignore it
+  while IFS= read -r w; do   # ask first, for every folder: a refusal changes nothing
     [ -n "$w" ] && [ -f "$w/login.html" ] || continue
-    rel="${w#"$root"/}/$NAME"; n=$((n + 1))
-    case "$(block "$w/login.html")" in broken) echo "demo-login-tiles: ${rel%/*}/login.html has a broken pair of DEMO-LOGIN markers; nothing was changed" >&2; exit 3 ;; esac
-    tracked "$rel" && { echo "demo-login-tiles: $rel is in git; git rm --cached it first; nothing was changed" >&2; exit 3; }
-    if ! ignored "$rel"; then
-      gi="$root/.gitignore"; nl=""; eol=""
-      [ -s "$gi" ] && [ -n "$(tail -c 1 "$gi")" ] && nl=1
-      if [ -f "$gi" ] && [ "$(tr -cd '\r' < "$gi" | wc -c | tr -d ' ')" -gt 0 ]; then eol=$(printf '\r'); fi
-      { [ -z "$nl" ] || printf '%s\n' "$eol"; printf '/%s%s\n' "$rel" "$eol"; } 2>/dev/null >> "$gi"
-      ignored "$rel" || { echo "demo-login-tiles: git does not ignore $rel (is .gitignore writable, or is there a later '!' line?); no password was written" >&2; exit 3; }
-      echo "added /$rel to .gitignore"
-    fi
+    rel="${w#"$root"/}"; n=$((n + 1))
+    case "$(block "$w/login.html")" in broken) echo "demo-login-tiles: $rel/login.html has a broken pair of DEMO-LOGIN markers; nothing was changed" >&2; exit 3 ;; esac
+    gits "$w"; tracked "$w"; t=$?
+    if [ "$GS" = err ] || [ $t = 2 ]; then echo "demo-login-tiles: git gives an error for $rel, so nobody knows whether it would take the password file: ${GMSG:-git ls-files failed}. Repair that first; nothing was changed" >&2; exit 3; fi
+    [ $t = 1 ] || { echo "demo-login-tiles: $rel/$NAME is in git; git rm --cached it first; nothing was changed" >&2; exit 3; }
+  done <<EOF
+$(webs)
+EOF
+  while IFS= read -r w; do   # then the ignore line, in the repository that holds the folder; then the password
+    [ -n "$w" ] && [ -f "$w/login.html" ] || continue
+    rel="${w#"$root"/}/$NAME"; gits "$w"
+    ignored "$w" && continue
+    # In the app folder's .gitignore: read by a repository there, by any above it, and by one that is made later in either place.
+    d="$(appdir "$w")"; line="${w#"$d"/}/$NAME"
+    if [ "$GS" = repo ]; then case "$(cd "$d" && pwd -P)/" in "${GTOP%/}/"*) ;; *)   # theme/ is a repository of its own
+      d="$GTOP"; line="$(git -C "$w" rev-parse --show-prefix 2>/dev/null)$NAME" ;; esac; fi
+    gi="$d/.gitignore"; nl=""; eol=""
+    [ -s "$gi" ] && [ -n "$(tail -c 1 "$gi")" ] && nl=1
+    if [ -f "$gi" ] && [ "$(tr -cd '\r' < "$gi" | wc -c | tr -d ' ')" -gt 0 ]; then eol=$(printf '\r'); fi
+    { [ -z "$nl" ] || printf '%s\n' "$eol"; printf '/%s%s\n' "$line" "$eol"; } 2>/dev/null >> "$gi"
+    ignored "$w" || { echo "demo-login-tiles: git does not ignore $rel (is $gi writable, or is there a later '!' line?); no password was written" >&2; exit 3; }
+    echo "added /$line to $gi"
   done <<EOF
 $(webs)
 EOF
@@ -196,7 +239,7 @@ for p in pages:
     t = read(p); miss = [i for i in ("loginForm", "usernameInput", "passwordInput", "loginButton") if not re.search("id=[\"\x27]%s[\"\x27]" % i, t)]
     if miss: stop("%s has no element with id %s, which the Mendix sign-in script needs" % (rel(p), ", ".join(miss)))
     if B not in t and "</form>" not in t: stop("%s has no </form> to put the tiles after" % rel(p))
-data = "// demo-login-tiles.sh: HOLDS A PASSWORD. Git-ignored; never commit or deploy. --remove deletes it.\nwindow.__DEMO_LOGIN__ = " + json.dumps({"pw": os.environ["DEMO_PW"], "users": users}).replace("<", "\\u003c") + ";\n"
+data = "// demo-login-tiles.sh: HOLDS A PASSWORD. Never commit or deploy. --remove deletes it.\nwindow.__DEMO_LOGIN__ = " + json.dumps({"pw": os.environ["DEMO_PW"], "users": users}).replace("<", "\\u003c") + ";\n"
 for p in pages:
     write(os.path.join(os.path.dirname(p), name), data, True)
     t = read(p); n = splice(t, BLOCK)

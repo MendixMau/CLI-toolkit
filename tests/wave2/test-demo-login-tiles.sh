@@ -7,6 +7,9 @@
 #   T12    the package itself: a zip and a folder with the tile files FAIL (exit 3) and the gate deletes the package
 #   T13    a project without tiles: the same verdict as before
 #   T14    ts-sync.sh push refuses
+#   T15    which repository answers: none yet, app/ its own (ignored by the outer one or not), git gives an error. Each case ends
+#          with a real `git add -A` in every repository, and the names it staged are read
+#   T16    a loader that was committed is named by the plain check
 # Input: fixtures/demo-login-tiles/login.html, a sign-in page of a trial app (Mendix 11.18), and the captured package
 # configuration of fixtures/release-strip. Names and passwords are invented. No CLI and no app: the build is a stand-in.
 #
@@ -74,4 +77,35 @@ mkdir -p "$W/kit" "$W/ts"; cp "$BIN"/ts-sync.sh "$BIN"/_common.sh "$BIN"/demo-lo
 : > "$R/app/mprcontents/a.mxunit"; DEMO_PW="$PW" bash "$T" >/dev/null 2>&1
 o="$(cd "$R" && PROJECT_ROOT="$R" TS_CLONE="$W/ts" bash "$W/kit/ts-sync.sh" push 2>&1)"; rc=$?
 [ $rc = 1 ] && grep -q 'REFUSING to push: demo sign-in tiles' <<<"$o" && [ ! -e "$W/ts/theme" ] && ok "T14 ts-sync.sh push refuses and copies nothing" || bad "T14 rc $rc" "$o"
+
+# --- T15: does a real `git add -A` take the password file? ----------------------------------------------------------
+bare() { mk "$1" app; rm -rf "$W/$1/.git"; R="$W/$1"; T="$R/bin/demo-login-tiles.sh"; }   # the project without a repository
+gc() { git -C "$1" -c user.email=t@t -c user.name=t "${@:2}"; }
+seen=0; staged() { for d in "$@"; do git -C "$d" add -A >/dev/null 2>&1; o3="$(git -C "$d" ls-files)"; seen=$((seen + $(grep -c . <<<"$o3"))); grep 'demo-login\.local' <<<"$o3"; done; }
+pwfiles() { ls "$R"/app/theme/web/demo-login.local.js "$R"/app/deployment/web/demo-login.local.js 2>/dev/null | wc -l | tr -d ' '; }
+verdict() {  # verdict <what> <password files expected> <text> <repository>...: `seen` keeps "nothing staged at all" from passing
+  local w="$1" n="$2" t="$3"; shift 3; seen=0; b="$(pwfiles)"; staged "$@" > "$W/staged"; h="$(cat "$W/staged")"
+  [ "$b" = "$n" ] && [ -z "$h" ] && [ "$seen" -gt 3 ] && ok "T15 $w: $b password file(s) written, 0 staged among $seen name(s)" || bad "T15 $w: $b of $n written, seen $seen, staged: $h" "$t"
+}
+bare norepo; o="$(DEMO_PW="$PW" bash "$T" 2>&1)"; c="$(bash "$T" --check 2>&1)"; rc=$?
+[ $rc = 0 ] && ! grep -q 'git-ignored' <<<"$c" && grep -q '0 ignored by the repository that holds them, 2 with no repository yet' <<<"$c" && ok "T15 no repository: --check says so and does not say git-ignored" || bad "T15 check rc $rc" "$c"
+cp -R "$R" "$W/norepo2"; git init -q "$R"; verdict "no repository, then git init in the project" 2 "$o" "$R"
+R="$W/norepo2"; git init -q "$R/app"; verdict "no repository, then git init in app/" 2 "$o" "$R/app"
+mk later app; R="$W/later"; T="$R/bin/demo-login-tiles.sh"; o="$(DEMO_PW="$PW" bash "$T" 2>&1)"; git init -q "$R/app"; verdict "one repository, then git init in app/" 2 "$o" "$R/app"
+mk sub app; R="$W/sub"; T="$R/bin/demo-login-tiles.sh"; git init -q "$R/app/theme"; o="$(DEMO_PW="$PW" bash "$T" 2>&1)"; verdict "theme/ is a repository of its own" 2 "$o" "$R/app/theme" "$R"
+bare norule; echo x > "$R/app/theme/web/demo-login.local.js"; o="$(bash "$T" --check 2>&1)"; rc=$?; [ $rc = 1 ] && grep -q 'no ignore line for a later one' <<<"$o" && ok "T15 no repository and no ignore line: --check fails" || bad "T15 norule $rc" "$o"
+for k in ignored seen; do
+  bare "own$k"; git init -q "$R/app"; gc "$R/app" add -A; gc "$R/app" commit -qm i; git init -q "$R"; [ $k = seen ] || printf '/app/\n' >> "$R/.gitignore"
+  o="$(DEMO_PW="$PW" bash "$T" 2>&1)"; c="$(bash "$T" --check 2>&1)"; rc=$?; [ $rc = 0 ] && grep -q '2 ignored by the repository' <<<"$c" || bad "T15 own $k check $rc" "$c"
+  verdict "app/ is its own repository, $k by the outer one" 2 "$o" "$R" "$R/app"
+done
+bare own; git init -q "$R"; GIT_TEST_ASSUME_DIFFERENT_OWNER=1 git -C "$R" status >/dev/null 2>&1 && bad "T15 this git does not know the ownership switch, the case was NOT tested"
+cp "$R/.gitignore" "$W/gi"; o="$(GIT_TEST_ASSUME_DIFFERENT_OWNER=1 DEMO_PW="$PW" bash "$T" 2>&1)"; rc=$?
+[ $rc = 3 ] && grep -q 'dubious ownership' <<<"$o" && cmp -s "$R/.gitignore" "$W/gi" && cmp -s "$R/app/theme/web/login.html" "$FX/demo-login-tiles/login.html" && ok "T15 dubious ownership: refused with git's own words, nothing changed" || bad "T15 owner rc $rc" "$o"
+echo x > "$R/app/theme/web/demo-login.local.js"; c="$(GIT_TEST_ASSUME_DIFFERENT_OWNER=1 bash "$T" --check 2>&1)"; r2=$?; rm "$R/app/theme/web/demo-login.local.js"; [ $r2 = 1 ] && grep -q 'git did not say' <<<"$c" && ok "T15 dubious ownership: --check fails, it does not say git-ignored" || bad "T15 owner check $r2" "$c"
+verdict "dubious ownership" 0 "$o" "$R"
+bare broken; echo 'gitdir: /nowhere/x' > "$R/.git"; o="$(DEMO_PW="$PW" bash "$T" 2>&1)"; rc=$?; [ $rc = 3 ] && [ "$(pwfiles)" = 0 ] && ok "T15 a broken .git link is an error, not 'no repository'" || bad "T15 broken rc $rc" "$o"
+
+mk loader app; R="$W/loader"; T="$R/bin/demo-login-tiles.sh"; DEMO_PW="$PW" bash "$T" >/dev/null 2>&1; a="$(bash "$T" --check 2>&1)"; gc "$R" add -A; c="$(bash "$T" --check 2>&1)"; rc=$?
+[ $rc = 0 ] && ! grep -q '^NOTE' <<<"$a" && [ "$(grep -c '^NOTE .*login.html is in git with the tiles' <<<"$c")" = 2 ] && ok "T16 the plain check names 2 of 2 pages whose loader is in git, and none before" || bad "T16 rc $rc" "$c"
 echo "passed $P, failed $F"; [ $F = 0 ]
