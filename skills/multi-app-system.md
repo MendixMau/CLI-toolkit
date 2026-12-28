@@ -5,7 +5,7 @@ are built by agent sessions at the same time. Any entry mode, Stages 3 to 7.
 **Purpose:** what one app's `PROJECT.md` cannot hold: who owns which app, which contracts exist and how far each one is,
 which assets are shared, and which decisions bind more than one app.
 
-**Not this file:** split or not → `architecture-blueprint.md` 7b A. One contract, the reader's side and the test ladder →
+**Not this file:** split or not → `architecture-blueprint.md` 7b A; taking a part out of an app that runs → `decompose-app.md`. One contract, the reader's side and the test ladder →
 `rest-between-mendix-apps.md`. A complete pair of apps to copy → `multi-app-example.md`. A change that crosses apps →
 `multi-app-release.md`. Keys and roles of one OData or REST seam → `mendix-service-seam.md`.
 

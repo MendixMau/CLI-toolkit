@@ -65,7 +65,7 @@ Cut as "MDL skills", but the lessons are about Mendix. Rewritten short for the M
 ## Restored 2026-12-27: change an existing app, and change review
 - **Three guides**, from upstream, with every model read, gate and proof in Mendix CLI form: `existing-app-change.md`, `existing-app-assurance.md`, `change-review.md`. All on demand.
 - **The entry mode**: intake Q1, `kickoff.sh --mode change`, both runbooks. This mode does not owe the marks that read the whole of a new app (walking skeleton, design-reaches-app, workflow count, the look at the sign-in page). A hand-written `architecture/app-dossier.md` counts as the map.
-- **Not back yet:** the script that makes the review pack (`review-branch.sh`): it reads the model through mxcli. The guide gives the commands to do it by hand. The map is back since 2026-12-28, see "app map" below.
+- **The script that makes the review pack** (`review-branch.sh`) is back since 2026-12-28, see "splitting an app, branch review" below. The map is back since 2026-12-28, see "app map" below.
 - **Dropped from the texts:** `mxcli brain plan` (the coverage ledger does it), the BSON patch route, the full MDL diff (`mendix legacy diff` does it), the Marketplace diff (no CLI equivalent known).
 
 ## Restored 2026-12-28: delivery
@@ -135,14 +135,14 @@ Cut as "MDL skills", but the lessons are about Mendix. Rewritten short for the M
 - **One toolkit project per app beside a system folder**, in place of "not supported". One verdict per project root still holds, and there is no gate for the system.
 - **Corrected, because not true here:** "modules of your own carry no version" (they do, and the package keeps it), and "the sign-in check must live in the microflow" (the published service has its own).
 - **Not back:** `contract-check --impact`, and joining OData services and business events (they are counted, not compared). The one company-brain use is now the system folder.
-- **Stay out, because they are mxcli:** the test runner's fixed ports, the lock per project, the injected test module, the BUG numbers as rules (they stay in the register as history). `decompose-app` (splitting one app into several) is still to do, and `company-brain` was not reviewed here.
+- **Stay out, because they are mxcli:** the test runner's fixed ports, the lock per project, the injected test module, the BUG numbers as rules (they stay in the register as history). `decompose-app` (splitting one app into several) came back the same day, see below, and `company-brain` was not reviewed here.
 - **Not shown on the Mendix CLI yet**, and marked so in the guides: pages of results, `since`, correlation ids, single sign-on across apps, tokens between apps, a stand-in server, data changes that run once.
 
 ## Restored 2026-12-28: app map
 - **`bin/app-map.sh`**, written new for the Mendix CLI, in place of `app-facts.sh`: per module the entities, flows and pages, which module depends on which and how, tangles, and what could not be read. It feeds `bin/app-layer-map.sh`, which had no producer here, and the freshness line of `bin/status.sh` is back.
 - **One guide**, on demand: `module-dependencies`, from `module-dependency-review` and `layering-review`. Kept: the kinds, the thresholds, the three questions, the verdicts, what is not a finding, what the map cannot see. Dropped: the finding ids and the SQL on mxcli's catalog (the CLI has a form for each).
 - **Better than the old one:** it finds a module that is named only in an expression or XPath, and it says so when a part was not read.
-- **Not back yet:** the loop, security and lint facts of the old map, so `bin/app-report.sh` and `app-analysis` still have no producer; `decompose-app` with its cut score; `review-branch.sh`.
+- **Not back yet:** the loop, security and lint facts of the old map, so `bin/app-report.sh` and `app-analysis` still have no producer. `decompose-app`, its cut score and `review-branch.sh` are back, see below.
 
 ## Restored 2026-12-28: AI agents
 
@@ -153,3 +153,10 @@ Cut as "MDL skills", but the lessons are about Mendix. Rewritten short for the M
 - **Stays out, because it is mxcli or MDL:** `create agent` and its bundled syntax file, the truncated output of its query command, its widget repair, the association corruption in its write path, the Studio Pro page patches with their comment-only `.mdl` records, and lint rule MXTK-AI001 (the lint engine is gone).
 - **Proven with a real model** (Mendix Cloud GenAI, one small run, before the review changes): import of a text, an embeddings and a knowledge base key; a single call, a chat with read tools, a write tool confirmed and refused; a load and a question on it.
 - **Not proven:** with a real model, what the review changed after that run (only the item code in the prompt, the role check in the write tool inside a chat, the new prompts in the agent files); a valid key registered at startup; the shipped text of the key script against the real page.
+
+## Restored 2026-12-28: splitting an app, branch review
+- **`decompose-app.md`**, on demand, rewritten for the Mendix CLI and shorter: first whether to split at all, then the cut, the decisions, six steps with a way back each (after a start on real rows: the backup, not git), data, and three levels to report. Kept: the levels, business before coupling, publish the core first, one owner per entity, a page of decisions before the first cut, native and offline apps, service calls that use up the sessions of a trial licence. The guides on several apps are linked, not repeated.
+- **`bin/cut-score.sh`**, written new on the data of `bin/app-map.sh`: what each cut breaks in the old and in the new app, with copied modules counted. One cut was really made, and the CLI reported the same two numbers. No verdict: the old one said "blocked" for every cut of a tangled app.
+- **`project-bin/review-branch.sh`**, written new on `mendix legacy diff`: the changes of a branch in words. The old one read the model through mxcli.
+- **Dropped:** `cut-ledger.sh` (the CE7710 list of the CLI and the score show each broken reference; the hand-overs are counted by hand), the traps of mxcli and of Mendix 9, and the rehost route.
+- **Not shown on this route:** moving the data, two apps side by side, one sign-in for both, taking the part away from an app in use. The guide marks them.

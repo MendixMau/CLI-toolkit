@@ -50,7 +50,7 @@ from a really older project (the older versions were faked in the metadata), mac
 
 ## Diff and merge two copies
 - `mendix legacy diff <base.mpr> <mine.mpr> <out.json>` exit 0: the JSON starts with a UTF-8 BOM (Python:
-  `encoding="utf-8-sig"`); changes are under `unitDifferences`.
+  `encoding="utf-8-sig"`); changes are under `unitDifferences`. To review a git branch, `bin/review-branch.sh` puts it in words (`change-review.md`).
 - Close every MCP server on MINE first: an open one makes `mendix legacy merge` exit 129 "already open in another process".
 - **Every merge goes through `bin/mendix-merge.sh <base.mpr> <mine.mpr> <theirs.mpr>`**, never `mendix legacy merge` by hand: it
   keeps a copy of MINE, merges, and compares the result with all three. Exit 0: nothing lost, run the gate. Exit 1: the
@@ -77,6 +77,7 @@ from a really older project (the older versions were faked in the metadata), mac
 - Files beside the model (`javasource/`, `themesource/`, `widgets/`) are not merged: that is git's part.
 
 ## Move a module from one app to another
+Taking a part out of an app for good is more than this: `decompose-app.md`. The imported module is read-only (MML5008); it says how to make it yours.
 1. Export: `mendix legacy create-module-package <source.mpr> <Module> -d <dir>`. The first argument is the **source project**,
    whatever the help calls it (an `.mpk` path there is exit 1 "The project file … doesn't exist"). Read the warnings it
    prints: they list every use of another module. That list is the set to import first (skip modules the target

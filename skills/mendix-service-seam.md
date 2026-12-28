@@ -1,7 +1,7 @@
 # Mendix Service Seam — OData and REST Between Two Mendix Apps
 
 **Applies to:** any mxcli project where one Mendix app publishes a service another Mendix app
-consumes — usually after a split (`upstream/skills/decompose-app.md` Stage 5), also any app-to-app seam.
+consumes — usually after a split (`decompose-app.md`), also any app-to-app seam.
 **Purpose:** Patterns that worked, and the concrete failure each one prevents, for publishing
 OData/REST from one Mendix app and consuming it as external entities and REST calls in another.
 **Evidence:** a public field-service template split on 2026-10-12: its monolith (Mendix 10.24)
@@ -12,7 +12,7 @@ are verbatim from those runs; their captures are not committed to the toolkit. R
 
 **Not this skill:** a third-party REST API with JSON structures and mappings →
 `rest-integration-first-time-right.md`. One REST contract between two of your own apps, the reader's
-side and testing across apps → `rest-between-mendix-apps.md`. Where to cut an app → `upstream/skills/decompose-app.md`.
+side and testing across apps → `rest-between-mendix-apps.md`. Where to cut an app → `decompose-app.md`.
 
 ---
 

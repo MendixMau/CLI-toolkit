@@ -5,7 +5,7 @@
 slice, and what a change to one module can really break.
 **Input:** `bin/app-map.sh <project>`. It counts and orders; every judgement is here.
 **Not for:** choosing modules for an app that does not exist yet (`modularize-domain.md`), writing down the target
-(`architecture-blueprint.md`), or two apps in one system (`multi-app-system.md`).
+(`architecture-blueprint.md`), making a part an app of its own (`decompose-app.md`), or two apps in one system (`multi-app-system.md`).
 
 > **A tangle is not a finding you can act on. A named dependency is.** "Eight modules can all reach each other" has no next step.
 > "Core opens a page of Billing, one reference" has one. Never leave the first without the second.

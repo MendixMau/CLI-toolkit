@@ -18,7 +18,6 @@ conv010_act_microflow_content.star
 conv020_action_user_feedback.star
 css-focus-ring-and-atlas-carriers.md
 data_change_microflows.star
-decompose-app.md
 entity_business_key.star
 err001_error_swallowed.star
 existing-app-mode-design.md
