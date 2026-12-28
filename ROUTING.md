@@ -172,6 +172,14 @@ picks the row up. That is the whole procedure — there is no second list to rem
 | Writing or fixing a page with a list, a data grid or inputs: an input nobody can type in, a page nobody can open, rows without an order, a button above a grid, a grid cut off on a phone | `skills/learned-page-patterns.md` | build,review | 5,6 | ondemand |
 | A page looks like a stack: texts run together, buttons stack beside filters in a row, blocks do not stand apart — or before the first container of a new page | `skills/oneshot-page-structure-patterns.md` | build | 5 | ondemand |
 
+#### Build · Agents — Mendix AI agents, tools, knowledge bases, chat UI
+
+| Always relevant for | Load this | Agent(s) | Stage(s) | Tier |
+|---|---|---|---|---|
+| The app gets an AI agent, a copilot or a "why?" button: before you write a tool microflow, an agent's JSON, a knowledge base load or a call to a model; and when the build is green but the agent does nothing, invents rows, or an edited prompt does not land | `skills/mendix-agents.md` | architect,build | 3,5 | ondemand |
+| A chat or copilot panel goes on a page; or the panel stays empty, shows two input bars, hides the answer or the Confirm button, or answers without knowing which record is open | `skills/mendix-agent-ui.md` | build,review | 5,6 | ondemand |
+| Installing the GenAI or Agent Commons modules, importing a GenAI key, binding a model to an agent, or proving that an agent answers; and any 400 or "no models" from an agent | `skills/mendix-agent-setup.md` | build,test | 5,6 | ondemand |
+
 #### Build · Workflow
 
 | Always relevant for | Load this | Agent(s) | Stage(s) | Tier |

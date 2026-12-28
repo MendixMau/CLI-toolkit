@@ -165,7 +165,7 @@ components *its* design system has, under its own numbering. From the real listi
 document(s) whose component matches what you are building (a KPI-tile file for stat tiles, a grid
 file for list overviews, the home/scaffold page for page structure) and note in your report
 which pages and snippets you read and which you rejected. (If the gallery has an AI copilot / chat frame
-snippet, it is the *frame* only; for the working chat surface read `upstream/skills/mendix-agent-ui.md`.)
+snippet, it is the *frame* only; for the working chat surface read `skills/mendix-agent-ui.md`.)
 
 Read the **full page** with `(page-view 'StyleGallery.X)` and use it as the canonical pattern to copy container nesting, widget
 naming conventions, and `class:` values from. If no gallery document matches, note this and fall back to

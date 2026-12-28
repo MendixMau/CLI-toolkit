@@ -47,9 +47,6 @@ loop001_expensive_action_in_loop.star
 mdl-agent.md
 mdl-cookbook-microflows.md
 mdl-deltas-card.md
-mendix-agent-setup.md
-mendix-agent-ui.md
-mendix-agents.md
 mobile-auto-test-prompt.md
 mobile-dev-loop-prompt.md
 module-dependency-review.md

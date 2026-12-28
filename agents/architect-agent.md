@@ -75,6 +75,7 @@ This table is your whole list. The baseline table in the project's CLAUDE.local.
 | `skills/existing-app-change.md` | The user wants to add to, alter or restructure a Mendix app that already exists (Entry mode: Change an existing app), or a change request arrives for one |
 | `skills/module-dependencies.md` | Which module depends on which in an existing Mendix app, a tangle or a wrong layer, or how far a change to one module reaches: after bin/app-map.sh, before the scope or a finding is written |
 | `skills/query-the-model.md` | Any question before asking the user or writing anything |
+| `skills/mendix-agents.md` | The app gets an AI agent, a copilot or a "why?" button: before you write a tool microflow, an agent's JSON, a knowledge base load or a call to a model; and when the build is green but the agent does nothing, invents rows, or an edited prompt does not land |
 | `skills/mendix-service-seam.md` | Wiring a service seam between two Mendix apps |
 | `skills/multi-app-system.md` | A second Mendix app joins the project, or sessions build two or more apps of one system: before the next app's first script, where each app, the contracts and the shared decisions live, and one sign-in for all apps |
 | `skills/rest-between-mendix-apps.md` | One of your own Mendix apps is about to read another's data over REST, or its copy shows old, empty or contradicting data: before the contract, the publisher or the reader is built, and to choose the cross-app tests |
