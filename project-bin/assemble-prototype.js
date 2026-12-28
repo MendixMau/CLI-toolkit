@@ -31,6 +31,9 @@
 //   * "Show bindings" toggles the annotation apparatus (wf-* blocks, table.bind/.bt, .anno),
 //     hidden by default so the reviewer sees the screen and not the build checklist
 //   * a screen index lists every route; ds.css is inlined once, not per screen
+//   * <wireframes>/wireframe.css, when it carries the kit marker (the toolkit's low-fi base,
+//     templates/design/, copied in by design-artifacts.md Step 3; optional), is inlined once
+//     BEFORE ds.css, because a wireframe's <link>s are not carried
 //   * a screen's id="X" is namespaced to id="<route>--X" (see namespaceIds below); a screen's
 //     inline <script>'s top-level `function name(){}` is namespaced onto
 //     `window.__proto['<route>'].name` and its `on*="name(...)"` handler attributes are rewritten
@@ -42,9 +45,10 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
-const proto = require(path.join(__dirname, 'prototype-route.js'));
-
 const fail = msg => { console.error('assemble-prototype: ' + msg); process.exit(2); };
+if (!fs.existsSync(path.join(__dirname, 'prototype-route.js')))
+  fail('prototype-route.js is missing beside this script and nothing can be assembled without it. Restore it: sync-project.sh <project> --upgrade-bin prototype-route.js');
+const proto = require(path.join(__dirname, 'prototype-route.js'));
 
 const args = process.argv.slice(2);
 let designDir = 'design', wfDir = null, dsFile = null, outFile = null;
@@ -263,6 +267,11 @@ function screenSection(s) {
     body + '\n' + proto.endMarker(s.route) + '\n</section>\n';
 }
 
+// '' without the kit; a project's own wireframe.css is left alone. An older or locally edited helper has no
+// kitCss (sync keeps an edited one): warn, never crash.
+const kit = proto.kitCss ? proto.kitCss(wfDir) : '';
+if (!proto.kitCss) console.error('assemble-prototype: prototype-route.js beside this script has no kitCss (older or locally edited): ' +
+  'the wireframe kit is not inlined. Update it: sync-project.sh <project> --upgrade-bin prototype-route.js');
 let ds = '';
 if (fs.existsSync(dsFile)) ds = fs.readFileSync(dsFile, 'utf8');
 else console.error('assemble-prototype: no design system at ' + dsFile + ' - assembling without it (design-artifacts.md Step 1)');
@@ -337,6 +346,7 @@ const out = '<!doctype html>\n' +
   '     edit design/wireframes/<Screen>.html and re-run. Each <section data-route> is one screen. -->\n' +
   '<html lang="en"><head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
   '<title>Prototype</title>\n' +
+  (kit ? '<style data-proto-wireframe>\n' + kit + '\n</style>\n' : '') +
   (ds ? '<style data-proto-ds>\n' + ds + '\n</style>\n' : '') +
   '<style data-proto-chrome>' + CHROME_CSS + '</style>\n' +
   '</head>\n<body data-default-route="' + esc(def) + '">\n' +

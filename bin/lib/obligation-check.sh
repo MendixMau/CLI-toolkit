@@ -790,9 +790,16 @@ _ob_control_unrecorded() {
 
 # A denominator is a first line that counts something out of something: "12 of 12 pages reviewed".
 # Deliberately loose — the wording belongs to the skill, only the shape is mechanical.
+# _ob_norubric (filter): drops the UX rubric counts (design-artifacts.md Step 3d item 5): "RUBRIC: 1 of 2 screens
+# pass" counts screens that passed, never what the pass covered. Text is dropped, not the line, so a one-line report
+# keeps its headline. LC_ALL=C: a split or non-UTF-8 byte must neither stop `[^<]*` nor abort BSD sed.
+_OB_RUBRIC_MK='(</?[A-Za-z][^>]*>|[*_`[:space:]])*'   # markup allowed before the colon: **RUBRIC**: , <b>RUBRIC</b>:
+_ob_norubric() {
+  LC_ALL=C sed -E "s#RUBRIC-FAIL$_OB_RUBRIC_MK:[^<]*##g; s#RUBRIC$_OB_RUBRIC_MK:[^0-9]{0,40}[0-9]+[[:space:]]*([Oo][Ff]|/)[[:space:]]*[0-9]+##g"
+}
 _ob_has_denominator() {
   grep -qiE -- '[0-9]+[[:space:]]+of[[:space:]]+[0-9]+|[0-9]+[[:space:]]*/[[:space:]]*[0-9]+' \
-    <<<"$(head -c 4000 "$1" 2>/dev/null | tr -d '\r\0')"
+    <<<"$(LC_ALL=C head -c 4000 "$1" 2>/dev/null | LC_ALL=C tr -d '\r\0' | _ob_norubric)"
 }
 
 # _ob_denom_shortfall <artifact> → prints "N of M — K short" and returns 0 when the FIRST denominator the
@@ -819,7 +826,7 @@ _ob_has_denominator() {
 # "N/M" form is never a shortfall, and a shortfall is FAULT here, not PENDING (round 4 field run).
 _ob_denom_shortfall() {
   local f="$1" ob="${2:-}" line frag n m k
-  line="$(tr -d '\r\0' < "$f" 2>/dev/null | awk '
+  line="$(LC_ALL=C tr -d '\r\0' < "$f" 2>/dev/null | _ob_norubric | awk '
       { l = $0 }
       skip { if (l ~ /<\/(style|script)>/) { sub(/.*<\/(style|script)>/, "", l); skip = 0 } else next }
       { while (match(l, /<(style|script)[^>]*>/)) {
@@ -1059,7 +1066,7 @@ _ob_look_proof_broken() {
 
   # Headline denominator: first number of "N of M pages" is how many pages claim review.
   local claimed
-  claimed="$(head -c 4000 "$hit" 2>/dev/null | tr -d '\r' \
+  claimed="$(LC_ALL=C head -c 4000 "$hit" 2>/dev/null | LC_ALL=C tr -d '\r' | _ob_norubric \
     | grep -oiE '[0-9]+[[:space:]]+of[[:space:]]+[0-9]+' | head -1 | awk '{print $1}')"
 
   # Section stamp for freshness: starts at the FIRST stamp in the file (so citations above
@@ -1799,7 +1806,7 @@ mxtk_obligations_report() {
     [ "$ob" = "final-look" ] && needs_stamp=1
     [ "$ob" = "prototype-look" ] && [ "$sup_only" = 0 ] && needs_proto=1
     [ "$ob" = look ] && MXTK_OB_LOOK_READ=1
-    local total=0 done_n=0 waived_n=0 failed="" incomplete="" noctl="" negv pending="" faulted="" stale="" noproof="" unstamped="" noproto="" norun="" nomap="" nomap_all="" kshort="" why="" u hit reason stale_at proof_why candidates c newest
+    local total=0 done_n=0 waived_n=0 failed="" incomplete="" noctl="" negv pending="" faulted="" stale="" noproof="" unstamped="" noproto="" norun="" nomap="" nomap_all="" kshort="" why="" u hit="" reason stale_at proof_why candidates c newest=""
     local short="" assumed_acc="" is_login=0 login_file="" nologin="" nowfm="" wfm_n=0 wfm_m=0 diverge="" brief_note="" bf rdy applied
     while IFS= read -r u; do
       [ -n "$u" ] || continue
@@ -2113,6 +2120,13 @@ mxtk_obligations_report() {
       "$ob" "$nomap" "$nomap_all"
     [ -n "$kshort" ] && printf 'Obligation %-10s   MODULE CLOSE SHORT:%s — run node bin/journeys-run.js --module <Module> once at module close: it runs every proof TEST-PLAN.md plans, the ones outside tests/journeys.js too (mendixcli-build-loop.md, Module close)\n' \
       "$ob" "$kshort"
+    # prototype-look only: a report with no UX rubric line is warned about. Never part of the verdict; reports
+    # written before the rule stay valid.
+    if [ "$needs_proto" = 1 ] && [ -n "${hit:-$newest}" ] && ! LC_ALL=C grep -qE "RUBRIC$_OB_RUBRIC_MK:" "${hit:-$newest}" 2>/dev/null; then
+      why="${hit:-$newest}"
+      printf 'Obligation %-10s   WARN: %s has no "RUBRIC: N of M screens pass" line — score each screen against its brief (design-artifacts.md Step 3d); warn only\n' \
+        "$ob" "${why##*/}"
+    fi
     [ -n "$noproof" ] && printf 'Obligation %-10s   NO PROOF-OF-LOOK:%s — the pixel rule, made mechanical (module-review.md stage 5, PROOF-OF-LOOK)\n' \
       "$ob" "$noproof"
   done < "$OBLIGATIONS_TSV"

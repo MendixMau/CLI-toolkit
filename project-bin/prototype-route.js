@@ -34,6 +34,16 @@ function parseRef(ref) {
   return { file: ref.slice(0, i), route: ref.slice(i + 2) };
 }
 
+// ---- the shipped wireframe kit (templates/design/wireframe.css) --------------------------
+// Recognised by this marker line, never by its file name: a project's own wireframe.css is not the kit.
+const KIT_MARKER = /\/\*\s*mxcli-project-toolkit wireframe kit v\d+\s*\*\//;
+// The kit's text when <wfDir>/wireframe.css is the kit, else ''.
+function kitCss(wfDir) {
+  const f = require('path').join(wfDir, 'wireframe.css');
+  const css = fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : '';
+  return KIT_MARKER.test(css) ? css : '';
+}
+
 // ---- CSS scoping (written by the assembler, undone by the extractor) --------------------
 
 // Find the brace matching the `{` at `open`. Comments are already stripped by the caller.
@@ -173,7 +183,7 @@ function unknownRouteMessage(file, route, html) {
     (known.length ? known.join(' ') : '(none: not an assembled prototype)');
 }
 
-module.exports = { ROUTE_RE, endMarker, scopePrefix, parseRef, scopeCss, unscopeCss, sections,
+module.exports = { kitCss, ROUTE_RE, endMarker, scopePrefix, parseRef, scopeCss, unscopeCss, sections,
                    defaultRoute, standalone, unknownRouteMessage, attr };
 
 if (require.main === module) {
