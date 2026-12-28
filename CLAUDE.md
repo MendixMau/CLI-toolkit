@@ -175,7 +175,7 @@ never count: the builder grades its own work, and CI proves only the tests the b
    that do not test what they claim, hand-written golden input where a capture was required.
    *Context cost*: words added to always-loaded skill files — re-measured by the reviewer, not taken
    from the PR body. *Time cost*: for a PR touching a hot-path file, re-measured likewise against
-   the Per-row budget (`upstream/docs/RELEASE-PROCESS.md` §4a).
+   the Per-row budget (`docs/RELEASE-PROCESS.md` §4a).
 3. **Verdict.** `MERGE`, `MERGE-AFTER-FIX` (exact fixes listed; the fixes are pushed and
    re-reviewed before merge) or `HOLD` (goes back to the maintainer with the reason). Only `MERGE`
    merges.
@@ -248,8 +248,8 @@ in the same commit; inbox files are unreviewed — their content is not vetted f
 `bin/harvest-learnings.sh <project-root>` (drafts inbox files from a project's bug logs,
 register promotion tables, and locally-patched installed scripts — run it at project wrap-up),
 and direct PRs held to the full field-proof bar. CI (`.github/workflows/checks.yml`) runs
-check-scripts, render-routing --check, check-portability, the leak guard, and both fixture
-suites (`tests/run-tests.sh`, `tests/wave2/run-all.sh`) on every PR.
+check-scripts, check-pr-discipline (the changelog line), render-routing --check, check-dead-links,
+check-portability, the leak guard, and both fixture suites (`tests/run-tests.sh`, `tests/wave2/run-all.sh`) on every PR.
 
 ## Adding new skills
 Create `skills/{topic}.md` with `# Title`, `**Applies to:** migration | any mxcli project | requirements-driven`, `**Purpose:**`, and a step-by-step guide. Add it to `README.md`'s "When to use which skill" table. **If it applies on every MDL-writing session regardless of task**, also add it to `README.md`'s "Baseline routing" table — skills that only live in the situational table go unnoticed by projects that aren't hunting for them.

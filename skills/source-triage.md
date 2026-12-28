@@ -33,7 +33,7 @@ un-inventoried. Added files re-enter through `init --refresh` — never through 
 > **A claim that another document already handled a file is a claim to verify, not an
 > answer.** Failure: *"the .pptx … was already used as triage input"* closed an intake question;
 > the triage never named the deck, its 22 diagrams went unread for two months, and a `CONFIRMED`
-> architecture decision was reversed (2026-09-02, `upstream/process/baseline-incident-history.md` §ST1). The right form is the ledger's:
+> architecture decision was reversed (2026-09-02, `process/baseline-incident-history.md` §ST1). The right form is the ledger's:
 > **name the artifact, and let the gate grep it.** A text read of a deck is not the deck — a
 > 25-slide, 22-image container is consumed when the disposition says `--pages 25 --media 22`.
 
@@ -77,7 +77,7 @@ file" was never the manual-only path it forbids — that rule is about *structur
 exports), where a human skim demonstrably drops the tail. Nothing here lets a codebase, a schema
 or a data export past without an extractor.
 
-**Field evidence (2026-09-07, `upstream/process/baseline-incident-history.md` §ST3):** the export parser corrected the spec written about
+**Field evidence (2026-09-07, `process/baseline-incident-history.md` §ST3):** the export parser corrected the spec written about
 it (53 stored columns against 128–175 documented); a regex classifier over the spec's prose scored
 ~50% precision and recall and was deleted the same day — the agent's plain read was better.
 
@@ -107,7 +107,7 @@ So: **document discovery is unconditional; extractors are conditional on there b
 
 **This skill owns the rule; the runbook defers here.** Failure: the runbook once said `N/A` for
 requirements-driven flatly, and following it would have left a data export unparsed — the parser
-that later corrected the spec (`upstream/process/baseline-incident-history.md` §ST4).
+that later corrected the spec (`process/baseline-incident-history.md` §ST4).
 
 | Signal | Lean toward |
 |---|---|

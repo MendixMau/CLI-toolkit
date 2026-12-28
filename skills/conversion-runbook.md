@@ -72,7 +72,7 @@ The stages are the same for everyone; what differs is where you enter and which 
 3. **Any requirements artifacts exist** — specs, BRDs, context docs, wireframes, workshop outputs → **Requirements-driven**. Having "complete" specs does *not* mean skipping to Stage 5: stages 2–4 are where those specs become validated BRDs, an architecture, module boundaries, a design system, and an ordered plan. Skipping them means improvising all of that mid-build.
 4. **None of the above — an idea.** Two doors, no third: small-app mode → **`Build type: poc`** (`poc-build.md`; when to recommend it: "Which build mode" below); a normal build → **Requirements-driven, with the conversation as the source** — Stages 1–2 run as a short interview that writes the BRDs (`brd-generation.md`, by hand or from the SME), then 3–6 as for any requirements-driven project; `small-project-tier.md` and `Pipeline mode: high-speed` keep it light. No mode skips design and planning. A small app that continues as a normal build hands over its hand-over (`poc-build.md` step 9, `docs/trace.md` first) as the requirements source of a requirements-driven build, where `docs/light-plan.md` seeds Stage 3 (blueprint) and Stage 4 (build order), or is changed under rule 1 — this is the one statement of that rule. (`greenfield` was retired 2026-11-17; `sync-project.sh` maps an old register line to requirements-driven, adopted at its current stage.)
 
-(Failure: a project with full specs + analyzable source was classified greenfield "because there's nothing to migrate" and proposed skipping 0–4 — `upstream/process/baseline-incident-history.md` §R1. Retiring greenfield removes that door: no classification skips 1–4 any more.)
+(Failure: a project with full specs + analyzable source was classified greenfield "because there's nothing to migrate" and proposed skipping 0–4 — `process/baseline-incident-history.md` §R1. Retiring greenfield removes that door: no classification skips 1–4 any more.)
 
 **Declared, or the toolkit says so.** With no `Entry mode:` and no `Adopted at stage:` line, `bin/status.sh` and `bin/gate-check.sh`'s summary print one banner: *No entry mode declared: the toolkit treats this project as Stage P, not started.* **Plan before build:** the project's `bin/row.sh apply` and `body` refuse the first model script until `bin/gate-check.sh <p> build-ready` passes. The refusal lists what is missing and prints the commands. Cleared by a register line: `bin/gate-check.sh <p> --waive 4 --reason "..."`, or `--adopt 5` for a build already underway. Never refused: a project with an applied row, `a-la-carte`, `Build type: poc`, change an existing app. A raw `mcp__mendix__apply` gets the same refusal when `.mcp.json` starts `bin/mendix-serve.sh mcp`; an `http` entry there, `mendix script run` by hand and Studio Pro do not. Under `Interview mode: auto` an `--adopt` past Stage 3 or 4 is recorded as a ✋ human-pending decision (Stage 6 FAILs until a person confirms it). Unattended kick-off text: `CONVERSION-RUNBOOK.md` → "Running unattended".
 
@@ -106,7 +106,7 @@ Evidence, one build per cell: small-app mode was accepted in the first round in 
 
 Failure it prevents: a requirements-driven project skipped Stage 0 whole — no triage, and no
 scope conversation, since CAC-1 never fired — then extracted far beyond the subsystems in scope; a
-hundred validation-clean BRDs about things nobody asked for passed Stage 2 (2026-08-20, `upstream/process/baseline-incident-history.md` §R2).
+hundred validation-clean BRDs about things nobody asked for passed Stage 2 (2026-08-20, `process/baseline-incident-history.md` §R2).
 
 So: **no entry mode may skip Stage 0, because no entry mode may skip the scope conversation.**
 What varies is how much of the stage is applicable, and inapplicability is *recorded*, never
@@ -134,7 +134,7 @@ their `_files/` sidecars), no legacy code, no Office/PDF containers. A corpus wi
 embedded images that owe their own accounting (`bin/lib/source-formats.tsv`, `media = yes`).
 
 **Why (2026-09-09):** a project of this shape read raw HTML every session (3–10× the tokens) and
-owed a ledger disposition per sidecar file (`upstream/process/baseline-incident-history.md` §R3). Nothing below skips a gate; it is the
+owed a ledger disposition per sidecar file (`process/baseline-incident-history.md` §R3). Nothing below skips a gate; it is the
 shortest honest route through them, each command run against the gates before it was written.
 
 | Stage | Docs-ready form |
@@ -176,7 +176,7 @@ Every gate in §2 runs the same six-step shape. This is the thing that should be
 5. **The decision is written to two places**: the stage's HTML proposal doc (the artifact, customer-showable) and `PROJECT.md` (the register), marked `CONFIRMED`.
 6. **`ASSUMED` is earned by asking, never by skipping.** An answer may be recorded `ASSUMED` only after the question was actually posed and the user said "don't know" / "you decide" — that is delegation-by-consent, recorded with the risk if wrong. Deriving an answer yourself and not asking is a protocol violation, not an `ASSUMED`.
 
-**The gate's own questions are not the only questions — raise the accumulated batch too.** Steps 1–6 govern the questions the *gate* asks; the pipeline also accumulates a second stream — every BRD `openQuestions` entry, every `analysis/sme-questions.md` row — and unwired, it rots. Failure: 46 SME rows with 7 answered, ~35 unresolved BRD questions, and a hardcode-vs-rules-engine product choice taken as a "drafting position" nobody was shown (2026-08-12, `upstream/process/baseline-incident-history.md` §R4).
+**The gate's own questions are not the only questions — raise the accumulated batch too.** Steps 1–6 govern the questions the *gate* asks; the pipeline also accumulates a second stream — every BRD `openQuestions` entry, every `analysis/sme-questions.md` row — and unwired, it rots. Failure: 46 SME rows with 7 answered, ~35 unresolved BRD questions, and a hardcode-vs-rules-engine product choice taken as a "drafting position" nobody was shown (2026-08-12, `process/baseline-incident-history.md` §R4).
 
 So, **as a required step at every gate, before the gate's own questions**:
 
@@ -204,7 +204,7 @@ Note the ruling this encodes, from the user, 2026-08-12: *"At each gate, also gi
 
 A proposal beats a questionnaire because it asks the user to **correct** something rather than supply it cold — and by the time each gate arrives, the agent has read the source and has evidence to put behind its recommendation.
 
-**Unattended mode is opt-in, never inferred.** The "default + record + proceed" behavior (skipping the wait, not the question — questions still get logged in `PROJECT.md` open-questions) is only legal when the user explicitly said to run unattended, recorded at Stage P in `PROJECT.md` (`Interview mode: auto`, alias `unattended`; modes in `interview-protocol.md`). Default is **steering**: every gate question is asked in chat and the turn ends there. (Failure: an attended run reached Stage 3 with zero questions asked, reading "a solo run never stalls" as "never ask" — `upstream/process/baseline-incident-history.md` §R5.)
+**Unattended mode is opt-in, never inferred.** The "default + record + proceed" behavior (skipping the wait, not the question — questions still get logged in `PROJECT.md` open-questions) is only legal when the user explicitly said to run unattended, recorded at Stage P in `PROJECT.md` (`Interview mode: auto`, alias `unattended`; modes in `interview-protocol.md`). Default is **steering**: every gate question is asked in chat and the turn ends there. (Failure: an attended run reached Stage 3 with zero questions asked, reading "a solo run never stalls" as "never ask" — `process/baseline-incident-history.md` §R5.)
 
 **Unattended runs keep a Ruling ledger.** Nobody can be asked, so the register alone is not
 enough: an `ASSUMED` line records the decision and sometimes the reason, never the blast
@@ -234,7 +234,7 @@ obra/superpowers, adapted; the ledger is the compensating control for the fact t
 
 And at **every** checkpoint, after the 2+1 questions: one standing open-floor question — "anything else you want changed, added, or worried about — scope, priorities, anything?" — before the gate closes.
 
-**Lightweight-change carve-out — small, unambiguous, already-decided changes skip dispatch, never skip the record.** Not every BRD/architecture edit needs the six-step protocol or a `ba-agent`/`architect-agent` round-trip. If the change is small in scope (renaming a field, adding one or two entities/attributes whose shape was already settled in the current conversation, fixing a stale line that contradicts an already-CONFIRMED decision) *and* unambiguous (no real alternatives to weigh, nothing left for the user to correct), the acting agent may edit the BRD/architecture doc directly instead of dispatching a subagent. It still MUST: (a) log the change in `PROJECT.md` — a `## Change log` row when the user asked for it (`change-intake.md`: an S change the user typed needs no question, only that row), a decision row when it settles a choice — (b) set or flip the drift-sync marker on any BRD/wireframe it touched and did not flush in the same session, per §3b. What this carve-out buys back is the interview/dispatch overhead, not the paper trail — a change made without a recorded decision or marker is exactly the drift this runbook exists to catch, however small the diff. Anything touching module boundaries, the security model, a new integration, or requiring a judgment call between real alternatives still runs the full protocol. (Failure: a settled 4-entity edit took three subagent round-trips, ~270k tokens — `upstream/process/baseline-incident-history.md` §R8.)
+**Lightweight-change carve-out — small, unambiguous, already-decided changes skip dispatch, never skip the record.** Not every BRD/architecture edit needs the six-step protocol or a `ba-agent`/`architect-agent` round-trip. If the change is small in scope (renaming a field, adding one or two entities/attributes whose shape was already settled in the current conversation, fixing a stale line that contradicts an already-CONFIRMED decision) *and* unambiguous (no real alternatives to weigh, nothing left for the user to correct), the acting agent may edit the BRD/architecture doc directly instead of dispatching a subagent. It still MUST: (a) log the change in `PROJECT.md` — a `## Change log` row when the user asked for it (`change-intake.md`: an S change the user typed needs no question, only that row), a decision row when it settles a choice — (b) set or flip the drift-sync marker on any BRD/wireframe it touched and did not flush in the same session, per §3b. What this carve-out buys back is the interview/dispatch overhead, not the paper trail — a change made without a recorded decision or marker is exactly the drift this runbook exists to catch, however small the diff. Anything touching module boundaries, the security model, a new integration, or requiring a judgment call between real alternatives still runs the full protocol. (Failure: a settled 4-entity edit took three subagent round-trips, ~270k tokens — `process/baseline-incident-history.md` §R8.)
 
 **The packaged form of this protocol is a checkpoint — and checkpoints are mandatory where they exist.** `skills/checkpoints/` ships ready-made Context-Aware Checkpoints (CAC) for the six busiest transitions (scope, BRD, architecture, design, build, cutover) — each runs the protocol above as a "2 predefined questions + 1 open question" script, derived from what the pipeline actually found. Run the raw six steps only where no checkpoint exists. **A checkpoint fires *before* the next stage's artifacts are produced** — creating architecture diagrams or a design system before their checkpoint ran is a protocol violation: stop, run the checkpoint, and be prepared to throw the premature artifact away. Either way the decisions land in `PROJECT.md` — checkpoints keep no state file of their own.
 
@@ -307,7 +307,7 @@ Rules — these apply to every stage and every per-module build loop:
 
    **Why:** a full Stage-5 build closed green with `gate-check.sh` run once, at scaffold; run
    late, it showed LOOK, wiring, journeys and coherence all `PENDING` and the seven screens at
-   0–69% of their wireframes (2026-09-19, `upstream/process/baseline-incident-history.md` §R9).
+   0–69% of their wireframes (2026-09-19, `process/baseline-incident-history.md` §R9).
 
 The final full-checklist repost before a gate doubles as the gate's evidence: the user should
 be able to approve the gate by reading that one message. The close-out block is what the
@@ -318,7 +318,7 @@ reader approves the *transition* on — checklist for the work, block for the ha
 ## 1c. Dispatch — what leaves the main session, in what batch, on which model
 
 **Why (2026-09-14):** with no rule for *when* to hand work over, the main session did nearly all
-of Stages P–4 itself at its own model's price (`upstream/process/baseline-incident-history.md` §R10). Owner is accountability; this table is
+of Stages P–4 itself at its own model's price (`process/baseline-incident-history.md` §R10). Owner is accountability; this table is
 the runtime rule. It is the single source; `agent-roles.md` (setup) defers here. *How* to dispatch —
 model named on every call, fresh agent not fork, fix rounds, notices — is `dispatching.md`.
 
@@ -392,7 +392,7 @@ Eight stages (plus Stage P kickoff). For each: what the user co-defines, what th
 CAC files run the §1 interview protocol at the busiest transitions; they write to `PROJECT.md`,
 never to a separate state file. They are wired to *stages*, not pipeline phases, so a project
 running no pipeline still gets them (failure: reachable only from `migration-pipeline.md`, they
-never fired in requirements-driven mode — `upstream/process/baseline-incident-history.md` §R12).
+never fired in requirements-driven mode — `process/baseline-incident-history.md` §R12).
 
 | Fires at the close of | Checkpoint | The question it exists to force |
 |---|---|---|
@@ -510,7 +510,7 @@ P, and discuss it openly. No option lists.
 
 Failure out of order: a four-file corpus got a correct ten-dimension grade, then a closed,
 rubric-shaped gate question — the grade was the only artifact in front of the agent (2026-08-19,
-`upstream/process/baseline-incident-history.md` §R16). **An uncovered dimension is an open question
+`process/baseline-incident-history.md` §R16). **An uncovered dimension is an open question
 for a human. A low rating is a closed one. Reach the first list before the second.**
 
 Three things come out of pass 2, and each changes what you do next:
@@ -540,7 +540,7 @@ inside a spec are extractable structure, and each earns a Coverage Matrix row an
 reuse-or-build call exactly as a codebase would. A mode-shaped `N/A` is precisely how the most
 common presales misroute happens: the corpus reads like requirements, the whole of it goes down
 Path B, and the entities that were sitting in the schema are re-typed out of prose three stages
-later (`upstream/process/baseline-incident-history.md` §R17). Markdown alongside a schema does not downgrade the schema.
+later (`process/baseline-incident-history.md` §R17). Markdown alongside a schema does not downgrade the schema.
 
 **"Does not apply" stops at the extraction rows. It never reaches the scope brainstorm.** Read
 that sentence as licence to move on to Stage 1 and you have skipped the one thing Stage 0 exists
@@ -562,7 +562,7 @@ Three extraction methods, not two. Each is either **done** or **explicitly decla
 confirmation; a checkpoint you run, not a gate that stops you. Stage 0 confirms scope *in*; it
 cannot confirm scope *out*, because nobody knows what extraction produces until it has. Failure:
 extraction ran across the whole corpus, and validation-clean BRDs about unrequested subsystems
-passed every remaining gate until modules were being built (`upstream/process/baseline-incident-history.md` §R18).
+passed every remaining gate until modules were being built (`process/baseline-incident-history.md` §R18).
 
 So before any BRD is written: put the extraction result next to the Stage 0 scope decision, name
 the delta, and get a decision on it — writing BRDs first makes narrowing feel expensive, which is
@@ -576,7 +576,7 @@ late against the BRD set you already have.
 |---|---|
 | **User defines** | Do documents exist that aren't in the folder (specs, manuals, field-label sheets, screenshots)? DB schema? Sample data? Who has them? SME access for what neither code nor docs answer. **Then, at CAC-1b: does the extraction output match the intended scope — accept, narrow, or re-extract.** |
 | **Agent produces** | **Path A — code → AST extractors** (always runs *in migration mode*; N/A with attribution otherwise). **Path B — documents → LLM extraction** (`kb-generation.md`). **Path C — SME interview** (closes `openQuestions` that neither code nor docs answer). Plus CAC-1b's scope-out surface — the delta table when CAC-1 recorded a slice to diff against, otherwise the one-line statement of what extraction covers (a single app dropped in a folder needs stating, not interrogating). |
-| **Surface** | `analysis/source-ledger.html` — `bin/source-ledger.sh report <project-root>`: every inventoried file, its verdict, and what consumed it. `<kb>/extraction-report.html` — `bin/extraction-report.sh <project-root>`. One renderer for every entry mode: it reads the knowledge base, not the source, so a Path B document corpus gets the same surface as a Path A extraction, one page per knowledge base at the path the gate looks for. Each section carries a `report-schema.md` verdict, and no zero is printed unless a second record (the pre-merge `extracted/*.json`, or `reports/summary.md`) agrees with it — one method returning zero renders `manual`, not a green. History: `upstream/process/baseline-incident-history.md` §R19. |
+| **Surface** | `analysis/source-ledger.html` — `bin/source-ledger.sh report <project-root>`: every inventoried file, its verdict, and what consumed it. `<kb>/extraction-report.html` — `bin/extraction-report.sh <project-root>`. One renderer for every entry mode: it reads the knowledge base, not the source, so a Path B document corpus gets the same surface as a Path A extraction, one page per knowledge base at the path the gate looks for. Each section carries a `report-schema.md` verdict, and no zero is printed unless a second record (the pre-merge `extracted/*.json`, or `reports/summary.md`) agrees with it — one method returning zero renders `manual`, not a green. History: `process/baseline-incident-history.md` §R19. |
 | **Gate** | Where a validator scored the extraction, its `extraction-quality*.json` is at or above its threshold (`extractor-quality-loop.md`; the gate FAILs a file below it). Paths B and C are done or declared-unavailable, with attribution (who declared it, when). **Every row of the Stage 0 inventory has a disposition that holds up** — `bin/source-ledger.sh check <project>`: an artifact that exists, is non-empty and *names* the file (with one specific finding as evidence, and for a container its images and pages accounted for: `mark <rel> --artifact <path> --evidence "<finding → where>" --pages N --media N --by <who>`; a mention is not a reading, post-mortem 2026-09-02 F3), or a person's waiver (`bin/gate-check.sh <project> --waive source/<rel> --reason "..."`), and no file on disk without an inventory row. This part **blocks** — `bin/gate-check.sh <project> 1` exits 1 on it, and so does Stage 2 — because it is a file test, not a conversation test: "the triage already used the deck" is grepped, not believed (the 2026-09-02 miss). The rest stays advisory. Record CAC-1b's outcome as a Stage-1 `Extraction scope:` decision naming what is in and what is out, so the next session isn't guessing. |
 | **Owner** | `ba-agent` |
 
@@ -586,7 +586,7 @@ late against the BRD set you already have.
 |---|---|
 | **User defines** | Confirms business rules the code implies. Answers `openQuestions` (via SME). Narrative is never invented. |
 | **Agent produces** | BRD scaffolds → enrichment from `KB.md` → validation. `F{NNN}.brd.json`. Then the process map (`process-map.md` pass 1): required, drawn before the questions are raised. |
-| **Surface** | `analysis/brd-report.html` — `bin/brd-report.sh <project-root>`. Opens with the pass-1 process map; requirements and open questions are listed under it, a click on a step shows that step's rows (this page replaced `docs/open-questions.html`). One renderer for every entry mode: it reads BRDs, not source, so a requirements-driven project — from documents or a conversation — gets the same surface as a migration, and so does a BRD no extractor produced. Each section carries a `report-schema.md` verdict, so a section that is empty because this kind of BRD has nothing to put there reads differently from one that is empty because something broke. History: `upstream/process/baseline-incident-history.md` §R20. |
+| **Surface** | `analysis/brd-report.html` — `bin/brd-report.sh <project-root>`. Opens with the pass-1 process map; requirements and open questions are listed under it, a click on a step shows that step's rows (this page replaced `docs/open-questions.html`). One renderer for every entry mode: it reads BRDs, not source, so a requirements-driven project — from documents or a conversation — gets the same surface as a migration, and so does a BRD no extractor produced. Each section carries a `report-schema.md` verdict, so a section that is empty because this kind of BRD has nothing to put there reads differently from one that is empty because something broke. History: `process/baseline-incident-history.md` §R20. |
 | **Gate** | Every BRD validation-clean; `validation-report.md` has 0 issues; **every `openQuestions` entry raised in chat** — `bin/open-questions.sh <root> --stage 2` reports 0 blocking, which `gate-check.sh` enforces. Close-out block pasted (§1b rule 7) — CAC-3 opens with it. "Chased to closure" was the old wording and it was unenforceable: a question logged with a self-answer read as closed. |
 | **Owner** | `ba-agent` |
 

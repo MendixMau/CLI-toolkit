@@ -139,7 +139,7 @@ sign-off, licensing, cutover date): the list is `interview-protocol-detail.md` I
 *Failure:* "Are there branding inputs?" rode in a seven-item batch with the default *"use Atlas
 defaults"*; the batch was approved, and a real art direction plus a WCAG AA target surfaced only
 after the design system was built. The recommendation converted "I don't know" into "I've
-decided" (2026-08-19, `upstream/process/baseline-incident-history.md` §IP1).
+decided" (2026-08-19, `process/baseline-incident-history.md` §IP1).
 
 **Design-system questions specifically.** Branding and accessibility are `user-only` on every
 project and are asked plainly and separately at the design step — not folded into a batched
@@ -270,7 +270,7 @@ Both satisfy the protocol. **Neither is optional**; the *end-the-turn* half is n
 
 *Failure:* a Copilot dry run asked *"AskUserQuestion doesn't seem installed, is that something
 we can include in the setup?"* — while the tool was named as **the** mechanism, the gate was
-unfollowable off Claude Code, which is a silent skip, not a loud failure (2026-08-19, `upstream/process/baseline-incident-history.md` §IP2).
+unfollowable off Claude Code, which is a silent skip, not a loud failure (2026-08-19, `process/baseline-incident-history.md` §IP2).
 
 #### Asking from a subagent — the question block
 
@@ -348,7 +348,7 @@ from `raisedAt` and the collector reads both.
 The one form of answer that reads as settled and cannot be trusted: *"X already covers this."*
 Failure: *"the `.pptx` … was already used as triage input by the Group A–D triage pass"* — the
 triage never named the deck, and two months of artifacts inherited the gap; the answer *cited a
-document*, which is exactly why it was believed (2026-09-02, `upstream/process/baseline-incident-history.md` §IP3; also `source-triage.md`).
+document*, which is exactly why it was believed (2026-09-02, `process/baseline-incident-history.md` §IP3; also `source-triage.md`).
 
 **Rule.** Before recording an answer of the form "X already handled Y": open X and find Y in it —
 `grep -il "<Y's name>" X`. Zero hits means the answer is "not yet accounted for", whatever the

@@ -48,6 +48,7 @@ A plan for later says three things: what exists already, what starts it, and how
 ## What happens to your PR
 
 CI runs the mechanical checks and the fixtures. An agent or person who did not write it reviews it (`CLAUDE.md`
-"Merging a PR"). It is always merged as ONE squashed commit: the repository is public, and an earlier commit on the
-branch can still hold a name that a later one took out. The merge brings one line in `CHANGELOG-HAM.md` that credits your project: a project or team name, never
-a person's name. Projects get it with `git pull` and `bin/sync-project.sh`.
+"Merging a PR"). Its size, the Impact table and the tests it owes are in `docs/RELEASE-PROCESS.md`. It is always merged as
+ONE squashed commit: the repository is public, and an earlier commit on the branch can still hold a name that a later one
+took out. A direct PR brings its own line in `CHANGELOG-HAM.md`, and CI checks that it is there; for an inbox file the line comes when
+the item is moved. The line credits your project: a project or team name, never a person's name. Projects get it with `git pull` and `bin/sync-project.sh`.

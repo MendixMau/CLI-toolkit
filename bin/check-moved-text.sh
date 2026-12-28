@@ -26,7 +26,7 @@
 # and so does a run that removed 0 lines in total: "0 of 0 found" is not a pass.
 #
 # Field run: the T4 stub-diet trim, 2026-10-14 (four baseline skills into
-# process/baseline-incident-history.md, upstream).
+# process/baseline-incident-history.md, in the older toolkit).
 #
 # Exit: 0 every removed line found · 1 some not found, listed · 2 could not run, a source with
 #       no diff, or nothing removed at all.

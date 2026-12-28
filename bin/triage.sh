@@ -10,8 +10,8 @@
 #   bin/triage.sh              # table for the toolkit's own contrib/inbox/
 #   bin/triage.sh <dir>        # table for another inbox-shaped directory
 #
-# Read-only: no network, no writes, no verdicts (skills-over-scripts — grading against the
-# rubric in docs/RELEASE-PROCESS.md §2 is a session's job, not this script's). Exit 0 always
+# Read-only: no network, no writes, no verdicts (skills-over-scripts — the questions of
+# docs/RELEASE-PROCESS.md §2 are a session's job, not this script's). Exit 0 always
 # once it has scanned at least one file; exit 2 on a bad path or an empty directory, the same
 # "zero scanned is not a pass" rule bin/check-portability.sh follows, for the same reason: an
 # inbox nobody can find looks identical to an inbox that is genuinely empty unless the script

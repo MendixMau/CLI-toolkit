@@ -5,7 +5,7 @@ title: "[learning] "
 labels: kind/learning, lane/direct, needs/triage
 ---
 
-<!-- upstream/docs/RELEASE-PROCESS.md lane 3 (Issue). No client data: no client/vendor/person names,
+<!-- docs/RELEASE-PROCESS.md §1. No client data: no client/vendor/person names,
      codenames, internal hosts, or real local paths anywhere below. Prefer contrib/inbox/ (lane 1,
      via contrib/inbox/TEMPLATE.md) for a learning you can write up right now — open this instead
      when you want triage/discussion before anyone drafts it. -->

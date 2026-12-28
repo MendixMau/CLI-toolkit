@@ -137,7 +137,7 @@ path) — that file is the mark that discharges the `design-reaches-app` obligat
 `bin/lib/obligations.tsv`; without it the pass reads as never performed.
 
 (2026-09-09 field build: 0 of 35 framework knobs bound and 0 of 20 component classes built,
-while `mx check`, lint and e2e stayed green. Full story: `upstream/process/baseline-incident-history.md` § UI1.)
+while `mx check`, lint and e2e stayed green. Full story: `process/baseline-incident-history.md` § UI1.)
 
 If there is no build yet, say so in the report block — "binding UNPROVEN, no build" is a legal
 answer and silence is not.
