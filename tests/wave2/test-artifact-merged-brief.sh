@@ -71,6 +71,12 @@ P="$(mkp b7)"; sed 's/^## Module brief — PurchaseRequests$/## Module brief tem
   "$FX/build-plan.md" > "$P/architecture/build-plan.md"
 R="$(row "$P" module-brief)"
 case "$R" in *PENDING*) ok "B7 '## Module brief template': no separator, PENDING" ;; *) bad "B7" "$R" ;; esac
+# B9: a separator with no module after it names no brief; build-ready refuses it too (G below). In both locales, and with CRLF.
+for loc in "${LC_ALL-}" C; do for end in '' ' ' $'\r'; do
+  P="$(mkp b9)"; printf '# Plan\n\n## Module brief —%s\nbody\n' "$end" > "$P/architecture/build-plan.md"
+  R="$( [ -z "$loc" ] || export LC_ALL="$loc"; row "$P" module-brief)"
+  case "$R" in *PENDING*) ok "B9 a brief heading with no name: PENDING" ;; *) bad "B9 '$loc' '$end'" "$R" ;; esac
+done; done
 # B8: the other separators gate-check accepts (–, -, :) still count.
 for sep in '–' '-' ':'; do
   P="$(mkp "b8$sep")"; sed "s/^## Module brief — PurchaseRequests\$/## Module brief $sep PurchaseRequests/" \
@@ -123,13 +129,14 @@ n=0
 for loc in "${LC_ALL-}" C; do   # the dashes are three bytes each: the same answer with no UTF-8 locale
 for h in '## Module brief — Orders' '### Module brief – Orders' '## Module brief: Orders' '## Module brief : Orders' \
          '## Module brief — `Orders`' '## Module brief — **Orders**' '## Module brief — [Orders](modules/Orders.md)' '## Module brief - `Orders`' \
-         '## Module brief template' 'Module brief — Orders'; do
-  [ "$loc" != C ] || case "$h" in *–*|*'`'*|*template) ;; *) continue ;; esac
+         '## Module brief —Orders' '## Module brief — Überwachung' \
+         '## Module brief —' '## Module brief — ' '## Module brief -' '## Module brief:' '## Module brief template' 'Module brief — Orders'; do
+  [ "$loc" != C ] || case "$h" in *–*|*—*|*template) ;; *) continue ;; esac
   n=$((n+1)); P="$WORK/g$n"; mkdir -p "$P/architecture"; printf '# Project\n\nEntry mode: requirements-driven\n' > "$P/PROJECT.md"
   printf '# Plan\n\n%s\nbody\n' "$h" > "$P/architecture/build-plan.md"
   R="$( [ -z "$loc" ] || export LC_ALL="$loc"; bash "$GATE" "$P" build-ready 2>&1 | grep -m1 -E '(✓|✗) .*module brief')"
-  # The last two are no brief: the heading of a template, and a line of text.
-  case "$h" in *template|Module*) case "$R" in *"✗ no module brief"*) ok "G$n '$h': refused" ;; *) bad "G$n $h" "$R" ;; esac ;;
+  # No brief: a separator with no module after it, the heading of a template, and a line of text.
+  case "$h" in *—|*'— '|*-|*brief:|*template|Module*) case "$R" in *"✗ no module brief"*) ok "G$n '$h': refused" ;; *) bad "G$n $h" "$R" ;; esac ;;
     *) case "$R" in *"✓ module brief merged"*) ok "G$n '$h': accepted" ;; *) bad "G$n $h" "$R" ;; esac ;; esac
 done; done
 

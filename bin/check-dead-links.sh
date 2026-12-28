@@ -8,7 +8,7 @@
 # Bare names and printed text joined later: the first version read only names with a folder in front, in docs, and said
 # "0 missing" while sync wrote a cut script into a project's CLAUDE.md and the module loop ordered page-fidelity.js.
 #
-# Usage: bin/check-dead-links.sh [file ...]   default: the front-door docs, docs/TRY-HAM.md, the issue and PR templates,
+# Usage: bin/check-dead-links.sh [file ...]   default: the front-door docs, docs/TRY-HAM.md, docs/RELEASE-PROCESS.md, the issue and PR templates,
 #        every .md under skills/ agents/ templates/ ham/ (#35), and every script and table under bin/ project-bin/
 #        templates/. A file argument is read as a script when it ends .sh .js .py .tsv .awk, else as a doc.
 # Exit:  0 every cited file exists · 1 at least one is missing or named as gone while it is here (each printed as file:line name) · 2 bad invocation
@@ -43,7 +43,7 @@ fi
 cd "$ROOT" || exit 2
 if [ ${#FILES[@]} -eq 0 ]; then
   SCOPE=all
-  FILES=(CLAUDE.md README.md CONVERSION-RUNBOOK.md ROUTING.md HAM-PORT.md docs/TRY-HAM.md)
+  FILES=(CLAUDE.md README.md CONVERSION-RUNBOOK.md ROUTING.md HAM-PORT.md docs/TRY-HAM.md docs/RELEASE-PROCESS.md)
   while IFS= read -r f; do FILES+=("$f"); done < <(
     find skills agents templates ham .github -name '*.md' ! -name MXCLI-TRANSLATIONS.md | sort
     find bin project-bin templates -type f \( -name '*.sh' -o -name '*.js' -o -name '*.py' -o -name '*.tsv' -o -name '*.awk' \) \

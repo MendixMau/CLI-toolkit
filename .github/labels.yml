@@ -1,23 +1,22 @@
-# labels.yml — the label taxonomy for intake, triage and release (docs/RELEASE-PROCESS.md).
+# labels.yml — the label taxonomy for intake, triage and release. NOT IN USE as a whole: GitHub has only
+# `lane/direct`, `kind/bug` and `needs/triage` of these, and docs/RELEASE-PROCESS.md works without labels.
 #
 # One state per group, Kubernetes-style: an item carries at most one `lane/*`, at most one
 # `kind/*`, at most one `size/*`, and zero-or-one `verdict/*` at a time (`needs/*` labels can
 # stack — a PR can be missing more than one thing at once).
 #
 # Source of truth for the schema this file follows: name, color (6 hex digits, no '#'),
-# description. Applied idempotently by `bin/sync-labels.sh` — edit this file, then run that
-# script; do not create/edit labels by hand in the GitHub UI, or the next sync will not know
-# your change was intentional and will not revert it, but the drift will go unnoticed.
+# description. The script that applied this file in the older toolkit did not come back.
 
 - name: lane/inbox
   color: c5def5
-  description: Arrived as a contrib/inbox/ drop (docs/RELEASE-PROCESS.md lane 1)
+  description: Arrived as a contrib/inbox/ drop
 - name: lane/harvest
   color: c5def5
-  description: Drafted by bin/harvest-learnings.sh (docs/RELEASE-PROCESS.md lane 2)
+  description: Drafted by bin/harvest-learnings.sh
 - name: lane/direct
   color: c5def5
-  description: Direct PR into skills/, bin/, bug-logs/, etc. (docs/RELEASE-PROCESS.md lane 4)
+  description: Direct PR into skills/, bin/, bug-logs/, etc.
 
 - name: kind/bug
   color: d73a4a
@@ -40,7 +39,7 @@
 
 - name: needs/triage
   color: ededed
-  description: Not yet graded against the rubric (docs/RELEASE-PROCESS.md §2)
+  description: Triage has not looked at it yet (docs/RELEASE-PROCESS.md §2)
 - name: needs/info
   color: ededed
   description: Cannot be graded from the body as submitted; waiting on the author
@@ -49,7 +48,7 @@
   description: Missing the cited field run required for an instrument change
 - name: needs/changelog
   color: ededed
-  description: Missing the CHANGELOG.md line under ## Unreleased
+  description: Missing the CHANGELOG-HAM.md line
 - name: needs/routing-row
   color: ededed
   description: New skill missing its bin/lib/skill-routing.tsv row
@@ -85,4 +84,4 @@
 
 - name: provenance/agent-authored
   color: bfd4f2
-  description: Commit(s) carry an agent trailer (docs/RELEASE-PROCESS.md §5, §7)
+  description: Commit(s) carry an agent trailer

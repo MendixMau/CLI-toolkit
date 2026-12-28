@@ -22,7 +22,7 @@
 
 > **The count is load-bearing. It is seven (six roles plus `check-agent`).** Failure when this file said "five": sessions left
 > `review-agent` an inert stub, and a module review ran journeys, DB assertions and the monkey pass
-> but never looked at a single page (2026-08-20, `upstream/process/baseline-incident-history.md` §AR1).
+> but never looked at a single page (2026-08-20, `process/baseline-incident-history.md` §AR1).
 
 ---
 

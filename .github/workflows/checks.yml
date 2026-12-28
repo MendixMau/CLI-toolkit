@@ -29,6 +29,13 @@ jobs:
       - name: Scripts parse under bash and node (check-scripts.sh)
         run: bin/check-scripts.sh
 
+      # Pull requests only: it compares the branch with main. What fails and what only warns: the header of the script.
+      - name: The pull request brings its changelog line (check-pr-discipline.sh)
+        if: github.event_name == 'pull_request'
+        run: |
+          git fetch --no-tags origin "${{ github.base_ref }}"
+          bin/check-pr-discipline.sh "origin/${{ github.base_ref }}"
+
       - name: Routing tables in sync with skill-routing.tsv (render-routing.sh --check)
         run: bin/render-routing.sh --check
 

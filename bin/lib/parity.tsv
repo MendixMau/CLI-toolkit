@@ -20,7 +20,6 @@ agents/mdl-agent.md	here	agents/build-agent.md	the builder writes Scheme rows in
 bin/brd-to-brain.sh	out-mxcli	-	feeds mxcli's own brain command
 bin/bug-lookup.sh	here	skills/mendixcli-gotchas.md	looked up mxcli bug numbers; Mendix CLI errors are in the gotchas
 bin/check-no-private-citations.sh	owner	-	company brain: checks that the public text cites no private tier
-bin/check-pr-discipline.sh	missing-medium	-	the PR template says the changelog line is CI-checked; no check does that
 bin/context-audit.sh	out-other	-	reads agent transcripts to explain context use; unused in 7 of 7 field builds
 bin/cut-ledger.sh	out-other	-	dropped with its reason in LEAN.md: the CLI's CE7710 list and cut-score.sh show each broken reference
 bin/lib/cut-ledger.py	out-other	-	dropped with its reason in LEAN.md: the CLI's CE7710 list and cut-score.sh show each broken reference
@@ -74,7 +73,7 @@ contrib/inbox/2026-09-18-prerequisites-gate-for-big-tasks.md	here	skills/full-ha
 contrib/inbox/2026-09-25-approval-ui-patterns.md	missing-low	-	three approval screens; wireframes only, never built, so no evidence yet
 contrib/inbox/2026-09-27-story-contract-gate-gap.md	here	skills/iterative-build-loop.md	a rule of the story that quietly became a habit
 contrib/inbox/2026-09-29-ui-loop-efficiency.md	here	skills/learned-page-patterns.md	section 9, a round of page fixes
-docs/RELEASE-PROCESS.md	missing-medium	-	nine places here point at its rules on PR size, impact table and test tiers
+docs/RELEASE-PROCESS.md	shorter	docs/RELEASE-PROCESS.md	one main, no release train, labels, milestones or merge queue here; size cap, test tiers, Impact table and time budget are kept
 docs/architecture-views-design-note.md	here	bin/app-layer-map.sh	the design note of the layer map, which is here
 docs/existing-app-mode-design.md	here	skills/existing-app-change.md	the design note of the guide
 docs/pipeline-walks.html	out-other	-	a drawn walk through the mxcli pipeline
@@ -97,7 +96,7 @@ pipelines/mendix-mpr/**	partly	skills/mendixcli-existing-app.md	all of it reads 
 skills/rehost-app.md	partly	skills/mendixcli-existing-app.md	moving a module is in the guide. Missing: moving a whole app (low)
 process/rest-between-mendix-apps-register-2026-10.md	here	skills/rest-between-mendix-apps-register.md	moved
 process/workflow-probe-plan-2026-09-03.md	here	skills/workflow-structure-rules.md	probed again here, section 11
-process/baseline-incident-history.md	missing-medium	-	the evidence behind the always-loaded rules; 26 places point at it and it cannot be opened here
+process/baseline-incident-history.md	shorter	process/baseline-incident-history.md	stories only about mxcli or MDL are out, and those a guide here tells itself
 process/post-mortem-inverted-evidence-2026-09-02.md	missing-low	-	evidence, two places point at it
 process/preflight-skill-baseline-2026-08-31.md	missing-low	-	evidence, two places point at it
 process/token-path-ab-2026-09-09.md	missing-low	-	evidence, three places point at it

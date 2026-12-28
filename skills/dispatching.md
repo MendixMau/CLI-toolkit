@@ -99,7 +99,7 @@ theme/SCSS, seed data) has 1 named owner; there is 1 writer per `.mpr`.
 every implementer brief: "After a model change, or when
 behaviour looks stale, run `bin/warm-app.sh up` yourself and carry on; never
 stop or start an app another way (no `pkill`, no second server) or touch another lane's
-app." It restarts only when the saved model moved. Why the old lead-only rule went: `upstream/process/baseline-incident-history.md` § DP1. If the
+app." It restarts only when the saved model moved. Why the old lead-only rule went: `process/baseline-incident-history.md` § DP1. If the
 app does not come back (exit 1), or another client holds the server (exit 4, nothing started), the implementer reports
 `BLOCKED NEEDS_RESTART` with its output, as before.
 

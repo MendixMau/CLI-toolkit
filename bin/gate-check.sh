@@ -3210,8 +3210,8 @@ check_build_ready() {
     echo "  ✓ at least one module brief exists (architecture/modules/)"
   elif for _bp in "$PROJECT_DIR/architecture/build-plan.md" "${ANALYSIS_BASE:-$PROJECT_DIR}/architecture/build-plan.md"; do
          # the shape of _art_has_heading (lib/artifact-check.sh): what Stage 4 accepted is accepted here, also a name in
-         # backticks, bold or a link
-         grep -qE '^#+[[:space:]]+Module brief[[:space:]]*(—|–|-|:)' "$_bp" 2>/dev/null && break
+         # backticks, bold or a link. A heading that names no module is not a brief.
+         grep -qE '^#+[[:space:]]+Module brief[[:space:]]*(—|–|-|:)[[:space:]]*[^[:space:]]' "$_bp" 2>/dev/null && break
          _bp=""
        done; [ -n "$_bp" ]; then
     echo "  ✓ module brief merged into architecture/build-plan.md (single-module form, brd-to-build-plan.md)"
