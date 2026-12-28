@@ -915,12 +915,27 @@ def ledger_runs(proj, scores=False):
         out.append({"t": t, "script": g("script"), "result": g("result"), "kind": run_kind(g("result"), g("gate")), "elapsed": el, "restored": rs, "score": sc})
     out.sort(key=lambda r: r["t"]); return out
 
+def gate_log(proj):
+    """Rows of docs/progress/GATE-LOG.tsv, written by bin/mendix-gate.sh at every run (time, row, gate, result, seconds; local
+    time), oldest first. A refused write is left out: it changed nothing."""
+    out = []
+    for l in read(os.path.join(proj, "docs", "progress", "GATE-LOG.tsv")).splitlines()[1:]:
+        c = l.split("\t")
+        if len(c) < 4 or c[3].strip().upper() == "REFUSED": continue
+        try: t = datetime.datetime.strptime(c[0].strip()[:19], "%Y-%m-%d %H:%M:%S").timestamp()
+        except ValueError: continue
+        out.append({"t": t, "row": c[1].strip(), "gate": c[2].strip().lower(), "result": c[3].strip().upper(), "secs": float(c[4]) if len(c) > 4 and re.match(r"^[\d.]+$", c[4].strip()) else None})
+    out.sort(key=lambda r: r["t"]); return out
+
 def build_runs(proj):
-    """(runs, source name): the metrics ledger when it has rows, else docs/BUILD-LOG.md."""
+    """(runs, source name): the metrics ledger when it has rows, else docs/BUILD-LOG.md, else the row checks of GATE-LOG.tsv."""
     r = ledger_runs(proj)
     if r: return r, ".claude/loop/metrics-ledger.tsv"
     bl = [{"t": t, "script": sc, "result": res, "kind": run_kind(res), "elapsed": None, "restored": False, "score": None} for t, sc, res in build_log_rows(proj)]
-    return bl, "docs/BUILD-LOG.md"
+    if bl: return bl, "docs/BUILD-LOG.md"
+    gl = [{"t": r["t"], "script": r["row"], "result": r["result"], "kind": "ok" if r["result"] == "PASS" else "fail", "elapsed": r["secs"], "restored": False, "score": None}
+          for r in gate_log(proj) if r["gate"] == "check" and r["row"] not in ("-", "commit", "")]
+    return gl, "docs/progress/GATE-LOG.tsv"
 
 def phase_for_script(script, phases):
     """The plan phase a build script belongs to: its file name in a plan row, else its mdlsource/<phase>/ folder, else the
@@ -1013,7 +1028,7 @@ def switch_from_runs(proj, day0):
 def facts_line(f):
     """One short line: runs, passed, failed or blocked, and the share of build time lost to failed or restored runs."""
     bad = f["fail"] + f["blocked"]; ex = f["exec_s"]; sh = ""
-    if ex and f["bad_s"] is not None:
+    if ex and f["bad_s"]:
         x = f["bad_s"] / ex; words = [(0.25, "a quarter"), (1 / 3.0, "a third"), (0.5, "half"), (2 / 3.0, "two thirds")]
         near = [wd for v, wd in words if abs(x - v) < 0.04]
         sh = " (about %s of build time)" % (near[0] if near else "%d%%" % round(100 * x))
@@ -1213,8 +1228,11 @@ def state_word(raw):
     m = re.match(r"[^\s:;,()]+", (raw or "").strip().replace("**", ""))
     return m.group(0) if m else ""
 
-# HARNESS rows that run `verify-module.sh <Module>` (the module-close row, brd-to-build-plan.md
-# Step 5): Pass = the module's summary is clean AND its LOOK + CONFIRM is done. The agent that ran
+# HARNESS rows that run `bin/mendix-gate.sh build <Module>` (the module-close row, brd-to-build-plan.md
+# Step 5): Pass = the module build is clean, its planned tests pass AND its LOOK + CONFIRM is done. The evidence is what
+# the run itself wrote (gate_evidence): the last `build` row of the module in docs/progress/GATE-LOG.tsv, no row check
+# after it, the newest run of each of its tests in tests/results.jsonl, and the LOOK below.
+# A project from before 2026-11 has `verify-module.sh <Module>` rows and their summary.tsv; those read as before. The agent that ran
 # the pass often never edits State (MendixMau review 2026-10-21), so the report reads the evidence
 # too. It promotes a row only on the full evidence and otherwise flags, like done-drift:
 #   clean  the run reached its `verdict` row (CLEAN), no FAULT, no FINDING, nothing SKIPPED but
@@ -1225,8 +1243,8 @@ def state_word(raw):
 #          obligation's artifact, bin/lib/obligations.tsv) states "N of N" in its headline and
 #          carries N PROOF-OF-LOOK citations of screenshots on disk of 10 KB or more. The git
 #          VALID AT staleness that obligation-check.sh adds is not run here: no git calls.
-VERIFY_STEP = re.compile(r"verify-module\.sh`?\s+[`\"']?([A-Za-z_]\w*)")
-PLAN_SCRIPT = re.compile(r"[A-Za-z0-9_.\-*…]+\.(?:mdl|sql)\b")
+VERIFY_STEP = re.compile(r"(?:verify-module\.sh|mendix-gate\.sh\s+build)`?\s+[`\"']?([A-Za-z_]\w*)")
+PLAN_SCRIPT = re.compile(r"[A-Za-z0-9_.\-*…]+\.(?:mdl|sql|scm)\b")
 
 def _summary_state(rows):
     """'' when clean, else why not."""
@@ -1268,17 +1286,149 @@ def look_evidence(proj, mod):
     if ok < n: return n, tot, "%s: %d of %d PROOF-OF-LOOK screenshots on disk" % (os.path.basename(f), ok, n)
     return n, tot, ""
 
-def _dep_scripts(x, by_n):
-    names, todo, seen = set(), list(x.get("dependsOn") or []), set()
+def _dep_rows(x, by_n):
+    """{row number: plan row} of every row <x> depends on, over all steps."""
+    todo, seen = list(x.get("dependsOn") or []), {}
     while todo:
         k = str(todo.pop()).strip()
         if k in seen or k not in by_n: continue
-        seen.add(k); r = by_n[k]
+        seen[k] = by_n[k]; todo.extend(by_n[k].get("dependsOn") or [])
+    return seen
+
+def _dep_scripts(x, by_n):
+    names = set()
+    for r in _dep_rows(x, by_n).values():
         for cell in (r.get("step"), r.get("produces")):
             for t in PLAN_SCRIPT.findall(cell or ""):
                 names.add((t[5:] if t.startswith("done-") else t).replace("…", "*").replace("...", "*"))
-        todo.extend(r.get("dependsOn") or [])
     return names
+
+def plan_file(proj):
+    """The test plan's text: the rule of bin/lib/test-plan.sh. An older path counts only with a Module or an Id column."""
+    now = os.path.join(proj, "docs", "progress", "TEST-PLAN.md")
+    if os.path.isfile(now): return read(now)
+    for p in ("architecture/test-plan.md", "docs/test-plan.md"):
+        t = read(os.path.join(proj, p)); lines = t.splitlines()
+        if any(l.lstrip().startswith("|") and (not k or not lines[k - 1].lstrip().startswith("|")) and any(c.strip("` *").lower() in ("id", "module", "modules") for c in _cells(l)) for k, l in enumerate(lines)): return t
+    return ""
+
+def integrity_results(proj):
+    """The last result of each data check in docs/integrity/results.jsonl (append-only)."""
+    out = {}
+    for l in read(os.path.join(proj, "docs", "integrity", "results.jsonl")).splitlines():
+        try: r = json.loads(l)
+        except ValueError: continue
+        if isinstance(r, dict) and "pass" in r and r.get("t"): out[tuple(str(r.get(k)) for k in ("action", "invariant", "case", "who", "name"))] = r
+    return list(out.values())
+
+def plan_tests(proj):
+    """({test id: {"mods", "kind"}}, {ids marked N/A <reason>}) of the test plan. The rows that count are the gate's (plan_kinds in
+    bin/gate-check.sh, owed in bin/test-report.js; keep them equal): a Module column, or a T-/invariant id in a table with an Id only."""
+    out, na, h = collections.OrderedDict(), set(), None
+    inv = set(str(r.get("invariant")) for r in integrity_results(proj) if r.get("invariant"))
+    for ln in plan_file(proj).splitlines():
+        if not ln.lstrip().startswith("|"): h = None; continue
+        c = [x.strip("` *") for x in _cells(ln)]
+        if h is None: h = [x.lower() for x in c]; continue
+        m = next((h.index(k) for k in ("module", "modules") if k in h), None)
+        if (m is None and "id" not in h) or all(re.match(r":?-+:?$", x) for x in c): continue
+        cell = lambda k: c[h.index(k)] if k in h and h.index(k) < len(c) else ""
+        i = cell("id") if "id" in h else c[0]
+        if not i or not (m is not None or i.startswith("T-") or i in inv): continue
+        if any(re.match(r"N/A\b\W*\w.{4,}", x, re.I) for x in c[1:2] + [cell(k) for k in ("kind", "status", "result", "run")]): na.add(i); continue
+        ms = [x for x in re.split(r"[\s,;/]+", c[m]) if x] if m is not None and m < len(c) else []
+        t = out.setdefault(i, {"mods": ms, "kind": (cell("kind").strip("-\u2013\u2014") or ("journey" if m is not None else "other")).lower()})
+        t["mods"] = t["mods"] or ms
+    return out, na
+
+def _stamp(v):
+    try: return datetime.datetime.fromisoformat(str(v).replace("Z", "+00:00")).timestamp()
+    except ValueError: return 0
+
+def test_state(proj):
+    """{test id: ('pass' | 'fail' | 'none', time of its newest result)} by the newest run of each test, the rule of
+    bin/test-report.js and of the Stage 6 gate. none = no result, only skipped steps, or only the runner's crash line."""
+    if ("tests", proj) in _EV_CACHE: return _EV_CACHE[("tests", proj)]
+    runs = {}
+    for f in (os.path.join(proj, "tests", "results.jsonl"), os.path.join(proj, "app", "tests", "results.jsonl")):
+        for l in read(f).splitlines():
+            try: r = json.loads(l)
+            except ValueError: continue
+            if not isinstance(r, dict): continue
+            i, t, st = r.get("id", r.get("row")), r.get("t") or r.get("time"), str(r.get("status") or r.get("result") or "").upper()
+            if i and st and t: runs.setdefault(str(i), {}).setdefault(str(r.get("run")), []).append(dict(r, t=str(t), status=st))
+        if runs: break
+    checks = integrity_results(proj); names = set(str(r.get("invariant")) for r in checks)
+    for i, p in plan_tests(proj)[0].items():
+        if i not in runs and (i in names or p["kind"] == "integrity"):
+            mine = [{"t": str(r["t"]), "status": "PASS" if r["pass"] is True else "FAIL"} for r in checks if i not in names or str(r.get("invariant")) == i]
+            if mine: runs[i] = {"integrity": mine}
+    out = {}
+    for i, g in runs.items():
+        new = max(g.values(), key=lambda rs: max(r["t"] for r in rs)); st = [r["status"] for r in new]
+        real = [r for r in new if r["status"] in ("PASS", "FAIL") and not (r.get("scenario") == "harness" and r.get("step") == "crash")]
+        out[i] = ("none" if not real else "fail" if "FAIL" in st else "none" if "SKIPPED" in st else "pass", max(_stamp(r["t"]) for r in new))
+    _EV_CACHE[("tests", proj)] = out
+    return out
+
+def module_tests(proj, mod, after=0):
+    """(planned, passed, failed, did not run, passed before <after>) of the module's rows in the test plan."""
+    st = test_state(proj); mine = [st.get(i, ("none", 0)) for i, p in plan_tests(proj)[0].items() if mod.lower() in [m.lower() for m in p["mods"]]]
+    v = collections.Counter(s for s, _t in mine)
+    return len(mine), v["pass"], v["fail"], v["none"], sum(1 for s, t in mine if s == "pass" and t < after)
+
+def changes_since(proj, x, mod, t, by_n):
+    """How many gated changes after <t> can have touched this module: its own plan rows (what its close row depends on, or a row
+    that names it), and rows nobody can place: named by no plan row, or by one that leads to no module. A row of another
+    module does not count. A "commit" row counts too: bin/commit-guard.sh writes one only when no passing check followed the last model
+    change, so for an edit in Studio Pro it is the only trace. It belongs to the module(s) of the check before it; with a build
+    in between, or no check before it, nobody can place it and it counts for every module."""
+    closes = {m.group(1): r for r in by_n.values() for m in [VERIFY_STEP.search(r.get("step") or "") if (r.get("kind") or "").strip().upper() == "HARNESS" else None] if m}
+    closes[mod] = x
+    text = lambda r: " ".join(str(r.get(k) or "") for k in ("step", "produces"))
+    hit = lambda row, names: any(fnmatch.fnmatchcase(row + e, n) for n in names for e in (".scm", ".mdl", ".sql", ""))
+    own = {}
+    def owners(row):
+        if row in own: return own[row]
+        k = {m.lower(): m for m in closes}.get(row.lower())
+        if k: own[row] = {k}; return own[row]
+        claim = [r for n, r in by_n.items() if row == n or hit(row, PLAN_SCRIPT.findall(text(r)))]
+        out = {m for m, c in closes.items() if row in _dep_rows(c, by_n) or hit(row, _dep_scripts(c, by_n))} if claim else set()
+        if not out: out = {m for m in closes for r in claim if re.search(r"(?<![A-Za-z0-9_])%s(?![A-Za-z0-9_])" % re.escape(m), text(r))}
+        own[row] = out; return out
+    n, last = 0, set()   # last: the modules of the check before this row; empty = nobody can place it
+    for r in gate_log(proj):
+        if r["gate"] == "build": last = set()
+        if r["gate"] not in ("check", "layout", "upgrade"): continue
+        last = o = last if r["row"] == "commit" else owners(r["row"])
+        if r["t"] > t and (not o or mod in o): n += 1
+    return n
+
+def gate_evidence(proj, ev, x, by_n):
+    """The Mendix CLI route's evidence for a module-close row (see VERIFY_STEP)."""
+    mod = ev["mod"]; ev["src"] = "gate"; log = gate_log(proj)
+    b = [r for r in log if r["gate"] == "build" and r["row"].lower() == mod.lower()]
+    if not b: return ev
+    b = b[-1]; ev["day"] = datetime.datetime.fromtimestamp(b["t"]).strftime("%Y-%m-%d")
+    if b["result"] != "PASS": ev["form"] = "unclean"; ev["why"] = "the module build says %s" % b["result"]; return ev
+    ev["since"] = changes_since(proj, x, mod, b["t"], by_n)
+    if ev["since"]: ev["form"] = "stale"; return ev
+    # As in the Stage 6 gate, a test proves the model it ran on: one older than the module build proves an earlier model.
+    n, ok, bad, none, old = module_tests(proj, mod, b["t"]); ev["tests"] = "%d of %d tests passed" % (ok, n)
+    ev["n"], ev["tot"], look = look_evidence(proj, mod)
+    why = ["no planned test names %s" % mod] if not n else ["%s, %d failed, %d did not run" % (ev["tests"], bad, none)] if ok < n else []
+    if old: why.append("%d passed before this module build: run %s again" % (old, "it" if old == 1 else "them"))
+    ev["why"] = "; ".join(why + ([look] if look else [])); ev["form"] = "owed" if ev["why"] else "verified"
+    return ev
+
+def open_findings(proj, mod):
+    """Rows of docs/improvement-register.md whose Module/Cluster cell names the module (a whole name: Order is not OrderMgmt)
+    and whose Disposition starts with open."""
+    n = 0
+    for l in read(os.path.join(proj, "docs", "improvement-register.md")).splitlines():
+        c = _cells(l) if l.lstrip().startswith("|") else []
+        if len(c) >= 7 and mod.lower() in re.split(r"[^a-z0-9_]+", c[1].lower()) and c[-1].lower().startswith("open"): n += 1
+    return n
 
 def verify_evidence(proj, x, by_n=None, log_rows=None, done_files=None):
     """The evidence for a HARNESS row that closes a module (VERIFY_STEP), None for any other row:
@@ -1289,6 +1439,7 @@ def verify_evidence(proj, x, by_n=None, log_rows=None, done_files=None):
     mod, state = m.group(1), x.get("state") or ""
     ev = {"mod": mod, "state": state, "cl": classify_state(state), "form": "none", "day": "", "why": "", "since": 0, "n": 0, "tot": 0}
     f = os.path.join(proj, ".claude", "loop", "verify", mod, "summary.tsv")
+    if not os.path.isfile(f) and "mendix-gate" in (x.get("step") or ""): return gate_evidence(proj, ev, x, by_n or {})
     try:
         rows = [l.split("\t") for l in open(f, encoding="utf-8", errors="replace").read().splitlines()[1:] if l.strip()]
         t = os.path.getmtime(f); ev["day"] = datetime.datetime.fromtimestamp(t).strftime("%Y-%m-%d")
@@ -1318,6 +1469,14 @@ def module_status(ev):
     or the State disagreement, '' when there is nothing to add."""
     cl, day, st = ev["cl"], ev["day"], ev["state"] or "nothing"
     raw = (ev["state"] or "").strip().lower().replace("**", "")
+    if ev.get("src") == "gate":
+        if ev["form"] == "none": return ("claimed", "built? no module build recorded", "State says built, but GATE-LOG.tsv has no build of %s" % ev["mod"]) if cl == "built" else ("none", "Module close not run", "")
+        if ev["form"] == "unclean": return "unclean", "Module build failed %s" % day, ("State says built, but %s" % ev["why"] if cl == "built" else ev["why"])
+        if ev["form"] == "stale": return "stale", "Changed after its module build (%d row check%s since)" % (ev["since"], "" if ev["since"] == 1 else "s"), "module build %s" % day
+        if ev["form"] == "owed": return "owed", "Module build clean %s, proof still owed" % day, ev["why"]
+        lbl = "Closed \u2713 %s (%s, LOOK %d/%d)" % (day, ev["tests"], ev["n"], ev["tot"])
+        if raw.startswith(("blocked", "pending a person")): return "held", "%s - held: State says %s" % (lbl, ev["state"]), ""
+        return "verified", lbl, "" if cl == "built" else "State says %s: update State" % st
     if ev["form"] == "none":
         if cl == "built": return "claimed", "built? no verify summary", "State says built, but .claude/loop/verify/%s/summary.tsv does not exist" % ev["mod"]
         return "none", "Verify not run", ""
@@ -1957,6 +2116,35 @@ def signoff_html(p):
             ("<div class=drift>&#9888; %s</div>" if drift else " <span class=mut>(%s)</span>") % esc(m["detail"]) if m["detail"] else ""))
     return "".join(out)
 
+def proof_tables(proj, bp):
+    """The 'Row scripts and module proof' section, '' when the project has neither. Everything in it is read from files the
+    build writes anyway: scripts/*.scm, GATE-LOG.tsv, tests/results.jsonl, design/ui-reviews, the improvement register."""
+    log = gate_log(proj); steps = [(p, x) for p in bp["phases"] for x in p["steps"]]
+    when = lambda r: "%s, %s" % (datetime.datetime.fromtimestamp(r["t"]).strftime("%Y-%m-%d %H:%M"), r["result"])
+    scripts = sorted(glob.glob(os.path.join(proj, "scripts", "*.scm")), key=lambda f: [int(k) if k.isdigit() else k.lower() for k in re.split(r"(\d+)", os.path.basename(f))])
+    mods = [m["mod"] for m in bp.get("signoffs") or []]
+    planned, na = plan_tests(proj)
+    for q in planned.values(): mods += [m for m in q["mods"] if m.lower() not in [k.lower() for k in mods] and re.match(r"[A-Za-z_]\w*$", m) and m.lower() != "all"]
+    if not scripts and not mods: return ""
+    o = ["<section id=plan-tables class='card frag'>"]
+    if mods:
+        o.append("<h3>Proof per module</h3><div class=tw><table class=steps><tr><th>Module</th><th>Last module build</th><th>Tests passed</th><th>Failed</th><th>Did not run</th><th>Pages looked at</th><th>Open findings</th></tr>")
+        for m in mods:
+            b = [r for r in log if r["gate"] == "build" and r["row"].lower() == m.lower()]; n, ok, bad, none, _o = module_tests(proj, m); ln, lt, why = look_evidence(proj, m)
+            look = ("%d of %d" % (ln, lt) if lt else "none") + (" (%s)" % why if why else "")
+            o.append("<tr><td>%s</td><td>%s</td><td>%s</td><td>%d</td><td>%d</td><td>%s</td><td>%d</td></tr>" % (esc(m), esc(when(b[-1])) if b else "never", ("%d of %d" % (ok, n)) if n else "no test planned", bad, none, esc(look), open_findings(proj, m)))
+        o.append("</table></div>")
+        loose = [test_state(proj).get(i, ("none", 0))[0] for i, q in planned.items() if not q["mods"]]
+        if loose: o.append("<p class=note>%d planned test%s no module, so in no line above: %d passed, %d failed, %d did not run.</p>" % (len(loose), " names" if len(loose) == 1 else "s name", loose.count("pass"), loose.count("fail"), loose.count("none")))
+        if na: o.append("<p class=note>%d planned test%s marked N/A in the test plan, not counted.</p>" % (len(na), "" if len(na) == 1 else "s"))
+    if scripts:
+        o.append("<details><summary><b>Row scripts (%d)</b></summary><div class=tw><table class=steps><tr><th>Script</th><th>Plan row</th><th>Last check</th></tr>" % len(scripts))
+        for f in scripts:
+            bn = os.path.basename(f); stem = bn[:-4]; row = next(((p, x) for p, x in steps if bn in (x["step"] or "")), None); r = [g for g in log if g["row"] == stem and g["gate"] == "check"]
+            o.append("<tr><td><code>scripts/%s</code></td><td>%s</td><td>%s</td></tr>" % (esc(bn), "row %s: %s" % (esc(row[1]["n"]), esc(row[1]["state"][:60]) or "no state") if row else "named by no plan row", esc(when(r[-1])) if r else "none under this name"))
+        o.append("</table></div></details>")
+    o.append("</section>"); return "".join(o)
+
 def signoff_suffix(bp):
     """', k of n modules signed off' after a build count, '' when the plan has no verify row. Held is not signed off."""
     so = (bp or {}).get("signoffs") or []
@@ -2339,8 +2527,9 @@ def render(proj, info, gate, manifest, arts, main, agents, rates, bp, an, adv, t
         kinds = bp["kinds"]; tr = ""
         runs_by = {str(k_[0]): d["runs"] for k_, d in (facts["phases"] if facts else []) if k_[0] != ""}
         cur = now_phase(bp, proj); phase_detail = args.phase_detail
-        w("<div class=card><div class=hd><b>%d of %d rows built%s</b><a href='#plan-tables'>Jump to script folders and module proof</a></div><div class='stack3' style='margin:8px 0' title='built, partial, not built'><i class=b style='width:%.1f%%'></i><i class=p style='width:%.1f%%'></i></div>" %
-          (bp["built"], bp["total"], (", %d partial" % bp["partial"]) if bp["partial"] else "", pct(bp["built"], bp["total"]), pct(bp["partial"], bp["total"])))
+        proof = "<section id=plan-tables class='card frag'>%s</section>" % args.fragment if args.fragment else proof_tables(proj, bp)
+        w("<div class=card><div class=hd><b>%d of %d rows built%s</b>%s</div><div class='stack3' style='margin:8px 0' title='built, partial, not built'><i class=b style='width:%.1f%%'></i><i class=p style='width:%.1f%%'></i></div>" %
+          (bp["built"], bp["total"], (", %d partial" % bp["partial"]) if bp["partial"] else "", "<a href='#plan-tables'>Jump to row scripts and module proof</a>" if proof else "", pct(bp["built"], bp["total"]), pct(bp["partial"], bp["total"])))
         w("<div class=legend><span><b style='background:var(--ok)'></b>built %d</span><span><b style='background:var(--warn)'></b>partial %d</span><span><b style='background:var(--idle)'></b>not built %d</span>%s%s</div>" % (bp["built"], bp["partial"], bp["todo"], ("<span><b style='background:var(--bad)'></b>unrecognised state %d (counted in the total, not as not built)</span>" % bp["unread"]) if bp.get("unread") else "", ("<span>not needed %d (not counted)</span>" % bp["skip"]) if bp["skip"] else ""))
         if bp.get("unread_rows"): w("<div class='note stale' id=unreadstate>%s</div>" % "<br>".join("unrecognised state: <b>%s</b> (phase %s, row %s: %s). The report does not know this word and does not count the row as built, partial or not built." % (esc(u["word"]), esc(u["phase"]), esc(u["n"]), esc(u["step"])) for u in bp["unread_rows"]))
         w("<div class=stack>" + "".join("<i title='%s %d' style='width:%.1f%%;background:%s'></i>" % (k, v, pct(v, bp["total"]), KC.get(k, "#888")) for k, v in kinds.items()) + "</div>")
@@ -2349,7 +2538,7 @@ def render(proj, info, gate, manifest, arts, main, agents, rates, bp, an, adv, t
         if lb: w("<div class=note id=lastbuild data-stamp>%s. Last build step: <code>%s</code> (%s), %s at %s.</div>" % (esc(facts_line(facts)), esc(lb[1][:90]), esc(re.sub(r"[^\w .,/()+-]", "", lb[2])[:40].strip() or "no result"), esc(ago(lb[0])), esc(datetime.datetime.fromtimestamp(lb[0]).strftime("%Y-%m-%d %H:%M"))))
         if facts and facts["score"]: w("<div class=note id=modelscore data-stamp>Latest model score %.1f (%s).</div>" % (facts["score"]["score"], esc(facts["score"]["script"][:40])))
         if bp.get("note"): w("<div class='note stale'>%s.</div>" % esc(bp["note"]))
-        w("<div class=note id=planread data-stamp>Kinds are the plan's own Kind column; row state is the plan's State column read by prefix (built or done = built, partial or in progress = partial, a blank cell = not built; any other word is shown as an unrecognised state, never counted as not built); HARNESS rows are not build rows and are not counted. A HARNESS row that closes a module is that module's sign-off and shows on its phase card as one status, read from the module's verify summary and LOOK report: verified only when the summary is clean and newer than the scripts it depends on and the LOOK is N of N. The gate's own record of the look is the look obligation, in the obligations table of <code>gate-check.sh &lt;project&gt; 5</code> (index.html). Plan read %s from %s.</div>%s</div>" % (esc(bp.get("generated") or "unknown"), "architecture/build-plan.md" if bp.get("source") == "md" else "architecture/build-plan.json", signoff_rollup(bp)))
+        w("<div class=note id=planread data-stamp>Kinds are the plan's own Kind column; row state is the plan's State column read by prefix (built or done = built, partial or in progress = partial, a blank cell = not built; any other word is shown as an unrecognised state, never counted as not built); HARNESS rows are not build rows and are not counted. A HARNESS row that closes a module is that module's sign-off and shows on its phase card as one status, read from GATE-LOG.tsv, tests/results.jsonl and the LOOK report: closed only when the last module build is clean with no row check after it, every planned test of the module passed in its newest run and the LOOK is N of N. The gate's own record of the look is the look obligation, in the obligations table of <code>gate-check.sh &lt;project&gt; 5</code> (index.html). Plan read %s from %s.</div>%s</div>" % (esc(bp.get("generated") or "unknown"), "architecture/build-plan.md" if bp.get("source") == "md" else "architecture/build-plan.json", signoff_rollup(bp)))
         def card(p):
             now = p is cur
             w("<details class='card ph%s' id='phase-%s'%s><summary><b>Phase %s: %s</b>%s%s<div class=k>%s</div><div class=k>module files: %s</div>%s<div class=k>Click to show or hide the rows</div></summary>" %
@@ -2376,10 +2565,7 @@ def render(proj, info, gate, manifest, arts, main, agents, rates, bp, an, adv, t
         if rest: fold("fold-rest", "Other unfinished phases", "Not started yet, or a few rows left: %s" % esc(", ".join("Phase %s %d of %d" % (p["id"], p["built"], p["n"]) for p in rest)), rest)
         if done: fold("fold-done", "Completed phases", "Every row built: %s" % esc(", ".join("Phase %s" % p["id"] for p in done)), done)
     else: w("<div class=card>No plan to summarise yet: %s</div>" % esc(args.plan_msg or "architecture/build-plan.md was not read."))
-    if args.fragment:   # plan tally, views A (script folders) and B (module proof); the per-phase rows live in the cards above
-        w("<section id=plan-tables class='card frag'>")
-        w(args.fragment)
-        w("</section>")
+    if bp and proof: w(proof)   # the target of the jump link above: written together or not at all
     w("</section>")
     render_changes(w, chg, bp)
     w("<section class=tab id=tab-performance>")

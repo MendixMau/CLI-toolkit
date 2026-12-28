@@ -102,10 +102,11 @@ EOF
 EOF
       ;;
     report-disposition) cat <<'EOF'
-  Accepted shape — docs/improvement-register.md, one row per finding of the newest report, dated that report's day:
+  Accepted shape — docs/improvement-register.md, one row per finding of the newest report, dated that report's day,
+  with the report's file name as the Source pass:
       | Date | Module/Cluster | Source pass | Defect class | Severity | Finding | Disposition |
       |---|---|---|---|---|---|---|
-      | 2026-11-20 | Rooms | module-review stage 4 | layout | P2 | Booking list overflows at 390 | fixed same session |
+      | 2026-11-20 | Rooms | ui-review-2026-11-20-Rooms | layout | P2 | Booking list overflows at 390 | fixed same session |
     (skills/finding-disposition.md; project-bin/report-disposition-check.sh <project> says which report and date.)
 EOF
       ;;

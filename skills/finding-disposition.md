@@ -47,8 +47,8 @@ no app behavior). A product fix is app behavior and needs the user's go-ahead �
 `close-the-loop.md` says a P1/P2 goes in the register; it doesn't say what makes a row *usable* by
 someone with no memory of this session. The bar:
 
-- **Module/Cluster + Source pass** — which rung found it, and which report cites it, so the
-  evidence is traceable, not just asserted.
+- **Module/Cluster + Source pass** — which rung found it, and the report's file name (`ui-review-2026-11-20-Rooms`), so the
+  evidence is traceable, not just asserted. `report-disposition-check.sh` warns for a review report no row names.
 - **The finding itself, reproducible** — which page/element, what a user does, what happens
   instead of what should happen. "Grid renders blank" is not enough; "`ProductNumber_Overview`'s
   DataGrid2 columns render blank for every row but the first, confirmed via `/xas/` capture
@@ -104,7 +104,9 @@ hook was cut in lean-2; 0 of 7 field builds installed it):
 - **`project-bin/report-disposition-check.sh`** is the mechanical check this skill's judgement
   cannot self-enforce: it reads the newest report, greps it for the FAULT/FINDING/FAIL/NOT
   RUN/short-denominator vocabulary this file and its companions already use, and checks whether
-  `docs/improvement-register.md` picked up a row dated the same day. A report with findings and
+  `docs/improvement-register.md` picked up a row dated the same day. It also warns, without changing the verdict, for every review report with
+  findings that no row names: on a day with an earlier pass, that pass's rows carry the date and hide a
+  second report nobody filed. A report with findings and
   zero matching register rows is a FINDING (exit 1) — an un-filed report, not a broken instrument.
   It is wired into `bin/gate-check.sh` at Stages 5 and 6, the same two stages this skill applies
   to, and blocks the gate there exactly like the obligations table already blocks a skipped LOOK

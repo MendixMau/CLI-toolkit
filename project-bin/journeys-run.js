@@ -369,6 +369,7 @@ async function runProofs(o, rows, module) {
     console.log(`  red: ${red.map(r => r.id).join(', ')}: fix, then run only ${smokeOf().length ? 'these with the smoke set: node bin/journeys-run.js --smoke' : 'these ids: node bin/journeys-run.js'} ${again.join(' ')} (a fix in shared code: --module again)`);
   }
   if (module && !couldNot) fs.appendFileSync(file, JSON.stringify({ t: new Date().toISOString(), run: L.RUN_ID, module_run: module, planned: rows.length, ran: ran.length, not_run: notRun.map(r => r.id) }) + '\n');
+  if (module && !couldNot) { try { require(path.join(__dirname, 'test-report.js')).auto(ROOT); } catch (e) { console.log('journeys-run: no test report written: ' + String(e.message).split('\n')[0]); } }   // a page for people; never changes the exit code
   return couldNot ? 2 : (red.length || notRun.length ? 1 : 0);
 }
 

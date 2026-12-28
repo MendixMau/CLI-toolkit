@@ -247,6 +247,29 @@ When a tool can fail without producing the thing you count, "0 found" plus a non
 means **not measured**. Report it as unverified, carry the tool's own reason, and never
 report it as clean.
 
+## A rule that sees nothing reports a clean pass
+
+*(Four projects, 2026-08, one lint engine; it holds for every check that counts findings: `bin/mendix-gate.sh lint`, a
+script of your own, a grep.)* Treat "0 findings" as a claim that needs evidence.
+
+- **Print what it looked at and what matched, not only what it found.** `38 entities, 38 checked, 0 findings` is a result;
+  `0 findings` is not. Something to look at and nothing matched = the check is blind, and it fails.
+  Failure: a rule compared an entity's type with `"PERSISTENT"` where the model says `"Persistent"`. It skipped every
+  entity and was green for months; after the one-word fix it gave 38. All 38 were in a platform module it should have
+  skipped, which nobody could see while it was dead. A page rule keyed on the name prefix `ACT_` found nothing on a
+  project with other names, and read clean too.
+- **A misspelled name is a clean pass.** `mendix app check --module-names <typo>` answers "no errors", exit 0, and
+  `--gnu` drops every best-practice finding (`mendixcli-gotchas.md`). Test with a name that must give a finding.
+- **Do not go over a frozen count; do not pick a threshold.** An app with hundreds of old findings fails every threshold,
+  and the check is switched off within a day. Keep the count per code; a code that rises is the finding.
+- **A sudden wide drop is a malfunction until proven otherwise.** A check that only watches for rises printed "PASS, 28 rules
+  improved" on a run where the rules had not loaded. The same model gave 721 findings in its folder and 51 in a copy: the
+  copy had 8 of the 29 rules. Compare which codes ran before you compare counts.
+- **A crash of the check is not a finding and not a baseline.** Accepted once as "known", a crashed rule passes for ever.
+- **An accepted rise needs a reason, written where the count is kept, and a person's yes.** Failure: three apps accepted
+  61 rises in four days, each by the agent whose change caused it; security warnings went in with naming remarks, and one
+  count grew from 8 to 757.
+
 ---
 
 # Part 3 — A passing gate is not a working model

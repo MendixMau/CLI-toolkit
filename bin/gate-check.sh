@@ -2531,8 +2531,11 @@ test_surface_hit() {
            "$ANALYSIS_BASE/test-report.html" "$ANALYSIS_BASE"/reports/test-report.html; do
     [ -s "$f" ] && return 0
   done
-  [ -s "$PROJECT_DIR/docs/verification/report.html" ] && [ -s "$PROJECT_DIR/docs/report.json" ]
+  old_test_surface
 }
+# The older pair alone. It counts as it always did; check_stage_6 adds how to make the page the kit makes now
+# (producer: project-bin/test-report.js, called by bin/journeys-run.js --module at its end).
+old_test_surface() { [ -s "$PROJECT_DIR/docs/verification/report.html" ] && [ -s "$PROJECT_DIR/docs/report.json" ]; }
 
 # Kit round 2 (pilot project round 2: Stage 6 close counted fix-run results; rules 1/8/9 passed as "partial").
 # Prints nothing when the Stage 6 proof is a run of the final build, else "FAIL|<what to do>" or "PENDING|<what to do>".
@@ -2974,7 +2977,16 @@ if left:
 PYEOF
 }
 
+# The verdict, and for a project whose only test surface is the older pair one note behind it. The note changes no verdict.
 check_stage_6() {
+  local v f; v="$(stage6_verdict)"
+  if old_test_surface; then
+    for f in "$PROJECT_DIR" "$ANALYSIS_BASE"; do [ -s "$f/test-report.html" ] || [ -s "$f/reports/test-report.html" ] && { printf '%s\n' "$v"; return; }; done
+    v="$v. NOTE: docs/verification/report.html with docs/report.json is the older test report format, still accepted; 'node bin/test-report.js' makes the current one (reports/test-report.html) from docs/progress/TEST-PLAN.md and tests/results.jsonl"
+  fi
+  printf '%s\n' "$v"
+}
+stage6_verdict() {
   local test_ok="" review_ok="" rcf=""
   # A READY line bin/ready.sh did not write is not READY (bin/lib/ready-claims.sh): Stage 6 FAILs on
   # it before anything else, so a hand-written READY cannot carry a project into its test stage.
@@ -2991,7 +3003,7 @@ check_stage_6() {
     review_ok=1
   fi
   if [ -z "$test_ok" ]; then
-    echo "PENDING|no test surface yet — need test-report.html (project root or reports/)"
+    echo "PENDING|no test surface yet — need test-report.html (project root or reports/): 'node bin/test-report.js' makes it from the test plan and tests/results.jsonl (no such file in bin/: run the toolkit's bin/sync-project.sh)"
     return
   fi
   # MASTER c2349a39 (#719) reads docs/report.json here (verify-module's verdicts). Left out: the kit's Stage 6 proof is
@@ -4722,7 +4734,7 @@ if [ ! -x "$DISP_SCRIPT" ]; then
 else
   DISP_OUT="$("$DISP_SCRIPT" "$PROJECT_DIR" 2>&1)"; DISP_RC=$?
   case "$DISP_RC" in
-    0) DISP_NOTE="$(printf '%s' "$DISP_OUT" | grep -E '^  (CLEAN|newest report)' | tr '\n' ' ' | sed 's/  */ /g')" ;;
+    0) DISP_NOTE="$(printf '%s' "$DISP_OUT" | grep -E '^  (CLEAN|newest report|WARN)' | tr '\n' ' ' | sed 's/  */ /g')" ;;
     1) DISP_STATUS="FAIL"
        DISP_NOTE="a report shows findings/gaps with no matching $PROJECT_DIR/docs/improvement-register.md row — $(printf '%s' "$DISP_OUT" | grep -E '^  FINDING' | tr '\n' ' ' | sed 's/  */ /g')" ;;
     2) DISP_STATUS="MANUAL"

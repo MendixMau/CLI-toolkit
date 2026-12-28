@@ -33,6 +33,12 @@
 #   4. Counts docs/improvement-register.md rows whose Date column equals that date.
 #   5. Findings with zero matching register rows on that date is an un-filed report: a FINDING,
 #      not a fault in this instrument.
+#   6. (#923, a WARN, never the verdict) Every review report in design/ui-reviews/ that states findings and that no
+#      register row names in its Source pass. A same-day row is not proof that THIS report was filed: on a day with an
+#      earlier pass, 34 rows of that pass carried the date and a later report's two new findings read CLEAN.
+#      Named = the cell holds the file name (with or without .html); or, on a row of the report's own day, the cell is the
+#      file's words, with or without a pass number ("final look 2" names that day's final-look-<date>.html), or
+#      "module-review stage 4" on a row of that report's module.
 #
 # WHAT IT DOES NOT DO — per skills/skills-over-scripts.md, "judgement goes in a skill, code only
 # fetches facts a reader cannot": it never reads a finding's SEVERITY, never decides a fix is
@@ -52,7 +58,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 require_py   # "$PY", never a bare interpreter name — a name on PATH is not an interpreter on Windows
 
 case "${1:-}" in
-  -h|--help) sed -n '2,46p' "$0"; exit 0 ;;
+  -h|--help) sed -n '2,/^set -uo/p' "$0" | sed '$d'; exit 0 ;;
 esac
 
 # Positional project-root override — _common.sh already resolves PROJECT_ROOT by walking up for
@@ -179,6 +185,38 @@ if [ -z "$report_date" ]; then
 fi
 echo "  report date             $report_date  (from: $date_source)"
 
+# The words of a finding (why this list: "grep the verdict vocabulary" below) and "N of M" with N < M, for both readers.
+VOCAB='FAULT|FINDING|\bFAIL(ED|URE)?\b|not[[:space:]]+run\b|not[[:space:]]+reached|not[[:space:]]+attempted|not[[:space:]]+(re)?written|could[[:space:]]*n.?t|unmeasured|not[[:space:]]+coverable|excluded|\bskipped\b|no time budget|zero[[:space:]-]+(journey[[:space:]]+)?coverage|never (run|authored|attempted)'
+_vocab() { grep -oiE "$VOCAB" "$1" 2>/dev/null | grep -c . || true; }
+_gaps() { grep -oE '[0-9]+[[:space:]]+of[[:space:]]+[0-9]+' "$1" 2>/dev/null \
+  | awk '{ n=$1; m=$3; if (n+0 < m+0) print n " of " m }' | sort -u; }
+
+# --- #923: review reports with findings that no register row names (a WARN, header point 6) ---
+_named() { # _named <report basename>: 0 when a register row's Source pass names it
+  [ -f "$REGISTER" ] || return 1
+  awk -F'|' -v f="$1" '
+    function words(x) { x = tolower(x); gsub(/[^a-z0-9]+/, " ", x); gsub(/^ | $/, "", x); return x }
+    function held(x, s,   i) { while ((i = index(x, s)) > 0) { x = substr(x, i + length(s)); if (x !~ /^[A-Za-z0-9_-]/) return 1 } return 0 }
+    BEGIN { b = f; sub(/\.[A-Za-z]+$/, "", b); stem = b; if (match(b, /[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]/)) { day = substr(b, RSTART, 10); b = substr(b, 1, RSTART - 1) " " substr(b, RSTART + 10) } w = words(b) }
+    # The words of a file without a date count on any day; with a date only on that day: the next pass has the same words.
+    NF >= 7 { d = $2; gsub(/[ \t]/, "", d); if (held($4, stem)) { hit = 1; exit }
+      if (day != "" && d != day) next
+      c = words($4); n = c; sub(/ [0-9]+$/, "", n)
+      if (w != "" && (c == w || n == w)) { hit = 1; exit }
+      # "module-review stage 4" is what the accepted-shape hint said until 2026-12-28. It names the review of that row'\''s module.
+      if (w ~ /^ui review/ && c ~ /^module review( stage [0-9]+)?$/) { rest = " " substr(w, 11) " "; m = words($3); if (rest == "  " || (m != "" && index(rest, " " m " "))) { hit = 1; exit } } }
+    END { exit !hit }' "$REGISTER"
+}
+n_rev=0; unfiled=""; n_unf=0
+for f in "$PROJECT_ROOT"/design/ui-reviews/*.html; do
+  [ -f "$f" ] || continue
+  { [ "$(_vocab "$f")" -gt 0 ] || [ -n "$(_gaps "$f")" ]; } || continue
+  n_rev=$((n_rev+1)); _named "$(basename "$f")" && continue
+  n_unf=$((n_unf+1)); [ "$n_unf" -le 5 ] && unfiled="$unfiled $(basename "$f")"
+done
+[ "$n_unf" -gt 5 ] && unfiled="$unfiled and $((n_unf-5)) more"
+[ "$n_unf" -gt 0 ] && echo "  WARN — $n_unf of $n_rev review report(s) with findings are named by no Source pass in docs/improvement-register.md, so their findings look un-filed:$unfiled (the verdict below does not count this)"
+
 if [ "$structured" -eq 1 ]; then
   # --- structured verdict: docs/report.json is ground truth --------------------------------
   # nextSteps[] is report-normalize.js's own grouped/ranked remediation list — one row per
@@ -261,12 +299,11 @@ fi
 # FAULT/FINDING/FAIL/NOT RUN tokens the original pattern looked for — those tokens only
 # co-occurred with the prose forms by coincidence in the report that first exercised this script.
 # A report whose only gap is phrased in prose must still be caught.
-vocab_hits="$(grep -oiE 'FAULT|FINDING|\bFAIL(ED|URE)?\b|not[[:space:]]+run\b|not[[:space:]]+reached|not[[:space:]]+attempted|not[[:space:]]+(re)?written|could[[:space:]]*n.?t|unmeasured|not[[:space:]]+coverable|excluded|\bskipped\b|no time budget|zero[[:space:]-]+(journey[[:space:]]+)?coverage|never (run|authored|attempted)' "$newest" 2>/dev/null | grep -c . || true)"
+vocab_hits="$(_vocab "$newest")"
 
 # Denominator gaps: "N of M" where N < M — the shape module-review.md's and e2e-evidence-
 # report.md's own denominator rule requires reports to state.
-denom_gaps="$(grep -oE '[0-9]+[[:space:]]+of[[:space:]]+[0-9]+' "$newest" 2>/dev/null \
-  | awk '{ n=$1; m=$3; if (n+0 < m+0) print n " of " m }' | sort -u)"
+denom_gaps="$(_gaps "$newest")"
 denom_gap_count="$(printf '%s\n' "$denom_gaps" | grep -c . || true)"
 
 echo "  verdict-vocab hits      $vocab_hits  (FAULT/FINDING/FAIL/NOT RUN/not reached)"
