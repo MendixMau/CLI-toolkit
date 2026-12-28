@@ -60,6 +60,7 @@ Cut as "MDL skills", but the lessons are about Mendix. Rewritten short for the M
 - **Four guides:** `learned-microflow-patterns` (takes in the microflow cookbook), `learned-page-patterns` (takes in `learned-dg2-patterns`), `oneshot-page-structure-patterns`, `learned-detection-gaps`.
 - **Lessons of the lint rules and of `learned-mdl-preflight`** went into the guides that were still here: `mendixcli-traps`, `microflow-preflight`, `ui-preflight-pages`, `architecture-blueprint`, `must-haves`, and one line in `mendixcli-app-rules`.
 - **Stay out, because they are mxcli or MDL:** statement syntax, `ALTER PAGE`, `SHOW` and `DESCRIBE` reading, BUG numbers, canvas annotations as MDL, the lint engine, `learned-mdl-cannot-express`, `learned-datagrid-customcontent-binding`.
+- **Five lint rules came back on 2026-12-28, the engine did not** (CONV020, ERR001, MPR018, SEC008, SEC011): a planted mistake for each passed `mendix app check` unseen. `mendix-gate.sh lint` runs them only where mxcli happens to be installed, on a copy of the model, as advice; nothing needs mxcli and nothing fails without it.
 
 ## Restored 2026-12-27: change an existing app, and change review
 - **Three guides**, from upstream, with every model read, gate and proof in Mendix CLI form: `existing-app-change.md`, `existing-app-assurance.md`, `change-review.md`. All on demand.

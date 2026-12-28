@@ -11,6 +11,7 @@ hand-written except this file and `test-unknown.txt`'s single line, copied from 
 | `check-pass.txt` | `mendix app check <EssentialsBank.mpr> --gnu --fail-on error`, exit 0 | field copy of EssentialsBank 2db486e after `mendix-gate.sh upgrade 11.18` |
 | `check-lint.txt` | `mendix app check <App.mpr> -b -w --info --fail-on error --module-names Orders,Catalog`, exit 0 | a private build, 2026-12-24, macOS; app and module names replaced |
 | `check-lint-unknown.txt` | `mendix app check App.mpr -b -w --info --enable-security-recommendations --fail-on error --module-names Order`, exit 0 | the sample app of `../cli-0.0.7/CAPTURE.md` made with 0.9.0-beta (Mendix 11.18.0), 2026-12-24, Linux x64: it has a module Orders and a loop variable Order |
+| `mxcli-extra-rules.txt` | `mxcli lint -q -p <App.mpr> -m Probe -r CONV020 -r ERR001 -r MPR018 -r SEC008 -r SEC011`, exit 1 | mxcli 0.34.0, 2026-12-28, macOS; a module `Probe` with one planted mistake per rule |
 | `build-fail.errors.json` | MxBuild's `<out>.errors.json` from `mendix-gate.sh build` (`app build` exit 9), 21 `Error` of 51 problems | field copy, KitComponent's access rules removed (SPIKE-118 E4) |
 | `build-fail-log-tail.txt` | the last 25 lines of that build's log (`BUILD FAILED`) | same run |
 | `build-no-toolchain.txt` | `app build` with an empty `MENDIX_HOME`, exit 12 | field copy |
