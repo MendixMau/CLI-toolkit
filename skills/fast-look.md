@@ -61,27 +61,32 @@ gate's `look` row names the module discharged.
 For a module close of several modules, or the final LOOK of an app too big for one reviewer. The split changes who looks, not what is
 owed: a final LOOK still covers every page as every role (`module-review.md` "The final LOOK").
 
-1. **Freeze one commit.** All reviewers judge the same commit and write it as `VALID AT`. Until the last one reports, nobody applies to
-   main, saves, edits the theme, starts the app, or runs journeys or a data restore on the app they look at. *Failure: a journey run
-   restores the seed snapshot, and the list a reviewer is judging changes under it.*
-2. **Capture once, first:** `bin/fast-look.sh <A>,<B>` or `--all` writes one packet per module, before any reviewer signs in.
+1. **Commit, start, capture, in that order.** Commit the model and theme, then run `bin/fast-look.sh <A>,<B>` or `--all` once: it starts
+   the app on that commit when needed and writes one packet per module. Without packets, start the app yourself (`bin/warm-app.sh up`).
+2. **Then freeze.** From here until the last reviewer reports, nobody applies to main, saves, edits the theme, starts the app, or runs
+   journeys or a data restore on the app they look at. *Failure: a journey run restores the seed snapshot, and the list a reviewer is
+   judging changes under it.* All reviewers write that commit as `VALID AT`. Each runs `git log --oneline <commit>..HEAD -- '*.mpr'
+   '*mprcontents*' '*theme/*' '*themesource/*'` before reporting: any line printed means the app moved, and the report says `STALE`, not a verdict.
 3. **N modules = N + 1 reviewers.** Each brief names the commit, the pages with their count, the packet and the output file:
 
 | Who | Does | Writes |
 |---|---|---|
 | Module reviewer, one per module | every page of that module | `VERDICTS.md` of its packet; without a packet `ui-review-<date>-<Module>.html`, naming no other module |
-| Shell reviewer, one | what no module owns: sign-in page, menu and home page of every role, the same element looking the same across modules, a `Displayed fact:` shown in two modules | `design/ui-reviews/shell-review-<date>.html`, headline `K of K shell surfaces`; the sign-in page's two `PROOF-OF-LOOK: theme.login` lines alone in `ui-review-<date>-signin.html`, naming no module |
-| Lead | freezes, dispatches, collects N + 1 of N + 1, then adds all rows to `docs/improvement-register.md` (parallel writers lose rows) and, for the final LOOK, joins the parts in one `final-look-<date>.html` with the total pages and roles | no verdict of its own; `Reviewer:` names the reviewers |
+| Shell reviewer, one | what no module owns: sign-in page, menu and home page of every role, the same element looking the same across modules, a `Displayed fact:` shown in two modules. For a final LOOK also the whole-app jobs: the `STAGE6-CLOSE.md` lines and row S2 (`agents/review-agent.md`), and every microflow a later script redefined, diffed before and after (`module-review.md` "The final LOOK") | `design/ui-reviews/shell-review-<date>.html`, headline `K of K shell surfaces`; the sign-in page's two `PROOF-OF-LOOK: theme.login` lines alone in `ui-review-<date>-signin.html`, naming no module |
+| Lead | freezes, dispatches, collects N + 1 of N + 1, then adds all rows to `docs/improvement-register.md` (parallel writers lose rows) and, for the final LOOK, joins the parts in one `final-look-<date>.html` with the total pages and roles, ending with `Open totals P1: n · P2: n` summed over all parts, the shell included | no verdict of its own; `Reviewer:` names the reviewers |
 | Fixer | one batch after all reports (`build-judge.md` "The release chain runs once") | never reviews it |
 
    **Never name the shell report `ui-review-*`.** The gate takes the newest `ui-review-*` file that mentions a module as that module's
    review. *Failure: a shell report under that name cites a page per module, so `look` read PASS 2 of 2 with no module reviewed, and an
    open P1 in an older module report disappeared.*
+   **No gate reads the shell report, or the totals in a `final-look` file**: with `P1: 2` in either, the gate still says PASS. So an open P1
+   there holds the close by hand: the lead files it, has it fixed and has it looked at again before calling a module or Stage 6 closed.
 4. **Nobody grades their own work.** Whoever built or fixed a page does not review it, the shell included. A re-look after a fix
    goes to an agent that did not make the fix.
 5. **Licence seats.** Reading a packet takes none; a reviewer driving a browser takes one per session, so at most 5 drive at once on a
    trial runtime (`parallel-journeys.md`: 6 sessions, 1 spare). One role at a time, signed out before the next. Give two reviewers
-   different users: `(app-users)` shows a shared name once. No seat free: report `BLOCKED: seats`; do not retry in a loop.
+   different users: `(app-users)` shows a shared name once. No seat free: report `BLOCKED: seats`; do not retry in a loop. A sign-out
+   that failed keeps its seat for 10 to 15 minutes: report `SEAT HELD: <user>`.
 
 **Several apps in one repository.** `bin/fast-look.sh` finds one app, in the root or `app/`, and stops with exit 2 for `apps/<App>/`: look
 there by hand, with one shell reviewer and one sign-in file (`<App>.theme.login`) per app. The gate cannot tell two modules of the
