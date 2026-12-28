@@ -1,15 +1,15 @@
 # Change Intake — Log Feedback Before You Build It
 
 **Applies to:** `PROJECT.md` projects, Stage 2 onward.
-**Purpose:** log a change before any edit, then edit the highest artifact it alters; MDL last. `change-intake-detail.md`.
+**Purpose:** log a change before any edit, then edit the highest artifact it alters; the model last. `change-intake-detail.md`.
 **Trigger:** the user or a relayed stakeholder wants anything to differ (not a gate answer or finding).
 
-Wrong: "Sure, adding it now" → MDL, no row.
+Wrong: "Sure, adding it now" → model, no row.
 ## Row first, in `PROJECT.md` `## Change log`
 
 Columns: CR-NN (never reused), Date, Source, Verbatim ask (`\|` for a pipe), Class, Size, Entry artifact, Status, Closed-by. One ask, one row; status: open → refined → agreed → applied → proven, or `rejected — reason`.
 
-## Class → entry artifact (never the MDL)
+## Class → entry artifact (never the model)
 
 - **requirement** → BRD.
 - **decision** → new `CONFIRMED` row `supersedes D-NN`; old row `SUPERSEDED by CR-NN`, text untouched.

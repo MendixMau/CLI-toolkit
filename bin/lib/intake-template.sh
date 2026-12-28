@@ -53,6 +53,14 @@ present — is the agent's homework, brought back as "I found X, confirm?" rathe
 here. Do that homework FIRST: it is what turns each question below into a recommendation
 with evidence instead of a blank prompt.
 
+**Access check, before the first question.** For each repository, mock or test service, key, package source and sign-in the work
+needs, do the real thing once (clone and push a test branch, call the service, sign in), as each party that will need it: the
+builder, the reviewer and the judge (a fresh session without your logins). A name in a document is not access. Write
+`docs/progress/ACCESS.md`, first line `access: N of M tried, K missing`, one row each: what, who needs it, tried with, result.
+Then ask ONCE, in the kickoff message: every missing access, and every approval you expect later (merge, push, deploy, a paid or
+external call, an app registration), each with what it is for and what waits for it. The list counts as one question. Something new turns up later: add its row and ask the same day.
+Never put a key in the file. Failure: a build waited about 18 hours on one person for access nobody had tried at the start.
+
 ## 1. Entry mode: migration, requirements-driven or change an existing app?
 
 _Not yet asked._ The agent proposes with evidence and the user confirms — never a silent

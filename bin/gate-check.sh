@@ -2359,6 +2359,11 @@ stage4_closing_rows() {
        || grep -qE '^\| *[0-9]{4}-[0-9]{2}-[0-9]{2}' "$PROJECT_DIR/docs/BUILD-LOG.md" 2>/dev/null; }; then
     order="; WARN $order (the build has started, so not a failure here: add it now, Stage 6 needs it)"
   elif [ -n "$order" ]; then why="${why:+$why; }$order"; order=""; fi
+  # The behaviour review comes right after the first complete version (build-judge.md "The behaviour review"). A plan without
+  # its row is warned, never failed: plans approved before this rule have none. Not owed by a change to an existing app.
+  if [ "${ENTRY_MODE:-}" != change ] && [ "${ENTRY_MODE:-}" != existing-app-change ] && ! grep -qiE -- 'behaviou?r[- ]review' <<<"$rows"; then
+    order="$order; WARN no \`behaviour-review\` row after the last module's rows and before polish, the full test run and \`pre-judge\` (brd-to-build-plan.md)"
+  fi
   if [ -n "$why" ]; then
     echo "FAIL|build-plan.md is missing its closing rows (brd-to-build-plan.md, \"three closing rows\"): $why — add them; nothing that walks the plan does a step it does not list"
   else

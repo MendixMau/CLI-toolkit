@@ -384,6 +384,12 @@ harness. This is the *moment*; the shape is Step 1's column and the detail is TE
 > added — re-run the gate after any change to this skill, because an approved plan is not
 > reopened by anything else.
 
+> **RULE: the first complete version gets one `behaviour-review` row**: a `HARNESS` row after the last module's `BUILD` rows and before
+> any polish, `--module all`, final LOOK or `pre-judge` row. Step: `behaviour-review by a fresh agent`; Skills: `skills/build-judge.md` § "The behaviour
+> review"; Pass = `docs/progress/behaviour-review.md` exists and its P1s are fixed, each with a test. A change to an existing app has
+> `change-review.md` instead. `gate-check.sh <project> 4` warns when the row is missing.
+> Failure (2026-12): it ran last, after polish, and only then were 3 serious faults found.
+
 > **RULE: a demo video, demo polish or judge row comes after a `pre-judge` row**, a `HARNESS` row whose Step names
 > `build-judge.md` § "The pre-judge gate" and whose Pass is its line in `STAGE6-CLOSE.md`, N of N each. No such rows in the
 > plan: no `pre-judge` row needed here, Stage 6 still asks for it. `gate-check.sh <project> 4` fails a plan with the order
@@ -589,9 +595,12 @@ authoring a row:
 - Each acceptance criterion gets its own line (`/useCases/0/acceptanceCriteria/2`, `/useCases/0/postconditions/0`), also under
   a wildcard, and a test that names it; a wildcard alone FAILs Stage 5 once the module is built.
 - A criterion that says never, only, once, final or per user names its guard on that line: what stops the breach on the
-  server, built in this same row. `F002/useCases/3/acceptanceCriteria/1 (guard: Orders.ACT_Order_Submit refuses a second submit)`.
+  server, built in this same row, and the one test that tries the breach and is refused.
+  `F002/useCases/3/acceptanceCriteria/1 (guard: Orders.ACT_Order_Submit refuses a second submit; refused by: T-14)`. The test makes the first
+  attempt (it works), then the second (refused with a message, the data read back unchanged): that proves the guard exists, is called and holds.
   The word is only wording ("a field of only spaces")? `(guard: none, wording)`. Wrong: the page hides the button, and no guard is
-  named. The `acceptance` obligation lists the lines without one; a note, never a verdict.
+  named. Wrong: `(guard: Orders.SUB_Order_CheckOnce)` alone: a flow nobody calls reads just the same. The `acceptance` obligation lists the lines without a guard, and
+  those without a planned refusal test; a note, never a verdict.
 
 ### Accepted forms
 

@@ -216,7 +216,8 @@ def packet(run, mod, inv_path, impact_path=None):
     with open(os.path.join(d, 'PACKET.md'), 'w', encoding='utf-8') as f: f.write('\n'.join(L) + '\n')
     V = ['# Verdicts — %s' % mod, '',
          'Reviewer: <your agent name, e.g. review-agent; not the lead and not a build agent>', '',
-         '<!-- One section per page. Keep the WIREFRAME-MATCH line: "match", "diverges: <what is structurally different>" or',
+         '<!-- One section per page. Keep the WIREFRAME-MATCH line: "match (sections 7 of 7)", the sections of the wireframe found on',
+         '     the page of the sections it has, "diverges: <what is structurally different>" or',
          '     "no wireframe". One line per finding: "- P1|P2|P3 <width or role>: <what is wrong>". Close a flag group with',
          '     "- flag <check>: false — <why>" when the tile shows it is not a defect. No findings = no "- P" lines. -->', '']
     for q in shot:

@@ -107,7 +107,7 @@ module, the ones outside `tests/journeys.js` too (its `Run` column), and ends on
 `module-close <M>: N of N planned proofs ran (journey 7 of 7, restart 1 of 1)`; `N < M` or a red is not closed. After a red
 or a fix: `node bin/journeys-run.js --smoke T-12`, the red and affected ids (a `Run` command too) plus the plan's line `Smoke set: T-01, T-12` (3 or 4
 journeys, about 3 minutes, written with the plan); `--module` again only after a fix in shared code (layout, security, shared Java). `--module all`
-once: the last module closes with it, after its LOOK and lint fixes, and it is the release's full run too. A second green run of an unchanged model proves nothing. Field: one row was built in 35 minutes and tested for 90
+once: the last module closes with it, after the behaviour review, its LOOK and lint fixes, and it is the release's full run too. A second green run of an unchanged model proves nothing. Field: one row was built in 35 minutes and tested for 90
 (six full runs started), while the "full" run left out the restart, row-lock and health proofs.
 `SKIPPED (cascade of T-12/save)` is not a finding and not a pass: fix T-12, run both again.
 
@@ -115,8 +115,8 @@ once: the last module closes with it, after its LOOK and lint fixes, and it is t
 - **A red the test caused** (time limit, shared user, day or mock): fix the test, run that id alone; the other greens stand.
 - **No check, build or layout on an app a test run is using.** Field: it rebuilt the pages, 404 on a page file.
 - **A rule that says never, only, once, final or per user**: the row that builds it also builds what stops the breach (a check on
-  the fresh object, an access rule, a unique index) and its check (a view read or a named test), and says so on its claim line:
-  `(guard: <flow, rule or index>)`. Failure: only the button was hidden; a second tab did it again.
+  the fresh object, an access rule, a unique index) and one refusal test (the first attempt works, the second is refused), and says so on its claim line:
+  `(guard: <flow, rule or index>; refused by: T-14)`. Failure: only the button was hidden; a second tab did it again.
   Two users can hit it at the same moment (one balance, one slot, one approval): write `concurrent` on the claim line too.
 - **New words, new test.** A row that changes a caption, message, format or layout corrects the tests that name it in the same
   commit; the commit hook lists them (`bin/copy-check.js`). Assert on `mx-name-` hooks and numbers, never on copy.
@@ -218,7 +218,7 @@ the LOOK is written (`module-review.md`), never a number alone. The full table w
   Write the tests as ONE table: `| Id | Module | Kind | Run | Requirement | ... |` (a test that spans modules lists them,
   `Packing, Approval`). `Kind`: journey, testflow, restart, lock, health, ...; `Run`: the command of a proof that is not a
   journey (`bash tests/restart.sh`; exit 0 PASS, 1 FAIL, else NOT RUN; a server it starts gets its output redirected, or the run waits on it), empty for a journey. `Needs` (optional): the ids whose data it uses; the runner adds them. A proof script with no row is
-  in no denominator: nobody will say it was skipped. With a `Kind` column the obligation below wants every row run and a `--module` run. The `journeys` obligation (gate-check 5) counts a
+  in no denominator: nobody will say it was skipped. Every REST call takes a trial-licence seat: run REST tests one by one, not beside the lanes (`parallel-journeys.md`). With a `Kind` column the obligation below wants every row run and a `--module` run. The `journeys` obligation (gate-check 5) counts a
   module only through a test id this column gives it and a step line for that id in `tests/results.jsonl` (PASS or
   FAIL; green is Stage 6's question). Without the column every module stays owed:
   `NO RUN OF THIS MODULE: Core Roster — TEST-PLAN.md has no table with a Module column: add a ...`. A module whose tests have
@@ -256,6 +256,8 @@ the LOOK is written (`module-review.md`), never a number alone. The full table w
   `bin/harvest-learnings.sh <project-root>` from the toolkit clone; it drafts `contrib/inbox/<date>-project-gotchas.md`
   from `docs/progress/FINDINGS.md` and the project's `CHANGELOG-HAM.md` (entries the toolkit does not carry yet).
   Strip client names and local paths from the draft, then hand it to triage; without this step the traps stay in the project.
+- **First complete version, before polish, `--module all` and the final LOOK: the behaviour review** by one fresh agent (`build-judge.md`
+  § "The behaviour review"). Failure: run last, it found 3 serious faults after the polish.
 - **Each item below runs in full once.** After a fix: what failed and what covers the changed code, one `re-run:` line
   per round: `build-judge.md` § "The release chain runs once".
 - **On demand, never owed** (gate-check prints `ON DEMAND`): run one when its trigger fires, or when `PROJECT.md` says

@@ -5,9 +5,7 @@ fault class that applies, once for the whole app. Not per module, never per row.
 **Purpose:** e2e beyond the happy journeys — wrong input, double submit, wrong role, a stale tab, a forbidden URL,
 phone width, a package left in dev mode — with every case tied to a cite so its result can be *judged*, not just
 recorded. Also for the moment an agent must decide whether odd behaviour is a defect.
-**Source:** a warehouse-management demo project, 2026-09-24/25 — 45 cases, 5 modules, 5 overnight runs,
-then one fix loop. Promoted 2026-10-08. Cut to one light final pass 2026-12-15 (owner's decision: unhappy testing
-must not be heavy); folded into the journeys 2026-12-25, as small-app mode does.
+**Source and history:** `unhappy-path-reference.md`, "Where this came from". Owner's decision: unhappy testing must not be heavy.
 **Companion skills:** `journey-proof.md` (runs first), `monkey-test.md` (on demand),
 `e2e-harness-base.md`, `testing-shape.md`.
 
@@ -26,7 +24,7 @@ Each class that applies is one row of the test plan (Kind `fault`), on the main 
 runner in the module that owns that path: at module close, on the release candidate, and after a fix that touches it. One
 case per class across the whole app, not per module and not per form, except case 14, which names its own denominator.
 Not journeys: case 1 (inputs: `testing-shape.md` §3a), 7 (the LOOK at 390), 9 (the release gate strips the package) and 10
-(on demand). Small-app mode (`poc-build.md` step 8) runs cases 3, 4, 5, 12, 13 and 14 from this same list.
+(on demand). Small-app mode (`poc-build.md` step 8) runs cases 3, 4, 5, 12, 13, 14 and 15 from this same list.
 **A separate whole-app pass** over the release package, monkey run included, is on demand: before a public demo, or when a person asks.
 Failure it prevents (7 builds, Dec 2026, every module run green): a fresh clone that could not start on committed
 placeholder passwords; an Inbox unusable at phone width; a delete that removed the whole request, not the line;
@@ -61,6 +59,9 @@ Cases, each a row that cites a requirement or house rule, each on the main path 
 14. For every rule that says "ignore", "skip" or "continue" on bad input (import row, event, message, file), send one bad
     item between two good ones (`N of N rules`): both good ones are processed, the bad one is logged. *Failure: one
     malformed event blocked every result behind it.*
+15. Money, personal data or credentials: the attack cases (`unhappy-path-reference.md`, "Attack cases"), `N of 5`:
+    an old sign-in on a money decision; a full card or account number stored, shown or logged; credentials sent to an
+    address a user can set; idle time counted per tab; one slow receiver holding up the others.
 
 Why cases 3 to 5 and 12 to 14: `unhappy-path-reference.md`, "Where cases 3 to 5 and 12 to 14 come from".
 
@@ -82,17 +83,12 @@ For a separate pass, write its rows in `docs/handoffs/unhappy-path-matrix.md` be
   - **GAP**: the app does what the cite forbids, or does not do what it demands. A real finding.
   - **UNSPECIFIED**: the cite is silent; the behaviour is recorded, not judged.
 - **Reject a source that is about something else.** Check every BRD you cite against the entity
-  it is meant to cover. In the source project a BRD titled "equipment management" turned out to
-  describe a different domain's module that happened to share the word; it was read, rejected in
-  writing at the top of the matrix, and the module's cases were grounded in the live entity's own
-  doc-comment rules instead. Citing it would have produced confident nonsense.
+  it is meant to cover (the incident: `unhappy-path-reference.md`, "Where this came from").
 
 ## The house-rules fallback: UNSPECIFIED must not be a hiding place
 
-In the source project, 13 of 45 cases came back UNSPECIFIED. Reviewing those rows afterwards, at
-least 6 were defects a user would report: whitespace passing "required", silent truncation at the
-20- and 200-character column widths, no empty-state text. Nothing flagged them, because no
-requirement spoke. This is `degrade-to-judgement.md` applied to a test matrix: a missing
+At least 6 of the source project's 13 UNSPECIFIED rows were defects a user would report
+(whitespace passing "required"). This is `degrade-to-judgement.md` applied to a test matrix: a missing
 requirement changes what you assess *against*, never *whether* you assess.
 
 So every UNSPECIFIED result is scored a second time against these **house rules**, and a failure
@@ -134,14 +130,11 @@ Decisions ("fix, or accept as designed?"); do not fix them unasked.
 - The report headline is counts **with the denominator**: `27/45 PASS, 5 GAP, 6 GAP-HOUSE,
   7 UNSPECIFIED, 0 ERROR`. An ERROR (the test itself broke) is never folded into PASS or GAP.
   A missing `results.json` is reported as missing, never as `0/45` (`measured-claims.md`).
-- Every GAP gets a line: the fix, or the Decision it maps to. In the source project all 5
-  remaining GAPs mapped one-to-one to open product Decisions; that mapping is the useful output.
+- Every GAP gets a line: the fix, or the Decision it maps to; that mapping is the useful output.
 - Look at the screenshots of every GAP and GAP-HOUSE before reporting. A GAP whose screenshot
   shows the previous page is a test defect, not an app defect.
-- Expect the early runs to be dominated by **instrument faults, not app faults**: in the source
-  project run 2 reported 17 GAPs, 10 of which were one module's spec using a deep link the
-  runtime answered with HTTP 404. Triage every GAP cluster that lands on a single module as a
-  harness suspect first.
+- Expect the early runs to be dominated by **instrument faults, not app faults** (once 10 of 17 GAPs were
+  one wrong deep link). Triage every GAP cluster that lands on a single module as a harness suspect first.
 
 ## Reference (on demand)
 

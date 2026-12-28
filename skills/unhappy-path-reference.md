@@ -59,6 +59,21 @@ const byIds = (page, ids) => send(page, { action: 'retrieve_by_ids', params: { i
 4. No id reaches the browser (all data in view objects): write `NOT APPLICABLE: no record ids`, with the control's empty
    answer as proof, and still send the recorded requests again.
 
+## Attack cases (case 15): money, personal data, credentials
+
+Plan a row for each that applies, build what stops it in the row that builds the feature, and write `fault class 15: not applicable, <why>` for the rest.
+Each passes only next to its positive control.
+
+| Attack | What stops it (build) | The test |
+|---|---|---|
+| **An old sign-in decides about money.** A session opened hours ago, or on an unlocked laptop, approves a payment | The deciding microflow reads when this user last proved who they are, on the server, and asks again past the limit the requirements name (none named: ask) | Sign in, make the proof older than the limit (a constant, "Timed windows" below), decide: refused, nothing changed. Prove it again: it works |
+| **A full card or account number is kept.** | Mask on receipt, keep the last 4 digits and the provider's token; the full number in no attribute, log line, error text or history row | Send a test number through every way in (form, import, REST), then look for it in the stored rows, the log, exports and the error pages: 0 hits; the last 4 digits are there |
+| **Credentials go to an address a user can set.** A user edits a webhook or service address, and the app sends its own key there | The address comes from a constant or an allow-list of hosts that only an administrator can change; no redirects followed to another host; a key belongs to one host | As that user, set the address to your own listener and trigger the call: refused, and the listener received no `Authorization` header. The allowed host still gets it |
+| **Idle time is counted per tab.** An open second tab keeps a session alive, or a busy tab is signed out by a quiet one | One last-activity time per session, on the server; real user actions count, polling and refresh do not | Two tabs: work in one past the limit, and the other must not sign you out. Then leave both quiet, polling on: signed out in both, and the old tab's next action is refused |
+| **One slow receiver blocks the others.** | One message, one receiver, one transaction, with a timeout; a queue or job per receiver, retries with a limit | Three receivers, the middle one answers after 60 s or never: the other two receive within their normal time, the slow one is logged and retried |
+
+*Why (two large builds, 2026-12): each of these is a fault class met in the field that the ordinary cases did not ask about.*
+
 ## Where cases 3 to 5 and 12 to 14 come from
 
 Added or sharpened 2026-12-25: in three rebuilt apps the builders' own tests were green (809 journeys) while independent
@@ -106,6 +121,22 @@ specs under `tests/e2e/unhappy/`, run log in the overnight handoff. Five runs we
 took it to **27/45 PASS, 5 GAP, 13 UNSPECIFIED**, with every GAP an open Decision. The house-rules
 fallback is the lesson from reviewing the 13 UNSPECIFIED rows afterwards; it had not yet been run
 as a second scoring pass in that project, so GAP-HOUSE counts in `unhappy-path-testing.md` are the shape, not a measurement.
+
+Moved here from `unhappy-path-testing.md`, 2026-12-28:
+
+- **History.** 45 cases, 5 modules, 5 overnight runs, then one fix loop. Promoted 2026-10-08. Cut to one light final pass
+  2026-12-15 (owner's decision: unhappy testing must not be heavy); folded into the journeys 2026-12-25, as small-app mode does.
+- **GAPs and Decisions.** In the source project all 5 remaining GAPs mapped one-to-one to open product Decisions.
+- **A source about something else.** In the source project a BRD titled "equipment management" turned out to
+  describe a different domain's module that happened to share the word; it was read, rejected in
+  writing at the top of the matrix, and the module's cases were grounded in the live entity's own
+  doc-comment rules instead. Citing it would have produced confident nonsense.
+- **What hid under UNSPECIFIED.** 13 of 45 cases came back UNSPECIFIED. Reviewing those rows afterwards, at
+  least 6 were defects a user would report: whitespace passing "required", silent truncation at the
+  20- and 200-character column widths, no empty-state text. Nothing flagged them, because no
+  requirement spoke.
+- **Instrument faults first.** Run 2 reported 17 GAPs, 10 of which were one module's spec using a deep link the
+  runtime answered with HTTP 404.
 
 Related: `unhappy-path-testing.md`, `e2e-locators-that-lie.md`, `measured-claims.md`, `tool-output-is-not-ground-truth.md`,
 `degrade-to-judgement.md`, `testing-shape.md` §4a (why a green UI report can still be lying).

@@ -69,6 +69,28 @@ decision and cite it. An undecided conflict is graded by this rubric and named a
 **Verdict (owner's bar): DEMO-READY = all six aspects at least good AND 0 P1.** Anything else is
 NOT DEMO-READY, with the blocking findings listed first. An aspect not judged is NOT DEMO-READY (unmeasured).
 
+## The behaviour review (right after the first complete version, before polish)
+
+**When:** every module's rows are built, the check gate is 0 errors and the smoke set is green. Before polish, `--module all`, the final LOOK
+and the release build. Its plan row: `brd-to-build-plan.md` Step 5.
+**Who:** one fresh agent that built nothing, on its own runtime ("Before you start", below). Its brief names the commit, the requirements,
+the role users and where the password is read from; never a status or a builder's verdict.
+**What:** behaviour only, no looks. Each line ends on N of M, `NOT RUN: <reason>` is legal:
+1. The main process, start to finish, as the real roles, from their home pages.
+2. Every rule that says never, only, once, final or per user: try the breach (a second time, as the wrong user, in a second tab), next to its positive control.
+3. Reads and writes by id as another user (`unhappy-path-testing.md` case 3).
+4. The attack cases, where the app has money, personal data or credentials (case 15).
+5. Every total, balance and count a screen shows, worked out by hand from the rows behind it.
+
+**Output:** `docs/progress/behaviour-review.md`, first line
+`behaviour-review: process 9 of 9, rules 12 of 14, reads 8 of 8, attacks 5 of 5, totals 6 of 6, 1 P1, 2 P2, commit 1a2b3c4`, then per finding: what,
+where, how to repeat it, which requirement. The lead fixes the P1s and P2s in one batch, each with a test that failed first, and only then
+starts polish and the full run. No second behaviour review: the final check looks at the changed areas only (pre-judge item 5).
+
+*Failure (two large builds, 2026-12): this review came last, after screen polish and the full test run. One fresh agent, under USD 5, found
+3 serious faults that every other layer had missed.*
+Small-app mode has no separate one: its judge round follows the journey (`poc-build.md` step 9).
+
 ## The pre-judge gate (the lead's, before release, video or polish)
 
 **Real incident (2026-12-23).** A build reported "all green" and made a demo video; only then did a judge ask the
@@ -90,6 +112,8 @@ do this, in this order. They are the independent testers: split the roles betwee
 4. **ui** (aspect 1, checks 1 to 3): pages without a P1, of pages built: the final LOOK's count, not a second look.
 5. **testing** (aspect 4, checks 1 to 3): the tests of the code that changed since they last ran, by id
    (`node bin/journeys-run.js T-12 T-31`), then the role probes and the race: checks passed, of checks.
+   After a behaviour review (above) with 0 open P1: only the probes and races whose code changed since its commit (`git diff <its commit>..HEAD`),
+   plus its own findings; with no change there is nothing to repeat. The judge stays independent and does its own.
 
 Write one line in `docs/progress/STAGE6-CLOSE.md` (one per app in a multi-app project):
 `pre-judge: works 9 of 9, ui 20 of 20, testing 3 of 3, 0 P1, commit 1a2b3c4`
@@ -140,7 +164,7 @@ The same six aspects, scale and output, one round. No pre-judge gate. These have
 - Architecture check 1: compare with `docs/light-plan.md` (entities, access, modules); without that file `N/A: no blueprint`. Still count orphan modules.
 - Testing check 1: the ids are the steps of the one journey script; N of M steps run.
 - Testing check 4 (parity): `N/A: small-app mode`.
-- Testing check 5: re-run the 6 fault cases of `poc-build.md` step 8, and case 9 (the package).
+- Testing check 5: re-run the fault cases of `poc-build.md` step 8, and case 9 (the package).
 
 Never N/A: testing check 2, the reads by id included, and every check under `security`.
 

@@ -100,7 +100,7 @@ proof that #686 recommended. Toolkit 2 then brought the same cadence to the MDL 
 | F | ~7 h, plus a release morning | build F `STATUS.md` |
 | Agent time, one definition | the sum of each build's STATUS time column, first pass plus every later round: A 26 h 11 min, C ≈ 8 h 50 min, E ≈ 13 h 20 min, F ≈ 7 h plus a release morning, H 4 h 10 min; B, D, G not recorded in that form. (`ham/RELEASE-2026-12-15.md` gives 6.7–17.5 h for A–G on another, unstated basis; this page does not use it) | each build's `STATUS.md` |
 | MDL route, #686 | ~11 h of Stage 5 wall-clock for ~50 of 80 rows | issue #686 |
-| MDL route, cook-off run 2 | the mxcli arm (C) was stopped by the user after **10 h 50 min**, at row 121 of 147, with no acceptance test. The Mendix CLI arm finished **137 of 137 rows and 12 of 12 acceptance tests in 602 min**. Arm C used 2,878 model calls and 399 M input tokens | `upstream/process/roadmap.md` RM-02 |
+| MDL route, cook-off run 2 | the mxcli arm (C) was stopped by the user after **10 h 50 min**, at row 121 of 147, with no acceptance test. The comparison arm finished **137 of 137 rows and 12 of 12 acceptance tests in 602 min**; the source does not name its tool, so this is not a Mendix CLI figure. Arm C used 2,878 model calls and 399 M input tokens | `upstream/process/roadmap.md` RM-02 |
 | MDL route, cook-off run 3 | after the fixes (arm D): Test 2 at 12 of 12 in **322 min**, 0.48 scripts per row | `upstream/CHANGELOG.md` (#581 line) |
 | MDL route, plan size | two Stage 4 plans of the same BRDs (137 and 246 rows): about 11 h and about 40 h | `upstream/CHANGELOG.md` (build-plan row line) |
 
@@ -113,9 +113,11 @@ round that came after. The arms also differ:
 - One run per arm.
 
 **The cook-off is the only same-app comparison of whole builds.** (#686 and build B are the same kind of app at
-different scopes, Mendix versions and toolkits; their numbers are not set side by side here for that reason.) It used an earlier harness on the same engine from before this fork (October 2026),
-not this toolkit release. The MDL arm then got the run-3 fixes. Read it as "the Mendix CLI arm finished its 137-row plan in about 10 h
-where the unfixed MDL route did not". It is not a current speed ratio.
+different scopes, Mendix versions and toolkits; their numbers are not set side by side here for that reason.) It ran in October 2026, before this toolkit
+release, and the MDL arm then got the run-3 fixes. **Which tool the comparison arm used is not recorded in the source.** The cook-off's
+protocol names Studio Pro's MCP server with Concord as the other arm; `ham/DB-PERSISTENCE.md` mentions an arm on this CLI in the same month.
+Until the run's own record is found, read it as "another arm finished its 137-row plan in about 10 h where the unfixed MDL route did
+not". It says nothing about the speed of the Mendix CLI route.
 
 ### Cost per build
 
@@ -175,8 +177,8 @@ Neither CLI decides whether an app is done. These pieces did that in the field b
 
 - **Speed.** The Mendix CLI route's gates are cheap: a 10 s check and a 37 s build per row. Its build pass is fast: a 2-module app reached
   all-green Stage 6 in about 2 h. That beats the 19 min per row of #686, but #686 is the same kind of app as
-  build B at a larger scope, on an older cadence and a different toolkit. The one same-app run (the cook-off) favoured the Mendix CLI route, against an MDL arm that has since
-  been fixed. A fair current A/B has not been run.
+  build B at a larger scope, on an older cadence and a different toolkit. The one same-app run (the cook-off) does not settle it: its
+  source does not name the tool of the arm that finished, and the MDL arm has since been fixed. A fair current A/B has not been run.
 - **Time goes after the gates.** Independent review rounds took longer than the first build: ≈ 13.75 h after A's
   first release candidate. More gate speed will not shorten that. Better review bars will.
 - **Gaps that matter for a real project:** no Marketplace download in the CLI, no custom lint rules, no data reset on

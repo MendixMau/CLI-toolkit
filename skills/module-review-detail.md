@@ -38,7 +38,10 @@ clicking found them dead.
 Rows 8–9 were added after 2026-08-22,
 when a Station page passed its LOOK review with no page title at all, an unstyled default nav bar,
 a field missing outright, and ragged field layout, because the rubric only ever interrogated the
-content region and the reviewer verified layout from CSS, not pixels (see the rule below).
+content region and the reviewer verified layout from CSS, not pixels (the pixel rule in `module-review.md` 4d).
+The escape was written as *"fields render in a clean 4-column grid
+(`grid-template-columns: repeat(4,1fr)`) matching the wireframe"* — the property existed, the
+render was ragged, a field was missing, and the claim was false.
 
 ## MR-5 (4d glyph bullet) — The breadcrumb glyph measurement
 

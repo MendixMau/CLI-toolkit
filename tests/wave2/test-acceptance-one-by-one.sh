@@ -75,6 +75,18 @@ sed -i.bak "s#^  F001/useCases/0/$AC/0\$#& (guard: MasterData.ACT_CostCenter_Sav
 hasnt "N3 a guard on the claim line settles it" "$o" "F001/useCases/0/$AC/0"
 is_v="$(printf '%s' "${o%%$'\n'*}")"; [ "$is_v" = "$v" ] && ok "N4 the verdict and its counts are the same with and without the guard" || bad "N4 verdict moved" "$v / $is_v"
 
+hasnt "N3b ... and T-31, a plan row, is its test" "$o" "no refusal test"
+gline() { sed -i.bak "s#^  F001/useCases/0/$AC/0.*#  F001/useCases/0/$AC/0 $1#" "$P/architecture/build-plan.md"; o="$(row)"; }
+gline "(guard: MasterData.ACT_CostCenter_Save, role check; refused by: T-99)"
+has "N5 a named guard whose test id no plan row holds is noted" "$o" "1 guard(s) named with no refusal test: F001/useCases/0/$AC/0"
+gline "(guard: MasterData.ACT_CostCenter_Save, role check)"
+has "N6 a named guard with no test at all is noted" "$o" "1 guard(s) named with no refusal test: F001/useCases/0/$AC/0"
+gline "(guard: MasterData.ACT_CostCenter_Save, role check; refused by: T-14)"
+hasnt "N7 a planned refusal test settles it" "$o" "no refusal test"
+gline "(guard: none, wording)"
+hasnt "N8 'guard: none, wording' owes no refusal test" "$o" "no refusal test"
+[ "${o%%$'\n'*}" = "$v" ] && ok "N9 the verdict and its counts never move" || bad "N9 verdict moved" "$v / ${o%%$'\n'*}"
+
 echo "== W: waivers, adoption, sync's register line =="
 proj w1; printf 'Waived obligation acceptance/F001/useCases/0/%s/1: rule dropped by the owner\n' $AC >> "$P/PROJECT.md"; o="$(row)"
 has "W1 one pointer waived: counted, the other two still open" "$o" "MasterData, 2:"

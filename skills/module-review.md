@@ -183,9 +183,10 @@ automatically a defect — a deliberate improvement is fine — but it is always
 state**, so someone can confirm it was deliberate.
 
 **Write one verdict line per looked-at page** when the project has wireframes:
-`WIREFRAME-MATCH: <Module>.<Page> = match | diverges: <what> | no wireframe`. `diverges` is for a
+`WIREFRAME-MATCH: <Module>.<Page> = match (sections 7 of 7) | diverges: <what> | no wireframe`. `sections K of N`: the wireframe's
+sections (header, filter bar, each card, table or form, action bar) found on the page; K below N diverges. `diverges` is for a
 **structural** divergence: a missing region or container, KPIs not as tiles, an inverted hierarchy,
-a missing field. It blocks the module close and the look obligation until a later section says
+a missing field, another control than the one named (drop-down, radio buttons). It blocks the module close and the look obligation until a later section says
 `match`, PROJECT.md carries `Accepted divergence <Module>/<Page>: <reason> — CONFIRMED` (a person),
 or the independent reviewer closes the round at 0/0 with the divergence written (its P3).
 **Severity never downgrades a structural divergence to a non-blocking P2.** *Failure: "P2 Home
@@ -237,9 +238,7 @@ decorative `::after` overlay sat over a card's real buttons; every screenshot re
 nav bar and a missing field passed a content-only LOOK; MR-4).
 
 **The pixel rule: a visual verdict cites what the screenshot shows, never what the CSS declares.**
-The 2026-08-22 escape was written as *"fields render in a clean 4-column grid
-(`grid-template-columns: repeat(4,1fr)`) matching the wireframe"* — the property existed, the
-render was ragged, a field was missing, and the claim was false. `getComputedStyle` is for
+Failure: *"a clean 4-column grid (`repeat(4,1fr)`)"*, and the render was ragged (MR-4). `getComputedStyle` is for
 root-causing a symptom your eye already found (next bullet); it is never itself evidence that a
 page looks right. If a verdict's evidence is a CSS property and not a described screenshot, the
 page has not been looked at.
