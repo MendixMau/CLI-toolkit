@@ -66,3 +66,12 @@ Cut as "MDL skills", but the lessons are about Mendix. Rewritten short for the M
 - **The entry mode**: intake Q1, `kickoff.sh --mode change`, both runbooks. This mode does not owe the marks that read the whole of a new app (walking skeleton, design-reaches-app, workflow count, the look at the sign-in page). A hand-written `architecture/app-dossier.md` counts as the map.
 - **Not back yet:** the scripts that draw the map (`app-facts.sh`) and make the review pack (`review-branch.sh`): both read the model through mxcli. The guides give the forms and commands to do it by hand.
 - **Dropped from the texts:** `mxcli brain plan` (the coverage ledger does it), the BSON patch route, the full MDL diff (`mendix legacy diff` does it), the Marketplace diff (no CLI equivalent known).
+
+## Restored 2026-12-28: delivery
+- **Three guides**, on demand, from upstream and rewritten for the Mendix CLI: `deploy-to-sandbox.md`, `handoff-to-studio-pro.md` (with the hand-over page `docs/handover.md`), `teamserver-alignment.md`.
+- **`platform-link.md`**: "Teach Team Server a commit made elsewhere" is back, with plain git and `bin/mendix-gate.sh` in place of the replay script it needed upstream.
+- **`bin/mendix-constants.sh list`** does the work of the cut `constants-audit.sh`: every constant with a verdict, never a value; also the demo users.
+- **The gate names a missing hand-over page** at Stage 7 of a full build. It never blocks, and a small app or a changed app does not owe it.
+- **Taken in, not as files:** what is not mxcli in `preview-over-hub-tunnel.md` (proxy, proof of the new build, a real call) is in `deploy-to-sandbox.md`; in `mpr-corruption-and-sp-load-errors.md` (a commit can carry half a model) in `teamserver-alignment.md`.
+- **Stays out, because it is mxcli:** storage hash repair and script replay after a merge, the hub tunnel itself.
+- **Open:** tiles on the sign-in page that sign in as a demo user. The owner has not decided.

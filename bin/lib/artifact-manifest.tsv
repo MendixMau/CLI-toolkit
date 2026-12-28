@@ -21,9 +21,10 @@
 # A ROW EARNS ITS PLACE BY CITING A REAL CONSUMER — a script, gate or skill that actually reads
 # the artifact, named with file:line (or file §section) in the consumers column. This is not an
 # inventory of everything imaginable: an artifact nobody reads is an artifact whose absence
-# costs nothing, and a table full of those is a table nobody reads. Stage-7 outputs (cutover
-# checklist, migration scripts) have no row for exactly that reason — check_stage_7() reads
-# only the decision register. When something starts reading one, it gets a row that day.
+# costs nothing, and a table full of those is a table nobody reads. The cutover checklist and
+# the migration scripts (Stage 7) have no row for exactly that reason — check_stage_7() reads
+# only the decision register. When something starts reading one, it gets a row that day: the
+# hand-over page got its row when checkpoint-cutover.md began to surface it.
 #
 # Read by bin/lib/artifact-check.sh, sourced from bin/gate-check.sh (informational, never
 # blocking — Decision 1 in process/improvement-plan-e2e-reporting.md stands: nothing blocks).
@@ -56,6 +57,7 @@
 #                 "not owed (mode …)", never PASS; a listed one missing reports PENDING as before.
 #                 `Build type: poc` is a separate axis, read by gate-check.sh. The one token `poc`, alone in
 #                 the column, marks a row only small-app mode owes (artifact-check.sh _art_small_app).
+#                 The token `full` beside entry modes marks a row small-app mode does NOT owe.
 #                 (conversion-runbook.md §"Entry Modes", its table; existing-app-change runs
 #                 P–6 over the change; the stages a small change does not need are waived,
 #                 existing-app-change.md §"Size decides how much runs"). Its map of the live app,
@@ -140,3 +142,4 @@ test-results	6	tests/results.jsonl	the project's Stage 6 tests, run against the 
 integrity-plan	6	docs/integrity/plan.json	bin/integrity-plan.sh <project> --package <app.zip> (skills/data-integrity-pack.md Stage 6 step 1)	project-bin/integrity-lib.js (plan(): the operation index, write actions and invariants it runs and counts against)	migration,requirements	optin
 trace	6	docs/trace.md	the lead at hand-over, after the last judge round (skills/close-the-loop.md "The trace table"; small-app mode: skills/poc-build.md step 9)	skills/checkpoints/checkpoint-cutover.md "What to Surface" (known-limit and cut rows), skills/mendixcli-existing-app.md "Open an existing app cold" step 0, skills/conversion-runbook.md Entry Modes rule 4	migration,requirements	report
 light-plan	3	docs/light-plan.md	small-app mode, before the approval stop (skills/poc-build.md step 4): a one-page blueprint and the build order, each slice with its requirement ids	skills/poc-build.md step 7 (the build order) and step 9 (the first columns of docs/trace.md), skills/conversion-runbook.md Entry Modes rule 4 (seeds Stage 3 and Stage 4)	poc	report
+handover	7	docs/handover.md	the lead when the app leaves the harness: project-bin/mendix-constants.sh list plus the template (skills/handoff-to-studio-pro.md "The hand-over page")	skills/checkpoints/checkpoint-cutover.md "What to Surface", skills/mendixcli-existing-app.md "Open an existing app cold" step 0	migration,requirements,full	report

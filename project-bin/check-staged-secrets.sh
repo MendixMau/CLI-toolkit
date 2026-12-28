@@ -21,7 +21,7 @@
 #                              EVERY constant's model default there, so a placeholder default such as
 #                              `your-api-key-here` is the model's own text, not a leak, and unstaging
 #                              cannot fix it. A real credential in a model default is already
-#                              committed: that is bin/constants-audit.sh's job, not this script's. A
+#                              committed: `bin/mendix-constants.sh list` shows it, not this script. A
 #                              constant passed with a value that is NOT in the model is still a source.
 #   $MXTK_SECRET_VALUES_FILE   optional: one literal value per line (name shown as "extra");
 #                              the filters below do NOT apply, you named it a secret

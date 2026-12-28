@@ -149,7 +149,7 @@ in-build counterpart.
 3. No no-op "modified" documents: a unit that changed with no intended change pollutes the next
    diff; find out why. `mxcli diff-local` names the properties when MDL shows nothing.
 4. Security conflicts get a manual pass with section **S** after resolution, never auto-resolved.
-   `upstream/skills/teamserver-alignment.md` covers the Team Server side.
+   `teamserver-alignment.md` covers the Team Server side.
 
 ## Completion criteria
 

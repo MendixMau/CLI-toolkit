@@ -16,7 +16,7 @@ and count quoted below was observed on one of those runs.
 
 **Once the app exists, this file is done.** The recurring per-session operation — which remote is
 authoritative, settle-then-push order, and the four checks to run before calling a push blocked —
-is `upstream/skills/teamserver-alignment.md` (cut in this fork: day-to-day work goes to git; going live on Mendix Cloud still goes through Team Server, below).
+is `teamserver-alignment.md`. Getting the deployed app proven and handed over: `deploy-to-sandbox.md`, `handoff-to-studio-pro.md`.
 
 ---
 
@@ -64,8 +64,14 @@ This is the single most expensive thing in this document.
 | Deploy API v1 | `deploy.mendix.com/api/1` | ❌ `400 INVALID_CREDENTIALS` | yes, but only with a legacy `Mendix-ApiKey` |
 | **Pipelines API** | `pipeline-portal.home.mendix.com/api/v1` | ✅ | **yes** |
 
-The API with "deploy" in its name, which every search result points at, is the one that cannot do
-it. Spec: `https://docs.mendix.com/openapi-spec/pipelines.yaml`.
+**Measured in 2026-09; the documentation has changed since (read 2026-12-28, not run again).** The
+[Deploy API](https://docs.mendix.com/apidocs-mxsdk/apidocs/deploy-api/) and the
+[Build API](https://docs.mendix.com/apidocs-mxsdk/apidocs/build-api/) now take a PAT too (`Authorization: MxToken <pat>`, scopes
+`mx:deployment:*` and `mx:build:*`), and API keys stop on 1 February 2027. Trap 3 already saw v1 accept one. So for a **licensed** app
+try v1 with the PAT before you say that only a pipeline can deploy; the account also needs API access and transport rights on
+the environment.
+
+In the measurement, the API with "deploy" in its name was the one that could not do it. Spec: `https://docs.mendix.com/openapi-spec/pipelines.yaml`.
 
 ```
 POST /apps/{appId}/runs      {"pipelineId": "<uuid>"}   scope mx:pipelines:write
@@ -203,6 +209,11 @@ documents: a `ModelChanges` array, one entry per changed document
 (`{"Status":"Added|Modified|Deleted","UnitID":…,"UnitType":"Forms$Page","UnitName":…,"Module":…}`).
 Studio Pro fills it when it commits; a note written by hand with `"ModelChanges":[]` shows
 **Model changes 0** for every commit made outside Studio Pro. Do not hand-write the note.
+
+**Without a note Mendix Cloud makes no deployment package from the commit**
+([docs](https://docs.mendix.com/refguide/version-control-external-tools/)). The way out they name first is the one to use: a person
+makes one small commit in Studio Pro on top of yours, pushes it, and you deploy that one. They also describe attaching the JSON
+with `git notes`, and call the format internal and open to change.
 
 No Mendix CLI equivalent: Mendix CLI 11.16 has no `git note` command and this lean kit ships no hook
 that writes the note. Check a few of your commits with `git notes --ref=mx_metadata show <commit>`. If the
@@ -400,6 +411,41 @@ force: the merge above costs one commit and destroys nothing.
 is an ancestor of the next — but its output never contains the merge commits made on your side, so
 a bare `git subtree push` is rejected as non-fast-forward. Re-merge each time.
 
+**Recovering a split-off Team Server copy** (`status.sh`: *"Team Server has commits made outside the toolkit"*). The copy moved on
+without the project. Bring its model in, and make the project the only copy again. Below, `M` is the folder of the model: `.` or `app`.
+Run on local repositories in both layouts, once with a real model (2026-12-28): the check gave 0 errors and the document that was
+new on Team Server was there. Not run against a real Team Server.
+
+1. **See what they did.** Stop the MCP server, commit your own work, `git fetch teamserver`, then
+   `git diff --name-status <last shared commit> teamserver/main`. Last shared commit: `git merge-base main teamserver/main`, or
+   with `app/` the tip of `ts-export`. **You changed the model too since then?** Stop: step 2 throws your side's model away. Put the
+   three versions through `bin/mendix-merge.sh <base.mpr> <mine.mpr> <theirs.mpr>` (`mendixcli-existing-app.md`), or do
+   step 2 and apply your own `scripts/<row>.scm` again on top.
+2. **Take their model whole, on a side branch.** Removing first is what drops the documents they deleted; a copy over the old
+   folder leaves those on disk, unregistered.
+   ```bash
+   M=.                                            # or: M=app
+   T="App.mpr mprcontents javasource theme"       # the model folders that differ, by step 1
+   git checkout -b ts-recover main
+   for t in $T; do git rm -rq "$M/$t"; done; mkdir -p "$M"
+   git archive teamserver/main -- $T | tar -x -C "$M"
+   (cd "$M" && git add -- $T); git commit -m "Take the model of Team Server"
+   ```
+   The file name comes with it: `mprcontents/mprname` must name the `.mpr` on disk (trap 6b). Yours had another name: `git rm` that one.
+3. **The gate:** `bin/mendix-gate.sh check` 0 errors, `bin/mendix-gate.sh build`, and `(modules)` gives the count that you expect.
+4. **Join the histories; the files stay as you just proved them.**
+   ```bash
+   git merge -s ours -m "Join the Team Server history" teamserver/main     # M=. only
+   git diff --stat HEAD^1 HEAD                                             # MUST print nothing
+   git merge-base --is-ancestor teamserver/main HEAD                       # MUST pass
+   git push --dry-run teamserver ts-recover:main                           # a..b, no `+`
+   ```
+   With `app/`: never merge `teamserver/main` into the project (its model would land in the root). Split `ts-export` again and join
+   it with the `git commit-tree` lines above, then push `ts-export:main`.
+5. **Read it back** (`git ls-remote`), merge `ts-recover` into `main`, run the gate once more. The notes: trap 6c.
+6. **Retire the other copy.** Record the remote in `PROJECT.md`, then archive or delete that checkout. Who needs Studio Pro opens
+   the app from Team Server.
+
 ### 4. Deploy
 
 **It depends entirely on whether the app is a Free App**, and that is not a detail — it decides
@@ -474,12 +520,12 @@ cause, in the same output. A smoke test that quietly omits them reads as full co
 
 A model can pass the gate and still break the first time Studio Pro compares two revisions
 (*"Objects with ID … do not have the same properties"*, the Version Control panel fails). The gate does
-not see that. The proof is Mendix's own diff of the base branch against yours: `mx diff <base>.mpr <mine>.mpr out.json`;
+not see that. The proof is Mendix's own diff of the base branch against yours: `mendix legacy diff <base>.mpr <mine>.mpr out.json`;
 exit 0 is clean. Run it before any merge or Studio Pro pull of history written outside Studio Pro, and
 after any `git checkout`, `git restore` or merge that touched `mprcontents/`.
 
 No Mendix CLI equivalent: the old property-set repair (`fix property-sets`) and hash repair (`fix hashes`)
-were mxcli commands. If `mx diff` fails, do not repair by hand: record the failing unit ids in the
+were mxcli commands. If the diff fails, do not repair by hand: record the failing unit ids in the
 project's FINDINGS and ask the person to open and save the project in Studio Pro.
 
 ---

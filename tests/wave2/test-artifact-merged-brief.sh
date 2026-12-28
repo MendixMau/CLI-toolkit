@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
 # Usage: bash tests/wave2/test-artifact-merged-brief.sh [path-to-artifact-check.sh]
 #
-# The artifact check (bin/lib/artifact-check.sh over bin/lib/artifact-manifest.tsv) on two rows:
+# The artifact check (bin/lib/artifact-check.sh over bin/lib/artifact-manifest.tsv) on three rows:
 #   B  module-brief: a `## Module brief — <M>` section of build-plan.md is the brief (small tier and
 #      single-module apps, module-brief.md). The gate and the brief obligation already accepted it;
 #      the artifact row globbed only files, so pr-lean2 read `module-brief PENDING` with its brief
 #      right there (TOOLKIT-FINDINGS:12). The manifest path form `<glob>#<heading>` fixes it.
 #   T  test-plan-ids: docs/progress/TEST-PLAN.md, written in 13 of 13 field builds and read by the
 #      journeys obligation and the Stage 6 gate, had no manifest row. Now a required (report) row.
+#   H  handover: owed by a full build at Stage 7, report-only; never by small-app mode or a change to an existing app.
 # Golden input is captured (fixtures/merged-brief/CAPTURE.md). Both bases the check reads are probed:
 # the project root and analysis/<name>/. Positive control: on the base (origin/ui/starter-kit) 12 of 16
 # fail (B1, B4, B5, B8 x3, T1-T4, M1, M2); B7 is the guard against an over-broad heading match.
@@ -90,6 +91,23 @@ case "$R" in *"PENDING — stage 5 not begun"*) ok "T3 plan only (stage 4): not 
 P="$(mkp t4)"; printf 'Waived artifact test-plan-ids: journeys live in the client test tool\n' >> "$P/PROJECT.md"
 R="$(row "$P" test-plan-ids)"
 case "$R" in *"WAIVED — journeys live in the client test tool"*) ok "T4 register waiver: WAIVED with its reason" ;; *) bad "T4" "$R" ;; esac
+
+echo "== H: the hand-over page, a full build at Stage 7 only =="
+# hv <name> <build type> <entry mode> <last confirmed stage>
+hv() {
+  P="$WORK/$1"; mkdir -p "$P"; printf '# Project\n\nBuild type: %s\nEntry mode: %s\n\n## Decisions\n\n| Stage | Decision | Status | Notes |\n|---|---|---|---|\n| %s | done | CONFIRMED | - |\n' "$2" "$3" "$4" > "$P/PROJECT.md"
+}
+for m in migration requirements-driven; do
+  hv "h1$m" full "$m" 6; R="$(row "$P" handover)"
+  case "$R" in *"PENDING — owed at stage 7"*"[report-only]"*) ok "H1 $m, Stage 6 passed: owed, report-only" ;; *) bad "H1 $m" "$R" ;; esac
+done
+for c in "poc|requirements-driven|full build only" "poc|migration|full build only" "full|existing-app-change|mode existing-app-change"; do
+  IFS='|' read -r b m want <<<"$c"; hv "h2$b$m" "$b" "$m" 6; R="$(row "$P" handover)"
+  case "$R" in *"N/A — not owed ($want"*) ok "H2 build type $b, $m: N/A" ;; *) bad "H2 $b $m" "$R" ;; esac
+done
+hv h3 full requirements-driven 2; A="$(bash "$CHECK" "$P" 2>/dev/null | grep -c 'PENDING — owed')"
+mkdir -p "$P/docs"; echo page > "$P/docs/handover.md"; B="$(bash "$CHECK" "$P" 2>/dev/null | grep -c 'PENDING — owed')"
+[ "$A" = "$B" ] && [ "$A" -gt 0 ] && ok "H3 a page written early makes nothing else owed ($A before and after)" || bad "H3" "$A before, $B after"
 
 echo "== M: the manifest rows =="
 M="$(awk -F'\t' '$1=="test-plan-ids" {print $2"|"$3"|"$7}' "$MANIFEST")"

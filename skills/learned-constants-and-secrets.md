@@ -1,14 +1,14 @@
 # Constants and secrets — decide the channel before you write the value
 
-**Applies to:** Mendix CLI 11.16.
+**Applies to:** any Mendix CLI project.
 **Purpose:** for any value that differs between environments — an encryption key, an API base
 URL, an integration username and password, a batch size, a feature toggle — decide **which
 channel supplies it** before it is written anywhere, and make a value that is missing in a
 deployed environment fail loudly instead of surfacing as a bug in an unrelated subsystem.
 
-Instruments: `bin/mendix-constants.sh body` writes the Default configuration values into the runtime (11.16 and 11.17 apps; below).
-No Mendix CLI equivalent for the old constants audit table: list the module's constants by hand
-(load server skill `mendix-project`), and keep the verdicts of Step 5 in `docs/constants-register.md`.
+Instruments: `bin/mendix-constants.sh list` prints every constant with a verdict of Step 5, never a value, and reads the
+decisions in `docs/constants-register.md`. `bin/mendix-constants.sh body` writes the Default configuration values into the
+runtime (11.16 and 11.17 apps; below).
 
 ---
 
@@ -82,7 +82,8 @@ the fewest environments you will actually be standing in.
 A Mendix **free / sandbox** environment has **no Constants tab at all**, and the Deploy API
 does not offer a way in either: with a Personal Access Token, v4 returns **404** for both
 `/api/v4/apps/{app}/environments/{env}/settings/constants` and `…/constants`, and v1 rejects a
-PAT outright (`INVALID_CREDENTIALS`, HTTP 400). Verified 2026-09-16 against a live free node.
+PAT outright (`INVALID_CREDENTIALS`, HTTP 400). Verified 2026-09-16 against a live free node. The documentation now says that
+v1 takes a PAT (`platform-link.md` trap 2); not measured again, and a free node still has no Constants tab to write to.
 
 > **On a free node, channel 1 is the only channel. A constant with no model default is empty
 > there, permanently, and no browser session, API call or agent can change that.**
@@ -94,7 +95,8 @@ discover it later.
 **Ask the platform which tier it is, at architecture time.** One `GET /apps/{id}` on the Deploy
 API returns `licenseType` and `planName`; `free` means channel 1 only, so decide the defaults then,
 not at the first deploy (2026-09-16: the answer had been in hand for days). Hiding a credential is
-entity access, not a constant property: Mendix has **no** "mark as password" setting on a constant.
+entity access, not a constant property: the model has **no** "mark as password" setting on a constant. (On a licensed node the
+Portal can **Mask** a constant's value: Environments, Details, Model Options, Constants.)
 
 ---
 
@@ -252,16 +254,17 @@ developer sees it in Studio Pro without leaving the model.
 
 ---
 
-## Step 5 — Assign the verdicts, and read all five
+## Step 5 — Read the verdicts, all six
 
-The verdicts are assigned by hand now, one line per constant in the register. A verdict never prints a value, only
-`EMPTY` vs `SET`, the type, and the flags.
+`bin/mendix-constants.sh list` assigns them. It never prints a value, only the verdict, the type and the flags, and it
+reads the model without stopping the server. Exit 2 is BLIND: the model was not read, so nothing is known.
 
 | Verdict | What it means | What to do |
 |---|---|---|
 | `CLIENT-SECRET` | a secret-named constant marked *exposed to client*: the value is served to every browser session | **fix; never waive.** No environment setting can hide it |
 | `EMPTY` | no model default | fine on a licensed node whose Portal sets it; on a free node, in a Docker run, or in a fresh clone it is blank at runtime. Give it a value or a sentinel |
 | `MODEL-SECRET` | a secret-named constant that does carry a model default | deliberate on a demo (the value is in git, Team Server and every clone — say "burned"); never right for anything holding real data |
+| `LOCAL-URL` | the default points at `localhost` or `127.0.0.1` | right on one machine, dead everywhere else: every deployed environment needs its own value, and a free node cannot have one |
 | `WAIVED` | a finding with a register line | nothing — but re-read the reason at each stage gate |
 | `SENTINEL` | the default is a `__NAME__` placeholder (`__SET_ME__`, Step 3) — not a finding, and no value of that shape is a secret | make sure every environment you run in overrides it; the app fails fast where one does not |
 
@@ -269,10 +272,11 @@ The verdicts are assigned by hand now, one line per constant in the register. A 
 ends at **0 unwaived findings**. `WAIVED` is legal; silence is not — an audit nobody ran is not
 a clean audit, and `EMPTY` is never green-by-absence.
 
-**The secret test is a name heuristic, and it is a floor.** (Grep the constant names yourself.) It matches `…Key`, `Secret`,
-`Password`, `Pwd`, `Token`, `Credential`, `ApiKey`, `Passphrase`, `PrivateKey`. It therefore
-over-reports (that project's `FeedbackModule.LocalStorageKey` is a browser bucket name, waived with
-that reason) and it will miss a secret named `Foo`. The register, not the regex, is what makes
+The list also says whether the Default configuration carries a value: `yes, in git` (shared: every clone has it) or `this machine only`
+(private: nobody else has it).
+
+**The secret test is a name heuristic, and it is a floor.** It is the CLI's own `credential-name?`: `WidgetApiKey` and
+`PartnerToken` match, `FeedbackModule.LocalStorageKey` (a browser bucket name) does not, and it will miss a secret named `Foo`. The register, not the regex, is what makes
 a classification real.
 
 ---

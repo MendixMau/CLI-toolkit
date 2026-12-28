@@ -14,6 +14,7 @@ Migration-mode only. Requirements-driven builds (from documents or a conversatio
 Pull from the actual project state:
 - Stage 6 result: scenarios passed / failed / re-run (from `test-report.html`)
 - Requirements that go live incomplete: the `known limit` and `cut` rows of `docs/trace.md`
+- The hand-over page `docs/handover.md` (`handoff-to-studio-pro.md`): constants still without an owner, accounts, known gaps. Absent: write it first
 - What legacy data exists: entities and row counts if a legacy DB is reachable, otherwise what the KB/BRDs say the legacy system stores
 - What the app currently runs on: Stage 5 seed data? empty?
 - Any integrations that flip endpoints at cutover (from Stage 3's integration contracts)
