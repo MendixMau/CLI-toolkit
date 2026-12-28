@@ -14,7 +14,7 @@
 #                             names the package in backticks in its "Mendix approach" cell.
 #   the model's SHOW MODULES  read live: `<mxcli> -p <mpr> -c "SHOW MODULES"`, the same call
 #                             project-bin/review-module.sh makes. Parsed by
-#                             pipelines/mendix-mpr/lib/own-modules.awk (want=marketplace), the one
+#                             bin/lib/own-modules.awk (want=marketplace), the one
 #                             parser of that table — golden input tests/wave2/fixtures/show-modules/
 #                             and fixtures/rehost-list-modules/field-service-template-9.24.2.txt.
 #   <model dir>/widgets/<Name>.mpk   a widget-only package never appears in SHOW MODULES.
@@ -48,7 +48,7 @@
 # bin/doctor.sh (mxtk_mkt_buys only) and project-bin/exec.sh. Bash 3.2 safe.
 
 _MKT_LIB_DIR="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" && pwd)"
-_MKT_AWK="${MXTK_OWN_MODULES_AWK:-$_MKT_LIB_DIR/../../pipelines/mendix-mpr/lib/own-modules.awk}"
+_MKT_AWK="${MXTK_OWN_MODULES_AWK:-$_MKT_LIB_DIR/own-modules.awk}"
 _MKT_COMMON="${MXTK_COMMON_SH:-$_MKT_LIB_DIR/../../project-bin/_common.sh}"
 
 # mxtk_mkt_buys <fit-gap.md> — one line per Buy row, tab-separated:

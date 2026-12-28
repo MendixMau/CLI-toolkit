@@ -761,10 +761,11 @@ _ob_negative_verdict() {
       local line frag n m
       # The verdict line is the one walking-skeleton.md prescribes ("Skeleton proven …" / "Skeleton
       # NOT proven …"); only without one, the first line that states a denominator.
-      local txt; txt="$(head -c 4000 "$2" 2>/dev/null | tr -d '\r\0')"
-      line="$(printf '%s\n' "$txt" | grep -iE -m1 -- 'skeleton[[:space:]]+(not[[:space:]]+)?proven')"
+      # LC_ALL=C: the 4 KB cut can split a multibyte character; a UTF-8 grep/sed then drops the line.
+      local txt; txt="$(LC_ALL=C head -c 4000 "$2" 2>/dev/null | LC_ALL=C tr -d '\r\0')"
+      line="$(printf '%s\n' "$txt" | LC_ALL=C grep -iE -m1 -- 'skeleton[[:space:]]+(not[[:space:]]+)?proven')"
       [ -n "$line" ] || line="$(printf '%s\n' "$txt" \
-        | grep -iE -m1 -- '[0-9]+[[:space:]]+of[[:space:]]+[0-9]+|[0-9]+[[:space:]]*/[[:space:]]*[0-9]+')" || return 1
+        | LC_ALL=C grep -iE -m1 -- '[0-9]+[[:space:]]+of[[:space:]]+[0-9]+|[0-9]+[[:space:]]*/[[:space:]]*[0-9]+')" || return 1
       if grep -qiE -- 'not[[:space:]]+met|not[[:space:]]+proven|unproven' <<<"$line"; then
         printf 'FAIL:%s' "$(printf '%s' "$line" | cut -c1-120)"; return 0
       fi
@@ -1698,8 +1699,8 @@ _ob_login_stock() {
   if grep -q 'class="loginpage-image"' "$f" 2>/dev/null \
      && ! grep -qE '\.loginpage-image' "$f" 2>/dev/null \
      && ! grep -rqs --include='*.scss' --include='*.css' 'loginpage-image' "$d" \
-     && ! { [ -d "$d/../../themesource" ] && find "$d/../../themesource" -path '*/web/*' \( -name '*.scss' -o -name '*.css' \) \
-              ! -path '*/themesource/atlas_*' -exec grep -ls 'loginpage-image' {} + 2>/dev/null | grep -q .; }; then
+     && ! { [ -d "$d/../../themesource" ] && [ -n "$(find "$d/../../themesource" -path '*/web/*' \( -name '*.scss' -o -name '*.css' \) \
+              ! -path '*/themesource/atlas_*' -exec grep -ls 'loginpage-image' {} + 2>/dev/null)" ]; }; then
     why="stock Atlas image (loginpage-image, not restyled in login.html, theme/web or a project themesource module)"
   fi
   if grep -qE 'src="(\./)?logo\.png"' "$f" 2>/dev/null && [ -s "$d/logo.png" ] \

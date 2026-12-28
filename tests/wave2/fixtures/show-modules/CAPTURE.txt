@@ -1,0 +1,8 @@
+tests/wave2/fixtures/show-modules/ - provenance (captured 2026-10-30, Linux x86-64; from the older kit's folder of this name)
+
+Captured, never hand-written: `mxcli -p <copy>/TestApp.mpr -c 'show modules'`, mxcli v0.29.0, stdout, on a blank
+Mendix 11.14.0 test app (MyFirstModule + System).
+  show-modules-source-v0.29.0.out                 the model as made: the Source column is empty
+  show-modules-marketplace-protected-v0.29.0.out  the same model with MyFirstModule marked as installed from the
+                                                  Marketplace: Source "Marketplace v2.1.0, Protected AddOn"
+Read by test-marketplace-install.sh. This kit does not run mxcli: a project that has one still gets the check.

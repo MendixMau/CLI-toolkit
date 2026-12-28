@@ -63,6 +63,8 @@ AGENTS="$MXTK_AGENTS"
 # silently revert a rule to stock, and the two rules that matter report a clean pass when
 # stock. See bin/lib/install-lint-rules.sh for the full classification.
 . "$SCRIPT_DIR/lib/install-lint-rules.sh"
+. "$SCRIPT_DIR/lib/agent-fill.sh"
+. "$SCRIPT_DIR/lib/repoint.sh"
 . "$SCRIPT_DIR/lib/gitignore-ensure.sh"   # CRLF-safe .gitignore appends
 
 # The intake.md template — the same one init-project.sh writes from. This file used to carry
@@ -258,8 +260,9 @@ PROJECT_NAME="$(basename "$(cd "$PROJECT_DIR" && pwd)")"
 # The name init stamped into the register wins over the folder name: a clone in another folder
 # (`git clone … repro-pr3`) otherwise re-renders every {{PROJECT}} file, and the toolkit-owned
 # check-agent.md + .toolkit-owned showed as modified right after sync (field round 4, purchase-requests).
-_pn="$(sed -n '1s/^# PROJECT\.md — \(.*\) Decision Register[[:space:]]*$/\1/p' "$PROJECT_DIR/PROJECT.md" 2>/dev/null | tr -d '\r')"
+_pn="$(sed -n '1s/^# PROJECT\.md — \(.*\) Decision Register[[:space:]]*$/\1/p' "$PROJECT_DIR/PROJECT.md" 2>/dev/null | tr -d '\r')" || _pn=""   # no PROJECT.md: sed fails, and pipefail ended the run without a word
 case "$_pn" in ''|*/*|*'#'*|*'&'*|*\\*) ;; *) PROJECT_NAME="$_pn" ;; esac
+_pn_sed="$(printf '%s' "$PROJECT_NAME" | sed 's/[\\&/]/\\&/g')"   # the name as a sed replacement: a folder may be called R&D
 
 # --- --only-bin: the scoped install (issue #390) ------------------------------------------
 # Everything is decided before anything is written: an unknown name or a refused overwrite
@@ -387,7 +390,7 @@ if [ "$DIFF_COMPLETED" -eq 1 ]; then
     fi
     any=1
     TMPL=$(mktemp "${TMPDIR:-/tmp}/synctmpl.XXXXXX") || exit 2
-    sed "s/{{PROJECT}}/$PROJECT_NAME/g" "$src" > "$TMPL"
+    sed "s/{{PROJECT}}/$_pn_sed/g" "$src" > "$TMPL"
     tonly=$(diff "$TMPL" "$dst" | grep -c '^<' || true)
     ponly=$(diff "$TMPL" "$dst" | grep -c '^>' || true)
     echo "--- $a"
@@ -712,13 +715,18 @@ fi
 # --- 2. Agent stubs: refresh pure stubs, report completed ones --------------------------
 AGENT_DIR="$PROJECT_DIR/.claude/agents"
 if [ -d "$AGENT_DIR" ]; then
+  # The toolkit path in these files is the one the project was wired to; another clone's sync does not rewrite it.
+  _agent_root="$(mxtk_repoint_check "$PROJECT_DIR" "$TK_ROOT")" || _agent_root="$TK_ROOT"
+  _filled="$(mktemp "${TMPDIR:-/tmp}/syncagent.XXXXXX")" || exit 2
   for a in $AGENTS; do
     src="$TEMPLATE_DIR/$a"
     [ -f "$src" ] || { echo "Error: template missing: $src" >&2; continue; }
     dst="$AGENT_DIR/$a"
+    mxtk_agent_fill "$PROJECT_NAME" "$_agent_root" < "$src" > "$_filled"
+    _agent_hist=0
     if [ ! -f "$dst" ]; then
-      sed "s/{{PROJECT}}/$PROJECT_NAME/g" "$src" | w_to "$dst"
-      if grep -q "$MXTK_OWN_MARKER" "$src" && [ "$DRY_RUN" -eq 0 ]; then mxtk_own_record "$AGENT_DIR" "$a"; fi
+      cat "$_filled" | w_to "$dst"
+      [ "$DRY_RUN" -eq 1 ] || mxtk_own_record "$AGENT_DIR" "$a"
       echo "${DRY:-}Created: .claude/agents/$a (new since this project was scaffolded)"
       CHANGES=$((CHANGES + 1))
     elif is_pure_stub "$dst"; then
@@ -726,30 +734,29 @@ if [ -d "$AGENT_DIR" ]; then
       # model:/effort: line or a half-filled slot list keeps both the banner and a slot, and the
       # old test overwrote that work on every run. Refresh only a file that is byte-for-byte a
       # template version the toolkit shipped; anything else is the project's and is kept.
-      if sed "s/{{PROJECT}}/$PROJECT_NAME/g" "$src" | cmp -s - "$dst"; then
+      if sed "s/{{PROJECT}}/$_pn_sed/g" "$src" | cmp -s - "$dst"; then
         :
       elif _stub_when="$(mxtk_past_stock_rendered "$TK_ROOT" "agents/$a" "$dst" "$PROJECT_NAME")"; then
-        sed "s/{{PROJECT}}/$PROJECT_NAME/g" "$src" | w_to "$dst"
+        sed "s/{{PROJECT}}/$_pn_sed/g" "$src" | w_to "$dst"
         echo "${DRY:-}Refreshed: .claude/agents/$a (unedited stub from the toolkit of $_stub_when; differs from the current template)"
         CHANGES=$((CHANGES + 1))
       else
         echo "Kept: .claude/agents/$a is a stub that is not provably an unedited template version (local edits, or toolkit history unavailable: a zip or shallow clone) — not refreshed; delete it and re-run sync to take the current template"
       fi
-    elif grep -q "$MXTK_OWN_MARKER" "$src" && grep -q "$MXTK_OWN_MARKER" "$dst" \
-         && { mxtk_own_unchanged "$AGENT_DIR" "$a" \
-              || { ! grep -q "^$a " "$AGENT_DIR/.toolkit-owned" 2>/dev/null \
-                   && sed "s/{{PROJECT}}/$PROJECT_NAME/g" "$src" | cmp -s - "$dst"; }; }; then
-      # Toolkit-owned, no slots, byte-identical to what was installed (or to today's template when
-      # nothing was recorded yet): refresh it. A hand edit breaks the checksum and lands in the
-      # branch below instead.
-      if ! sed "s/{{PROJECT}}/$PROJECT_NAME/g" "$src" | cmp -s - "$dst"; then
-        sed "s/{{PROJECT}}/$PROJECT_NAME/g" "$src" | w_to "$dst"
-        echo "${DRY:-}Refreshed: .claude/agents/$a (toolkit-owned and unchanged since install; template has changed)"
-        CHANGES=$((CHANGES + 1))
-      fi
-      if [ "$DRY_RUN" -eq 0 ]; then mxtk_own_record "$AGENT_DIR" "$a"; fi
+    elif cmp -s "$_filled" "$dst"; then
+      [ "$DRY_RUN" -eq 1 ] || mxtk_own_unchanged "$AGENT_DIR" "$a" || mxtk_own_record "$AGENT_DIR" "$a"
+    elif { mxtk_own_unchanged "$AGENT_DIR" "$a" && _agent_when="the last install or sync"; } \
+         || { ! grep -q "^$a " "$AGENT_DIR/.toolkit-owned" 2>/dev/null \
+              && _agent_when="$(mxtk_agent_past_filled "$TK_ROOT" "agents/$a" "$dst" "$PROJECT_NAME" "$_agent_root")" || { _agent_hist=$?; false; }; }; then
+      # Every slot filled by init (agent-fill.sh) and not a byte changed since: the record says so, or, in a project
+      # made before the record existed, an older template filled the same way. A hand edit lands in the branch below.
+      cat "$_filled" | w_to "$dst"
+      [ "$DRY_RUN" -eq 1 ] || mxtk_own_record "$AGENT_DIR" "$a"
+      echo "${DRY:-}Refreshed: .claude/agents/$a (unedited since $_agent_when; the template has changed)"
+      CHANGES=$((CHANGES + 1))
     else
       echo "Kept: .claude/agents/$a is completed — see what diverged with: $0 $PROJECT_DIR --diff-completed"
+      [ "$_agent_hist" != 2 ] || echo "      Not known whether it was ever edited: this toolkit copy has no full git history (a zip or a shallow clone). With a full clone, sync refreshes it when nobody edited it."
       MODEL_DST="$(grep -m1 '^model:' "$dst" 2>/dev/null || true)"
       MODEL_SRC="$(grep -m1 '^model:' "$src" 2>/dev/null || true)"
       if [ -n "$MODEL_SRC" ] && [ -n "$MODEL_DST" ] && [ "$MODEL_DST" != "$MODEL_SRC" ]; then
@@ -771,6 +778,7 @@ if [ -d "$AGENT_DIR" ]; then
       fi
     fi
   done
+  rm -f "$_filled"
 else
   echo "Note: no .claude/agents/ here — run bin/init-project.sh $PROJECT_DIR if sessions run from this directory."
 fi

@@ -1,0 +1,7 @@
+tests/wave2/fixtures/rehost-list-modules/ - provenance (from the older kit's folder of this name)
+
+field-service-template-9.24.2.txt
+  Captured 2026-10-12 with mxcli v0.26.0, `mxcli -p <app>.mpr -c "list modules"`, on a public Marketplace
+  field-service template (Mendix 9.24.2). Starts at the table header, no leading lines.
+  59 modules: 16 "Marketplace vX", System, and 42 with an empty Source column (own).
+Read by test-marketplace-install.sh.
