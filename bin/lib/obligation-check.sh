@@ -1346,8 +1346,9 @@ _ob_wfm() {
     case "$v" in
       '') _OB_WFM_NOMARK="$_OB_WFM_NOMARK $p" ;;
       [Mm][Aa][Tt][Cc][Hh]*)
-        # The count decides, not the word: "match (sections 5 of 7)" is two sections short.
-        sec="$(printf '%s' "$v" | grep -oiE 'sections?[[:space:]:(]+[0-9]+[[:space:]]*(of|/)[[:space:]]*[0-9]+|[0-9]+[[:space:]]*(of|/)[[:space:]]*[0-9]+[[:space:]]+(wireframe[[:space:]]+)?sections?' | head -1 | grep -oE '[0-9]+' | tr '\n' ' ')"
+        # The count decides, not the word: "match (sections 5 of 7)" is two sections short. It is a count only directly after
+        # `match`, "sections" in the plural and closed off; "match; section 3 of 7 is taller" is prose, and gets the note.
+        sec="$(printf '%s\n' "$v" | grep -oiE '^match[^[:alnum:]]*(sections[[:space:]:(]+[0-9]+[[:space:]]*(of|/)[[:space:]]*[0-9]+|[0-9]+[[:space:]]*(of|/)[[:space:]]*[0-9]+[[:space:]]+(wireframe[[:space:]]+)?sections)[[:space:]]*([),;.]|$)' | grep -oE '[0-9]+' | tr '\n' ' ')"
         if [ -n "$sec" ] && [ "$((10#${sec%% *}))" -lt "$((10#$(cut -d' ' -f2 <<<"$sec")))" ]; then
           _OB_WFM_BAD="$_OB_WFM_BAD $p(match, but sections ${sec%% *} of $(cut -d' ' -f2 <<<"$sec"))"
         else
