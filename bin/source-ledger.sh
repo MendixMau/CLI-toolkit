@@ -382,6 +382,7 @@ def disposition_for(rel):
     return None, False
 
 NAME_CACHE = {}
+FILES_CACHE = {}
 def artifact_names(artifact_rel, needle):
     """Does the artifact (file or directory) mention the source file's name? Case-insensitive,
     basename with and without extension — a triage that writes 'Funktionsbeschreibung' without
@@ -410,20 +411,23 @@ def artifact_names(artifact_rel, needle):
     m = re.match(r'^[a-z]+_(.{8,})$', stem)
     if m:
         pats.append(m.group(1))
-    files = []
-    if os.path.isdir(art):
-        for dp, dn, fn in os.walk(art):
-            dn[:] = [d for d in dn if d not in ('node_modules', '.git')]
-            files += [os.path.join(dp, f) for f in fn]
-    else:
-        files = [art]
-    nonempty = any(os.path.getsize(f) > 0 for f in files if os.path.isfile(f))
+    # Each spelling contains the next one, so a line that names the file by any of them holds the last: one search per file.
+    pat = pats[-1]
+    if art not in FILES_CACHE:   # (files small enough to read, any of them non-empty), listed once per artifact
+        files = []
+        if os.path.isdir(art):
+            for dp, dn, fn in os.walk(art):
+                dn[:] = [d for d in dn if d not in ('node_modules', '.git')]
+                files += [os.path.join(dp, f) for f in fn]
+        else:
+            files = [art]
+        sizes = [(f, os.path.getsize(f)) for f in files if os.path.isfile(f)]
+        FILES_CACHE[art] = ([f for f, n in sizes if n <= 50_000_000], any(n > 0 for f, n in sizes))
+    files, nonempty = FILES_CACHE[art]
     if not nonempty:
         return True, False, 0
     hits = 0
     for f in files:
-        if not os.path.isfile(f) or os.path.getsize(f) > 50_000_000:
-            continue
         if f not in NAME_CACHE:
             try:
                 with open(f, 'rb') as fh:
@@ -431,9 +435,15 @@ def artifact_names(artifact_rel, needle):
             except OSError:
                 NAME_CACHE[f] = ''
         blob = NAME_CACHE[f]
-        for line in blob.split('\n'):
-            if any(p in line for p in pats):
-                hits += 1
+        # Count the lines that hold it by jumping from match to line end, never by splitting the text: with 8,936 source
+        # files against one 1.4 MB index the split was 56 s of an 84 s gate (field build, 2026-12-23).
+        i = -1 if '\n' in pat else blob.find(pat)
+        while i != -1:
+            hits += 1
+            e = blob.find('\n', i)
+            if e == -1:
+                break
+            i = blob.find(pat, e + 1)
     return True, True, hits
 
 rows = []
