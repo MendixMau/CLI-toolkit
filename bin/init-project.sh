@@ -310,6 +310,7 @@ EOF
 } | write_new "$PROJECT_DIR/CLAUDE.local.md" CLAUDE.local.md
 
 # Another clone's path in this project: before the agents and settings steps, so those add nothing twice.
+. "$SCRIPT_DIR/lib/install-manifest.sh"
 . "$SCRIPT_DIR/lib/repoint.sh"
 if _rp_old="$(mxtk_repoint_check "$PROJECT_DIR" "$TOOLKIT_ROOT")"; then
   if [ "$REPOINT" = 1 ]; then require_py; mxtk_repoint_apply "$PROJECT_DIR" "$_rp_old" "$TOOLKIT_ROOT" | sed 's/^/init: /'
@@ -317,23 +318,13 @@ if _rp_old="$(mxtk_repoint_check "$PROJECT_DIR" "$TOOLKIT_ROOT")"; then
 elif [ "$REPOINT" = 1 ]; then say "--repoint: nothing to do, CLAUDE.local.md names no other toolkit clone"; fi
 
 # ---------- 4. agents ----------
-fill() {
-  sed -e "s#{{PROJECT}}#$PROJECT_NAME#g" -e "s#{{MPR}}#$MPR_REL#g" -e "s#{{MXCLI}}#$MENDIX#g" \
-      -e "s#{{MODEL_CHECK_COMMAND}}#bin/mendix-gate.sh check <row>#g" \
-      -e "s#{{COMPILE_GATE_COMMAND}}#bin/mendix-gate.sh build <row>#g" \
-      -e "s#{{LINT_COMMAND}}#(no lint on Mendix CLI: server skill mendix-review views)#g" \
-      -e "s#{{PROJECT_MD_PATH}}#PROJECT.md#g" -e "s#{{ARCHITECTURE_DIR}}#architecture/#g" \
-      -e "s#{{WIREFRAME_DIR}}#design/wireframes/#g" -e "s#{{DESIGN_SYSTEM}}#design/ds.css#g" \
-      -e "s#{{STYLEGALLERY}}#StyleGallery module (or not built yet)#g" \
-      -e "s#{{APP_URL}}#the URL in the (start-app!) result (Default configuration port)#g" \
-      -e "s#{{TEST_SETUP_SKILL_REFS}}#$TOOLKIT_ROOT/skills/mendixcli-build-loop.md (Stage 6)#g" \
-      -E -e 's#\{\{(APP_PURPOSE|BRD_PATH|BUSINESS_RULES_SOURCE|CUSTOMER_INDUSTRY|DEMO_USER|GLOSSARY|KB_PATH|SOURCE_PATH|STAGE_HTML_PATH)\}\}#(see PROJECT.md and the CLAUDE.local.md Wiring block)#g' \
-      -e "s#mxcli-project-toolkit/agents/#$TOOLKIT_ROOT/agents/#g" \
-  | sed -e 's#{{DOUBLE_BRACE}}#@@DB@@#g' | sed -E 's#\{\{[A-Z_]+[^}]*\}\}#(not set at init: see PROJECT.md)#g' | sed 's#@@DB@@#{{DOUBLE_BRACE}}#g'
-}
+. "$SCRIPT_DIR/lib/agent-fill.sh"   # shared with sync-project.sh, which refreshes the ones nobody edited
 mkdir -p "$PROJECT_DIR/.claude/agents"
 for a in ba-agent architect-agent build-agent gate-agent test-agent review-agent check-agent judge-agent; do
-  fill < "$TOOLKIT_ROOT/agents/$a.md" | write_new "$PROJECT_DIR/.claude/agents/$a.md" ".claude/agents/$a.md"
+  _new=1; [ ! -e "$PROJECT_DIR/.claude/agents/$a.md" ] || _new=0
+  mxtk_agent_fill "$PROJECT_NAME" "$TOOLKIT_ROOT" "$MPR_REL" "$MENDIX" < "$TOOLKIT_ROOT/agents/$a.md" \
+    | write_new "$PROJECT_DIR/.claude/agents/$a.md" ".claude/agents/$a.md"
+  [ "$_new" = 0 ] || mxtk_own_record "$PROJECT_DIR/.claude/agents" "$a.md"
 done
 left=$(grep -ho '{{[A-Z_]*}}' "$PROJECT_DIR"/.claude/agents/*.md 2>/dev/null | grep -v DOUBLE_BRACE | sort -u | tr '\n' ' ' || true)
 [ -z "$left" ] || say "WARNING: unfilled agent placeholders: $left"
@@ -382,7 +373,7 @@ if _port="$(mxtk_mendix_port_ensure "$PROJECT_DIR" "$PY")"; then say "created .m
 mkdir -p "$PROJECT_DIR/bin" "$PROJECT_DIR/scripts" "$PROJECT_DIR/tests"
 # The list is bin/lib/install-manifest.sh's MXTK_PROJECT_BIN, the one sync-project.sh installs from: a hand list here
 # missed demo-coverage.js, which a new project then got only at its first sync.
-. "$TOOLKIT_ROOT/bin/lib/install-manifest.sh"
+# Sourced above, at step 4.
 for f in $MXTK_PROJECT_BIN; do
   src="$TOOLKIT_ROOT/project-bin/$f"; dst="$PROJECT_DIR/bin/$f"; tmp="$(mktemp)"
   cp "$src" "$tmp"   # verbatim: no machine path baked in

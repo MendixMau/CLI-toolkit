@@ -43,13 +43,16 @@ print(n)
 PY
 
 mxtk_repoint_apply() {
-  local proj="$1" f only n
+  local proj="$1" f only n own
   for f in "$proj/CLAUDE.local.md" "$proj/PROJECT.md" "$proj/docs/progress/RESUME.md" "$proj"/.claude/agents/*.md \
            "$proj/.claude/settings.json" "$proj/.claude/settings.local.json" "$proj"/.claude/.mxtk-permissions-added*.json; do
     [ -f "$f" ] || continue
     only=""; [ "$f" = "$proj/PROJECT.md" ] && only="Toolkit:"
+    # An agent file nobody edited stays "unedited" for sync after this rewrite (install-manifest.sh, .toolkit-owned).
+    own=""; case "$f" in */.claude/agents/*) mxtk_own_unchanged "${f%/*}" "${f##*/}" 2>/dev/null && own=1 ;; esac
     n="$("$PY" -c "$_RP_PYSRC" "$(native_path "$f")" "$only" "$2" "$3" "$(native_path "$2")" "$(native_path "$3")")" \
       || { echo "Repoint: could not rewrite ${f#"$proj"/}; edit the path in it by hand." >&2; continue; }
+    [ -z "$own" ] || mxtk_own_record "${f%/*}" "${f##*/}"
     [ "$n" -gt 0 ] && echo "Repointed: ${f#"$proj"/} ($n reference(s): $2 -> $3)"
   done
   return 0

@@ -15,6 +15,7 @@
 # A file the old toolkit added after the commit below counts as undecided until it has a row with its own path or the commit is moved up.
 # upstream: 6d62513ec97ab246e2ef35eebb56f21eb4628ca7
 CHANGELOG.md	here	CHANGELOG-HAM.md	this repo keeps its own changelog; the old one stays with the old toolkit
+bin/init-project.sh	shorter	bin/init-project.sh	written for this route: no mxcli download, no lint rules, no hooks; filling the agent files is in bin/lib/agent-fill.sh
 agents/mdl-agent.md	here	agents/build-agent.md	the builder writes Scheme rows instead of MDL
 bin/brd-to-brain.sh	out-mxcli	-	feeds mxcli's own brain command
 bin/bug-lookup.sh	here	skills/mendixcli-gotchas.md	looked up mxcli bug numbers; Mendix CLI errors are in the gotchas
@@ -91,6 +92,7 @@ examples/port-the-harness.prompt.md	out-mxcli	-	prompt that ports the mxcli harn
 examples/stylegallery/mdlsource/**	out-mxcli	-	gallery pages as MDL; bin/ui-kit.sh makes them here
 examples/stylegallery/**	missing-medium	-	a finished design system page (html, css, readme) to look at; trial pages here lacked form, table and empty state
 pipelines/outsystems/pipeline/generators/**	out-mxcli	-	every mapper and translator feeds one MDL writer, also the files without the word in them
+pipelines/mendix-mpr/lib/own-modules.awk	here	bin/lib/own-modules.awk	the one parser of the module list; the Marketplace check reads it
 pipelines/mendix-mpr/**	partly	skills/mendixcli-existing-app.md	all of it reads or writes through mxcli; moving a module is in the guide. Missing: a tool that carries a whole app over (low)
 skills/rehost-app.md	partly	skills/mendixcli-existing-app.md	moving a module is in the guide. Missing: moving a whole app (low)
 process/rest-between-mendix-apps-register-2026-10.md	here	skills/rest-between-mendix-apps-register.md	moved
@@ -269,93 +271,56 @@ skills/mxcli-reports.md	out-mxcli	-	mxcli's own report pages; the release questi
 skills/parallel-builds.md	owner	-	several builders on branches of one app; ROADMAP.md plans a trial first
 skills/preview-over-hub-tunnel.md	here	skills/deploy-to-sandbox.md	proxy, stale build, a real call
 skills/watch-restart.md	here	project-bin/warm-app.sh	what a running app picks up
-tests/wave2/test-app-summary-block.sh	missing-high	-	passes here unchanged (run 2026-12-28); it guards a script this repo ships
-tests/wave2/test-brd-report.sh	missing-high	-	passes here unchanged (run 2026-12-28); it guards a script this repo ships
-tests/wave2/test-bug02-register.sh	missing-high	-	passes here unchanged (run 2026-12-28); it guards a script this repo ships
-tests/wave2/test-bug04-subscripts.sh	missing-high	-	passes here unchanged (run 2026-12-28); it guards a script this repo ships
-tests/wave2/test-bug05.sh	missing-high	-	passes here unchanged (run 2026-12-28); it guards a script this repo ships
-tests/wave2/test-check-staged-secrets.sh	missing-high	-	passes here unchanged (run 2026-12-28); it guards a script this repo ships
-tests/wave2/test-claims-extract.sh	missing-high	-	passes here unchanged (run 2026-12-28); it guards a script this repo ships
-tests/wave2/test-coverage-check-shape.sh	missing-high	-	passes here unchanged (run 2026-12-28); it guards a script this repo ships
-tests/wave2/test-coverage-phantom-scope.sh	missing-high	-	passes here unchanged (run 2026-12-28); it guards a script this repo ships
-tests/wave2/test-coverage-preflight-ledger-dir.sh	missing-high	-	passes here unchanged (run 2026-12-28); it guards a script this repo ships
-tests/wave2/test-design-reaches-app.sh	missing-high	-	passes here unchanged (run 2026-12-28); it guards a script this repo ships
-tests/wave2/test-docs-numbering.sh	missing-high	-	passes here unchanged (run 2026-12-28); it guards a script this repo ships
-tests/wave2/test-dryrun-writes-nothing.sh	missing-high	-	passes here unchanged (run 2026-12-28); it guards a script this repo ships
-tests/wave2/test-extraction-quality-report.sh	missing-high	-	passes here unchanged (run 2026-12-28); it guards a script this repo ships
-tests/wave2/test-facts-lock.sh	missing-high	-	passes here unchanged (run 2026-12-28); it guards a script this repo ships
-tests/wave2/test-html-to-md.sh	missing-high	-	passes here unchanged (run 2026-12-28); it guards a script this repo ships
-tests/wave2/test-images-to-md.sh	missing-high	-	passes here unchanged (run 2026-12-28); it guards a script this repo ships
-tests/wave2/test-loop-gitignore.sh	missing-high	-	passes here unchanged (run 2026-12-28); it guards a script this repo ships
-tests/wave2/test-manifest-clean-checkout.sh	missing-high	-	passes here unchanged (run 2026-12-28); it guards a script this repo ships
-tests/wave2/test-mxbuild-deno-reap.sh	missing-high	-	passes here unchanged (run 2026-12-28); it guards a script this repo ships
-tests/wave2/test-progress-report-gitignore.sh	missing-high	-	passes here unchanged (run 2026-12-28); it guards a script this repo ships
-tests/wave2/test-prototype-links.sh	missing-high	-	passes here unchanged (run 2026-12-28); it guards a script this repo ships
-tests/wave2/test-question-kinds.sh	missing-high	-	passes here unchanged (run 2026-12-28); it guards a script this repo ships
-tests/wave2/test-ritual-slim.sh	missing-high	-	passes here unchanged (run 2026-12-28); it guards a script this repo ships
-tests/wave2/test-sed-tab-bracket.sh	missing-high	-	passes here unchanged (run 2026-12-28); it guards a script this repo ships
-tests/wave2/test-source-ledger.sh	missing-high	-	passes here unchanged (run 2026-12-28); it guards a script this repo ships
-tests/wave2/test-source-sufficiency.sh	missing-high	-	passes here unchanged (run 2026-12-28); it guards a script this repo ships
-tests/wave2/test-stage-p.sh	missing-high	-	passes here unchanged (run 2026-12-28); it guards a script this repo ships
-tests/wave2/test-status-lint-unversioned.sh	missing-high	-	passes here unchanged (run 2026-12-28); it guards a script this repo ships
-tests/wave2/test-triage-report.sh	missing-high	-	passes here unchanged (run 2026-12-28); it guards a script this repo ships
-tests/wave2/test-windows-msys-paths.sh	missing-high	-	passes here unchanged (run 2026-12-28); it guards a script this repo ships
-tests/wave2/test-app-layer-map.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
-tests/wave2/test-app-report.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
-tests/wave2/test-artifact-brief-section.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
-tests/wave2/test-baseline-pack.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
-tests/wave2/test-bug06-freshness.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
-tests/wave2/test-bug12-sync.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
-tests/wave2/test-change-log.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
-tests/wave2/test-check-stubs-filled.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
-tests/wave2/test-ci-gates.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
-tests/wave2/test-closeout.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
-tests/wave2/test-common-root-multiapp.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
-tests/wave2/test-common-windows.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
-tests/wave2/test-doctor-bench.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
-tests/wave2/test-doctor-docker-probe.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
-tests/wave2/test-doctor-gate-selftest.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
-tests/wave2/test-doctor-mxcli-arch.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
-tests/wave2/test-doctor-mxcli-latest.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
-tests/wave2/test-file-bugs.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
-tests/wave2/test-find-java-version.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
-tests/wave2/test-greenfield-retired.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
-tests/wave2/test-guide-reopen.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
-tests/wave2/test-harness-scan.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
-tests/wave2/test-harvest-learnings.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
-tests/wave2/test-init-autocompact.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
-tests/wave2/test-init-leakguard-nudge.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
-tests/wave2/test-install-claude-permissions.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
-tests/wave2/test-interview-mode.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
-tests/wave2/test-ledger-resolver.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
-tests/wave2/test-lint-rule-rename.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
-tests/wave2/test-look-hook-cwd.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
-tests/wave2/test-look-ledger.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
-tests/wave2/test-marketplace-install.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
-tests/wave2/test-mxbuild-setup-home.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
-tests/wave2/test-mxbuild-version-match.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
-tests/wave2/test-obligation-brief.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
-tests/wave2/test-obligation-demo-data.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
-tests/wave2/test-obligation-fidelity.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
-tests/wave2/test-obligation-quality-floor.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
-tests/wave2/test-obligation-verdicts.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
-tests/wave2/test-open-questions.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
-tests/wave2/test-pipefail-grep-q.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
-tests/wave2/test-property-sets.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
-tests/wave2/test-prototype-route.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
-tests/wave2/test-report-disposition-unfiled.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
-tests/wave2/test-runtime-complete.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
-tests/wave2/test-sec014-notice.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
-tests/wave2/test-slim-claude-md.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
-tests/wave2/test-stage-header.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
-tests/wave2/test-stage6-report-read.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
-tests/wave2/test-sync-dup-heading-exit.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
-tests/wave2/test-sync-only-bin.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
-tests/wave2/test-sync-past-stock.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
-tests/wave2/test-wire-agents-kiro.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
-tests/wave2/test-wire-agents-settings.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
-tests/wave2/test-wireframe-count.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
-tests/wave2/test-wrong-verdicts.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
+tests/wave2/test-mxbuild-deno-reap.sh	out-mxcli	-	passes here, but watches only helpers of the mxcli and mxbuild route
+tests/wave2/test-status-lint-unversioned.sh	out-mxcli	-	watches baseline files that only the mxcli lint gate writes
+tests/wave2/test-app-layer-map.sh	here	tests/wave2/test-app-map.sh	the facts come from bin/app-map.sh here
+tests/wave2/test-app-report.sh	out-mxcli	-	needs app-facts.sh, which reads the catalog of mxcli
+tests/wave2/test-artifact-brief-section.sh	here	tests/wave2/test-artifact-merged-brief.sh	the brief as a section of the plan
+tests/wave2/test-bug06-freshness.sh	missing-low	-	63 of 64 pass; needs another sample skill (28 seconds)
+tests/wave2/test-bug12-sync.sh	here	tests/wave2/test-sync-clean-project.sh	its live cases, with test-sync-agent-stubs.sh; the rest is lint rules and exec.sh
+tests/wave2/test-change-log.sh	missing-low	-	53 of 57 pass; only the exec.sh case must go (66 seconds)
+tests/wave2/test-check-stubs-filled.sh	out-other	-	init fills the agent files here, so there are no open stubs
+tests/wave2/test-ci-gates.sh	out-other	-	ready.sh and the workflow templates were not taken; test-ci-gates-look.sh
+tests/wave2/test-closeout.sh	out-other	-	30 of 34 pass; Stage 3 owes more here, and there is no app report row
+tests/wave2/test-common-root-multiapp.sh	out-mxcli	-	53 of 67 pass; the rest is model-stamp, lint-gate and snapshot-mpr
+tests/wave2/test-common-windows.sh	out-mxcli	-	passes here, but watches only helpers of the mxcli and mxbuild route
+tests/wave2/test-doctor-bench.sh	out-mxcli	-	71 of 72 pass; it times exec.sh
+tests/wave2/test-doctor-docker-probe.sh	out-other	-	Docker is looked at on macOS only here
+tests/wave2/test-doctor-gate-selftest.sh	out-mxcli	-	passes here, but watches only helpers of the mxcli and mxbuild route
+tests/wave2/test-doctor-mxcli-arch.sh	out-mxcli	-	downloads mxcli for the right processor
+tests/wave2/test-doctor-mxcli-latest.sh	out-mxcli	-	passes here, but watches only helpers of the mxcli and mxbuild route
+tests/wave2/test-file-bugs.sh	out-other	-	rewritten to draft only, with tests of its own: test-file-bugs-*.sh
+tests/wave2/test-find-java-version.sh	out-mxcli	-	15 of 17 pass; the rest is exec.sh and verify-model.sh
+tests/wave2/test-greenfield-retired.sh	out-other	-	17 of 21 pass; other wording in sync, and exec.sh
+tests/wave2/test-guide-reopen.sh	out-other	-	the guide page is not in this kit
+tests/wave2/test-harness-scan.sh	out-other	-	scans project-tests/e2e, which has another form here
+tests/wave2/test-harvest-learnings.sh	out-mxcli	-	12 of 16 pass; the rest is exec.sh and the mxcli bug list
+tests/wave2/test-init-autocompact.sh	out-other	-	the context hooks were cut (CHANGELOG-HAM.md, 2026-12-15)
+tests/wave2/test-init-leakguard-nudge.sh	out-other	-	not taken on purpose (CHANGELOG-HAM.md, 2026-12-10)
+tests/wave2/test-install-claude-permissions.sh	out-other	-	most of it passes; the rest is exec.sh and hooks that were cut
+tests/wave2/test-ledger-resolver.sh	out-mxcli	-	review-module.sh and verify-module.sh; the cases of the helper pass
+tests/wave2/test-lint-rule-rename.sh	out-mxcli	-	the mxcli lint engine and its rule files
+tests/wave2/test-look-hook-cwd.sh	out-other	-	the hook was retired; test-look-hook-retired.sh
+tests/wave2/test-look-ledger.sh	out-other	-	34 of 35 pass; built pages are counted here, so Stage 5 is FAIL and not MANUAL
+tests/wave2/test-mxbuild-setup-home.sh	out-mxcli	-	passes here, but watches only helpers of the mxcli and mxbuild route
+tests/wave2/test-mxbuild-version-match.sh	out-mxcli	-	passes here, but watches only helpers of the mxcli and mxbuild route
+tests/wave2/test-obligation-brief.sh	partly	tests/wave2/test-obligation-look-round4.sh	scope is read from scripts/*.scm here. Missing: the other brief cases, written again for that form (low)
+tests/wave2/test-obligation-demo-data.sh	here	tests/wave2/test-demo-coverage.sh	the row is the demo coverage here
+tests/wave2/test-obligation-fidelity.sh	out-other	-	page-fidelity.js as a gate row was cut
+tests/wave2/test-obligation-quality-floor.sh	out-other	-	28 of 36 pass; the sweep is on demand and two rows were cut
+tests/wave2/test-open-questions.sh	out-other	-	52 of 55 pass; Stage 2 also owes a BRD page and a process map here, and test-jq-crlf.sh has the line endings
+tests/wave2/test-property-sets.sh	missing-low	-	79 of 81 pass; two cases about model-stamp.sh must go (59 seconds)
+tests/wave2/test-prototype-route.sh	out-other	-	page-fidelity.js and check-page-shell.sh were cut; the script itself passes
+tests/wave2/test-report-disposition-unfiled.sh	here	tests/wave2/test-report-disposition.sh	the form this fork uses
+tests/wave2/test-runtime-complete.sh	out-mxcli	-	passes here, but watches only helpers of the mxcli and mxbuild route
+tests/wave2/test-sec014-notice.sh	out-mxcli	-	the mxcli lint engine and its rule files
+tests/wave2/test-slim-claude-md.sh	out-mxcli	-	passes here, but repairs a CLAUDE.md that mxcli init wrote
+tests/wave2/test-stage-header.sh	out-other	-	19 of 21 pass; other wording for a waived stage and for Stage 5
+tests/wave2/test-stage6-report-read.sh	out-other	-	not taken on purpose (CHANGELOG-HAM.md, 2026-12-10)
+tests/wave2/test-wire-agents-kiro.sh	out-other	-	Kiro is not wired here
+tests/wave2/test-wire-agents-settings.sh	partly	tests/wave2/test-wire-agents.sh	the mxcli permissions are gone. Missing: a word when Python does not start (low)
+tests/wave2/test-wireframe-count.sh	out-other	-	11 of 14 pass; Stage 3 also owes a process map here
+tests/wave2/test-wrong-verdicts.sh	out-mxcli	-	19 of 25 pass; the rest is snapshot and restore
 tests/wave2/test-progress-report.sh	missing-low	-	the report is here as project-bin/progress-report.py; the test calls the old script name, so it needs work
 tests/wave2/test-progress-report-pages.sh	missing-low	-	the report is here as project-bin/progress-report.py; the test calls the old script name, so it needs work
 tests/wave2/test-progress-report-polish.sh	missing-low	-	the report is here as project-bin/progress-report.py; the test calls the old script name, so it needs work
@@ -364,7 +329,7 @@ tests/wave2/test-report-clarity.sh	missing-low	-	the report is here as project-b
 tests/wave2/test-build-plan-json.sh	missing-low	-	the report is here as project-bin/progress-report.py; the test calls the old script name, so it needs work
 tests/wave2/test-build-plan-status-args.sh	missing-low	-	the report is here as project-bin/progress-report.py; the test calls the old script name, so it needs work
 tests/wave2/test-progress-harness-verify.sh	missing-low	-	the report is here as project-bin/progress-report.py; the test calls the old script name, so it needs work
-tests/wave2/test-surface-column.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
+tests/wave2/test-surface-column.sh	missing-low	-	12 of 13 pass; init does not write index.html, though two texts say so
 tests/wave2/test-gitignore-crlf.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
 tests/wave2/test-mode-contract.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
 tests/wave2/test-test-strategy-docs.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
@@ -453,25 +418,22 @@ tests/wave2/test-stack-up-local.sh	out-mxcli	-	tests a script that runs mxcli or
 tests/wave2/test-stock-hashes.sh	out-mxcli	-	tests a script that runs mxcli or reads MDL
 tests/wave2/test-upstream-watch.sh	out-mxcli	-	tests a script that runs mxcli or reads MDL
 tests/wave2/test-verify-*.sh	out-mxcli	-	tests a script that runs mxcli or reads MDL
-tests/wave2/fixtures/design-reaches-app/**	missing-high	-	captured input of a test in this state
-tests/wave2/fixtures/doctor-bench/**	missing-low	-	captured input of a test in this state
+tests/wave2/fixtures/doctor-bench/**	out-mxcli	-	input of a test that is out
 tests/wave2/fixtures/entry-mode-plan-rule/**	missing-low	-	captured input of a test in this state
-tests/wave2/fixtures/harvest-learnings/**	missing-low	-	captured input of a test in this state
-tests/wave2/fixtures/html-to-md/**	missing-high	-	captured input of a test in this state
-tests/wave2/fixtures/images-to-md/**	missing-high	-	captured input of a test in this state
+tests/wave2/fixtures/harvest-learnings/**	out-mxcli	-	input of a test that is out
 tests/wave2/fixtures/lint-conv020-v028/**	missing-low	-	captured input of a test in this state
 tests/wave2/fixtures/look-shots/**	missing-low	-	captured input of a test in this state
-tests/wave2/fixtures/mxbuild-setup/**	missing-low	-	captured input of a test in this state
-tests/wave2/fixtures/mxbuild-version-mismatch.errors.json	missing-low	-	captured input of a test in this state
+tests/wave2/fixtures/mxbuild-setup/**	out-mxcli	-	input of a test of the mxbuild route
+tests/wave2/fixtures/mxbuild-version-mismatch.errors.json	out-mxcli	-	input of a test of the mxbuild route
 tests/wave2/fixtures/page-fidelity-mocks/**	missing-low	-	captured input of a test in this state
 tests/wave2/fixtures/property-sets/**	missing-low	-	captured input of a test in this state
-tests/wave2/fixtures/rehost-list-modules/**	missing-low	-	captured input of a test in this state
-tests/wave2/fixtures/ritual-slim/**	missing-high	-	captured input of a test in this state
-tests/wave2/fixtures/runtime-layout-11.13.0.txt	missing-low	-	captured input of a test in this state
-tests/wave2/fixtures/show-modules/**	missing-low	-	captured input of a test in this state
-tests/wave2/fixtures/slim-claude-md/**	missing-low	-	captured input of a test in this state
-tests/wave2/fixtures/stage6-report/**	missing-low	-	captured input of a test in this state
-tests/wave2/fixtures/verify-446/**	missing-low	-	captured input of a test in this state
+tests/wave2/fixtures/rehost-list-modules/CAPTURE.txt	shorter	tests/wave2/fixtures/rehost-list-modules/CAPTURE.txt	the file that is here, and which test reads it
+tests/wave2/fixtures/rehost-list-modules/**	out-mxcli	-	the other captures belong to tests that are out
+tests/wave2/fixtures/runtime-layout-11.13.0.txt	out-mxcli	-	input of a test of the mxbuild route
+tests/wave2/fixtures/show-modules/CAPTURE.txt	shorter	tests/wave2/fixtures/show-modules/CAPTURE.txt	how the files were captured, without ids and paths
+tests/wave2/fixtures/show-modules/**	out-mxcli	-	the other captures belong to tests that are out
+tests/wave2/fixtures/slim-claude-md/**	out-mxcli	-	input of a test that is out
+tests/wave2/fixtures/stage6-report/**	out-other	-	input of a test that is out
 tests/wave2/fixtures/cut-ledger/**	out-other	-	input of a test of cut-ledger.sh, which is dropped
 tests/wave2/fixtures/cut-score/**	out-mxcli	-	a captured mxcli catalog; the new test makes its input from the app map
 tests/wave2/fixtures/review-branch/**	out-mxcli	-	captured mxcli diff text; the new test has its own captures of the Mendix CLI
@@ -548,7 +510,7 @@ agents/gate-agent.md	shorter	agents/gate-agent.md	written new for this route; mi
 skills/learned-detection-gaps.md	shorter	skills/learned-detection-gaps.md	rewritten for the Mendix CLI in 2026-12, what left is named in LEAN.md
 agents/test-agent.md	shorter	agents/test-agent.md	written new for this route; missing lines came back on 2026-12-28 (LEAN.md, agent rules)
 skills/handoff-to-studio-pro.md	shorter	skills/handoff-to-studio-pro.md	rewritten for the Mendix CLI in 2026-12, what left is named in LEAN.md
-tests/wave2/test-assemble-prototype.sh	missing-medium	-	three of its cases were ported; 80 of the 81 checks of the old file pass here too
+tests/wave2/test-assemble-prototype.sh	shorter	tests/wave2/test-assemble-prototype-screens.sh	the old cases are in this second file, next to the test this fork already had
 skills/upstream-feedback.md	shorter	skills/upstream-feedback.md	rewritten for the Mendix CLI in 2026-12, what left is named in LEAN.md
 skills/field-run.md	shorter	skills/field-run.md	rewritten for the Mendix CLI in 2026-12, what left is named in LEAN.md
 skills/full-harness-audit.md	shorter	skills/full-harness-audit.md	rewritten for the Mendix CLI in 2026-12, what left is named in LEAN.md

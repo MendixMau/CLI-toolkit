@@ -116,5 +116,22 @@ C="$(awk -F'\t' '$1=="module-brief" {print $5}' "$MANIFEST")"
 case "$C" in *"gate-check.sh:1121"*) bad "M2 module-brief still cites the stale gate-check.sh:1121" "$C" ;;
   *stage4_briefs_missing*_ob_brief_file*) ok "M2 module-brief cites the readers by name (stage4_briefs_missing, _ob_brief_file)" ;; *) bad "M2" "$C" ;; esac
 
+echo "== G: gate-check build-ready accepts every heading Stage 4 accepts =="
+# It read only "## Module brief — X" and "- X": the same plan passed Stage 4 and was refused one step later.
+GATE="$(cd "$(dirname "$CHECK")/.." && pwd)/gate-check.sh"
+n=0
+for loc in "${LC_ALL-}" C; do   # the dashes are three bytes each: the same answer with no UTF-8 locale
+for h in '## Module brief — Orders' '### Module brief – Orders' '## Module brief: Orders' '## Module brief : Orders' \
+         '## Module brief — `Orders`' '## Module brief — **Orders**' '## Module brief — [Orders](modules/Orders.md)' '## Module brief - `Orders`' \
+         '## Module brief template' 'Module brief — Orders'; do
+  [ "$loc" != C ] || case "$h" in *–*|*'`'*|*template) ;; *) continue ;; esac
+  n=$((n+1)); P="$WORK/g$n"; mkdir -p "$P/architecture"; printf '# Project\n\nEntry mode: requirements-driven\n' > "$P/PROJECT.md"
+  printf '# Plan\n\n%s\nbody\n' "$h" > "$P/architecture/build-plan.md"
+  R="$( [ -z "$loc" ] || export LC_ALL="$loc"; bash "$GATE" "$P" build-ready 2>&1 | grep -m1 -E '(✓|✗) .*module brief')"
+  # The last two are no brief: the heading of a template, and a line of text.
+  case "$h" in *template|Module*) case "$R" in *"✗ no module brief"*) ok "G$n '$h': refused" ;; *) bad "G$n $h" "$R" ;; esac ;;
+    *) case "$R" in *"✓ module brief merged"*) ok "G$n '$h': accepted" ;; *) bad "G$n $h" "$R" ;; esac ;; esac
+done; done
+
 echo ""; echo "passed: $PASS  failed: $FAIL"
 [ "$FAIL" -eq 0 ]

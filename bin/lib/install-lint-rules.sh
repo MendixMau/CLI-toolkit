@@ -500,8 +500,9 @@ mxtk_install_lint_rules() {
   _receipt="$_proj/.claude/.mxtk-lint-receipt"
   _disabled="$_proj/.claude/lint-rules-disabled.txt"
 
+  # Cut in this fork (LEAN.md): nothing to deliver, so nothing to warn about. The warning was printed by every sync of
+  # every project, had no remedy, and made --strict exit 3 on a clean project.
   if [ ! -d "$_src_dir" ]; then
-    _mxtk_lint_warn "Toolkit has no lint-rules/ — this project's lint rules were not checked."
     return 0
   fi
   # No manifest, no work. Sourcing order is the caller's job; say so rather than silently

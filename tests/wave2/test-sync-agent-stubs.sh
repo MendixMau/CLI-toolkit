@@ -64,4 +64,53 @@ echo "S6 the refuse-check in the templates finds a slot over two lines"
 CMD="sed 's/{{DOUBLE_BRACE}}//g' <this file> | tr '\\n' ' ' | grep -o '{{[^{}]*}}'"
 for a in ba architect; do grep -qF -- "$CMD" "$SRC/agents/$a-agent.md" && ok "$a-agent names the line-joining check" || bad "$a-agent names another check"; done
 [ "$(sed 's/{{DOUBLE_BRACE}}//g' "$WORK/multi" | tr '\n' ' ' | grep -o '{{[^{}]*}}' | grep -c .)" = 1 ] && ok "it finds exactly that slot" || bad "it does not find the slot"
+echo "S7 a project made by init: its filled agent files follow the toolkit while nobody edits them"
+# Before: init filled the slots, sync called every filled file "completed", and it stayed at the first day's version.
+G checkout -q HEAD~1; P="$WORK/seven"; mkdir -p "$P"; AD="$P/.claude/agents"
+bash "$TK/bin/init-project.sh" "$P" --no-toolchain >/dev/null 2>&1 </dev/null; cp -R "$P" "$WORK/eight"
+[ "$(grep -c . "$AD/.toolkit-owned" 2>/dev/null)" = 8 ] && ok "init records all 8 agent files" || bad "init recorded $(grep -c . "$AD/.toolkit-owned" 2>/dev/null) of 8"
+G checkout -q -; tune < "$AD/architect-agent.md" > "$WORK/arch7"; cp "$WORK/arch7" "$AD/architect-agent.md"
+sync
+for a in build ba; do grep -q 'fixture v2' "$AD/$a-agent.md" && ok "untouched $a-agent takes the current template" || bad "$a-agent stayed at the old template" "$(grep "$a-agent" <<<"$OUT")"; done
+grep -qE '\{\{(PROJECT|GLOSSARY|BRD_PATH)' "$AD/ba-agent.md" && bad "ba-agent came back with open slots" || ok "and it is still filled"
+cmp -s "$AD/architect-agent.md" "$WORK/arch7" && ok "an edited one is kept" || bad "architect-agent OVERWRITTEN"
+case "$OUT" in *"Kept: .claude/agents/architect-agent.md is completed"*) ok "and reported" ;; *) bad "edited one not reported" "$OUT" ;; esac
+sync; case "$OUT" in *"Refreshed: .claude/agents/"*) bad "a second sync refreshes again" "$OUT" ;; *) ok "a second sync has nothing to do" ;; esac
+
+echo "S8 a project made before the record existed: the toolkit's own history proves the file unedited"
+P="$WORK/eight"; AD="$P/.claude/agents"; rm -f "$AD/.toolkit-owned"; printf 'our own rule\n' >> "$AD/build-agent.md"; cp "$AD/build-agent.md" "$WORK/b8"; rm -f "$AD/judge-agent.md"
+# Same number of lines as the template, one word different, so only the comparison of the bytes can tell.
+awk '/^model:/ && !d { print "model: opus-tuned"; d=1; next } { print }' "$AD/architect-agent.md" > "$WORK/a8"; cp "$WORK/a8" "$AD/architect-agent.md"
+sed 's/ the / THE /' "$AD/gate-agent.md" > "$WORK/g8"; cp "$WORK/g8" "$AD/gate-agent.md"
+cp -R "$P" "$WORK/cut"
+B="$(cksum "$AD/ba-agent.md")"
+OUT="$(bash "$TK/bin/sync-project.sh" "$P" --dry-run 2>&1)"
+[ "$B" = "$(cksum "$AD/ba-agent.md")" ] && [ ! -e "$AD/.toolkit-owned" ] && ok "--dry-run writes nothing" || bad "--dry-run wrote"
+sync
+grep -q 'fixture v2' "$AD/ba-agent.md" && ok "untouched ba-agent refreshed" || bad "ba-agent not refreshed" "$(grep agents/ <<<"$OUT")"
+cmp -s "$AD/build-agent.md" "$WORK/b8" && ok "an edited one is kept" || bad "build-agent OVERWRITTEN"
+cmp -s "$AD/architect-agent.md" "$WORK/a8" && ok "one with only another model: line is kept" || bad "architect-agent with its own model: OVERWRITTEN"
+cmp -s "$AD/gate-agent.md" "$WORK/g8" && ok "one with only a word changed is kept" || bad "gate-agent with a changed word OVERWRITTEN"
+case "$OUT" in *"no full git history"*) bad "history called missing in a full clone" "$OUT" ;; *) ok "a full clone does not blame its history" ;; esac
+[ -f "$AD/judge-agent.md" ] && ! grep -q '{{PROJECT}}' "$AD/judge-agent.md" && ok "a missing agent file comes back filled" || bad "judge-agent missing or raw"
+echo "S9 a toolkit without its history says so, and keeps the file"
+for k in zip shallow; do
+  rm -rf "$WORK/$k"; if [ "$k" = zip ]; then cp -R "$TK" "$WORK/zip"; rm -rf "$WORK/zip/.git"; else git clone -q --depth 1 "file://$TK" "$WORK/shallow"; fi
+  P="$WORK/p-$k"; cp -R "$WORK/cut" "$P"; AD="$P/.claude/agents"; B="$(cksum < "$AD/ba-agent.md")"
+  sed "s#$TK/#$WORK/$k/#g" "$P/CLAUDE.local.md" > "$WORK/cl"; cp "$WORK/cl" "$P/CLAUDE.local.md"
+  OUT="$(bash "$WORK/$k/bin/sync-project.sh" "$P" 2>&1)"
+  [ "$B" = "$(cksum < "$AD/ba-agent.md")" ] && ok "$k: kept" || bad "$k: ba-agent changed without proof"
+  case "$OUT" in *"ba-agent.md is completed"*"no full git history"*) ok "$k: and says why" ;; *) bad "$k: no word about the history" "$(grep agents/ <<<"$OUT")" ;; esac
+done
+
+echo "S10 a folder name with # and & (project and toolkit)"
+P="$WORK/new R#D & co"; mkdir -p "$P"; AD="$P/.claude/agents"; TK2="$WORK/kit #1 & more"; cp -R "$TK" "$TK2"
+git -C "$TK2" checkout -q HEAD~1; bash "$TK2/bin/init-project.sh" "$P" --no-toolchain > "$WORK/i10" 2>&1 </dev/null; I=$?
+[ "$I" = 0 ] && grep -qF 'R#D & co' "$AD/ba-agent.md" && ! grep -q '{{PROJECT}}' "$AD"/*.md && ok "init fills the name as it is" || bad "init rc=$I" "$(tail -5 "$WORK/i10")"
+for rec in with without; do
+  [ "$rec" = with ] && cp -R "$P" "$WORK/keep10" || { rm -rf "$P"; cp -R "$WORK/keep10" "$P"; rm -f "$AD/.toolkit-owned"; }
+  git -C "$TK2" checkout -q -f master 2>/dev/null || git -C "$TK2" checkout -q -f main
+  OUT="$(bash "$TK2/bin/sync-project.sh" "$P" 2>&1)"
+  grep -q 'fixture v2' "$AD/ba-agent.md" && grep -qF 'R#D & co' "$AD/ba-agent.md" && ok "sync $rec a record refreshes it" || bad "sync $rec a record" "$(tail -8 <<<"$OUT")"
+done
 echo "passed $PASS, failed $FAIL"; [ "$FAIL" = 0 ]
