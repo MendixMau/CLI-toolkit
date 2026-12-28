@@ -219,8 +219,17 @@ produce it (a scenario clock at 13:08 when Jump only reaches fixed moments), or 
 the UI would consume seed state other journeys need. Without one, that journey can only ever read
 INVALID. Anything else is seeding (above), not this.
 
-**Recipe:** write `tests/fixtures/<name>.sh` (the upstream state-fixture template is not in this fork). It gives
-`check [expected]` (0 in state / 1 other state / 2 drifted), `dry-run`, `set` and `revert`.
+**One field of one row**, on either database, by hand. This form has no guard of its own, so the four checks are yours, in
+this order: (1) the app is on a local test database, and the user approved this change (§4); (2) `(app-query "SELECT id, Status
+FROM M.E WHERE Code = 'B-7'")` returns exactly **one** row; (3) write its old value down in the run sheet, it is the only way
+back; (4) `(execute-app-oql! "UPDATE M.E SET Status = 'Expired' WHERE Code = 'B-7'")` through `apply` answers `(affected 1)`,
+and the same query shows the new value. *Failure this prevents:* a `WHERE` that matches forty rows changes forty, with no
+validation, no event handler and no undo. For anything more, on PostgreSQL:
+
+**Recipe:** copy the toolkit's `templates/state-fixture.template.sh` to `tests/fixtures/<name>.sh` and fill every FILL
+block. It gives `check [expected]` (0 in state / 1 other state / 2 drifted), `dry-run`, `set` and `revert`, and refuses a
+database that is not local. (Tried 2026-12-28 on a Mendix 11.18 table: a status outside the list was refused, and a second
+`revert` too.)
 
 1. **Find the row by a stable key, never by object id.** A base-data reload re-creates ids.
    A singleton is "the only row"; anything but exactly one row is refused.
@@ -230,8 +239,9 @@ INVALID. Anything else is seeding (above), not this.
 3. **Write what the app would write.** Mirror the microflow that normally makes the change, field
    for field, derived fields included; name it in the header, and list what SQL does not do
    (events not played, no client refresh) with the manual step for each.
-4. **Save before, mark used.** The template saves the pre-change value outside the repo after
-   COMMIT; `revert` restores the value from before the *first* un-reverted `set`, refuses when the
+4. **Save before, mark used.** The template checks that it can save, and saves the pre-change value outside the repo after
+   COMMIT (exit 5 = changed but not saved: it prints the old value, put it back by hand). `EXTRA_SET_SQL` columns are printed
+   and not restored; `revert` restores the value from before the *first* un-reverted `set`, refuses when the
    row changed since, and refuses a second time. Past that, the answer is the app's own reset.
 5. **Journeys assert, never set.** Journeys check the state through their seeds (or `check`);
    the harness never runs `set` — the rule at the top of this file. `set` is a run-sheet
@@ -239,7 +249,8 @@ INVALID. Anything else is seeding (above), not this.
 6. **`dry-run` before the first live `set`** — the full transaction, guards included, rolled back.
 7. **Local test database only.** The template refuses a non-local `PGHOST` or `PGHOSTADDR`,
    and a server address that is not a socket or loopback after connecting (a `PGSERVICE` entry),
-   unless `FIXTURE_ALLOW_HOST` names it; never prints credentials; makes no model change. A NULL
+   unless `FIXTURE_ALLOW_HOST` names it (a Docker database on a published port: its container address). A tunnel to a remote
+   database looks local to it, so read the database name `dry-run` prints before `set`. It never prints credentials; makes no model change. A NULL
    current value is refused before the write: it could not be saved for revert.
 
 Wrong shape this prevents: `UPDATE "scenario$scenarioclock" SET currentmoment = '13:08' WHERE id =

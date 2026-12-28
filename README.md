@@ -606,6 +606,7 @@ routing blocks of `CLAUDE.local.md`. Company conventions stay in your own reposi
 | Task | Skill to load |
 |---|---|
 | Building a REST integration (consumed or published) for the first time on a project — the checks that avoid a rebuild after the first live call | `skills/rest-integration-first-time-right.md` |
+| Writing the script of a REST call, an import mapping or its error branch: one complete Mendix CLI example that ran (call, mapping, message, test, page), to copy from | `skills/rest-call-example.md` |
 | Adding a constant, installing a marketplace module, deploying to a new environment, or needing a Mendix PAT — where an encryption key, API credential, endpoint or access token gets its value, why a free node has only one channel, and why a token missing from the files you grepped is not missing | `skills/learned-constants-and-secrets.md` |
 | Wiring a service seam between two Mendix apps — one app's OData or REST consumed by another, replacing a stub by an external entity, joining data that lives in the other app, or choosing keys and auth for an app-to-app service | `skills/mendix-service-seam.md` |
 
@@ -614,7 +615,8 @@ routing blocks of `CLAUDE.local.md`. Company conventions stay in your own reposi
 | Task | Skill to load |
 |---|---|
 | Closing a module's LOOK or re-checking pages after a fix round on Mendix CLI: bin/fast-look.sh <Module> (warm app, parallel capture, dom-check, one tile per page) for an independent reviewer in about a minute; --changed for fix rounds only | `skills/fast-look.md` |
-| Standing up or extending the Playwright e2e harness | `skills/e2e-harness-base.md` |
+| Standing up or extending the Playwright e2e harness; reading a stored row in a test (app-query, psql names); breaking the line to another system on purpose | `skills/e2e-harness-base.md` |
+| Writing or fixing a testflow, choosing which flow deserves a unit test, or a testflow is green and nobody has seen it red, or it passes once and fails on the second run | `skills/unit-test.md` |
 | Seed data, test data, demo data or fixtures are needed, or pages come up empty — BEFORE a journey run. Explore the data structure, choose rows by use case, scan for reset/delete actions, derive and measure, interview only the residue, never seed from inside the harness | `skills/fixture-seeding.md` |
 | Wording an unhappy case from a case class (required, length, duplicate, cancel, wrong state, backend down, concurrency, empty result, security posture), or a case that must prove something did NOT happen inside a time window | `skills/unhappy-path-reference.md` |
 | A BRD rule the business relies on (never negative, only its own, one open per parent, "set to counted") at Stage 2; at Stage 6 on demand, for an app with a shared balance (stock, money, seats): every write action's second request (Back or stale tab after posting, reopen after the final state, a peer of the same role, two sessions at once, a page opened and left), result docs/progress/integrity.txt | `skills/data-integrity-pack.md` |

@@ -335,6 +335,7 @@ Each of these is either an error path in the runner or a correction recorded in 
 | `mustNotFire` with no `ordered`, on an app whose tracing is down | `INVALID — negative-only claim … with no liveness evidence` | fix Jaeger/OTel, or declare `spans.liveness` with a span the step always produces |
 | `spans` block with neither `ordered` nor `mustNotFire` | `INVALID — spans block declares neither …` | declare the claim, or remove the block |
 | Unqualified name in `ordered` | `FAIL` on a microflow that did run | qualify it; `ordered` is an exact match on `mx.microflow.name` |
+| a `click` on a widget with a made-up name (`actionButton7`) | the step finds nothing, or another button after the next page edit: a field run could not write 7 of 10 journeys | give the widget a real name in the page script first, then write the step |
 | `ready` guessing where a commit lands | one real journey expected the commit to return to the home page; it stays put and updates in place. The guard failed loudly and marked the rest `INVALID` | that is the guard working — fix the contract, not the app |
 | `oql` / `outcome` with no `expect` or `atLeast` | `INVALID` on every run, forever | declare a bar; prefer `atLeast` on a fixture with history |
 | Two independent `LIMIT 1` seeds | the journey selects one row and asserts about another | key the second seed off the first |

@@ -70,14 +70,26 @@ changed a write action, an invariant or its access (`build-judge.md` § "The rel
    - **replay** (Back + submit, stale tab, reopen after the final state): the captured request sent again after the
      scenario ended. PASS = refused or no data changed.
    - **open**: each parameterless entry action (New, Open, Start) called and left unsaved. PASS = no data changed.
+   - **page**: every page of the app opened once per role and left, nothing pressed. PASS = no data changed. It compares
+     the stored rows (through the CLI, when the MCP server runs the app at `BASE`; the report names the modules read: those
+     with a page or a BRD, no others), what the page's own
+     requests committed, and the admin's lists. *Failure (two apps):* a data source microflow committed the row it was
+     only asked to show, so looking at a record marked it seen; a read-only role could do it too. Fix: take the commit
+     out of the data source and put it behind the button. A page that needs an object gets a way in, in
+     `tests/integrity.js`: `I.openPage('M.Order_View', async s => { /* click to it */ })`; without it the report says
+     `owed page:`, as it does for a page not opened at all or one whose rows could not be read back; an `owed page:` makes line 1
+     INCOMPLETE and the obligation with it (*Failure:* `pages: 0 of 2 opened` once stood under `RESULT: PASS`). A page this
+     release cannot reach: `I.exemptAction('M.Page', reason)`, printed `not opened:` and counted in the gate line; with none
+     opened at all the gate does not pass, and a name the plan does not know is refused. Data that must change on opening, a "read" mark, is `I.allowRepeat('M.Page', reason)`: printed `decided:`.
    - **owner**: the owner's requests replayed by another user of the owner role (reads return nothing, writes change
      nothing), and every captured write that carries the record replayed with the owner field rewritten.
    - **race**: your step 3.
    - **invariants**: bound and unique read from the snapshot; the rest from the cases that assert them.
    "Data changed" = a diff of every list the admin can read: row counts, status tallies, sums, and each visible
-   object's values (a transfer posted twice keeps every total and still shows).
+   object's values; a column named like a password or token is named, its value hidden (a transfer posted twice keeps every total and still shows).
 5. Read `docs/progress/integrity.txt`. Line 1 is the `integrity` obligation's denominator:
-   `INTEGRITY: 31 of 31 write actions covered; 5 of 5 invariants asserted; 0 FAIL — RESULT: PASS`.
+   `INTEGRITY: 31 of 31 write actions covered; 5 of 5 invariants asserted; 0 FAIL — RESULT: PASS`. The `pages:` line
+   gives the pages opened, the page-role opens and what they were measured by. Done: N of N pages, `database rows` in it.
 
 **Exemptions.** One invariant: `Waived obligation integrity/INV-5: <reason>` in PROJECT.md (exact key, like
 `look/<Module.Page>`); it counts only for an invariant the report lists as `owed:`. Greenfield with no BRDs has no
@@ -94,8 +106,12 @@ is `I.exemptAction(action, reason)` → `NOT DONE: <action> — <reason>`, count
 
 - Only what the admin's lists show is measured, and only their first 500 rows: an entity no parameterless list
   shows is invisible to the diff (show it in a grid, or assert it in `tests/integrity.js` with `I.invariant`).
-- A page data-source microflow or nanoflow that commits on open is not covered: the open case calls entry actions
-  (buttons), not the data sources a page runs when it loads. Read those flows for a commit.
+- The page case without the database rows (an app that runs from a package) sees only what the page itself holds. In the
+  field run it then missed a data source that wrote a visit log: 3 faults with the rows, 2 without. Run it on the warm app.
+  When the rows cannot be read (tried twice) the result is INCOMPLETE, `owed measurement:` with the reason. For a package,
+  choose the weaker measurement with `INTEGRITY_DB=off`: it can pass, and the gate line names it.
+  It opens a page with whatever data is there: an empty list opens no row. Not measured: a change of only an association,
+  rows past the first 5000 of an entity, and an effect outside the database (an e-mail, a call).
 - A race whose barrier never fired (the submits did not send the action's operation together) is not a pass:
   `owed: <action> race — barrier did not fire`.
 - Replay reaches only actions a journey pressed; the denominator says how many that was.

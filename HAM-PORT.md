@@ -51,7 +51,7 @@ that no route is left dead.
   learned-detection-gaps. (Back since 2026-12-27, rewritten for the Mendix CLI: learned-microflow-patterns,
   learned-page-patterns with dg2, oneshot-page-structure-patterns, learned-detection-gaps; since 2026-12-28 learned-workflow-patterns, as
   `learned-workflow-runtime`. See `LEAN.md`.)
-- **mxcli test and lint:** unit-test, lint-that-actually-runs, harness-architecture, learned-db-assertions.
+- **mxcli test and lint:** unit-test (back 2026-12-28, rewritten for testflows), lint-that-actually-runs, harness-architecture, learned-db-assertions.
 - **Studio Pro and local DB:** mpr-corruption-and-sp-load-errors, restart-sp-reopen-and-hang-detection,
   scriptable-sp-verification, learned-local-db-confusion, preview-over-hub-tunnel. (Since 2026-12-28 the lessons of the first and
   the last that are not mxcli are in skills/teamserver-alignment.md and skills/deploy-to-sandbox.md. See `LEAN.md`.)

@@ -79,6 +79,27 @@ def widget_map(pkg):
     return out
 
 
+def page_list(pkg, own, ops):
+    """The app's own pages, for the `page` case (opening a page changes no data): name, the parameters it needs
+    (`parameters` export of the bundle: $Booking:{kind:"object"}), some of its widgets (did it render), and the
+    microflows it runs as a data source."""
+    srcs = {}
+    for o in ops:
+        c = o.get("constants") or {}
+        if o.get("operationType") == "retrieveByMicroflow" and c.get("PageName"):
+            srcs.setdefault(c["PageName"], set()).add(c.get("MicroflowName") or "?")
+    out = []
+    for rel in pkg.pages():
+        name = rel.rsplit("/", 1)[-1][:-3]
+        if name.count(".") != 1 or not own(name.split(".")[0]):
+            continue
+        txt = pkg.read(rel)
+        out.append({"page": name, "params": sorted(set(re.findall(r'\$([A-Za-z_]\w*):\{kind:"', txt))),
+                    "widgets": sorted(set(re.findall(r'\$widgetId:"p\.%s\.(\w+)"' % re.escape(name), txt)))[:40],
+                    "sources": sorted(srcs.get(name, ()))})
+    return out
+
+
 def norm_action(a):
     if isinstance(a, str):
         return {"action": a, "effect": "change"}
@@ -175,7 +196,7 @@ def main(argv):
             advisories.append("%s %s: \"%s\" sets %s absolutely while %s move it — write a businessInvariants rule with effect \"set\" and \"delta\" and record the decision"
                               % (bf, mf["name"], m.group(0).strip(), noun, ", ".join(sorted(set(movers))[:4])))
 
-    actions, opindex = [], {}
+    actions, opindex, page_rows = [], {}, []
     if not brd_only:
         if not pkg_path:
             die("no package: pass --package <app.zip|deployment dir> (bin/mendix-gate.sh build release --keep prints one)")
@@ -195,6 +216,7 @@ def main(argv):
                 "widget": c.get("WidgetName") or ",".join(sorted(wmap.get(o.get("operationId"), ()))),
                 "roles": sorted({r for rs in o.get("allowedUserRoleSets") or [] for r in rs})}
         own = lambda mod: (mod in modules) if modules else (mod not in SKIP_MODULES)
+        page_rows = page_list(pkg, own, ops)
         by_name = {}
         for o in ops:
             t = o.get("operationType")
@@ -247,7 +269,7 @@ def main(argv):
         pkg_rel = os.path.relpath(ap, rp) if rp and (ap + os.sep).startswith(rp + os.sep) else os.path.basename(ap)
     plan = {"generated_by": "bin/integrity-plan.sh", "package": pkg_rel,
             "brds": [os.path.basename(b) for b in brds], "modules": sorted(modules),
-            "writeActions": actions, "invariants": invariants,
+            "writeActions": actions, "pages": page_rows, "invariants": invariants,
             "decisionsNeeded": decisions, "advisories": advisories, "brdProblems": problems,
             "skipModules": sorted(SKIP_MODULES), "operations": opindex}
     if out:
@@ -257,6 +279,9 @@ def main(argv):
     owed = sum(len(a["cases"]) for a in actions)
     print("integrity-plan: %d write action(s) found, %d case(s) owed; %d invariant(s) listed from %d BRD(s)%s"
           % (len(actions), owed, len(invariants), len(brds), (" -> " + out) if out else ""))
+    if page_rows:
+        print("integrity-plan: %d page(s) to open per role, %d of them need an object, %d run a microflow as a data source"
+              % (len(page_rows), len([p for p in page_rows if p["params"]]), len([p for p in page_rows if p["sources"]])))
     if not invariants:
         print("BRD: no businessInvariants in any BRD — Stage 2 owes the rules the business relies on (skills/brd-generation.md)")
     for p in problems:

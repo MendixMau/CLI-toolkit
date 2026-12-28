@@ -12,7 +12,7 @@
 #
 # Writes <project>/docs/integrity/plan.json (default): write actions found, each with the cases it
 # owes (replay = Back/stale tab/after the final state, open = opening writes nothing,
-# race = two sessions, owner = another user of the same role), invariants listed, open decisions.
+# race = two sessions, owner = another user of the same role), the app's pages to open per role, invariants listed, open decisions.
 # project-bin/integrity-lib.js reads it and writes docs/progress/integrity.txt, whose first line is
 # the denominator the `integrity` obligation (bin/lib/obligations.tsv) reads at Stage 6.
 #

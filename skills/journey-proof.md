@@ -1,6 +1,6 @@
 # Skill: Journey-Proof — end-to-end verification that can be shown to fail
 
-**Applies to:** Mendix CLI 11.16. Runner: the project's `tests/lib.js` `step()` (login, xas-checked logout, `shot`). The OQL and OTel rungs are not available; the method and verdict rules below still hold.
+**Applies to:** Mendix CLI 11.16. Runner: the project's `tests/lib.js` `step()` (login, xas-checked logout, `shot`). The OTel rung is not available; the method and verdict rules below still hold.
 
 **When to use:** at the end of a module, when you need to answer *"is this built and correct?"*
 for a human who will not read your logs. Also whenever an instrument reports green and you cannot
@@ -95,7 +95,7 @@ Before the first click, check the setup yourself and stop on any fault:
 - **Personas:** every demo user a journey logs in as exists with the role the journey expects (read the demo users and their roles from the model, `(access-view 'M)` and the demo-user rows). One line per missing persona, and the batch does not start. Why: 11 per-row runs each waited about 104 s for a login that could never succeed (19 min, nothing flagged it).
 - **Env:** every variable a journey names in `requiresEnv` is set, reported as one line, those journeys not walked.
 - **Sessions:** leaked sessions fill a trial licence's cap and the next login reads as a wrong password (#287). Restart the runtime to clear the leak; do not loop retries.
-- **Data rung:** no OQL/SQL channel on Mendix CLI. Read the row back in the UI as a second role; if you cannot, the data rung is INVALID, never green.
+- **Data rung:** read the stored row with `(app-query …)` (`e2e-harness-base.md`), or in the UI as a second role; if you cannot, it is INVALID, never green.
 
 **Declare order, do not rely on file order.** Add optional `requires` / `leaves` / `consumes`
 state tokens to a journey (field reference in `journey-examples.md`). The suite order then puts every
@@ -173,7 +173,7 @@ prove. (#149: a journey declaring a non-admin persona walked green under the adm
 | 1 | **Landing guard** | the step's `ready` widget is visible | Without it, every later assertion runs against the *previous* page and screenshots it under the new page's title |
 | 2 | **What the screen says** | text present / absent; for a state change, both halves scoped to their widget on the clicking step, before any navigation: `.mx-name-listNew` no longer says the row, `.mx-name-listBoard` does (a page-wide check passes on a page that never refreshed; upstream #864) | The machine can do the work correctly and the screen still lie about it. This is the rung that found the one real product defect in the pilot |
 | 3 | **Ordered effects** | microflows fired, **in order**, plus must-not-fire | Existence-only cannot tell a skipped step from a reordered one. No Mendix CLI equivalent for span capture (no OTel): prove order by visible effects in sequence (status after step A, then after step B), and read `(app-log 'error)` over the action window for hidden errors. A must-not-fire claim needs a liveness reference, see below |
-| 4 | **Data effects** | row-count delta, association set, association points at the seeded value | See below — three distinct claims that look like one. No OQL channel: read rows back in the UI as a second role |
+| 4 | **Data effects** | row-count delta, association set, association points at the seeded value | See below — three distinct claims that look like one. Read the row with `(app-query …)`, or in the UI as a second role |
 | 5 | **Outcome** | the end state, read back in the UI | Per-step deltas can each be right while the journey's net result is wrong |
 
 ### Rung 4 is three claims, not one

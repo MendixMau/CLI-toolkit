@@ -16,7 +16,7 @@
 //     reduced to row counts, enumeration tallies and numeric sums. A before/after diff is "did this change data".
 //   - cases (plan column `cases`): replay = the captured request sent again after the scenario ended (Back + submit,
 //     stale tab, reopen after the final state); open = a parameterless entry action (New, Open, Start) called and left
-//     unsaved; owner = the owner's requests replayed by another user of the same role, and the owner field tampered;
+//     unsaved; page = every page of the app opened per role and left, nothing pressed (pageSweep); owner = the owner's requests replayed by another user of the same role, and the owner field tampered;
 //     race = two sessions at once (tests/integrity.js: race() / interleave()); then every invariant asserted.
 // Verdicts are data, not judgement: a case passes when the second request changed nothing it was not allowed to.
 // A repeat that is allowed by design (AddLine on a draft) is a decision, recorded with its reason (allowRepeat).
@@ -68,7 +68,14 @@ function record(r) {
   return line;
 }
 function allowRepeat(action, reason) { allowed[action] = reason; }
-function exemptAction(action, reason) { exempt[action] = reason; }
+// Only a planned page or write action can be exempted. A misspelled name would become a `NOT DONE:` line, and the
+// obligation counts those against the write actions: one typing error excused an action nobody tested.
+function exemptAction(name, reason) {
+  const p = plan();
+  if (!(p.pages || []).some(x => x.page === name) && !p.writeActions.some(a => a.action === name)) throw new Error(`exemptAction('${name}'): the plan has no page and no write action of that name${p.pages ? '' : ' (this plan.json lists no pages: run bin/integrity-plan.sh again)'}`);
+  if (!String(reason || '').trim()) throw new Error(`exemptAction('${name}'): a reason is needed`);
+  exempt[name] = String(reason).replace(/\s+/g, ' ');
+}
 
 async function start() { browser = await pw().chromium.launch({ args: ['--use-mock-keychain', '--password-store=basic'] }); return browser; }
 async function stop() { if (browser) await browser.close().catch(() => {}); }
@@ -82,6 +89,9 @@ async function settle(page, ms = 600) {
 // Never write a password-like value to the capture (it is gitignored too): members and params whose name looks like a
 // secret are replaced before the line is written. The replay of such a request is then not faithful, said in the line.
 const SECRET = /pass|pwd|secret|token|apikey|api_key|credential/i;
+// The same names in what this script prints (console, results.jsonl, integrity.txt): the attribute is named, its value never.
+const isSecret = k => SECRET.test(String(k).split('.').pop());
+const HIDDEN = 'changed (value hidden)';
 function redact(body) {
   let n = 0;
   const walk = o => {
@@ -196,10 +206,14 @@ function diff(a, b) {
   const out = [];
   for (const part of ['counts', 'entities', 'tallies', 'sums']) {
     const keys = new Set([...Object.keys(a[part]), ...Object.keys(b[part])]);
-    for (const k of keys) if ((a[part][k] || 0) !== (b[part][k] || 0)) out.push(`${k} ${a[part][k] || 0}->${b[part][k] || 0}`);
+    for (const k of keys) if ((a[part][k] || 0) !== (b[part][k] || 0)) {
+      // a tally key carries the value itself: Mod.Ent.Attr=value
+      const attr = part === 'tallies' ? k.slice(0, k.indexOf('=')) : k;
+      if ((part === 'tallies' || part === 'sums') && isSecret(attr)) { const t = `${attr} ${HIDDEN}`; if (!out.includes(t)) out.push(t); } else out.push(`${k} ${a[part][k] || 0}->${b[part][k] || 0}`);
+    }
   }
   // A changed value on an object both snapshots saw (objects that appear or vanish are already in the counts).
-  for (const k of Object.keys(a.values || {})) if (k in (b.values || {}) && String(a.values[k]) !== String(b.values[k])) out.push(`${k} ${a.values[k]}->${b.values[k]}`);
+  for (const k of Object.keys(a.values || {})) if (k in (b.values || {}) && String(a.values[k]) !== String(b.values[k])) out.push(isSecret(k) ? `${k} ${HIDDEN}` : `${k} ${a.values[k]}->${b.values[k]}`);
   return out;
 }
 const refused = r => r.status !== 200 || !r.json || !!(r.json && (r.json.type === 'exception' || r.json.errorMessage));
@@ -215,6 +229,125 @@ async function openSweep(sessions, snapUser) {
     const ok = d.length === 0 || !!allowed[a.action];
     record({ action: a.action, case: 'open', who: s.who, pass: ok, status: r.status, changed: d.slice(0, 8), decided: allowed[a.action] || undefined,
       detail: d.length ? 'opening it and leaving without saving changed data: ' + d.slice(0, 4).join('; ') : 'no data changed' });
+  }
+}
+
+// The first DB_LIMIT rows of each persistable entity in two groups of modules: those with a page in the plan, and those a
+// BRD names (plan.modules). Any other module is NOT read; the answer and the report name the ones that were. Read through
+// the CLI's (app-query ...) on the app the MCP server started: { rows: { "Mod.Ent": Map(id -> {attribute: value}) },
+// modules }, or { why } when that is not possible (the app runs from a package, no .mendix-port, a server another client
+// holds, or the server's app is not the one at BASE). It sees what no list of the admin shows.
+const DB_LIMIT = 5000;
+const pyCmd = () => ['python3', 'python', 'py'].find(c => { try { return require('child_process').execFileSync(c, ['-c', 'import sys;print(sys.version_info[0])'], { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim() === '3'; } catch { return false; } });
+let PYC;
+function readRows(text) {   // the printed value ((Mod.Ent (("Attr" "v") ...) ...) ...): a list reader for symbols and strings
+  const start = text.indexOf('(value '); if (start < 0) return null;
+  let i = start + 6; const n = text.length;
+  const next = () => {
+    while (i < n && /\s/.test(text[i])) i++;
+    if (text[i] === '(') { i++; const l = []; for (;;) { while (i < n && /\s/.test(text[i])) i++; if (i >= n) throw new Error('cut off'); if (text[i] === ')') { i++; return l; } l.push(next()); } }
+    if (text[i] === '"') { let s = ''; i++; while (text[i] !== '"') { if (i >= n) throw new Error('cut off'); if (text[i] === '\\') s += text[i++]; s += text[i++]; } i++; return s; }
+    let s = ''; while (i < n && !/[\s()]/.test(text[i])) s += text[i++]; if (!s) throw new Error('unreadable'); return s;
+  };
+  const out = {};
+  for (const [ent, rows] of next().flat()) {
+    const m = out[ent] = new Map();
+    for (const r of rows) { const id = (r.find(c => /\.ID$/.test(c[0])) || ['', JSON.stringify(r)])[1]; m.set(id, Object.fromEntries(r.map(c => [c[0], c[1]]))); }
+  }
+  return out;
+}
+// Two addresses are one app when host and port agree; localhost, 127.0.0.1 and ::1 are one host.
+function sameApp(a, b) {
+  const k = u => { const x = new URL(u); return (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(x.hostname) ? 'local' : x.hostname) + ':' + (x.port || (x.protocol === 'https:' ? '443' : '80')); };
+  try { return k(a) === k(b); } catch { return false; }
+}
+let SAME_APP = false;   // asked until it holds, then once per run
+function dbSnapshot() {
+  if (process.env.INTEGRITY_DB === 'off') return { why: 'INTEGRITY_DB=off', off: true };   // chosen: the only reason that does not keep the result INCOMPLETE
+  const call = path.join(ROOT, 'bin/mcp-call.py');
+  if (!fs.existsSync(call)) return { why: 'no bin/mcp-call.py' };
+  let pl; try { pl = plan(); } catch (e) { return { why: e.message }; }
+  const mods = [...new Set((pl.pages || []).map(p => p.page.split('.')[0]).concat(pl.modules || []))].filter(m => /^\w+$/.test(m));
+  const ask = f => require('child_process').execFileSync(PYC, [call, 'read', f], { cwd: ROOT, timeout: 60000, maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'pipe'] }).toString();
+  const form = `(let ((app (map qualified-name (modules)))) (map (lambda (m) (map (lambda (e) (list (qualified-name e) (map cdr (app-query (string-append "SELECT * FROM " (datum->string (qualified-name e) 'display)) '(limit ${DB_LIMIT}))))) (persistable-entities m))) (filter (lambda (m) (member m app)) '(${mods.join(' ')}))))`;
+  try {
+    PYC = PYC || pyCmd(); if (!PYC) return { why: 'no Python 3' };
+    if (!SAME_APP) {   // rows of another app than the browser uses would call every page clean
+      const st = ask('(app-status)'); const at = (/\(url "([^"]+)"\)/.exec(st) || [])[1];
+      if (!at && /\(app running\b|\(state running\)/.test(st)) return { why: `the MCP server's app gave no address, so it cannot be compared with ${BASE}` };
+      if (!at) return { why: 'the MCP server runs no app: ' + st.replace(/\s+/g, ' ').slice(0, 120) };
+      if (!sameApp(at, BASE)) return { why: `the MCP server's app is ${at}, the browser uses ${BASE}: not the same app, no database rows used` };
+      SAME_APP = true;
+    }
+    const text = ask(form);
+    const rows = readRows(text); return rows ? { rows, modules: mods } : { why: 'app-query: ' + text.slice(0, 160) };
+  } catch (e) { return { why: ('app-query did not answer: ' + String((e.stdout || '') + (e.stderr || '') || e.message)).replace(/\s+/g, ' ').slice(0, 200) }; }
+}
+function dbDiff(a, b) {
+  const out = [];
+  for (const ent of new Set([...Object.keys(a), ...Object.keys(b)])) {
+    const x = a[ent] || new Map(), y = b[ent] || new Map();
+    const added = [...y.keys()].filter(k => !x.has(k)).length, gone = [...x.keys()].filter(k => !y.has(k)).length;
+    if (added) out.push(`${ent}: ${added} row(s) created`);
+    if (gone) out.push(`${ent}: ${gone} row(s) deleted`);
+    for (const [k, r] of y) if (x.has(k)) { const was = x.get(k); const ch = Object.keys(r).filter(c => r[c] !== was[c]); if (ch.length) out.push(`${ent}: ${ch.map(c => (isSecret(c) ? `${c} ${HIDDEN}` : `${c} "${was[c]}"->"${r[c]}"`)).join(', ')}`); }
+  }
+  return out;
+}
+
+// Case page: every page of the app opened by one user per role and left, nothing pressed. Viewing must not change data.
+// Two apps shipped it wrong: a data source microflow committed the row it was only asked to show. Three measures, any
+// of them fails the case: the database rows (dbSnapshot, when the MCP server runs the app), the `commits` / `deletes`
+// the page's own requests answered with (only objects the page holds), and the admin's lists. A page that needs an
+// object is opened by the function tests/integrity.js gives with I.openPage(page, async s => {...}); without it: owed.
+// opts.navigate replaces the client call in tests.
+const openers = {};
+function openPage(page, fn) { openers[page] = fn; }
+const pageRun = { asked: false, db: '', opens: 0, refused: 0, unread: 0, unreadWhy: '', noRows: '' };
+async function pageSweep(sessions, snapUser, opts = {}) {
+  const pages = plan().pages || []; pageRun.asked = true;
+  const dbOf = opts.db || dbSnapshot;
+  const seen = new Set(); const users = sessions.filter(s => { const k = (s.roles || []).slice().sort().join('+') || s.who; if (seen.has(k)) return false; seen.add(k); return true; });
+  const navigate = opts.navigate || (async (s, p) => {
+    const err = await s.page.evaluate(async f => { try { await window.mx.ui.openForm2(f, {}, undefined, undefined, { location: 'content' }); return ''; } catch (e) { return String(e.message || e); } }, p.page.replace('.', '/') + '.page.xml');
+    if (err) throw new Error(err);
+  });
+  let before = await snapshot(snapUser); let db0 = dbOf(); let lost = false;
+  if (!db0.rows && !db0.off) db0 = dbOf();   // one more try, as after an opening
+  const useDb = !!db0.rows;
+  if (!useDb && !db0.off && pages.length) pageRun.noRows = db0.why || 'no answer';   // the weaker measure was not chosen: owed
+  pageRun.db = useDb ? `database rows of ${Object.keys(db0.rows).length} entities${db0.modules ? ` (modules ${db0.modules.join(', ')})` : ''}, commits, lists` : `commits and lists only (${db0.why})`;
+  const cut = db0.rows ? Object.entries(db0.rows).filter(([, m]) => m.size >= DB_LIMIT).map(([e]) => e) : [];
+  if (cut.length) record({ note: `page case: only the first ${DB_LIMIT} rows are read of ${cut.join(', ')}` });
+  for (const p of pages) {
+    if (p.params.length && !openers[p.page]) { record({ owedPage: p.page, why: `needs ${p.params.join(', ')}: give tests/integrity.js an I.openPage('${p.page}', async s => {...}) that clicks to it` }); continue; }
+    let shown = 0; const refusals = [];
+    for (const s of users) {
+      const sent = []; let denied = false; const pending = [];
+      if (lost) { const again = dbOf(); if (again.rows) { db0 = again; lost = false; } }   // a new starting point; the opening that lost it stays owed
+      const onRes = r => { if (!r.url().includes('/xas/')) return; pending.push((async () => { let j; try { j = await r.json(); } catch { return; } if (j.type === 'exception') { denied = true; return; } sent.push(...(j.commits || []).map(g => 'committed ' + ((j.objects || []).find(o => o.guid === g) || {}).objectType), ...(j.deletes || []).map(() => 'deleted an object')); })()); };
+      s.page.on('response', onRes);
+      let err = '';
+      try { await (openers[p.page] ? openers[p.page](s) : navigate(s, p)); await settle(s.page, 500); } catch (e) { err = String(e.message).split('\n')[0]; }
+      s.page.off('response', onRes); await Promise.all(pending);
+      const rendered = !err && (!p.widgets.length || await s.page.evaluate(ws => ws.some(w => document.querySelector('.mx-name-' + w)), p.widgets).catch(() => false));
+      const after = await snapshot(snapUser); let db1 = useDb ? dbOf() : db0; if (useDb && !db1.rows) db1 = dbOf();   // one more try
+      const read = !useDb || (!lost && !!db1.rows);
+      const d = [...new Set([...(useDb && read ? dbDiff(db0.rows, db1.rows) : []), ...sent, ...diff(before, after)])];
+      before = after; if (useDb && db1.rows) { db0 = db1; lost = false; } else if (useDb) lost = true;
+      const ok = !d.length || !!allowed[p.page];
+      // The rows were the measure and could not be read for this opening: owed, never "no data changed".
+      if (!read && !d.length) {
+        pageRun.unread++; pageRun.unreadWhy = db1.why || 'no rows before it'; shown++;
+        record({ owedPage: p.page, why: `opened by ${s.who}, but the database rows could not be read: ${pageRun.unreadWhy}` }); continue;
+      }
+      // a role without access proves nothing about the page: never a pass
+      if (!d.length && (!rendered || denied)) { pageRun.refused++; refusals.push(`${s.who}: ${denied ? 'refused by access' : err || 'nothing of the page rendered'}`); continue; }
+      shown++; pageRun.opens++;
+      record({ action: p.page, page: p.page, case: 'page', who: s.who, pass: ok, changed: d.slice(0, 8), decided: allowed[p.page] || undefined,
+        detail: d.length ? `${s.who} only opened the page and data changed: ${d.slice(0, 3).join('; ')}${p.sources.length ? ` (data source ${p.sources.join(', ')})` : ''}` : `${s.who} opened it, no data changed` });
+    }
+    if (!shown) record({ owedPage: p.page, why: `no signed-in role could open it (${refusals.join('; ').slice(0, 160)})` });
   }
 }
 
@@ -419,20 +552,31 @@ function finish() {
   const asserted = new Set(results.filter(r => r.case === 'invariant').map(r => r.invariant));
   const fails = results.filter(r => r.pass === false);
   const invN = p.invariants.length;
-  lines.push(`INTEGRITY: ${covered} of ${p.writeActions.length} write actions covered; ${asserted.size} of ${invN} invariants asserted; ${fails.length} FAIL — RESULT: ${fails.length ? 'FAIL' : (covered === p.writeActions.length && asserted.size === invN && invN > 0 ? 'PASS' : 'INCOMPLETE')}`);
+  // A planned page that is not measured is owed; a plan without `pages` owes none. A page nobody can open is
+  // I.exemptAction(page, reason): `not opened:`, never `NOT DONE:`, which the obligation counts against write actions.
+  const pg = p.pages || []; const isPage = a => pg.some(x => x.page === a);
+  const seenPages = new Set(results.filter(r => r.case === 'page').map(r => r.page));
+  const owedPages = results.filter(r => r.owedPage && isPage(r.owedPage) && !exempt[r.owedPage]).map(r => [r.owedPage, r.why]);
+  for (const x of pg) if (!seenPages.has(x.page) && !exempt[x.page] && !owedPages.some(o => o[0] === x.page)) owedPages.push([x.page, 'not opened in this run']);
+  const pagesDone = pg.every(x => seenPages.has(x.page)) && !owedPages.length && !pageRun.noRows;
+  lines.push(`INTEGRITY: ${covered} of ${p.writeActions.length} write actions covered; ${asserted.size} of ${invN} invariants asserted; ${fails.length} FAIL — RESULT: ${fails.length ? 'FAIL' : (covered === p.writeActions.length && asserted.size === invN && invN > 0 && pagesDone ? 'PASS' : 'INCOMPLETE')}`);
   const s = sha(); if (s) lines.push(`VALID AT ${s}`);
   lines.push(`run: ${new Date().toISOString()}, ${Math.round((Date.now() - T0) / 1000)} s, ${results.length} case result(s); plan ${path.relative(ROOT, PLAN_FILE)} (${p.writeActions.length} write actions, ${invN} invariants)`);
+  if (!p.pages) lines.push('pages: not planned (an older plan.json): run bin/integrity-plan.sh again');
+  else lines.push(`pages: ${seenPages.size} of ${pg.length} opened without pressing anything, ${pageRun.opens} page-role opens (${pageRun.refused} refused by access or not rendered), ${results.filter(r => r.case === 'page' && !r.pass).length} FAIL; measured by ${pageRun.db || 'nothing: the page case did not run'}${pageRun.unread ? `; database rows NOT read after ${pageRun.unread} opening(s): ${pageRun.unreadWhy}` : ''}`);
   for (const r of fails) lines.push(`fail: ${r.action || r.invariant} ${r.case} — ${String(r.detail).slice(0, 220)}`);
-  for (const [a, why] of Object.entries(exempt)) lines.push(`NOT DONE: ${a} — ${why}`);
+  if (pageRun.noRows) lines.push(`owed measurement: the pages were not measured by database rows — ${pageRun.noRows}. Run the app with the MCP server and again, or choose the weaker measurement with INTEGRITY_DB=off`);
+  for (const [a, why] of Object.entries(exempt)) if (!seenPages.has(a)) lines.push(`${isPage(a) ? 'not opened' : 'NOT DONE'}: ${a} — ${why}`);
   for (const inv of p.invariants) if (!asserted.has(inv.id)) lines.push(`owed: invariant ${inv.id} (${inv.kind}) — not asserted: ${inv.rule}`);
   for (const r of results.filter(x => x.owed)) lines.push(`owed: ${String(r.owed).slice(0, 220)}`);
   lines.push(...owed);
-  for (const [a, why] of Object.entries(allowed)) lines.push(`decided: ${a} may repeat — ${why}`);
+  for (const [page, why] of owedPages) lines.push(`owed page: ${page} — ${String(why).slice(0, 220)}`);
+  for (const [a, why] of Object.entries(allowed)) lines.push(`decided: ${a} may ${(p.pages || []).some(x => x.page === a) ? 'change data when it opens' : 'repeat'} — ${why}`);
   for (const r of results.filter(x => x.note)) lines.push(`note: ${String(r.note).slice(0, 220)}`);
   for (const r of results.filter(x => x.pass)) lines.push(`pass: ${r.action || r.invariant} ${r.case} — ${String(r.detail).slice(0, 160)}`);
   ensureDir(REPORT); fs.writeFileSync(REPORT, lines.join('\n') + '\n');
   console.log(lines[0]);
-  return { covered, total: p.writeActions.length, asserted: asserted.size, invariants: invN, fails: fails.length };
+  return { covered, total: p.writeActions.length, asserted: asserted.size, invariants: invN, fails: fails.length, pagesOwed: owedPages.length };
 }
 
 function loadCapture() { try { return fs.readFileSync(CAPTURE, 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l)); } catch { return []; } }
@@ -463,6 +607,7 @@ async function run() {
       else record({ note: `ownership ${inv.id}: needs two signed-in users of ${inv.ownerRoles.join('/')} and a capture by one of them` });
     }
     await openSweep(sessions, snapUser);
+    if (plan().pages) await pageSweep(sessions, snapUser);
     assertInvariants(await snapshot(snapUser));
   } finally {
     const sum = finish();
@@ -472,7 +617,7 @@ async function run() {
   }
 }
 
-module.exports = { BASE, ROOT, U, plan, start, stop, settle, session, attach, redact, snapshot, diff, record, openSweep, replay, ownership, barrier, race, interleave,
+module.exports = { BASE, ROOT, U, plan, start, stop, settle, session, attach, redact, snapshot, diff, record, openSweep, pageSweep, openPage, dbSnapshot, dbDiff, readRows, replay, ownership, barrier, race, interleave,
   invariant, assertInvariants, allowRepeat, exemptAction, finish, loadCapture, results, run };
 if (require.main === module) {
   if (process.argv[2] === 'run') run().catch(e => { console.error('integrity: ' + e.message); process.exitCode = 2; });

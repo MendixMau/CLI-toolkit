@@ -1,0 +1,20 @@
+INTEGRITY: 1 of 2 write actions covered; 0 of 1 invariants asserted; 4 FAIL — RESULT: FAIL
+run: 2026-12-28T10:24:52.694Z, 29 s, 15 case result(s); plan docs/integrity/plan.json (2 write actions, 1 invariants)
+pages: 6 of 6 opened without pressing anything, 13 page-role opens (5 refused by access or not rendered), 3 FAIL; measured by database rows of 4 entities, commits, lists
+fail: Desk.ACT_Booking_Send open — opening it and leaving without saving changed data: Desk.Booking_Select.pickList 1->2; Desk.Booking_Overview.bookingList 1->2; Desk.Booking 1->2; Desk.Booking.Reference=B-1 0->1
+fail: Desk.Booking_Open page — clerk only opened the page and data changed: Desk.Booking: OpenedOn ""->"Mon Dec 28 10:24:35 UTC 2026", Status "Sent"->"Seen"; committed Desk.Booking; Desk.Booking.Status=Sent 1->0 (data source Desk.DS_Booking_Open)
+fail: Desk.Booking_Open page — viewer only opened the page and data changed: Desk.Booking: OpenedOn "Mon Dec 28 10:24:35 UTC 2026"->"Mon Dec 28 10:24:36 UTC 2026"; committed Desk.Booking (data source Desk.DS_Booking_Open)
+fail: Desk.Customer_Overview page — clerk only opened the page and data changed: Desk.Visit: 1 row(s) created (data source Desk.DS_Customer_List)
+owed: invariant INV-1 (custom) — not asserted: A booking keeps its request id
+owed: capture — docs/integrity/capture.jsonl is empty or missing: no replay or owner case can run. Run the journeys with INTEGRITY_CAPTURE=1 first; a tests/lib.js installed before the hook has none (bin/sync-project.sh warns; 
+owed: Carrier.ACT_Route_Search — replay (Carrier.Route_Overview.searchButton)
+pass: Carrier.Route_Overview page — clerk opened it, no data changed
+pass: Carrier.Route_Overview page — viewer opened it, no data changed
+pass: Carrier.Route_Overview page — planner opened it, no data changed
+pass: Desk.Booking_Overview page — clerk opened it, no data changed
+pass: Desk.Booking_Overview page — viewer opened it, no data changed
+pass: Desk.Booking_Overview page — planner opened it, no data changed
+pass: Desk.Booking_Select page — clerk opened it, no data changed
+pass: Desk.Booking_Select page — viewer opened it, no data changed
+pass: Desk.Booking_Select page — planner opened it, no data changed
+pass: Desk.Booking_View page — clerk opened it, no data changed

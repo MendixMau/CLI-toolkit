@@ -67,6 +67,7 @@ e2e-evidence-report    the denominator rule; enforced by the denominator column 
 e2e-harness-base       setup for the harness, not a pass
 fixture-seeding        setup for a pass, not a pass
 learned-db-assertions  technique used inside the journeys obligation
+unit-test              how to write a testflow; the module's gate runs them, no mark of its own
 journey-proof          the deep form of the journeys obligation, which already owes a mark
 conformance-check      a script of the mxcli route, owes no mark here
 graph-sweep            a script of the mxcli route, owes no mark here
@@ -703,6 +704,17 @@ _ob_journeys_results_ran() {
     }' "$f" "$plan" 2>/dev/null
 }
 
+# _ob_integrity_note <report> → what a passing integrity report still leaves out: pages exempted by name, and the weaker
+# measurement chosen with INTEGRITY_DB=off. Empty when there is nothing to say.
+_ob_integrity_note() {
+  local x
+  x="$(grep -c '^not opened: ' "$1" 2>/dev/null)"
+  [ "${x:-0}" -gt 0 ] && printf '; %s page(s) not opened, exempted by name, first: %s' "$x" "$(grep -m1 '^not opened: ' "$1" | tr -d '\r' | cut -c13-110)"
+  grep -q '^pages: .*commits and lists only (INTEGRITY_DB=off)' "$1" 2>/dev/null \
+    && printf '; pages measured by commits and lists only, not by database rows (INTEGRITY_DB=off was chosen)'
+  return 0
+}
+
 # _ob_negative_verdict <obligation> <mark> → prints "FAIL:<why>" or "INCOMPLETE:<why>" and returns 0
 # when the mark discharges the row by presence but states a negative verdict itself; returns 1
 # otherwise. Field regression run, 2026-11-17: `skeleton` read "PASS — 1 of 1 discharged" over a
@@ -754,6 +766,22 @@ _ob_negative_verdict() {
       f="$(grep -c '^fail: ' "$2" 2>/dev/null)"
       if [ "${f:-0}" -gt 0 ]; then
         printf 'FAIL:%s failed case(s), first: %s' "$f" "$(grep -m1 '^fail: ' "$2" | cut -c7-110)"; return 0
+      fi
+      # A page the pack planned and could not open or measure is no pass (`owed page:`; a plan without pages writes none).
+      f="$(grep -c '^owed page: ' "$2" 2>/dev/null)"
+      if [ "${f:-0}" -gt 0 ]; then
+        printf 'INCOMPLETE:%s page(s) not opened or not measured, first: %s' "$f" "$(grep -m1 '^owed page: ' "$2" | cut -c12-120)"; return 0
+      fi
+      # Exempting a page by name is not a way round the page case: every planned page is opened or exempted, and at least one opened.
+      local x po pn
+      x="$(grep -c '^not opened: ' "$2" 2>/dev/null)"
+      po="$(grep -oE -m1 '^pages: [0-9]+ of [0-9]+ opened' "$2" | grep -oE '[0-9]+ of [0-9]+')"; pn="${po#* of }"; po="${po%% *}"
+      if [ "${pn:-0}" -gt 0 ] && { [ "$po" -eq 0 ] || [ $((po + x)) -lt "$pn" ]; }; then
+        printf 'INCOMPLETE:%s of %s pages opened, %s not opened by exemption' "$po" "$pn" "$x"; return 0
+      fi
+      # The first read of the database rows failed and nobody chose to go without them.
+      if grep -q '^owed measurement: ' "$2" 2>/dev/null; then
+        printf 'INCOMPLETE:%s' "$(grep -m1 '^owed measurement: ' "$2" | tr -d '\r' | cut -c19-260)"; return 0
       fi
       # The write-action denominator is the obligation's; the invariant one is read here: K of L with K < L, or 0 of 0
       # (a BRD with no invariants), is not a pass.
@@ -1648,6 +1676,7 @@ mxtk_obligations_report() {
     # On demand (column 11): not required, so no mark is no verdict. One case still counts, as it did before: a current,
     # complete mark that itself records a failure falls through to the reading below and prints FAIL. A stale or partial
     # one is only mentioned (never the words PENDING, FAULT or FAIL: bin/status.sh reads those as owed).
+    local ob_note=""
     if [ "$owed" = on-demand ] && ! _ob_required "$reg" "$ob"; then
       od_mark=""; od_neg=""
       if [ "$scope" = project ] && [ "$from_rank" -le "$current_rank" ] && ! _ob_waiver "$reg" "$ob" project >/dev/null; then
@@ -1955,6 +1984,7 @@ mxtk_obligations_report() {
         else
           [ "$ob" = "look" ] && [ "$is_login" = 0 ] && [ "$_OB_WFM_M" -gt 0 ] 2>/dev/null \
             && { wfm_n=$((wfm_n+_OB_WFM_N)); wfm_m=$((wfm_m+_OB_WFM_M)); assumed_acc="$assumed_acc$_OB_WFM_ASSUMED"; nosec="$nosec$_OB_WFM_NOSEC"; }
+          [ "$ob" = integrity ] && ob_note="$(_ob_integrity_note "$hit")"
           done_n=$((done_n+1)); [ "$ob" = look ] && MXTK_OB_LOOK_OK="$MXTK_OB_LOOK_OK $u"
           # HAM KIT: tests/results.jsonl has no positive-control row; the control check reads summary.tsv only.
           [ "$ob" = "journeys" ] && [ "${hit##*/}" != results.jsonl ] && _ob_control_unrecorded "$hit" && noctl="$noctl $u"
@@ -2065,7 +2095,7 @@ mxtk_obligations_report() {
       [ -n "$stale" ] && _ob_v=STALE
       [ "$MXTK_OB_STATUS" = "PASS" ] && MXTK_OB_STATUS="PENDING"
     else
-      printf 'Obligation %-10s PASS — %d of %d discharged%s (%s)\n' "$ob" "$done_n" "$scoped" "$tail" "$skill"
+      printf 'Obligation %-10s PASS — %d of %d discharged%s (%s)\n' "$ob" "$done_n" "$scoped" "$tail$ob_note" "$skill"
     fi
     # The floor's denominator, under whichever verdict won: what the scope was taken from.
     if [ "$floor" = 1 ] && [ "$scope" = "module" ]; then

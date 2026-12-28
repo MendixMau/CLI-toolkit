@@ -343,7 +343,7 @@ nightly-job row was one, its script committed inside a loop, and that was the ju
   after-startup, shared microflows): the parallel ready set excludes overlapping writers.
 - **`PROVE`** — headless and mechanical, mid-phase. A unit-test run, a `curl`, a view read-back (`(entity-view 'M.E)`, `(page-view 'M.P)`).
   A unit-test suite is the cheapest PROVE instrument when the assertion is data-shaped, and it beats a
-  journey for that reason. How a suite is written and run on 11.16: load the server skill for tests; see
+  journey for that reason. How a suite is written: `unit-test.md`; the lanes:
   `testing-shape.md` §2. No Mendix CLI equivalent for the old `--watch` loop: re-run the suite after each
   `apply`. A suite that suddenly fails after a tool change is surfacing findings its assertions never
   made before: treat those as bugs found, not regressions introduced.

@@ -110,8 +110,8 @@ Decisions ("fix, or accept as designed?"); do not fix them unasked.
 ## Assertions that cannot pass vacuously
 
 - **UI and data, both.** "Error text visible" alone passes when the form never saved anyway. Count
-  rows before and after, with the same filter the case is about. No Mendix CLI equivalent for the
-  OQL/SQL channel: read the count back in the UI (a grid with its total, or an overview page), as a second role if needed.
+  rows before and after, with the same filter the case is about: `(app-query "SELECT count(*) AS n FROM M.E WHERE …")`,
+  or a grid with its total, as a second role if needed (`e2e-harness-base.md`).
 - **Guard the precondition.** Assert that the record under test exists and is in the state the
   case needs, before acting. A case on a released route passes trivially if the seed has none.
 - **Log in as a real non-admin role, and assert the username on screen.** A harness that falls
