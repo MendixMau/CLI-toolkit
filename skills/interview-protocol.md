@@ -179,11 +179,21 @@ place a decision appears is a file, the user never saw it.
 
 The user's words for this: *"usually they are very hidden and hard to steer."*
 
-### 2. Every question carries two named options and your recommendation.
+### 2. Every question carries its context, two named options and your recommendation.
 
 Never hand over a bare question. You have read the source; the user has not. The minimum
 shape is a heading, the gap in one line, options (a) and (b) each with its consequence, then **I recommend**
 and why; worked example: `interview-protocol-detail.md` IP-3.
+
+**The context comes first, and each question stands on its own.** Before the options, two or three
+plain sentences: what the thing is, with one example from their app; why it matters now; what happens
+if they don't answer. No toolkit word (gate, stage, register, baseline) without saying what it does.
+Test: someone who reads only this message can answer. "I don't understand the question" means you
+rewrite it; it is never an answer, and never `ASSUMED`. Failure: *"Automatic gate: on for new projects,
+warnings only for existing ones?"* sat in a list of six; the owner could act on two of them
+(`interview-protocol-detail.md` IP-5).
+
+**At most three questions in a message**, the one that blocks most work first. The others wait; say how many.
 
 Two options is the floor, not the target. Where the honest answer is "I need a number or a
 name from you" (a threshold, a system owner, a cutover date), say so plainly and say what you
@@ -203,7 +213,7 @@ or state explicitly why you cannot.
 ### 3. Batch per gate, then end the turn and wait.
 
 Not one question per turn — that is an interrogation, and the user answers three and loses
-interest. Not all 74 either. One batch, scoped to the gate you are trying to pass
+interest. Not all 74 either. Batches of at most three (rule 2), scoped to the gate you are trying to pass
 (`--stage N`), grouped so related questions are decided together.
 
 Then **end the turn**. Do not ask and keep working. Do not ask and assume in the same message.
@@ -219,10 +229,7 @@ concrete choices you make while building the artefacts those decisions produce �
 NFR number nobody gave you, page layouts, palette values, a specific technical workaround — are
 new decisions, not consequences of the approved ones. Surface them per artefact. The cheapest
 form that works: end each artefact with **"decided without you"** — at most five lines naming
-what you chose on your own. On 2026-08-19 a seven-item Stage 3 approval was followed by twelve
-files, an invented concurrency figure and an installed mock server with no check-in at all, and
-the user's *"why did you not ask for any inputs for these steps!!!!"* is the only reason it
-surfaced.
+what you chose on your own. Incident: IP-6.
 
 In the Claude Code main session, put the batch through `AskUserQuestion` where it fits — options
 are clickable and the answers come back structured (a subagent has no such tool — see "Asking from
@@ -276,6 +283,7 @@ itself, never answers its own question, and ends its report with one block per q
 ```question
 Q: Mandatory fields — hardcode per station, or a configurable rule engine?
 header: Mand. fields
+context: Clerks at each station must fill in certain fields before an order moves on. The old rule for which fields is not in the files we got.
 - Hardcode (Recommended): the fields observed per station; a rule change later is a code change
 - Rule engine: admin-editable table; matches legacy intent, about a module of work
 - Something else: tell me
@@ -283,7 +291,7 @@ evidence: triage.md §4 — PflichtfelderPrüfen is missing from the corpus
 ```
 ````
 
-`header` is at most 12 characters; 2–4 options, each `label: consequence`, recommended first and
+`context` is rule 2's two or three sentences; `header` is at most 12 characters; 2–4 options, each `label: consequence`, recommended first and
 marked `(Recommended)` — except a `user-only` question, which carries none (rule 2) and gets its
 own block after the batch. The last line is always `Something else`. Nothing follows the last
 block. A batch from `bin/open-questions.sh` still goes in verbatim, above the blocks.
@@ -299,9 +307,9 @@ them clickable (field, 2026-11).
 
 **The main session, on any report carrying `question` blocks:** render them before doing anything
 else. A question a helper returns in prose (an older filled-in stub) is rendered the same way — build
-the options from the prose — never relayed as prose. On Claude Code, where the tool is offered (headless `claude -p` has none — numbered markdown there): one `AskUserQuestion` call with up to 4 blocks (label = text before the
+the options from the prose — never relayed as prose. On Claude Code, where the tool is offered (headless `claude -p` has none — numbered markdown there): one `AskUserQuestion` call with up to 3 blocks (question = the context, then Q; label = text before the
 colon, description = after it; leave out the `Something else` line, the tool adds "Other"; cut a header over 12 characters); more
-than 4, the rest go numbered in the same message. Codex in Plan/Pair mode: `request_user_input`
+than 3, the rest follow after the answers. Codex in Plan/Pair mode: `request_user_input`
 (3 per call). Cursor in Plan Mode: its picker. Everywhere else: numbered markdown. Paste the
 blocks as text too, then **end the turn**. Never answer a block yourself and never re-dispatch
 with your guess; the answers go back to the subagent on its next dispatch and into the record

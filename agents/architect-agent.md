@@ -149,6 +149,7 @@ Use exactly this shape (copied from §3 — `tests/wave2/test-question-block.sh`
 ```question
 Q: Mandatory fields — hardcode per station, or a configurable rule engine?
 header: Mand. fields
+context: Clerks at each station must fill in certain fields before an order moves on. The old rule for which fields is not in the files we got.
 - Hardcode (Recommended): the fields observed per station; a rule change later is a code change
 - Rule engine: admin-editable table; matches legacy intent, about a module of work
 - Something else: tell me

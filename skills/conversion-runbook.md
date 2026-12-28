@@ -186,7 +186,7 @@ bin/open-questions.sh <project-root> --stage <N>
 
 It prints a numbered, chat-ready batch — question, where it came from, and, where a BRD already took a drafting position, what was assumed. **Put it in the chat, then end the turn and wait.** The user only has to confirm or overturn each position; they should never have to go find them.
 
-**How the batch is asked is not free-form — `interview-protocol.md` owns it.** The gate can only detect *that* you asked; it cannot detect that you asked badly, and 39 bare questions pasted in one block technically unblocks the gate while handing the user the analysis the stage was meant to do. The four rules: ask in the chat (not in a file), two named options plus your recommendation on every question, one batch per gate then stop, and write the answer back where the collector can see it. Alongside the batch, generate the report the user actually reads:
+**How the batch is asked is not free-form — `interview-protocol.md` owns it.** The gate can only detect *that* you asked; it cannot detect that you asked badly, and 39 bare questions pasted in one block technically unblocks the gate while handing the user the analysis the stage was meant to do. The four rules: ask in the chat (not in a file), its context, two named options and your recommendation on every question, at most three at a time then stop, and write the answer back where the collector can see it. Alongside the batch, generate the report the user actually reads:
 
 ```bash
 bin/brd-report.sh <project-root> [--stage <N>]    # → analysis/brd-report.html
