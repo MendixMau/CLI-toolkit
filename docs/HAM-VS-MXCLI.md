@@ -155,7 +155,7 @@ skill or field build named. The 0.0.11-beta names come from the verified rename 
 | **A merge with a conflict passes `check`** (still so on 0.9) | The gate fails while a merge marker sits beside the `.mpr` | [C §2], V-16, `project-bin/mendix-gate.sh` |
 | **`module-import` with missing dependencies exits 0** (still so on 0.9) | Import dependencies first, then check | [C §3], V-18 |
 | **No view of what a branch changed** (0.9 added the claims view, `(claims)`, and snapshot delete, `(remove-app-data! …)`) | The lead merges and compares step counts | [C §11], V-1 |
-| **Several apps in one system** | Works (build D: 5 apps), but the toolkit has no multi-app support on this route | `ROUTING-MENDIXCLI.md` |
+| **Several apps in one system** | Works (build D: 5 apps). One toolkit project per app beside a system folder; `bin/contract-check.sh` compares publisher and reader with one contract file. No gate for the whole system, one verdict per project root | `skills/multi-app-system.md` |
 | **Beta CLI** | Pin `--version 0.9.0-beta` with Mendix's published install script. The 18 vendor observations were re-run on 0.9.0-beta: 4 fixed, 4 changed, 10 still present [C §11]. Mendix's public tracker: <https://github.com/mendix/mendix-cli/issues> | `ham/INSTALL-CLI.md`, `ham/VENDOR-ISSUES.md` |
 
 ## 4. What the toolkit adds on top of either CLI

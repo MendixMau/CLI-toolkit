@@ -1,0 +1,130 @@
+# Several Mendix Apps as One System: one register, one writer per app, sign-in across apps
+
+**Applies to:** two or more Mendix apps built as one system: apps that call each other, share a module or a sign-in, or
+are built by agent sessions at the same time. Any entry mode, Stages 3 to 7.
+**Purpose:** what one app's `PROJECT.md` cannot hold: who owns which app, which contracts exist and how far each one is,
+which assets are shared, and which decisions bind more than one app.
+
+**Not this file:** split or not → `architecture-blueprint.md` 7b A. One contract, the reader's side and the test ladder →
+`rest-between-mendix-apps.md`. A complete pair of apps to copy → `multi-app-example.md`. A change that crosses apps →
+`multi-app-release.md`. Keys and roles of one OData or REST seam → `mendix-service-seam.md`.
+
+**Evidence.** SHOWN = ran on Mendix CLI 0.9.0-beta, Mendix 11.18, 2026-12-28, with the two apps of `multi-app-example.md`.
+FIELD = happened in earlier builds of three to five apps, mostly with another CLI; the lesson is not about that CLI.
+A line marked NOT SHOWN has not run on the Mendix CLI yet: try it before you promise it.
+
+## When this fires
+
+- A second Mendix app joins, before its first script.
+- A decision (identity provider, contract, shared module version, list of personas) binds more than one app.
+- More than one session builds apps of the same system.
+
+## 1. The folder: one toolkit project per app, one system folder
+
+```
+system/                         its own git repository, owned by no app
+  SYSTEM.md                     the register, section 2
+  system.tsv                    app <TAB> path <TAB> publisher|consumer|both <TAB> url
+  contracts/orders-v1.openapi.json    one file per API version, written once, read by both sides
+  order-app/                    bin/init-project.sh project: own repository, own PROJECT.md, own gate, own server
+  stock-app/                    the same
+```
+
+- **One toolkit project per app** (SHOWN). Gate, Stage 6 proof, obligations, tests and `bin/mendix-serve.sh` give one
+  verdict and keep one server per project root, so each app needs a root of its own. Two apps under
+  `apps/<App>/` in one root get one verdict together (issue #9).
+- **The toolkit has no gate for the system.** `bin/contract-check.sh` (section 3) and the counts at the end of this file
+  are what stands in for it. Say so in a report: "each app passed its own gate" is not "the system works".
+- **Already one root with `apps/<App>/<App>.mpr`?** It keeps working: run every script with
+  `MENDIX_PROJECT=apps/<App>/<App>.mpr`, give each app its own server port and state folder with a small wrapper
+  script of your own, and record `ASSUMED: several apps under one gate verdict (#9)` in `PROJECT.md`. A
+  module close row must still spell `mendix-gate.sh build <Module>` beside the wrapper, or Stage 4 fails.
+- **Each app's `architecture/integration-contracts.md`** (Stage 3) names the contract file and does not copy its fields.
+- **Ports: a runtime and an admin port per app**, in the Apps table and in the app's own run configuration (form in
+  `multi-app-example.md`). *Failure:* a wrong app on a shared port answers 200 with the wrong body.
+- **A host name per app in the browser** (`order-app.localhost`, `stock-app.localhost`). *Failure (FIELD):* two apps on one
+  host share the session cookie; signing in to one signed the other out.
+
+## 2. The register: `SYSTEM.md`, four tables
+
+| Table | Columns | Status |
+|---|---|---|
+| **Apps** | app, repository, owner (person or session), Mendix version, ports, `PROJECT.md` path | |
+| **Contracts** | id, publisher, readers, path and version, status, evidence | `spec` · `mock` · `built` · `verified` |
+| **Shared assets** | module, design, seed or persona list; owner app; version and hash per app | |
+| **Decisions across apps** | `SYS-D<n>`, decision, apps, status | `CONFIRMED` · `ASSUMED` |
+
+1. **A contract's status is earned one step at a time.** `spec`: the file is in `contracts/`. `mock`: a reader builds
+   against a stand-in made from it. `built`: `bin/contract-check.sh check` says OK for the publisher. `verified`: `live`
+   ran against the running publisher and the reader stored the record. *Failure (FIELD):* a reader's journey was green
+   against a mock for days while the publisher's model had no such API. No new contract between two apps while one of
+   theirs stands at `mock` without a date for the publisher.
+2. **Mirror every decision.** Each app it binds gets a row in its own `PROJECT.md`: `SYS-D4: one identity provider, groups
+   to roles (see SYSTEM.md) | CONFIRMED | mirrored`. The gate reads `PROJECT.md` only; a decision without a mirror row
+   does not exist for it.
+3. **Every app is in the register before its first script.** *Failure (FIELD):* a list of three apps named one; the other
+   two existed in chat.
+4. **A shared asset has one owner app.** "Read by both, owned by neither" gave two apps their own copy of the same seed
+   rows. No owner, no change until one is named.
+5. **List, do not remember.** Services per app come from its model: `(map service-view (documents 'PublishedRestService))`,
+   and `contract-check` prints a published REST service that no contract names as `UNLISTED`.
+
+## 3. `bin/contract-check.sh`: the join the CLI does not make
+
+`mendix app check` reads one model. When the publisher renamed a field, both apps stayed at 0 errors, the reader reported
+success, and the customer in its copy became empty (SHOWN). The check reads the contract files, their last commit and every
+app's saved model:
+
+```bash
+bin/contract-check.sh form contracts/orders-v1.openapi.json getOrder Stock   # the JSON structure form, per app
+bin/contract-check.sh check                                                  # files against git, models against files
+bin/contract-check.sh live contracts/orders-v1.openapi.json getOrder <url>   # one real answer; sign-in from the environment
+```
+
+Run `check` from the system folder after every row that touches a contract, and before each release. It lives in the
+toolkit, not in the app. Its header lists what it cannot see (OData, business events, request bodies).
+
+## 4. One writer per app
+
+| Session | Writes | Never writes |
+|---|---|---|
+| **App session**, one per app | its own `.mpr`, repository and `PROJECT.md` | another app's repository or model |
+| **Coordinator** (optional) | `SYSTEM.md`, `contracts/`, briefs, `handoffs/` | any `.mpr` |
+
+- **Name the owner in the Apps table**, not in chat. *Failure (FIELD):* two sessions were found working on one `.mpr`.
+- **The publisher is not ready:** build the reader against a stand-in that serves the contract's example, and wait for
+  `built`. Do not edit the publisher.
+- **Stop only your own app**: `bin/mendix-serve.sh stop` in that app's folder. Never `pkill -f mendix`: it stops every app
+  and every server on the machine. *Failure (FIELD):* it did.
+- **Handoffs.** What another session must know goes to `handoffs/<date>-<topic>.md` in the system folder: addressed to an
+  app, "verify rather than trust" on top, what changed, the commit to check, what to do. The receiver deletes it when
+  done. A file older than a week is work nobody owns.
+
+## 5. Sign-in and secrets across apps
+
+- **People: one identity provider, decided once** (a `SYS-D` row) before any app builds its own login. *Failure (FIELD):*
+  the plan said single sign-on on day one; several apps later none had it, and it became a retrofit in all of them.
+  The route is the Marketplace module OIDC SSO (needs User Commons): it maps the token's `roles` claim to user roles; any
+  other claim needs a microflow of your own that reads the access token
+  (<https://docs.mendix.com/appstore/modules/oidc/>). One mapping table per app: every user role is in it or marked
+  local. Check the module versions against **each** app's Mendix version first. NOT SHOWN: no single sign-on across apps
+  has run on this route.
+- **App to app: a service account per direction** (`stock-reader`), with a user role that holds one module role, which may
+  run the published operations and nothing else. SHOWN with Basic sign-in: none 401, wrong 401, right 200. Basic over
+  HTTPS is the minimum; tokens from the identity provider are the target for production (NOT SHOWN).
+- **Register per account**: direction, role, where the secret lives (the place, never the value), last changed.
+- **Never print a secret.** The password is a constant with an empty default in both apps; each machine supplies it
+  (`learned-constants-and-secrets.md`), and an empty one leaves the account closed (SHOWN). Not on a command line either:
+  the process list shows arguments. To prove a sign-in, print the HTTP status. *Failure (FIELD):* a password in a
+  transcript had to be changed in two apps and on every machine.
+- **Demo sign-in buttons stay on the builder's own machine** (`bin/demo-login-tiles.sh`).
+
+## Done, with counts
+
+- **N of N apps** in the register with owner, repository, Mendix version and ports; an app missing there counts in N.
+- **M of M contracts** with publisher, readers and status; `built` and `verified` name their evidence; the last line of
+  `contract-check.sh check` is quoted with its exit code. `NOT CHECKED` rows are listed, never dropped.
+- **K of K decisions** across apps mirrored in every app they bind.
+- **S of S service accounts** with direction, role and place of the secret; 0 secrets in committed files.
+- **R of R user roles** mapped to the identity provider or marked local.
+- **Handoffs open: H**, none older than a week, or the reason.

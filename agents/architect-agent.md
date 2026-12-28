@@ -75,6 +75,9 @@ This table is your whole list. The baseline table in the project's CLAUDE.local.
 | `skills/existing-app-change.md` | The user wants to add to, alter or restructure a Mendix app that already exists (Entry mode: Change an existing app), or a change request arrives for one |
 | `skills/query-the-model.md` | Any question before asking the user or writing anything |
 | `skills/mendix-service-seam.md` | Wiring a service seam between two Mendix apps |
+| `skills/multi-app-system.md` | A second Mendix app joins the project, or sessions build two or more apps of one system: before the next app's first script, where each app, the contracts and the shared decisions live, and one sign-in for all apps |
+| `skills/rest-between-mendix-apps.md` | One of your own Mendix apps is about to read another's data over REST, or its copy shows old, empty or contradicting data: before the contract, the publisher or the reader is built, and to choose the cross-app tests |
+| `skills/multi-app-release.md` | A change touches a contract, a shared module or reference data that more than one Mendix app uses: before the first app is changed or a release order is written |
 | `skills/measured-claims.md` | Before citing ANY behavioural claim about the harness, the Mendix runtime or a test tool as evidence, or counting tokens from transcripts |
 | `skills/mendix-best-practices-index.md` | An MXP or MXS code needs its reason, or you want the official Mendix page behind a choice, or are about to state a Mendix best practice from memory |
 | `skills/tool-output-is-not-ground-truth.md` | Any time an exit code, a tool's output or a subagent's report is about to become a stated finding, and before you believe "0 findings" |

@@ -128,3 +128,12 @@ Cut as "MDL skills", but the lessons are about Mendix. Rewritten short for the M
 - **`bug-submission-checklist`** is folded into `upstream-feedback.md`: smallest repeat, a check that can fail, not written or only not shown, one fault per report.
 - **Stay out, because they are mxcli:** the binary's own build and `mxcli init`, the hub tunnel, model snapshots before a local run, the BSON probes and BUG numbers of the checklist, the asks for the Studio Pro MCP server.
 - **Dropped, because the published API does not have it:** the wrapper script for the Epics board, and `epicId` and DELETE for a story as facts (now marked FIELD).
+
+## Restored 2026-12-28: several apps together
+- **Four guides**, on demand, rewritten for the Mendix CLI: `multi-app-system`, `multi-app-release`, `rest-between-mendix-apps` with its register of 26 failures (`rest-between-mendix-apps-register`, which stood in `process/`), and new `multi-app-example`: two apps and one contract that ran.
+- **`bin/contract-check.sh`**, written new: it makes both apps' JSON structure from one OpenAPI file and compares the file, its last commit and both models. The old one read mxcli's catalog and a snapshot per app.
+- **One toolkit project per app beside a system folder**, in place of "not supported". One verdict per project root still holds, and there is no gate for the system.
+- **Corrected, because not true here:** "modules of your own carry no version" (they do, and the package keeps it), and "the sign-in check must live in the microflow" (the published service has its own).
+- **Not back:** `contract-check --impact`, and joining OData services and business events (they are counted, not compared). The one company-brain use is now the system folder.
+- **Stay out, because they are mxcli:** the test runner's fixed ports, the lock per project, the injected test module, the BUG numbers as rules (they stay in the register as history). `decompose-app` and `company-brain` were not reviewed here.
+- **Not shown on the Mendix CLI yet**, and marked so in the guides: pages of results, `since`, correlation ids, single sign-on across apps, tokens between apps, a stand-in server, data changes that run once.

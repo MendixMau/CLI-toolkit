@@ -1,0 +1,41 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Orders",
+    "version": "1.0.0",
+    "description": "Owner: order-app. Pull only. A reader keeps a copy keyed on number and ignores a recordVersion not higher than the one it holds. recordVersion goes up by 1 on every change of any field here. 401 bad or missing sign-in, 404 unknown number.",
+    "x-publisher": "order-app",
+    "x-consumers": ["stock-app"]
+  },
+  "servers": [{ "url": "/rest/orders/v1" }],
+  "paths": {
+    "/orders/{Number}": {
+      "get": {
+        "operationId": "getOrder",
+        "x-json-structure": "JSON_Order",
+        "parameters": [{ "name": "Number", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": {
+          "200": {
+            "description": "The order",
+            "content": {
+              "application/json": {
+                "example": {
+                  "contractVersion": "1.0.0",
+                  "generatedAt": "2026-12-28T10:00:00.000Z",
+                  "number": "ORD-0001",
+                  "customer": "Northwind",
+                  "state": "Open",
+                  "quantity": 12,
+                  "recordVersion": 1,
+                  "changedAt": "2026-12-28T09:30:00.000Z"
+                }
+              }
+            }
+          },
+          "401": { "description": "No or wrong sign-in" },
+          "404": { "description": "Unknown number", "content": { "application/json": { "example": { "code": "not_found", "message": "No order ORD-9999" } } } }
+        }
+      }
+    }
+  }
+}
