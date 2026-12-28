@@ -545,6 +545,45 @@ _ob_first() { awk -v n="$1" 'NR <= n { o = o (NR > 1 ? ", " : "") $0 } END { if 
 # _ob_pages_in <pages> <modules> → the Module.Page lines whose module is in the list.
 _ob_pages_in() { printf '%s\n' "$1" | awk -F. -v u="$(printf '%s' "$2" | tr '\n' ' ')" 'BEGIN { n = split(u, a, " "); for (i = 1; i <= n; i++) M[a[i]] = 1 } $1 in M'; }
 
+# _ob_get <table> <key> → 0 and _OB_V, the rest of the line "<key><TAB>..." of a table that starts and ends with a newline.
+# %% and an offset, not ${1#*key}: bash tries that one on every prefix, seconds on a table of a few kB.
+_OB_V=""
+_ob_get() {
+  local p=${1%%$'\n'"$2"$'\t'*}
+  [ "${#p}" -lt "${#1}" ] || return 1
+  p=${1:$((${#p} + ${#2} + 2))}; _OB_V=${p%%$'\n'*}
+}
+# _ob_memo <function> <file> [arg] → its output in _OB_V and its return code; each one runs once per gate run.
+# Never call it in $( ): the answer would be lost with that shell.
+_OB_MEMO=$'\n'
+_ob_memo() {
+  local o r k="$*"
+  if _ob_get "$_OB_MEMO" "$k"; then r=${_OB_V%% *}; _OB_V=${_OB_V#* }; return "$r"; fi
+  o="$("$@")"; r=$?; _OB_MEMO="$_OB_MEMO$k"$'\t'"$r $o"$'\n'; _OB_V="$o"; return "$r"
+}
+# _ob_sorted <root> <glob> → _OB_LIST, the non-empty files, newest first (why: _ob_find). The last glob is kept, so that a row
+# with twelve modules sorts its reports once.
+_OB_LIST=""; _OB_LIST_K=""
+_ob_sorted() {
+  local f files=() mt
+  [ "$_OB_LIST_K" != "$1|$2" ] || return 0
+  _OB_LIST_K="$1|$2"; _OB_LIST=""
+  # "$1" quoted, $2 left bare so it still globs: a root holding a space ("My Project")
+  # split into two words that are not files, and every report read as missing (#919).
+  for f in "$1"/$2; do [ -s "$f" ] && files+=("$f"); done
+  [ "${#files[@]}" -gt 0 ] || return 0
+  # SUB-SECOND mtime, GNU first then BSD — on GNU `stat -f` succeeds with the wrong
+  # meaning, so GNU-first is mandatory here (bin/check-portability.sh enforces it).
+  # Whole seconds are not enough: two reports written by the same session land in
+  # the same second, tie, and fall through to the alphabetical last resort — which
+  # is how a same-date pair was decided by a hyphen in the 2026-09-01 field case.
+  mt="$(stat -c $'%.9Y\t%n' "${files[@]}" 2>/dev/null || stat -f $'%Fm\t%N' "${files[@]}" 2>/dev/null \
+        || stat -c $'%Y\t%n' "${files[@]}" 2>/dev/null || stat -f $'%m\t%N' "${files[@]}" 2>/dev/null || printf '0\t%s\n' "${files[@]}")"
+  _OB_LIST="$(printf '%s\n' "$mt" | awk '{ f = $0; sub(/^[^\t]*\t/, "", f); b = f; sub(/.*\//, "", b)
+      print (match(b, /[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]/) ? substr(b, RSTART, 10) : "0000-00-00") "\t" $0 }' \
+    | LC_ALL=C sort -t "$(printf '\t')" -k1,1r -k2,2nr -k3,3r | cut -f3-)"
+}
+
 # Does the artifact exist for this unit? Echoes the file that discharges it, or nothing.
 _ob_find() {
   local root="$1" match="$2" pattern="$3" unit="$4" resolved f
@@ -571,30 +610,13 @@ _ob_find() {
   #
   # Found 2026-09-01 on a dashboard-publishing migration: three review reports, the newest with
   # five citations and five committed captures, the oldest with none. The oldest won.
-  local sorted f d mt rk
-  # "$root" quoted, $pattern left bare so it still globs: a root holding a space ("My Project")
-  # split into two words that are not files, and every report read as missing (#919).
-  sorted="$(for f in "$root"/$pattern; do
-              [ -s "$f" ] || continue
-              d="$(basename "$f" | grep -oE '[0-9]{4}-[0-9]{2}-[0-9]{2}' | head -1)"
-              [ -n "$d" ] || d="0000-00-00"
-              # SUB-SECOND mtime, GNU first then BSD — on GNU `stat -f` succeeds with the wrong
-              # meaning, so GNU-first is mandatory here (bin/check-portability.sh enforces it).
-              # Whole seconds are not enough: two reports written by the same session land in
-              # the same second, tie, and fall through to the alphabetical last resort — which
-              # is how a same-date pair was decided by a hyphen in the 2026-09-01 field case.
-              mt="$(stat -c %.9Y "$f" 2>/dev/null || stat -f %Fm "$f" 2>/dev/null \
-                    || stat -c %Y "$f" 2>/dev/null || stat -f %m "$f" 2>/dev/null || echo 0)"
-              # Same day: VALID AT, then -rN, before the file time, which a fresh clone loses (_ob_rank_reports).
-              rk=${_OB_RANK#*$'\n'"$f"$'\t'}; if [ "$rk" = "$_OB_RANK" ]; then rk=$'0\t0'; else rk=${rk%%|*}; fi
-              printf '%s\t%s\t%s\t%s\n' "$d" "$rk" "${mt:-0}" "$f"
-            done | LC_ALL=C sort -t "$(printf '\t')" -k1,1r -k2,2nr -k3,3nr -k4,4nr -k5,5r | cut -f5-)"
-  while IFS= read -r f; do
-    [ -n "$f" ] || continue
-    if [ "$unit" = "-" ] || grep -qF -- "$unit" "$f" 2>/dev/null; then printf '%s\n' "$f"; fi
-  done <<OB_SORTED
-$sorted
-OB_SORTED
+  # Reports of the same day: _ob_order puts the ones that count for a unit in their order.
+  local files=()
+  _ob_sorted "$root" "$pattern"
+  [ -n "$_OB_LIST" ] || return 0
+  if [ "$unit" = "-" ]; then printf '%s\n' "$_OB_LIST"; return 0; fi
+  while IFS= read -r f; do files+=("$f"); done <<< "$_OB_LIST"
+  grep -lF -- "$unit" "${files[@]}" 2>/dev/null
   return 0
 }
 
@@ -941,8 +963,40 @@ _ob_valid_at_stamps() {
     | grep -oiE 'VALID[[:space:]]+AT:?[[:space:]]*[0-9a-f]{7,40}' \
     | grep -oiE '[0-9a-f]{7,40}$'
 }
+# _ob_look_facts <root> → every look report's stamps and their commit times, read once per run (two git calls):
+#   _OB_CTS   "<hash as written> <commit time>" per stamp, empty when git does not know it
+#   _OB_FACT  "<report> <time of its newest stamp, 0 when it has none or git does not know one> <that stamp>"
+_OB_CTS=$'\n'; _OB_FACT=$'\n'
+_ob_look_facts() {
+  local f files=() st hs full ct
+  _OB_CTS=$'\n'; _OB_FACT=$'\n'
+  for f in "$1"/design/ui-reviews/*.html; do [ -s "$f" ] && files+=("$f"); done
+  [ "${#files[@]}" -gt 0 ] || return 0
+  # What _ob_valid_at_stamps prints per file, for all files in one pass: "<file><TAB><hash> <hash> ".
+  st="$(LC_ALL=C awk 'FNR == 1 { print "@@FILE@@" FILENAME } { print }' "${files[@]}" 2>/dev/null | _ob_mark_stamps /dev/stdin \
+    | LC_ALL=C grep -aoiE '^@@FILE@@.*|@@STAMP@@[0-9a-f]{7,40}|VALID[[:space:]]+AT:?[[:space:]]*[0-9a-f]{7,40}' | LC_ALL=C awk '
+      function out() { if (f != "") print f "\t" (s != "" ? s : m) }
+      /^@@FILE@@/ { out(); f = substr($0, 9); s = m = ""; next }
+      /^@@STAMP@@/ { s = s substr($0, 10) " "; next }
+      { sub(/^.*[^0-9a-fA-F]/, ""); m = m $0 " " } END { out() }')"
+  hs="$(printf '%s\n' "$st" | cut -f2 | tr ' ' '\n' | sed '/^$/d' | LC_ALL=C sort -u)"
+  [ -n "$hs" ] || { _OB_FACT=$'\n'"$(printf '%s\n' "$st" | awk '{ print $0 "0\t" }')"$'\n'; return 0; }
+  # A name git log does not know would fail its whole call, so cat-file first says which ones are commits.
+  full="$(paste -d' ' <(printf '%s\n' "$hs") <(printf '%s\n' "$hs" | sed 's/$/^{commit}/' | git -C "$1" cat-file --batch-check='%(objectname) %(objecttype)' 2>/dev/null) | awk '{ print "H\t" $1 "\t" ($3 == "commit" ? $2 : "") }')"
+  ct="$(printf '%s\n' "$full" | cut -f3 | sed '/^$/d' | git -C "$1" log --no-walk --stdin --format='T%x09%H%x09%ct' 2>/dev/null)"
+  st="$(printf '%s\n' "$ct" "$full" "$st" | awk -F'\t' '
+    $1 == "T" { ct[$2] = $3; next } $1 == "H" { T[$2] = ct[$3]; print "C\t" $2 "\t" T[$2]; next } $1 == "" { next }
+    { m = split($2, a, " "); best = -1; bad = !m; h = ""
+      for (i = 1; i <= m; i++) { if (T[a[i]] == "") bad = 1; else if (T[a[i]] + 0 >= best) { best = T[a[i]] + 0; h = a[i] } }
+      print "F\t" $1 "\t" (bad ? 0 : best) "\t" (bad ? a[m] : h) }')"
+  _OB_CTS=$'\n'"$(printf '%s\n' "$st" | awk 'sub(/^C\t/, "")')"$'\n'
+  _OB_FACT=$'\n'"$(printf '%s\n' "$st" | awk 'sub(/^F\t/, "")')"$'\n'
+}
+# _ob_commit_time <root> <hash> → _OB_V, the commit time, empty when git does not know it.
+_ob_commit_time() { _ob_get "$_OB_CTS" "$2" || _OB_V="$(git -C "$1" show -s --format=%ct "${2}^{commit}" 2>/dev/null || true)"; }
 _ob_newest_stamp() {
   local root="$1" hit="$2" h t best="" best_t=-1 last="" unresolved=0
+  if _ob_get "$_OB_FACT" "$hit"; then printf '%s' "${_OB_V#*$'\t'}"; return 0; fi
   while IFS= read -r h; do
     [ -n "$h" ] || continue
     last="$h"
@@ -1112,32 +1166,40 @@ _ob_look_proof_broken() {
   local vhash="" vtime="" first_stamp
   first_stamp="$(printf '%s\n' "$tokens" | grep -iE '^VALID' | head -1 | grep -oiE '[0-9a-f]{7,40}$')"
   vhash="$first_stamp"
-  [ -n "$vhash" ] && vtime="$(git -C "$root" show -s --format=%ct "${vhash}^{commit}" 2>/dev/null || true)"
+  [ -n "$vhash" ] && { _ob_commit_time "$root" "$vhash"; vtime="$_OB_V"; }
 
   reldir="$(dirname "$hit")"
-  local line page shot f sz mt
+  local line page shot f sz mt shots=() stats=$'\n'
+  # One stat over every cited file, so that no page costs a process.
+  while IFS= read -r line; do
+    case "$line" in PROOF-OF-LOOK:*) ;; *) continue ;; esac
+    shot="${line##*=}"; shot="${shot#"${shot%%[![:space:]]*}"}"
+    case "$shot" in /*) f="$shot" ;; *) f="$reldir/$shot" ;; esac
+    [ ! -f "$f" ] || shots+=("$f")
+  done <<< "$tokens"
+  [ "${#shots[@]}" -eq 0 ] || stats=$'\n'"$(stat -L -c $'%n\t%s %Y' "${shots[@]}" 2>/dev/null || stat -L -f $'%N\t%z %m' "${shots[@]}" 2>/dev/null)"$'\n'
   while IFS= read -r line; do
     [ -n "$line" ] || continue
     case "$line" in
       PROOF-OF-LOOK:*) ;;
       [Vv][Aa][Ll][Ii][Dd]*)
-         line="$(printf '%s' "$line" | grep -oiE '[0-9a-f]{7,40}$')"
+         line="${line##*[!0-9a-fA-F]}"
          if [ "$line" != "$vhash" ]; then
            vhash="$line"; vtime=""
-           [ -n "$vhash" ] && vtime="$(git -C "$root" show -s --format=%ct "${vhash}^{commit}" 2>/dev/null || true)"
+           [ -n "$vhash" ] && { _ob_commit_time "$root" "$vhash"; vtime="$_OB_V"; }
          fi
          continue ;;
       *) continue ;;   # a lower-case "proof-of-look:" was never a citation (case-sensitive, as before)
     esac
-    page="$(printf '%s' "$line" | sed 's/^PROOF-OF-LOOK:[[:space:]]*//;s/[[:space:]]*=.*$//')"
-    shot="$(printf '%s' "$line" | sed 's/^.*=[[:space:]]*//')"
+    page="${line#PROOF-OF-LOOK:}"; page="${page%%=*}"; page="${page#"${page%%[![:space:]]*}"}"; page="${page%"${page##*[![:space:]]}"}"
+    shot="${line##*=}"; shot="${shot#"${shot%%[![:space:]]*}"}"
     n_cited=$((n_cited+1))
     case "$shot" in /*) f="$shot" ;; *) f="$reldir/$shot" ;; esac
     if [ ! -f "$f" ]; then missing="$missing $page"; continue; fi
-    sz="$(wc -c < "$f" 2>/dev/null | tr -d ' ')"
+    if _ob_get "$stats" "$f"; then sz="${_OB_V%% *}"; mt="${_OB_V#* }"; else sz="$(wc -c < "$f" 2>/dev/null | tr -d ' ')"; mt=""; fi
     if [ "${sz:-0}" -lt 10240 ]; then small="$small $page"; continue; fi
     if [ -n "$vtime" ]; then
-      mt="$(stat -c %Y "$f" 2>/dev/null || stat -f %m "$f" 2>/dev/null || true)"
+      [ -n "$mt" ] || mt="$(stat -c %Y "$f" 2>/dev/null || stat -f %m "$f" 2>/dev/null || true)"
       [ -n "$mt" ] && [ "$mt" -lt "$vtime" ] && oldshots="$oldshots $page"
     fi
   done <<< "$tokens"
@@ -1331,9 +1393,10 @@ _ob_unescape() {
 # a stamp does not resolve) — so a later pass that fixed the page clears it, whichever end of the
 # file its addendum was written at.
 _OB_WFM_M=0; _OB_WFM_N=0; _OB_WFM_BAD=""; _OB_WFM_NOMARK=""; _OB_WFM_NOSEC=""; _OB_WFM_ASSUMED=""; _OB_VR_BAD=""
+_OB_SEC_RE='^match[^[:alnum:]]*(sections[[:space:]:(]+[0-9]+[[:space:]]*(of|/)[[:space:]]*[0-9]+|[0-9]+[[:space:]]*(of|/)[[:space:]]*[0-9]+[[:space:]]+(wireframe[[:space:]]+)?sections)[[:space:]]*([),;.]|$)'
 _ob_wfm() {
-  local root="$1" reg="$2" hit="$3" mod="$4" fdate tokens pages stamps h t tmap="" p v what
-  local vr=0 indep=1 who="" tot="" self="" no390="" sec
+  local root="$1" reg="$2" hit="$3" mod="$4" fdate tokens pages stamps h tmap="" p v what
+  local vr=0 indep=1 who="" tot="" self="" no390="" sec sec_n
   _OB_WFM_M=0; _OB_WFM_N=0; _OB_WFM_BAD=""; _OB_WFM_NOMARK=""; _OB_WFM_NOSEC=""; _OB_WFM_ASSUMED=""; _OB_VR_BAD=""
   _ob_has_wireframes "$root" || return 1
   fdate="$(basename "$hit" | grep -oE '[0-9]{4}-[0-9]{2}-[0-9]{2}' | head -1)"
@@ -1354,8 +1417,7 @@ _ob_wfm() {
   fi
   stamps="$(printf '%s\n' "$tokens" | grep -iE '^VALID' | grep -oiE '[0-9a-f]{7,40}$' | LC_ALL=C sort -u)"
   for h in $stamps; do
-    t="$(git -C "$root" show -s --format=%ct "${h}^{commit}" 2>/dev/null || true)"
-    tmap="$tmap$h=${t:-0} "
+    _ob_commit_time "$root" "$h"; tmap="$tmap$h=${_OB_V:-0} "
   done
   local verdicts
   verdicts="$(printf '%s\n' "$tokens" | awk -v tm="$tmap" '
@@ -1371,10 +1433,11 @@ _ob_wfm() {
         bt[pg] = cur; bo[pg] = ord; bv[pg] = v; bm[pg] = m }
     }
     END { for (p in bv) print p "\t" bv[p] }')"
+  verdicts=$'\n'"$verdicts"$'\n'
   while IFS= read -r p; do
     [ -n "$p" ] || continue
     _OB_WFM_M=$((_OB_WFM_M+1))
-    v="$(printf '%s\n' "$verdicts" | awk -F'\t' -v p="$p" '$1==p {print $2; exit}')"
+    v=""; _ob_get "$verdicts" "$p" && v="${_OB_V%%$'\t'*}"
     if [ "$vr" = 1 ] && [ -n "$v" ]; then
       _vr_has_390 "$hit" "$p" || no390="$no390 $p"
       case "$v" in [Nn][Oo][[:space:]][Ww][Ii][Rr][Ee]*) ;; *)
@@ -1385,9 +1448,11 @@ _ob_wfm() {
       [Mm][Aa][Tt][Cc][Hh]*)
         # The count decides, not the word: "match (sections 5 of 7)" is two sections short. It is a count only directly after
         # `match`, "sections" in the plural and closed off; "match; section 3 of 7 is taller" is prose, and gets the note.
-        sec="$(printf '%s\n' "$v" | grep -oiE '^match[^[:alnum:]]*(sections[[:space:]:(]+[0-9]+[[:space:]]*(of|/)[[:space:]]*[0-9]+|[0-9]+[[:space:]]*(of|/)[[:space:]]*[0-9]+[[:space:]]+(wireframe[[:space:]]+)?sections)[[:space:]]*([),;.]|$)' | grep -oE '[0-9]+' | tr '\n' ' ')"
-        if [ -n "$sec" ] && [ "$((10#${sec%% *}))" -lt "$((10#$(cut -d' ' -f2 <<<"$sec")))" ]; then
-          _OB_WFM_BAD="$_OB_WFM_BAD $p(match, but sections ${sec%% *} of $(cut -d' ' -f2 <<<"$sec"))"
+        sec="" sec_n=""; shopt -q nocasematch || { shopt -s nocasematch; sec_n=1; }
+        if [[ "$v" =~ $_OB_SEC_RE ]] && [[ "${BASH_REMATCH[0]}" =~ ([0-9]+)[^0-9]+([0-9]+) ]]; then sec="${BASH_REMATCH[1]} ${BASH_REMATCH[2]}"; fi
+        [ -z "$sec_n" ] || shopt -u nocasematch
+        if [ -n "$sec" ] && [ "$((10#${sec% *}))" -lt "$((10#${sec#* }))" ]; then
+          _OB_WFM_BAD="$_OB_WFM_BAD $p(match, but sections ${sec% *} of ${sec#* })"
         else
           _OB_WFM_N=$((_OB_WFM_N+1))
           [ -n "$sec" ] || { [ -n "$fdate" ] && [[ "$fdate" < "$_OB_WFM_SEC_SINCE" ]]; } || _OB_WFM_NOSEC="$_OB_WFM_NOSEC $p"
@@ -1435,12 +1500,15 @@ _ob_wfm_any() {
 _OB_COVER_SINCE="${MXTK_LOOK_COVER_SINCE:-2026-12-29}"
 # _ob_report_new <root> <report> → 0 when the rule applies: by the date in its name, else its last commit, else written now.
 # The name first: in a shallow clone (CI) every file's last commit is today's.
-# There an undated report counts as old: git cannot say when it was written.
+# There an undated report counts as old, and _OB_UNDATED is 1: git cannot say when it was written.
+_OB_UNDATED=0; _OB_SHALLOW=""
 _ob_report_new() {
-  local d=""; [[ "${2##*/}" =~ [0-9]{4}-[0-9]{2}-[0-9]{2} ]] && d="${BASH_REMATCH[0]}"
+  local d=""; _OB_UNDATED=0
+  [[ "${2##*/}" =~ [0-9]{4}-[0-9]{2}-[0-9]{2} ]] && d="${BASH_REMATCH[0]}"
   if [ -z "$d" ]; then
-    [ "$(git -C "$1" rev-parse --is-shallow-repository 2>/dev/null)" = true ] && return 1
-    d="$(git -C "$1" log -1 --format=%cs -- "${2#"$1"/}" 2>/dev/null)"
+    [ -n "$_OB_SHALLOW" ] || _OB_SHALLOW="$(git -C "$1" rev-parse --is-shallow-repository 2>/dev/null || echo none)"
+    [ "$_OB_SHALLOW" = true ] && { _OB_UNDATED=1; return 1; }
+    _ob_memo git -C "$1" log -1 --format=%cs -- "${2#"$1"/}" 2>/dev/null; d="$_OB_V"
   fi
   [ -z "$d" ] || [[ ! "$d" < "$_OB_COVER_SINCE" ]]
 }
@@ -1457,7 +1525,8 @@ _ob_look_cites() { grep -qE "PROOF-OF-LOOK:[[:space:]]*$2\.[A-Za-z0-9_]" "$1" 2>
 _OB_AT_CACHE=""; _OB_AT_PAGES=""
 _ob_pages_at() {
   local k="$2" tmp f
-  case "$_OB_AT_CACHE" in *"|$k:"*) _OB_AT_PAGES="${_OB_AT_CACHE#*"|$k:"}"; _OB_AT_PAGES="${_OB_AT_PAGES%%|*}"; return 0 ;; esac
+  f="${_OB_AT_CACHE%%"|$k:"*}"
+  if [ "${#f}" -lt "${#_OB_AT_CACHE}" ]; then _OB_AT_PAGES="${_OB_AT_CACHE:$((${#f} + ${#k} + 2))}"; _OB_AT_PAGES="${_OB_AT_PAGES%%|*}"; return 0; fi
   _OB_AT_PAGES=""
   if [ -n "$k" ] && tmp="$(mktemp -d "${TMPDIR:-/tmp}/ob-at.XXXXXX")"; then
     local files=()
@@ -1506,46 +1575,48 @@ _ob_look_foreign() {
   [ -n "$_OB_SK" ] && { _OB_FW="it does not cover$_OB_SK"; return 0; }
   return 1
 }
-# _ob_rank_reports <root> → _OB_RANK, a line "<file> <VALID AT time> <N of -rN>|<kind and day>" per look report that shares its day
-# with another of its kind. The time is 0 for the whole day when one of them has no stamp git knows: then -rN decides, then
-# the file time. Only reports the rule applies to; older ones keep their order. Two git calls.
-_OB_RANK=$'\n'
-_ob_rank_reports() {
-  local f b n k rows="" hs times
-  _OB_RANK=$'\n'
-  for f in "$1"/design/ui-reviews/ui-review-*.html "$1"/design/ui-reviews/final-look-*.html "$1"/design/ui-reviews/shell-review-*.html; do
-    [ -s "$f" ] || continue; b="${f##*/}"; b="${b%.html}"
-    [[ "$b" =~ [0-9]{4}-[0-9]{2}-[0-9]{2} ]] || continue
-    [[ "${BASH_REMATCH[0]}" < "$_OB_COVER_SINCE" ]] && continue
-    k="${b:0:5}${BASH_REMATCH[0]}"; n=0
-    [[ "$b" =~ [-_](r|round[-_]?)([0-9]+)($|[^A-Za-z0-9]) ]] && n=$((10#${BASH_REMATCH[2]}))
-    rows="$rows$k"$'\t'"$n"$'\t'"$f"$'\n'
-  done
-  rows="$(printf '%s' "$rows" | awk -F'\t' '{ r[NR] = $0; k[NR] = $1; c[$1]++ } END { for (i = 1; i <= NR; i++) if (c[k[i]] > 1) print r[i] }')"
-  [ -n "$rows" ] || return 0
-  rows="$(while IFS=$'\t' read -r k n f; do printf '%s\t%s\t%s\t%s\n' "$k" "$n" "$(_ob_valid_at_stamps "$f" | tr '\n' ' ')" "$f"; done <<< "$rows")"
-  hs="$(printf '%s\n' "$rows" | cut -f3 | tr ' ' '\n' | sed '/^$/d' | LC_ALL=C sort -u)"
-  # "<hash> <full sha>" per stamp git knows, then "<full sha> <time>": -- a name git log does not know would fail the whole call.
-  times="$(paste -d' ' <(printf '%s\n' "$hs") <(printf '%s\n' "$hs" | sed 's/$/^{commit}/' | git -C "$1" cat-file --batch-check='%(objectname) %(objecttype)' 2>/dev/null) | awk '$3 == "commit" { print "H\t" $1 "\t" $2 }')"
-  [ -z "$times" ] || times="$times"$'\n'"$(printf '%s\n' "$times" | cut -f3 | git -C "$1" log --no-walk --stdin --format='T%x09%H%x09%ct' 2>/dev/null)"
-  _OB_RANK=$'\n'"$({ printf '%s\n' "$times"; printf '%s\n' "$rows"; } | awk -F'\t' '
-    NF == 3 && $1 == "H" { full[$2] = $3; next } NF == 3 { ct[$2] = $3; next } NF < 4 { next }
-    { nr++; m = split($3, a, " "); best = 0; bad = !m
-      for (i = 1; i <= m; i++) { t = ct[full[a[i]]] + 0; if (!t) bad = 1; if (t > best) best = t }
-      if (bad) none[$1] = 1; K[nr] = $1; N[nr] = $2; F[nr] = $4; B[nr] = best }
-    END { for (i = 1; i <= nr; i++) print F[i] "\t" ((K[i] in none) ? 0 : B[i]) "\t" N[i] "|" K[i] }')"$'\n'
+# _ob_order <reports, newest first> → _OB_ORDERED, the same reports with those of one day in the order that a clone keeps: the later
+# VALID AT commit, the higher -rN, then the one with an open P1, and only then the file time. The list holds only the reports that
+# count for one unit (a module, an app's shell, the final look): when one of a day has no VALID AT that git knows, that day of
+# that unit does without. Only dated reports the rule applies to; older ones keep their order.
+# _OB_TIED: "<rank> <open P1 0|1> <report>" per report that VALID AT and -rN do not tell from another one.
+_OB_ORDERED=""; _OB_TIED=""
+_ob_order() {
+  local rows k t f p i out="" tab=$'\t'
+  _OB_ORDERED="$1"; _OB_TIED=""
+  case "$1" in *$'\n'*) ;; *) return 0 ;; esac
+  rows="$(printf '%s\n' "$_OB_FACT" @@LIST@@ "$1" | awk -F'\t' -v since="$_OB_COVER_SINCE" '
+    $0 == "@@LIST@@" { s = 1; next } $0 == "" { next } !s { T[$1] = $2; next }
+    { n++; F[n] = $0; b = $0; sub(/.*\//, "", b); sub(/\.html$/, "", b); D[n] = "0000-00-00"; V[n] = R[n] = 0
+      if (match(b, /[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]/)) D[n] = substr(b, RSTART, 10)
+      if (D[n] < since) { old[D[n]] = 1; next }
+      if (!T[$0]) none[D[n]] = 1
+      V[n] = T[$0] + 0; if (match(b, /[-_](r|round[-_]?)[0-9]+($|[^A-Za-z0-9])/)) { r = substr(b, RSTART, RLENGTH); gsub(/[^0-9]/, "", r); R[n] = r + 0 } }
+    END { for (i = 1; i <= n; i++) { if (D[i] in none) V[i] = 0; K[i] = D[i] "\t" V[i] "\t" R[i]; C[K[i]]++ }
+      for (i = 1; i <= n; i++) print ((C[K[i]] > 1 && !(D[i] in old)) ? 1 : 0) "\t" i "\t" K[i] "\t" F[i] }')"
+  while IFS=$'\t' read -r t i k p f; do
+    # k is the day, p the VALID AT time, f "<rN> <report>".
+    k="$k$tab$p$tab${f%%$tab*}"; f="${f#*$tab}"; p=0
+    if [ "$t" = 1 ]; then
+      command -v _vr_totals >/dev/null 2>&1 && _ob_memo _vr_totals "$f" && [ "${_OB_V%% *}" -gt 0 ] 2>/dev/null && p=1
+      _OB_TIED="$_OB_TIED${k//$tab/|}$tab$p$tab$f"$'\n'
+    fi
+    out="$out$k$tab$p$tab$i$tab$f"$'\n'
+  done <<< "$rows"
+  _OB_ORDERED="$(printf '%s' "$out" | LC_ALL=C sort -t "$tab" -k1,1r -k2,2nr -k3,3nr -k4,4nr -k5,5n | cut -f6-)"
 }
-# _ob_tie <root> <report> [Module] → prints a clause naming the report of the same day (and module, or app) that only the file
-# time puts behind this one; nothing when VALID AT or -rN decides.
+# _ob_tie <report> → prints a clause naming a report that VALID AT and -rN do not tell from this one (after _ob_order); else nothing.
 _ob_tie() {
-  local r o
-  r=${_OB_RANK#*$'\n'"$2"$'\t'}; [ "$r" != "$_OB_RANK" ] || return 0; r=${r%%$'\n'*}
-  while IFS= read -r o; do
-    [ -n "$o" ] && [ "$o" != "$2" ] || continue
-    if [ -n "${3:-}" ]; then _ob_look_names "$o" "$3" || continue
-    else case "${o##*/}" in shell-*) [ "$(_ob_shell_app "$1" "$o")" = "$(_ob_shell_app "$1" "$2")" ] || continue ;; esac; fi
-    printf '; %s has the same day, and VALID AT is missing or equal, so only the file time decides, which a clone loses: end the later name in -r2' "${o##*/}"; return 0
-  done <<< "$(awk -v r="$r" '{ i = index($0, "\t"); if (i && substr($0, i + 1) == r) print substr($0, 1, i - 1) }' <<< "$_OB_RANK")"
+  local k p f k0="" p0=0 o=""
+  while IFS=$'\t' read -r k p f; do [ "$f" != "$1" ] || { k0="$k"; p0="$p"; }; done <<< "$_OB_TIED"
+  [ -n "$k0" ] || return 0
+  while IFS=$'\t' read -r k p f; do
+    [ "$k" = "$k0" ] && [ "$f" != "$1" ] || continue
+    if [ "$p" != "$p0" ]; then o="$f"; k0=P1; break; fi
+    [ -n "$o" ] || o="$f"
+  done <<< "$_OB_TIED"
+  printf '; %s has the same day, and VALID AT is missing or equal, so %s: end the later name in -r2' "${o##*/}" \
+    "$([ "$k0" = P1 ] && printf 'the one with the open P1 counts' || printf 'only the file time decides, which a clone loses')"
 }
 _OB_CLOSE_HOW="fix it, look at it again, then an addendum in it whose last totals line reads 'Open totals P1: 0 · P2: n' (the last one counts), or a newer report (same day: -r2)"
 # _ob_shell_app <root> <shell report> → the apps/<App> its name ends in (-rN aside), or "-".
@@ -1555,31 +1626,30 @@ _ob_shell_app() {
   for a in "$1"/apps/*/; do [ -d "$a" ] || continue; a="${a%/}"; a="${a##*/}"; case "$b" in *[-_]"$a") printf '%s' "$a"; return 0 ;; esac; done
   printf '%s' -
 }
-# _ob_shell_reports <root> → the newest shell-review-* report, one per app when the name ends in an apps/<App> name.
-_ob_shell_reports() {
-  local f app seen="|"
-  while IFS= read -r f; do
-    [ -n "$f" ] || continue; app="$(_ob_shell_app "$1" "$f")"
-    case "$seen" in *"|$app|"*) continue ;; esac
-    seen="$seen$app|"; printf '%s\n' "$f"
-  done <<< "$(_ob_find "$1" names 'design/ui-reviews/shell-review-*.html' -)"
-}
 # _ob_shell_check <root> <register> → _OB_SH_FAIL and _OB_SH_STALE: what the shell reports leave open. It is no module's review, so
 # it holds the look row itself, also when no module is open. Nothing older can flip: the name is new.
-_OB_SH_FAIL=""; _OB_SH_STALE=""
+# The newest report per app (a name that ends in an apps/<App> name), or the newest one. _OB_SH_NOTE: it passes, but only the
+# file time put it before another one.
+_OB_SH_FAIL=""; _OB_SH_STALE=""; _OB_SH_NOTE=""
 _ob_shell_check() {
-  local c own at
-  _OB_SH_FAIL=""; _OB_SH_STALE=""
+  local c own at all="" apps="" a
+  _OB_SH_FAIL=""; _OB_SH_STALE=""; _OB_SH_NOTE=""
   command -v _vr_totals >/dev/null 2>&1 && ! _ob_waiver "$2" look shell >/dev/null || return 0
   while IFS= read -r c; do
     [ -n "$c" ] || continue
+    a="$(_ob_shell_app "$1" "$c")"; all="$all$a"$'\t'"$c"$'\n'
+    case "|$apps" in *"|$a|"*) ;; *) apps="$apps$a|" ;; esac
+  done <<< "$(_ob_find "$1" names 'design/ui-reviews/shell-review-*.html' -)"
+  while [ -n "$apps" ]; do
+    a="${apps%%|*}"; apps="${apps#*|}"
+    _ob_order "$(printf '%s' "$all" | awk -v a="$a" 'index($0, a "\t") == 1 { print substr($0, length(a) + 2) }')"; c="${_OB_ORDERED%%$'\n'*}"
     own="$(_vr_totals "$c")"
     if [ -z "$own" ]; then _OB_SH_FAIL="$_OB_SH_FAIL shell(${c##*/}: NO OPEN TOTALS, end it with 'Open totals P1: n · P2: n')"
-    elif [ "${own%% *}" = 0 ]; then :
+    elif [ "${own%% *}" = 0 ]; then own="$(_ob_tie "$c")"; [ -z "$own" ] || _OB_SH_NOTE="$_OB_SH_NOTE shell(${c##*/} was read$own)"
     elif at="$(_ob_stale "$1" "$c" look)"; then
       _OB_SH_STALE="$_OB_SH_STALE shell(${c##*/} has OPEN P1 ${own%% *}, valid-at ${at%%+*}, $(cut -d+ -f2 <<<"$at") model/theme commit(s) since)"
-    else _OB_SH_FAIL="$_OB_SH_FAIL shell(${c##*/}: OPEN P1 ${own%% *} — $_OB_CLOSE_HOW; or --waive look/shell --reason \"...\"$(_ob_tie "$1" "$c"))"; fi
-  done <<< "$(_ob_shell_reports "$1")"
+    else _OB_SH_FAIL="$_OB_SH_FAIL shell(${c##*/}: OPEN P1 ${own%% *} — $_OB_CLOSE_HOW; or --waive look/shell --reason \"...\"$(_ob_tie "$c"))"; fi
+  done
 }
 
 # THE SIGN-IN PAGE. theme/web/login.html is a static file, not a model page, so a LOOK scoped to
@@ -1779,7 +1849,8 @@ mxtk_obligations_report() {
   local current_rank=99
   [ -n "$current" ] && current_rank="$(_ob_rank "$current")"
 
-  _ob_rank_reports "$root"
+  _OB_MEMO=$'\n'; _OB_LIST_K=""; _OB_AT_CACHE=""; _OB_SHALLOW=""
+  _ob_look_facts "$root"
   local modules; modules="$(_ob_modules "$root")"
   # The floor (see _ob_built_pages): an empty planned scope falls back to the built one.
   local floor=0 floor_fault_counted=0 build_ev=""
@@ -2033,8 +2104,9 @@ mxtk_obligations_report() {
     [ "$ob" = "prototype-look" ] && [ "$sup_only" = 0 ] && needs_proto=1
     [ "$ob" = look ] && MXTK_OB_LOOK_READ=1
     local total=0 done_n=0 waived_n=0 failed="" incomplete="" noctl="" negv pending="" faulted="" stale="" noproof="" unstamped="" noproto="" norun="" nomap="" nomap_all="" kshort="" why="" u hit="" reason stale_at proof_why candidates c newest=""
-    local foreign="" oldnote="" totnote="" own fw
+    local foreign="" oldnote="" totnote="" tienote="" undnote="" own fw
     local short="" assumed_acc="" nosec="" is_login=0 login_file="" nologin="" nowfm="" wfm_n=0 wfm_m=0 diverge="" brief_note="" bf rdy applied
+    [ "$match" != names ] || _ob_sorted "$root" "$artifact"   # here, not in the $( ) below: then it is kept
     while IFS= read -r u; do
       [ -n "$u" ] || continue
       total=$((total+1))
@@ -2109,18 +2181,19 @@ mxtk_obligations_report() {
         done <<< "$hit"
         [ -n "$candidates" ] || foreign="$foreign$own"
       fi
+      case "$ob" in look|final-look) _ob_order "$candidates"; candidates="$_OB_ORDERED" ;; esac
       hit=""; newest=""
       while IFS= read -r c; do
         [ -n "$c" ] || continue
         [ -n "$newest" ] || newest="$c"
-        if [ "$denom" = "yes" ] && ! _ob_has_denominator "$c"; then continue; fi
+        if [ "$denom" = "yes" ] && ! _ob_memo _ob_has_denominator "$c"; then continue; fi
         # skeleton keeps its own reading of N < M (INCOMPLETE, _ob_negative_verdict).
-        if [ "$denom" = "yes" ] && [ "$ob" != skeleton ] && _ob_denom_shortfall "$c" "$ob" >/dev/null; then continue; fi
+        if [ "$denom" = "yes" ] && [ "$ob" != skeleton ] && _ob_memo _ob_denom_shortfall "$c" "$ob"; then continue; fi
         if [ "$ob" = "journeys" ] && ! _ob_journeys_ran "$c"; then continue; fi
         if [ "$needs_stamp" = 1 ] && ! _ob_has_stamp "$c"; then continue; fi
         if [ "$needs_proto" = 1 ] && [ -z "$(_ob_proto_stamp "$c")" ]; then continue; fi
         if [ "$needs_proto" = 1 ] && _ob_proto_stale "$root" "$c" >/dev/null; then continue; fi
-        if [ "$is_look" = 1 ] && _ob_look_proof_broken "$root" "$c" >/dev/null; then continue; fi
+        if [ "$is_look" = 1 ] && _ob_memo _ob_look_proof_broken "$root" "$c"; then continue; fi
         if [ "$is_login" = 1 ] && ! _ob_login_shots "$u" "$c"; then continue; fi
         # A look that closed clean has no expiry (2026-12-25): one LOOK per module at build time; what changes later is
         # the final LOOK's. One with open findings is owed again once the model moved (below).
@@ -2145,11 +2218,12 @@ mxtk_obligations_report() {
         if [ -z "$own" ]; then totnote="${hit##*/} has no 'Open totals P1: n · P2: n' line, so an open P1 in it is not seen here"
         elif [ "${own%% *}" -gt 0 ] 2>/dev/null; then
           if _ob_report_new "$root" "$hit"; then
-            failed="$failed $u(${hit##*/}: OPEN P1 ${own%% *} — $_OB_CLOSE_HOW$(_ob_tie "$root" "$hit"))"
+            failed="$failed $u(${hit##*/}: OPEN P1 ${own%% *} — $_OB_CLOSE_HOW$(_ob_tie "$hit"))"
             continue
           fi
-          totnote="${hit##*/} has OPEN P1 ${own%% *}; not held, because it is dated before $_OB_COVER_SINCE"
-        else own="$(_ob_tie "$root" "$hit")"; [ -z "$own" ] || totnote="${hit##*/} was read$own"
+          if [ "$_OB_UNDATED" = 1 ]; then undnote=" ${hit##*/} has OPEN P1 ${own%% *}"
+          else totnote="${hit##*/} has OPEN P1 ${own%% *}; not held, because it is dated before $_OB_COVER_SINCE"; fi
+        else own="$(_ob_tie "$hit")"; [ -z "$own" ] || tienote=" ${hit##*/} was read$own"
         fi
       fi
 
@@ -2188,17 +2262,22 @@ mxtk_obligations_report() {
             failed="$failed $u(structural divergence from the wireframe:$_OB_WFM_BAD)"
             diverge="$diverge$_OB_WFM_BAD"
           fi
-          [ -n "$_OB_VR_BAD" ] && failed="$failed $u(visual round, bin/lib/visual-round.sh:${_OB_VR_BAD%;}$(_ob_tie "$root" "$hit" "$u"))"
+          [ -n "$_OB_VR_BAD" ] && failed="$failed $u(visual round, bin/lib/visual-round.sh:${_OB_VR_BAD%;}$(_ob_tie "$hit"))"
           [ -n "$_OB_WFM_NOMARK" ] && nowfm="$nowfm$_OB_WFM_NOMARK"
         elif [ "$ob" = look ] && [ "$is_login" = 0 ] && _ob_report_new "$root" "$hit" && command -v _vr_totals >/dev/null 2>&1 \
              && own="$(_vr_totals "$hit")" && [ "${own%% *}" -gt 0 ] 2>/dev/null; then
           # Without wireframes the visual round above reads nothing, and an open P1 closed the module.
           if stale_at="$(_ob_stale "$root" "$hit" look)"; then
             pending="$pending $u"; stale="$stale $u(${hit##*/} has OPEN P1 ${own%% *}, valid-at ${stale_at%%+*}, $(cut -d+ -f2 <<<"$stale_at") model/theme commit(s) since)"
-          else failed="$failed $u(${hit##*/}: OPEN P1 ${own%% *} — $_OB_CLOSE_HOW$(_ob_tie "$root" "$hit" "$u"))"; fi
+          else failed="$failed $u(${hit##*/}: OPEN P1 ${own%% *} — $_OB_CLOSE_HOW$(_ob_tie "$hit"))"; fi
         else
           [ "$ob" = "look" ] && [ "$is_login" = 0 ] && [ "$_OB_WFM_M" -gt 0 ] 2>/dev/null \
             && { wfm_n=$((wfm_n+_OB_WFM_N)); wfm_m=$((wfm_m+_OB_WFM_M)); assumed_acc="$assumed_acc$_OB_WFM_ASSUMED"; nosec="$nosec$_OB_WFM_NOSEC"; }
+          if [ "$ob" = look ] && [ "$is_login" = 0 ]; then
+            own="$(_ob_tie "$hit")"; [ -z "$own" ] || tienote="$tienote $u(${hit##*/} was read$own)"
+            _ob_report_new "$root" "$hit" || [ "$_OB_UNDATED" = 0 ] || ! command -v _vr_totals >/dev/null 2>&1 || {
+              own="$(_vr_totals "$hit")"; [ "${own%% *}" -gt 0 ] 2>/dev/null && undnote="$undnote $u(${hit##*/} has OPEN P1 ${own%% *})"; }
+          fi
           [ "$ob" = integrity ] && ob_note="$(_ob_integrity_note "$hit")"
           done_n=$((done_n+1)); [ "$ob" = look ] && MXTK_OB_LOOK_OK="$MXTK_OB_LOOK_OK $u"
           # HAM KIT: tests/results.jsonl has no positive-control row; the control check reads summary.tsv only.
@@ -2262,7 +2341,7 @@ mxtk_obligations_report() {
 
     if [ "$ob" = look ]; then
       _ob_shell_check "$root" "$reg"; failed="$failed$_OB_SH_FAIL"; stale="$stale$_OB_SH_STALE"
-      [ -n "$_OB_SH_STALE" ] && pending="$pending shell"
+      [ -n "$_OB_SH_STALE" ] && pending="$pending shell"; tienote="$tienote$_OB_SH_NOTE"
     fi
 
     local scoped=$((total - waived_n)) tail="" _ob_v=""
@@ -2373,6 +2452,8 @@ mxtk_obligations_report() {
     [ -n "$foreign" ] && printf 'Obligation %-10s   NOT THIS MODULE'"'"'S REVIEW:%s — name a report after its module (ui-review-<date>-<Module>.html), or cover all its pages; a module without pages: --waive look/<Module> --reason "no pages" (module-review.md stage 5)\n' "$ob" "$foreign"
     [ -n "$oldnote" ] && printf 'Obligation %-10s   NOTE — counted, but not a full review of the module:%s — not held; the next LOOK needs one (from %s only a report with the module in its name, or one that cites all its pages, counts)\n' "$ob" "$oldnote" "$_OB_COVER_SINCE"
     [ -n "$totnote" ] && printf 'Obligation %-10s   NOTE — %s\n' "$ob" "$totnote"
+    [ -n "$tienote" ] && printf 'Obligation %-10s   NOTE —%s\n' "$ob" "$tienote"
+    [ -n "$undnote" ] && printf 'Obligation %-10s   NOTE —%s — not held: the report has no date in its name and a shallow clone cannot tell its age; a full clone may say FAIL (fetch the whole history, or put the date in the name)\n' "$ob" "$undnote"
     if [ "$ob" = "look" ]; then
       # The wireframe denominator (round 4): N of M looked-at pages match, have no wireframe, or
       # carry an accepted divergence. Said whenever any report wrote the marks.

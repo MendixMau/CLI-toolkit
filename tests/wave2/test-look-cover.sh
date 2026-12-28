@@ -108,16 +108,39 @@ is "R1 clone: -r2 at the same VALID AT wins (look, shell)" look '*PASS*2 of 2*';
 pair 1 -b
 is "R3 clone: the later VALID AT wins without a -rN (look, shell)" look '*PASS*2 of 2*'; is "R4 (final look)" final-look '*PASS*1 of 1*'
 pair 0 -b
-is "R5 clone: nothing decides, and the message says so (shell)" look "*FAIL*shell-review-$NEW.html: OPEN P1 1*shell-review-$NEW-b.html has the same day*only the file time decides*"
-is "R6 (final look)" final-look "*FAIL*final-look-$NEW-b.html has the same day*only the file time decides*"
-sleep 1; touch "$R/final-look-$NEW-b.html"
-says "R7 and also when the clean one happens to win" "*NOTE — final-look-$NEW-b.html was read; final-look-$NEW.html has the same day*"
+is "R5 clone: nothing decides, and the message says so (shell)" look "*FAIL*shell-review-$NEW.html: OPEN P1 1*shell-review-$NEW-b.html has the same day*the one with the open P1 counts*"
+is "R6 (final look)" final-look "*FAIL*final-look-$NEW-b.html has the same day*the one with the open P1 counts*"
+sleep 1; touch "$R/final-look-$NEW-b.html" "$R/shell-review-$NEW-b.html" "$R/ui-review-$NEW-Beta-b.html"
+is "R7 the open P1 wins also when the clean one is the newer file (final look)" final-look "*FAIL*final-look-$NEW.html: OPEN P1 1*"
+is "R8 (module, shell)" look "*FAIL*1 of 2*Beta(*OPEN P1 1*ui-review-$NEW-Beta-b.html has the same day*shell-review-$NEW.html: OPEN P1 1*"
+sed -i.bak 's/totals P1: 1/totals P1: 0/' "$R/final-look-$NEW.html" "$R/shell-review-$NEW.html" "$R/ui-review-$NEW-Beta.html"
+is "R9 both clean: PASS" look '*PASS*2 of 2*'
+says "R10 with the NOTE under look" "*Obligation look  *NOTE — Beta(ui-review-$NEW-Beta*was read; ui-review-$NEW-Beta*only the file time decides*shell(shell-review-*was read; shell-review-*only the file time decides*"
+says "R11 and under the final look" "*Obligation final-look*NOTE — final-look-*was read; final-look-*only the file time decides*"
+
+# N: a report without a VALID AT of one module (or app) leaves the order of another's alone. Clean at the later commit, P1 at the first.
+nostamp() { sed 's/VALID AT: [0-9a-f]*//' "$R/$1" > "$R/x"; mv "$R/x" "$R/$1"; }
+later() { echo m2 > "$P/${APP}App.mpr"; git -C "$P" commit -qam fix; H="$(git -C "$P" rev-parse --short HEAD)"; sleep 1; for w in 1280 390; do head -c 12000 /dev/zero > "$R/shots/s-$w.png"; done; }
+mk; H1=$H; later; H2=$H; clean "$NEW"; nostamp "ui-review-$NEW-Alpha.html"
+rep "ui-review-$NEW-Beta-b.html" '2 of 2 pages' 0 Beta.Home Beta.Item_Edit; H=$H1; rep "ui-review-$NEW-Beta.html" '2 of 2 pages' 1 Beta.Home Beta.Item_Edit
+is "N1 Alpha without VALID AT: Beta's clean report at the later commit still wins" look '*PASS*2 of 2*'
+rep "ui-review-$NEW-Beta-b.html" '2 of 2 pages' 0 Beta.Home Beta.Item_Edit; H=$H2; rep "ui-review-$NEW-Beta.html" '2 of 2 pages' 1 Beta.Home Beta.Item_Edit; sleep 1; touch "$R/ui-review-$NEW-Beta-b.html"
+is "N2 and an older clean Beta report does not" look '*FAIL*1 of 2*Beta(*OPEN P1 1*'
+rm "$R"/ui-review-*.html; clean "$NEW"; mkdir -p "$P/apps/One" "$P/apps/Two"
+rep "shell-review-$NEW-One.html" '3 of 3 shell surfaces' 0 Alpha.Home; nostamp "shell-review-$NEW-One.html"
+rep "shell-review-$NEW-b-Two.html" '3 of 3 shell surfaces' 0 Beta.Home; H=$H1; rep "shell-review-$NEW-Two.html" '3 of 3 shell surfaces' 1 Beta.Home
+is "N3 the same per app for the shell" look '*PASS*2 of 2*'
 
 mk; rm "$P/architecture/modules" -r; mkdir -p "$P/architecture/modules/Alpha" "$P/architecture/modules/Beta"
 rep "ui-review-Beta.html" '2 of 2 pages' 1 Beta.Home Beta.Item_Edit; rep "ui-review-Alpha.html" '2 of 2 pages' 0 Alpha.Home Beta.Home; git -C "$P" add -A; git -C "$P" commit -qm reports
 git clone -q --depth 1 "file://$P" "$P-shallow"; P="$P-shallow"; touch -t 202001010000 "$P/design/ui-reviews/ui-review-Beta.html"
 export MXTK_LOOK_COVER_SINCE=2000-01-01 # whatever today is
-is "Q1 a shallow clone cannot date an undated report: old, verdict kept" look '*PASS*2 of 2*'; says "Q2 with the NOTE" '*NOTE*Beta(ui-review-Alpha.html: it is the report of Alpha*'; unset MXTK_LOOK_COVER_SINCE
+is "Q1 a shallow clone cannot date an undated report: old, verdict kept" look '*PASS*2 of 2*'; says "Q2 with the NOTE" '*NOTE*Beta(ui-review-Alpha.html: it is the report of Alpha*'; 
+mk nowf; rep "ui-review-Beta.html" '2 of 2 pages' 1 Beta.Home Beta.Item_Edit; rep "ui-review-Alpha.html" '1 of 1 pages' 0 Alpha.Home; rep "final-look-all.html" '3 of 3 pages, 2 of 2 roles' 1 Alpha.Home Beta.Home Beta.Item_Edit
+git -C "$P" add -A; git -C "$P" commit -qm reports; is "Q3 a full clone holds an undated report's P1" look '*FAIL*Beta(ui-review-Beta.html: OPEN P1 1*'
+git clone -q --depth 1 "file://$P" "$P-shallow"; P="$P-shallow"
+is "Q4 a shallow one does not" look '*PASS*2 of 2*'; says "Q5 but says so" '*Obligation look  *NOTE — Beta(ui-review-Beta.html has OPEN P1 1) — not held: *shallow clone*'
+says "Q6 also for the final look" '*Obligation final-look *NOTE — final-look-all.html has OPEN P1 1 — not held: *shallow clone*'; unset MXTK_LOOK_COVER_SINCE
 
 mk; rep "ui-review-$OLD-Beta.html" '2 of 2 pages' 1 Beta.Home Beta.Item_Edit; sleep 1; rep "ui-review-$OLD-Alpha.html" '2 of 2 pages' 0 Alpha.Home Beta.Home
 rep "final-look-$OLD.html" '3 of 3 pages, 2 of 2 roles' 2 Alpha.Home Beta.Home Beta.Item_Edit
