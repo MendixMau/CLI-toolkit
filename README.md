@@ -363,7 +363,7 @@ What the builds taught:
 | Build and run | `mendix app build`, `mendix app run`: no Studio Pro, no Docker | mxbuild + Docker runtime |
 | Model writes | Scheme through MCP `read`/`apply`, native workflows | MDL scripts, `exec.sh` snapshot and rollback (cut in this fork) |
 | Marketplace | **by hand** (no search or download) | `mxcli marketplace` |
-| Lint, unit tests | `bin/mendix-gate.sh lint <Module>` (the CLI's warnings and best practices, at module close; runs `model-checks` too: missing indexes N of M, commits and queries in loops; and five mxcli rules if mxcli is installed); native testflows (`bin/mendix-gate.sh test`, 11.18+) | `mxcli lint`, `mxcli test` |
+| Lint, unit tests | `bin/mendix-gate.sh lint <Module>` (the CLI's warnings and best practices, at module close; runs `model-checks` too: missing indexes N of M, commits and queries in loops; and `risk-checks`: what an outside role may write, buttons that delete without a question; and five mxcli rules if mxcli is installed); native testflows (`bin/mendix-gate.sh test`, 11.18+) | `mxcli lint`, `mxcli test` |
 | Page-audit, trace and DB-assertion rungs | **none**: LOOK, UI read-back | yes |
 | Runtime DB | HSQLDB by default; PostgreSQL through a run configuration or the package | Docker + PostgreSQL |
 

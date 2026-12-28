@@ -26,9 +26,27 @@ then has it already. Add to it:
 | Does it break best practices? | `bin/mendix-gate.sh lint <Module>...`: count per code, every finding in `docs/progress/lint-<Module>.txt` |
 | Loops that commit or retrieve, missing indexes? | `bin/mendix-gate.sh model-checks`; `microflow-loop-antipatterns.md` for what to do with one |
 | Is it secure? | `(security-view)`, `(access-view 'M)`, `(posture-view)`, read against section S of `review-checklists.md` and `security-is-not-a-later-script.md` |
+| May an outsider change or delete what they should not? Which buttons delete without a question? | `bin/mendix-gate.sh risk-checks`; how to read it: below |
 | Were Marketplace modules edited locally? | No CLI answer known. By hand: import the same version into a blank app and `mendix legacy diff` the two. Not done: say "unknown", never "unchanged" |
 
 **Done when** each finding has its evidence (the form or command and its output) and the user gave it a disposition: fix now, log, accept.
+
+### Reading `risk-checks`
+
+It reports and never blocks; `lint` and `build release` run it too. The full meaning of each line is at the top of `bin/risk-checks.scm`.
+
+- **Say who is outside first.** Only the anonymous role is certain, because the model names it. Every other role is a guess, printed as one.
+  Ask which user roles belong to people outside the organisation, and write `Outside roles: <names>` or `Outside roles: none` in `PROJECT.md`.
+- **`NOT JUDGED` and `BLIND` are not clean.** `NOT JUDGED`: no outside role found, so nothing was compared. `BLIND`: the run failed.
+- **`OUTSIDE WRITE`:** the right is there for anyone who calls the client API, also when no page shows the field. Put an XPath on the rule, or make
+  the member read-only and let a microflow set it. Field case: a partner with write on its own record could approve itself.
+- **`NO QUESTION`:** the button deletes and nothing asks. `by the page itself` is a guess (any question
+  on a small page counts), so open those pages; `lint` and the build name the first five.
+- **`LOOK AT`** is weaker, and mostly in order: a Save that replaces lines. Read the list once: a flow that looks up the row itself, deletes it
+  and also changes something stands there too (seen: leaving a team without a question).
+- **It does not see** a delete in Java, in a called service, a workflow or an entity event handler, a menu item, a state kept as Boolean or String, what a flow changes for an outsider, or whether an XPath is a good one.
+- **Accepting one:** a person decides, and the line `YYYY-MM-DD ACCEPTED-RISK: SEC014 <role> on <entity> <why>` (or `UX001 <Page.button> <why>`)
+  goes in `docs/progress/DECISIONS.md`. No tool reads it: the finding stays in the list, and the next reader finds the reason.
 
 ## Track A2: audit the design system (an afternoon, not a redesign)
 

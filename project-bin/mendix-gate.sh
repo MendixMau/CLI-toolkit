@@ -30,6 +30,12 @@
 #          model-checks-<App>.txt), which bin/gate-check.sh <root> 6 reads in place of a handwritten app-rule 9 line. A run
 #          that could not read the model writes BLIND, never a PASS, over a result of an older model; one of this model stays. Report only: findings are
 #          exit 0, BLIND is exit 2, lint and build keep their own exit code, no GATE-LOG row (as lint).
+#   risk-checks  bin/risk-checks.scm: what an anonymous or outside user role may write or delete on whole entities, and which
+#          buttons delete without a question. Its header says what each finding means and what it cannot see. Runs where
+#          model-checks runs, the same way (--dry-run, report only: findings exit 0, BLIND exit 2, no GATE-LOG row). Writes
+#          docs/progress/risk-checks.txt (apps/<App>/: risk-checks-<App>.txt). `Outside roles: <names>` or `none` in PROJECT.md
+#          says which roles are outside; without it that is a guess, printed as one. A finding a person accepts: a line
+#          `ACCEPTED-RISK:` in docs/progress/DECISIONS.md. No tool reads that line, and the finding stays in the list.
 #   test [<Module>|<Module.TEST_x>]... [--configuration <name>]  the unit rung: `mendix app test <mpr> ... --json`
 #          (native testflows, Mendix 11.18+; builds and starts the app, ~55 s a call, so name a module, not each test).
 #          PASS only on exit 0 AND passed >= 1 with 0 failed/errors. No testflows ("No testflows found", exit 0) is
@@ -382,6 +388,34 @@ do_model_checks() {  # $1 brief: the two counts only (after lint and a release b
   echo "model-checks: ${mcf#"$root"/} (${t}s)"
   [ -z "$blind" ] || return 2
 }
+do_risk_checks() {  # $1 brief: the counts and the findings a person must judge (after lint and a release build)
+  rel=${mpr#"$root"/}; rkf=risk-checks.txt; blind=""; roles=""; scm="$(cd "$(dirname "$0")" && pwd)/risk-checks.scm"
+  case "$rel" in apps/*/*) _a=${rel#apps/}; rkf="risk-checks-${_a%%/*}.txt" ;; esac
+  rkf="$root/docs/progress/$rkf"; t0=$(date +%s); res=""
+  if [ ! -f "$scm" ]; then blind="no bin/risk-checks.scm (run the toolkit's sync-project.sh)"
+  else  # the filled-in copy stands beside the result: bin/mendix-container.sh sees the project folder only
+    said=$(sed -nE 's/^[-*| ]*Outside roles:[* ]*//p' "$root/PROJECT.md" 2>/dev/null | tail -1 | tr -d '\r"\\`|*' | sed 's/[. ]*$//')
+    SAID="$said" awk '/^\(define rk-said ""\)/ { print "(define rk-said \"" ENVIRON["SAID"] "\")"; next } { print }' "$scm" > "$rkf.scm"
+    # shellcheck disable=SC2086
+    res=$("$MENDIX" ${MX_RUN:-run-$(mendix_lang)} "$mpr" "$rkf.scm" --dry-run --lines-only --fuel 4000000000 --time-limit 300 --output-limit 1000000 2>"$rkf.err"); rc=$?
+    res=$(printf '%s\n' "$res" | tr -d '\r' | sed -e 's/^"//' -e 's/"$//')
+    if [ $rc -ne 0 ]; then
+      blind="the script run ended with exit $rc: $(grep -v '^Picked up' "$rkf.err" | grep . | head -1 | ROOT="$root/" awk '{ while (i = index($0, ENVIRON["ROOT"])) $0 = substr($0, 1, i-1) substr($0, i + length(ENVIRON["ROOT"])); print }' | sed 's#docs/progress/risk-checks[^ :]*\.scm#bin/risk-checks.scm#' | cut -c1-200)"
+      # the pages are read last and cost the most: what was printed about the roles before that is complete
+      echo "$res" | grep -q '^delete buttons: ' || roles=$(printf '%s\n' "$res" | grep -E '^(outside roles: |  )')
+    elif ! echo "$res" | grep -qE '^outside roles: (COMPUTED [0-9]+ of [0-9]+|NOT JUDGED) ' || ! echo "$res" | grep -qE '^delete buttons: (COMPUTED [0-9]+ of [0-9]+|NOT JUDGED) ' || ! echo "$res" | grep -q '^modules:' || ! echo "$res" | grep -qE '^not read: [^ ]'; then blind="the script run printed no complete result"
+    elif ! echo "$res" | grep -qE '^modules: *[^ ]'; then blind="the app has no module of its own (all marked imported?), so nothing was read; $(echo "$res" | grep '^not read: ')"
+    fi
+    rm -f "$rkf.scm" "$rkf.err"
+  fi
+  t=$(( $(date +%s) - t0 ))
+  { echo "risk-checks $(date '+%Y-%m-%d %H:%M:%S') model $(model_sum) $rel"
+    if [ -z "$blind" ]; then printf '%s\n' "$res"; else printf '%s\ndelete buttons: BLIND %s\n' "${roles:-outside roles: BLIND $blind}" "$blind"; fi
+  } > "$rkf"
+  if [ "${1:-}" = brief ]; then grep -E '^(outside roles|delete buttons|not read): |^  (OUTSIDE WRITE|NO QUESTION) |^  (outside: .*\(a guess|taken as inside, nobody|not a user role|the security level|by the page itself)' "$rkf" | grep -vE '^not read: System and [0-9]+ Marketplace modules$' | sed 's/^/risk-checks: /'; else sed 1d "$rkf"; fi
+  echo "risk-checks: ${rkf#"$root"/} (${t}s); what a line means and how to accept it: top of bin/risk-checks.scm"
+  [ -z "$blind" ] || return 2
+}
 XRULES="CONV020 ERR001 MPR018 SEC008 SEC011"
 # do_extra_rules <report>: five mxcli rules that `app check` has no equal of, on the modules in $tests. Advice: never changes
 # lint's exit code. One mxcli call per module, so a list it ignores or reads as one name cannot pass for clean, on one copy
@@ -433,7 +467,7 @@ do_lint() {  # the module names are in $tests
     -e 's/^\[(error|warning|deprecation|info)[a-z]*\] \[([A-Z]+[0-9]+)\].*/\1 \2/p' -e 's/^Best Practice ([A-Z]+[0-9]+) at .*/info \1/p' "$rep" | sort | uniq -c | sort -rn
   do_extra_rules "$rep"
   echo "every finding: ${rep#"$root"/}"
-  lrc=$rc; do_model_checks brief
+  lrc=$rc; do_model_checks brief; do_risk_checks brief
   return $lrc
 }
 
@@ -617,7 +651,7 @@ do_build() {
     fi
     [ $run = 1 ] || [ $keep = 0 ] || [ $prc = 1 ] || echo "package start NOT RUN: row '$row' does not end in release (add --run to start it)"
     if [ $keep = 1 ]; then echo "package: $out_dir/app.zip"; elif [ $prc = 0 ]; then rm_tree "$out_dir"; else rm -f "$out_dir/app.zip"; fi
-    case "$prc:$row" in 0:*release) do_model_checks brief ;; esac  # after the package is gone; its result never changes the gate's
+    case "$prc:$row" in 0:*release) do_model_checks brief; do_risk_checks brief ;; esac  # after the package is gone; its result never changes the gate's
     return $prc
   fi
   echo "GATE build FAIL (exit $rc, ${t}s${ej:+, $nerr error(s) in $(basename "$ej")}). Errors:"
@@ -757,5 +791,6 @@ case "$what" in
   layout) do_layout ;;
   lint) do_lint ;;
   model-checks) do_model_checks ;;
-  *) echo "usage: $0 check|build|all|layout|model-checks [<row>] [--keep] [--run] [--domain-models] [--body] | test [<Module>|<Module.TEST_x>]... [--row <id>|--module <Module>] [--why <reason>] [--configuration <name>] | lint <Module>... | upgrade <version>" >&2; exit 2 ;;
+  risk-checks) do_risk_checks ;;
+  *) echo "usage: $0 check|build|all|layout|model-checks|risk-checks [<row>] [--keep] [--run] [--domain-models] [--body] | test [<Module>|<Module.TEST_x>]... [--row <id>|--module <Module>] [--why <reason>] [--configuration <name>] | lint <Module>... | upgrade <version>" >&2; exit 2 ;;
 esac

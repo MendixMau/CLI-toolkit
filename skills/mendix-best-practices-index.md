@@ -37,11 +37,12 @@ Addresses below are under `https://docs.mendix.com/`. "none" means that this kit
 | Keeping objects that live in memory only (caching them on the session) | `refguide/performance-best-practices/` | none | MXP008 |
 | Calculated attributes, inheritance | `refguide/performance-best-practices/` | `modularize-domain.md` | MXP001, MXP002, MXP009 |
 | Indexes for sorting and filtering | `refguide/indexes/`, performance page | `mendixcli-app-rules.md` rule 9 | MXP003, MXP007, MXP016; model-checks |
-| Access rules, row limits | `refguide/access-rules/`, `howto/security/best-practices-security/` | `security-is-not-a-later-script.md` | `(access-view 'M)`, `(role-matrix 'M)`; MXP010, MXP013, MXP015 |
+| Access rules, row limits | `refguide/access-rules/`, `howto/security/best-practices-security/` | `security-is-not-a-later-script.md` | `(access-view 'M)`, `(role-matrix 'M)`; MXP010, MXP013, MXP015; `bin/mendix-gate.sh risk-checks` for what an outside role may write |
 | Pages in the navigation that no role may open | `refguide/access-rules/`, `howto/security/best-practices-security/` | `security-is-not-a-later-script.md` | `(navigation-pages-without-roles 'M)`; `(access-view 'M)` |
 | Session length, sign-in | `refguide/security/`, `refguide/session-management/` | none | none; read `(security-view)` |
 | Module borders | `refguide/community-best-practices-for-app-performance/` (Domain Model) | `modularize-domain.md` | `(architecture-view)`, `(module-cycles)` |
 | Pages: nesting, grids, forms | same page (Pages) | `ui-preflight-pages.md`, `learned-page-patterns.md` | MXP011 |
+| A question before a delete | none known | `ui-preflight-pages.md`, "Confirm before delete" | `bin/mendix-gate.sh risk-checks` |
 | Documentation on entities and microflows | `refguide/dev-best-practices/` | none | none; `(set-documentation! …)` writes it |
 | A note in a large microflow | `refguide/annotations/` | `microflow-preflight.md` | `(microflows-needing-annotation 'M)`: more than 10 elements or 2 decisions and no note |
 | Layout of the microflow canvas | `refguide/extracting-and-using-sub-microflows/` | `microflow-preflight.md`, "Layout" | none; `(layout-microflow! 'M.MF)` places everything again |
