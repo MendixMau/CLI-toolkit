@@ -69,6 +69,7 @@ a skill that still names one: follow its method, use the translation above.
 - Lean kit (branch kit-lean): migration and existing-app skills, company brain, demo video, multi-app, GenAI agent skills,
   tests/ except the HAM-relevant fixtures, bug-logs, pipelines, evals, contrib. See LEAN.md. Rows for them are gone from the tables above.
   Restored 2026-12-27, adapted: ten migration skills and three pipelines (LEAN.md, "Restored"). `pipelines/mendix-mpr` stays cut, it needs mxcli.
+  Also restored 2026-12-27: existing-app-change, existing-app-assurance, change-review (without its script).
 
 The full list with reasons is in HAM-PORT.md.
 

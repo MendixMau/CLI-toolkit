@@ -167,5 +167,5 @@ Keep the reading honest:
 ## Related
 
 `upstream/skills/app-analysis.md` (owner), `upstream/skills/module-dependency-review.md`,
-`upstream/skills/existing-app-change.md` (a slice that touches a listed microflow inherits its
+`existing-app-change.md` (a slice that touches a listed microflow inherits its
 finding), `skills/microflow-preflight.md` (the pre-write check for loop bodies).

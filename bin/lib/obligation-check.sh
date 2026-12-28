@@ -1381,6 +1381,9 @@ _ob_wfm_any() {
 # exists the look scope gets a unit for it, shot signed out at 1280 and 390.
 # _ob_login_units <root> → "unit<TAB>file" per sign-in page: theme.login for the single-app
 # layouts (root, app/), <App>.theme.login per apps/<App>/.
+_ob_login_na() {  # <units> — the line that says out loud that a change to an existing app does not owe the sign-in page
+  [ -z "$1" ] || printf 'Obligation look         SIGN-IN PAGE N/A — %snot owed when changing an existing app: it was there before; a change to it is proven by its CR row\n' "$1"
+}
 _ob_login_units() {
   local root="$1" f a
   for f in "$root/theme/web/login.html" "$root/app/theme/web/login.html"; do
@@ -1550,7 +1553,7 @@ mxtk_obligations_report() {
   # A-la-carte: no register and no module briefs means no pipeline. Say "does not apply" out loud
   # rather than printing nothing; silence is the failure mode this whole file exists to remove.
   if [ ! -f "$reg" ] && [ ! -d "$root/architecture/modules" ]; then
-    printf 'Obligations: N/A — no PROJECT.md and no architecture/modules/; this is not a pipeline project (upstream/skills/existing-app-assurance.md)\n'
+    printf 'Obligations: N/A — no PROJECT.md and no architecture/modules/; this is not a pipeline project (skills/existing-app-assurance.md)\n'
     return 0
   fi
 
@@ -1605,7 +1608,7 @@ mxtk_obligations_report() {
   local limit_rank=99 skipped_n=0 from_rank
   [ -n "${MXTK_ROWS_UPTO:-}" ] && limit_rank="$(_ob_rank "$MXTK_ROWS_UPTO")"
 
-  local modes owed od_mark od_neg
+  local modes owed od_mark od_neg login_na=""
   while IFS=$'\t' read -r ob performer scope match artifact denom degradable from_stage skill modes owed; do
     case "$ob" in ''|'#'*|obligation) continue ;; esac
 
@@ -1752,11 +1755,13 @@ mxtk_obligations_report() {
                # A page put in a template module owes its LOOK, not a brief for that module.
                [ "$ob" = brief ] && units="$(printf '%s\n%s\n%s\n' "$(_ob_modules "$root")" \
                  "$(printf '%s\n' "$modules" | grep -vxE "$_OB_TEMPLATE_MODULES")" "$(_ob_scm_modules "$root")" | sed '/^$/d' | LC_ALL=C sort -u)"
-               # The sign-in page joins the LOOK scope (round 4): one unit per theme/web/login.html.
+               # The sign-in page joins the LOOK scope (round 4): one unit per theme/web/login.html. Not when changing
+               # an existing app: its sign-in page was there before the change (skills/existing-app-change.md).
                local _ob_login=""
                if [ "$ob" = "look" ]; then
                  _ob_login="$(_ob_login_units "$root")"
-                 [ -n "$_ob_login" ] && units="$units"$'\n'"$(printf '%s\n' "$_ob_login" | cut -f1)"
+                 if [ "$mode" = "existing-app-change" ]; then [ -z "$_ob_login" ] || login_na="$(printf '%s\n' "$_ob_login" | cut -f1 | tr '\n' ' ')"
+                 elif [ -n "$_ob_login" ]; then units="$units"$'\n'"$(printf '%s\n' "$_ob_login" | cut -f1)"; fi
                fi ;;
       cluster) units="$scope"
                # No cluster of one (L10): gate-check's closing-rows rule and brd-to-build-plan.md owe a coherence
@@ -1782,6 +1787,10 @@ mxtk_obligations_report() {
         if [ "$floor_fault_counted" = 0 ]; then
           MXTK_OB_STATUS="FAULT"; MXTK_OB_N_FAULT=$((MXTK_OB_N_FAULT+1)); floor_fault_counted=1
         fi
+      elif [ "$scope" = "module" ] && [ "$mode" = "existing-app-change" ]; then
+        # Not PASS: an edit to a page that was there leaves no brief and no create-page!, so this row cannot see it.
+        printf 'Obligation %-10s N/A — no module has been opened for work by a brief or a new page; edits to existing pages are not counted here, their proof is the CR row and the baseline (skills/existing-app-change.md; %s)\n' "$ob" "$skill"
+        [ "$ob" != look ] || _ob_login_na "$login_na"
       else
         # "no module has been opened" is parsed by bin/status.sh (MOD_OPENED): keep that phrase.
         printf 'Obligation %-10s PASS — no module has been opened for work yet; nothing owed (%s)\n' "$ob" "$skill"
@@ -2109,6 +2118,7 @@ mxtk_obligations_report() {
         MXTK_OB_OPEN="$MXTK_OB_OPEN${MXTK_OB_OPEN:+, }accepted divergence awaiting a person:$assumed_acc"
       fi
     fi
+    [ "$ob" != look ] || _ob_login_na "$login_na"
     [ -n "$nologin" ] && printf 'Obligation %-10s   SIGN-IN PAGE OWED:%s — shoot theme/web/login.html signed out at 1280 and 390 and cite PROOF-OF-LOOK: <unit>@1280 = … and <unit>@390 = … in a ui-review-*.html report (a final-look report does not count; module-review.md 4a)\n' "$ob" "$nologin"
     [ -n "$failed" ] && [ -n "$short" ] && printf 'Obligation %-10s   DENOMINATOR SHORT:%s — M of M, or one NOT DONE: <reason> line per missing item (upstream #898)\n' "$ob" "$short"
     [ -n "$_ob_v" ] && MXTK_OB_OPEN="$MXTK_OB_OPEN${MXTK_OB_OPEN:+, }$ob $_ob_v"

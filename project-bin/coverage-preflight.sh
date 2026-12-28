@@ -10,7 +10,7 @@
 # Why it exists (2026-08-20). A missing coverage-ledger.md was a hard FAULT, and the same FAULT
 # was printed in two opposite situations:
 #
-#   (a) an existing-app audit (upstream/skills/existing-app-assurance.md — "no pipeline, no BRD, no
+#   (a) an existing-app audit (skills/existing-app-assurance.md — "no pipeline, no BRD, no
 #       stages"). No ledger was ever going to exist. The fault is permanent, meaningless noise.
 #   (b) a migration project that genuinely should have ledgers and has none. Measured case:
 #       PROJECT-A — 12 BRDs, a blueprint, a build plan, 7 module briefs, zero ledgers. Here the
@@ -299,7 +299,7 @@ print_assessment() {
        echo "  No BRD was found under analysis/*/brd/ or analysis/*/knowledge-base/brd/, so there"
        echo "  is no set of requirements to measure coverage against. Nothing is broken."
        echo "  This is the normal, permanent state for an existing-app audit"
-       echo "  (upstream/skills/existing-app-assurance.md — \"no pipeline, no BRD, no stages\"): such an app"
+       echo "  (skills/existing-app-assurance.md — \"no pipeline, no BRD, no stages\"): such an app"
        echo "  is audited against itself, never traced back to a spec it never had."
        echo "  To upgrade: this instrument only becomes applicable if the app is taken through the"
        echo "  migration or requirements-driven pipeline, which produces BRDs at Stage 2."

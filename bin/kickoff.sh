@@ -86,8 +86,7 @@ case "$BY" in *"|"*|*"("*|*")"*) die2 "--by must not contain '|', '(' or ')' (it
 
 case "$MODE" in
   poc) ENTRY="poc" ;; requirements-driven) ENTRY="requirements-driven" ;; migration) ENTRY="migration" ;;
-  change) ENTRY="Change an existing app"      # still written for an older project; intake Q1 no longer offers it
-    echo "kickoff: --mode change is not ported to this fork: use requirements-driven, scoped to the change (skills/mendixcli-existing-app.md)" >&2 ;;
+  change) ENTRY="Change an existing app" ;;   # skills/existing-app-change.md
 esac
 TODAY="$(date -u +%Y-%m-%d)"
 

@@ -47,8 +47,9 @@
 #                  unsynced register reads no mode, so every row is owed). A register whose
 #                  `Entry mode:` is not listed reads `N/A — not owed (entry mode …)`, said out loud,
 #                  never PASS. No `Entry mode:` line, an unrecognised one, or an empty column = owed:
-#                  louder, never quieter. Every row owes all three today (each mode reaches Stage 5
-#                  and runs the design stage) — the
+#                  louder, never quieter. Every mode reaches Stage 5; `skeleton`,
+#                  `design-reaches-app` and `workflow-count` read the whole of a new app, so existing-app-change
+#                  does not owe them. The
 #                  column exists so a row a mode genuinely skips is excused by data, not by absence.
 #                  À-la-carte projects are excused wholesale (no register and no briefs → N/A).
 #                  Build type (poc) is not an entry mode and is not read here.
@@ -84,7 +85,7 @@ look	review	module	names	design/ui-reviews/ui-review-*.html	yes	yes	5	skills/mod
 sweep	test	module	path	.claude/loop/sweep/<Module>/sweep.md	yes	yes	5	skills/wiring-sweep.md	migration,requirements,existing-app-change	on-demand
 journeys	test	module	path	.claude/loop/verify/<Module>/summary.tsv	no	no	5	skills/journey-proof.md	migration,requirements,existing-app-change
 coherence	architect	cluster	path	.claude/loop/coherence/last-cluster-pass.tsv	no	yes	5	skills/process-coherence-pass.md	migration,requirements,existing-app-change	on-demand
-skeleton	build	project	path	docs/skeleton-proof.md	yes	no	5	skills/walking-skeleton.md	migration,requirements,existing-app-change
+skeleton	build	project	path	docs/skeleton-proof.md	yes	no	5	skills/walking-skeleton.md	migration,requirements
 
 # workflow-count is the FIRST obligation below stage 5, and that gap is why it exists. Every row
 # above is from-stage 5: look, sweep, journeys, coherence, skeleton. So this table — the only
@@ -108,7 +109,7 @@ skeleton	build	project	path	docs/skeleton-proof.md	yes	no	5	skills/walking-skele
 # nothing to count" alone reports NO-DENOM (#684).
 # That is deliberately NOT an optin row: an artifact a project must think of in order to owe is
 # an artifact nobody owes, which is the disease this whole table was built for.
-workflow-count	architect	project	path	architecture/workflow-count.md	yes	yes	3	skills/workflow-structure-rules.md	migration,requirements,existing-app-change
+workflow-count	architect	project	path	architecture/workflow-count.md	yes	yes	3	skills/workflow-structure-rules.md	migration,requirements
 
 # design-reaches-app owes a mark for something no other pass can see: whether the design system
 # arrived in the built app at all. It was owed from stage 3 until #627 (2026-11-05): its only
@@ -140,7 +141,7 @@ workflow-count	architect	project	path	architecture/workflow-count.md	yes	yes	3	s
 #
 # It is owed by mdl rather than review deliberately: the agent that performed the port is the
 # one that must show it landed. A producer for every consumer, in the same hands.
-design-reaches-app	build	project	path	docs/design-reaches-app.md	yes	yes	5	project-bin/check-design-reaches-app.sh	migration,requirements,existing-app-change
+design-reaches-app	build	project	path	docs/design-reaches-app.md	yes	yes	5	project-bin/check-design-reaches-app.sh	migration,requirements
 
 # fidelity — the third row here, and the second time the same gap was found in the field (#109).
 # On a requirements-driven app replacement, project-bin/page-fidelity.js existed and was cited by

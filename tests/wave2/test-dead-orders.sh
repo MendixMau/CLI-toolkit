@@ -28,14 +28,14 @@ case "$brief" in
   *.mendix-port*tests/lib.js*) ok "dispatching.md names the facts to put in the brief by hand" ;;
   *) bad "dispatching.md brief rule names no facts" ;;
 esac
-head -8 "$ROOT/skills/review-checklists.md" | grep -q 'change-review' \
-  && bad "review-checklists.md points to change-review.md, which does not exist" || ok "review-checklists.md has no change-review pointer"
+head -8 "$ROOT/skills/review-checklists.md" | grep -q 'change-review.md' && [ -f "$ROOT/skills/change-review.md" ] \
+  && ok "review-checklists.md points to change-review.md, which exists" || bad "review-checklists.md: the change-review pointer or its file is missing"
 
 # The scan itself (#35): green on this repo; a cut path or a cut bare name is red, its upstream/ form is not.
 bash "$ROOT/bin/check-dead-links.sh" >/dev/null 2>&1 && ok "check-dead-links.sh: no missing file" || bad "check-dead-links.sh is red"
 T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
 sed -n '/upstream\/process\//p' "$ROOT/skills/conversion-runbook.md" > "$T/up.md"; sed 's|upstream/||g' "$T/up.md" > "$T/cut.md"
-echo 'read `existing-app-change.md`' > "$T/bare.md"
+echo 'read `app-analysis.md`' > "$T/bare.md"
 [ -s "$T/up.md" ] && bash "$ROOT/bin/check-dead-links.sh" "$T/up.md" >/dev/null 2>&1 && ok "upstream/<path> passes" || bad "upstream/<path> passes"
 # Bare script names, and text a script prints. A comment, a marked line and an off region are not orders.
 printf 'run `build-plan-status.sh`\n' > "$T/script.md"

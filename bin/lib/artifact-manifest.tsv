@@ -57,10 +57,9 @@
 #                 `Build type: poc` is a separate axis, read by gate-check.sh. The one token `poc`, alone in
 #                 the column, marks a row only small-app mode owes (artifact-check.sh _art_small_app).
 #                 (conversion-runbook.md §"Entry Modes", its table; existing-app-change runs
-#                 P–6 per slice, so it owes every row but coverage-ledger — that mode's ledger
-#                 is `mxcli brain plan`, existing-app-change.md §"Coverage in this mode") — plus
-#                 app-report, the one row only it owes: the map of the live app that Stage 0's
-#                 blast radius is read from (existing-app-change.md §"Map the app first").
+#                 P–6 over the change; the stages a small change does not need are waived,
+#                 existing-app-change.md §"Size decides how much runs"). Its map of the live app,
+#                 architecture/app-dossier.md, is written by hand and has no row here.
 #                 À-la-carte projects
 #                 run no stages and are excused wholesale by artifact-check.sh, same test as
 #                 obligation-check.sh.
@@ -130,7 +129,7 @@ demo-script	5	docs/demo-script.md|docs/demo/script.md	The narrated walk-through 
 
 # N/A on the Mendix CLI route — rows removed because their producer was cut (issue #3). Re-add a row only with a
 # producer that exists; tests/wave2/test-cited-producers-exist.sh enforces it.
-#   app-report: producer app-facts.sh and skills/app-analysis.md are cut (existing-app-change route)
+#   app-report: producer app-facts.sh and skills/app-analysis.md are not in this toolkit; the map is architecture/app-dossier.md, by hand (skills/existing-app-change.md)
 #   build-plan-json: derived by the cut plan-status script; nothing read it
 #   page-scope: producer page-scope.sh is cut; the LOOK instruments run --static-only
 #   lint-last: producer lint-gate.sh and exec.sh are cut; gates log to docs/progress/GATE-LOG.tsv

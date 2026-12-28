@@ -217,9 +217,8 @@ def load_project(proj):
             if len(c) >= 8 and re.match(r"CR-\d+$", c[0]):
                 st = re.match(r"[A-Za-z]+", c[7]); info["changes"].append({"cr": c[0], "date": c[1], "ask": c[3], "cls": c[4], "size": c[5],
                     "status": st.group(0).lower() if st else "unknown", "status_txt": c[7], "closed": c[8] if len(c) > 8 else ""})
-    m = re.search(r"Entry mode:\s*\**\s*(\w[\w-]*)", md)
-    em = (m.group(1).lower() if m else "migration")
-    info["entry_mode"] = "requirements" if em.startswith(("requirements", "greenfield")) else "existing-app-change" if em.startswith("existing") else em
+    m = re.search(r"Entry mode:\s*\**\s*(\S[^\n]*)", md)
+    info["entry_mode"] = entry_token(m.group(1)) if m else "migration"
     info["waived"] = set(re.findall(r"Waived artifact\s+([\w-]+)\s*:", md))
     info["waived_stages"] = set(re.findall(r"(?im)^[\s>*_-]*Waived stage\s+([P0-7])\s*\**\s*:", md))
     for agg in re.findall(r"(?im)^[\s>*_-]*Waived stages\s*\**\s*:\s*([^\n]*)", md):
@@ -358,6 +357,19 @@ def load_gate_index(proj):
 
 WAIVED = set()
 # Reads the entry mode only: a `poc` row (light-plan) shows here just for `Entry mode: poc`; bin/lib/artifact-check.sh also reads `Build type: poc`.
+def entry_token(raw):
+    """The mode of an `Entry mode:` value, in the manifest's words. "Change an existing app" is matched at the start only,
+    the rule of project-bin/_position.sh; one table tests both (tests/wave2/test-entry-mode.sh)."""
+    v = re.sub(r"^[\s>*_\-\"'`]+", "", raw).lower()
+    full = re.sub(r"[\s.*_-]+$", "", re.split(r"[(,;]", v)[0])
+    two = re.search(r"(^|[^a-z])(migration|requirements[ -]driven|greenfield|poc|[aà][ -]la[ -]carte)([^a-z]|$)", full)
+    if not two and re.match(r"change an existing (mendix )?app([^a-z]|$)|existing[ -]app change([^a-z]|$)|existing app\s*(—|–|- |$)|existing-app(-change)?([^\w-]|$)", full):
+        return "existing-app-change"
+    m = re.match(r"\w[\w-]*", v)
+    em = m.group(0) if m else "migration"
+    return "requirements" if em.startswith(("requirements", "greenfield")) else em
+
+
 def load_manifest(toolkit, mode):
     rows = []
     txt = read(os.path.join(toolkit, "bin", "lib", "artifact-manifest.tsv")) if toolkit else ""

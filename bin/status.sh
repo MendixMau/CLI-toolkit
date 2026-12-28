@@ -120,7 +120,7 @@ if [ -f "$BUILD_LOG" ]; then
   # latest row per script: `| when | `script` | gate | result | detail |`
   LATEST="$(grep -E '^\| *[0-9]{4}-' "$BUILD_LOG" | awk -F'|' '{gsub(/[` ]/,"",$3); gsub(/ /,"",$4); last[$3]=$4} END{for (s in last) print s, last[s]}')"
   N_PASS="$(printf '%s\n' "$LATEST" | grep -c ' pass$')"; N_PASS="${N_PASS:-0}"
-  LAST_FAIL="$(printf '%s\n' "$LATEST" | grep -vE ' pass$' | awk '{print $1}' | head -3 | tr '\n' ' ')"
+  LAST_FAIL="$(printf '%s\n' "$LATEST" | grep -vE ' pass$' | awk 'NF {print $1}' | head -3 | tr '\n' ' ')"
 fi
 if [ "$CLI_ROUTE" = 1 ] && [ -f "$PROJECT_DIR/docs/progress/GATE-LOG.tsv" ]; then
   N_PASS="$(awk -F'\t' 'NR>1 && $3=="check" && $4=="PASS" {r[$2]=1} END{print length(r)}' "$PROJECT_DIR/docs/progress/GATE-LOG.tsv")"
@@ -181,7 +181,7 @@ if [ "$ENTRY" = "existing-app-change" ]; then
     { n++; r = cell("round"); t = cell("title"); s = cell("state"); st = cell("stories")
       if (tolower(s) ~ /^delivered/) d++ }
     END {
-      if (!n) { print "none recorded — add a row to PROJECT.md \"## Rounds\" when a round starts (upstream/skills/existing-app-change.md)"; exit }
+      if (!n) { print "none recorded — add a row to PROJECT.md \"## Rounds\" when a round starts (skills/existing-app-change.md)"; exit }
       printf "Round %s: %s — %s%s · %d of %d round(s) delivered\n", r, (t != "" ? t : "(no title)"), (s != "" ? s : "(no state)"), (st != "" ? " · stories: " st : ""), d, n
     }' "$REG")"
 fi
@@ -276,7 +276,7 @@ next_action() {
   if [ "$POS_ENTRY" = greenfield-retired ]; then echo "bin/sync-project.sh $PROJECT_DIR — Entry mode greenfield is retired and maps to requirements-driven (conversion-runbook.md → Entry Modes)"; return; fi
   if [ -n "$POS_BANNER" ]; then echo "declare the entry mode (intake Q1, kickoff) or adopt a stage: bin/gate-check.sh $PROJECT_DIR --adopt <stage> --reason \"...\""; return; fi   # conversion-runbook.md → Entry Modes
   case "$STAGE_LINE" in *"Stage 5"*|*"Stage 6"*|*"Stage 7"*)
-    if [ -z "$SKELETON" ]; then echo "run the walking skeleton before the first module (skills/walking-skeleton.md)"; return; fi ;;  # walking-skeleton.md
+    if [ -z "$SKELETON" ] && [ "$EAC" = 0 ]; then echo "run the walking skeleton before the first module (skills/walking-skeleton.md)"; return; fi ;;  # walking-skeleton.md
   esac
   case "$STAGE_LINE" in *"Stage 5"*|*"Stage 6"*|*"Stage 7"*)
     if [ "${PH_TOTAL:-0}" -gt 0 ]; then echo "complete the agent stubs: $PH_TOTAL unfilled {{...}} slot(s) in $PH_FILES file(s) — bin/sync-project.sh lists them (agent-roles.md)"; return; fi ;;

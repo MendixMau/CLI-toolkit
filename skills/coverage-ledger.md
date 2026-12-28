@@ -97,7 +97,7 @@ be synthesized.
 
 ### Reading this on an existing-app audit
 
-If you arrived here from `upstream/skills/existing-app-assurance.md` — a Mendix app you already have, no pipeline,
+If you arrived here from `existing-app-assurance.md` — a Mendix app you already have, no pipeline,
 no BRD, no stages — level 4 is your normal, permanent state, and it is not a defect. There is no
 spec to trace the app back to because the app was never produced from one; it is audited against
 itself. The instruments that carry real signal for that entry mode are the journeys, the wiring

@@ -8,8 +8,8 @@ first on CLI 11.16.1 (2026-11-28), re-run on 0.0.7-beta (2026-12-11). Only 0.0.7
 Windows are unrun. Commands are written in 0.0.11-beta form (`legacy merge`, `app check`); the probes ran them as 0.0.7-beta's
 `merge`, `check`; `bin/mendix-merge.sh` was run on 0.0.7, 0.0.11 and 0.9.0-beta; the 0.0.11 merge-marker result is in `tests/wave2/fixtures/merge-marker/cli-0.0.11/`.
 
-**What this does not make available.** The runbook's *Change an existing app* mode is not ported to this route. What is
-proven is the CLI mechanics below. Not proven: resolving a merge conflict in the CLI (it has no forms for it), an upgrade
+**This file is the CLI mechanics.** Scoping, building and proving a change: `existing-app-change.md`. Auditing or testing without
+a change: `existing-app-assurance.md`. Not proven: resolving a merge conflict in the CLI (it has no forms for it), an upgrade
 from a really older project (the older versions were faked in the metadata), macOS and Windows.
 
 ## STOP rows
