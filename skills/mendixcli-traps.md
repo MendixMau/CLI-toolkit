@@ -85,6 +85,7 @@ Sources: the HAM four-app and one-app runs on 11.16.0 and 11.16.1 (salvaged from
 | `taskDescription` as a bare expression string | refused | `(Microflows$StringTemplate (text "{1}") (arguments (Microflows$TemplateArgument (expression "…"))))` | 11.16, not re-checked |
 | `onCreatedEvent` set once by `transform!`, then the workflow rebuilt | no error: the event is gone | repeat the `transform!` on `(workflow-activity 'M.Flow "Task")` in the same script as every rebuild | 11.16, not re-checked |
 | removing a workflow that microflows still reference (`complete-task`, `notify-workflow`, `call-workflow`) | refused | stub those microflows, remove, create, restore them in one script | 11.16, not re-checked |
+| a workflow named `Wait` | the check passes, the Java compile fails | a name such as `RequestApproval` | V 0.9 |
 | testing a rebuilt workflow on existing cases | no error: running instances turn Incompatible | test with a new case | 11.16, not re-checked |
 | an `end` on a failure outcome that a retry should resume | no error: dead terminal, the retry cannot resume | park at a `wait-notification`, notify it from the retry microflow, `jump` back; `insert-activity!` then `remove-activity!` changes it in place | 11.16, not re-checked |
 

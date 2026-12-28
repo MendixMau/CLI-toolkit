@@ -49,7 +49,8 @@ that no route is left dead.
 - **MDL skills:** learned-mdl-preflight, mdl-cookbook-microflows, learned-microflow/page/workflow/dg2 patterns,
   learned-datagrid-customcontent-binding, oneshot-page-structure-patterns, learned-mdl-cannot-express,
   learned-detection-gaps. (Back since 2026-12-27, rewritten for the Mendix CLI: learned-microflow-patterns,
-  learned-page-patterns with dg2, oneshot-page-structure-patterns, learned-detection-gaps. See `LEAN.md`.)
+  learned-page-patterns with dg2, oneshot-page-structure-patterns, learned-detection-gaps; since 2026-12-28 learned-workflow-patterns, as
+  `learned-workflow-runtime`. See `LEAN.md`.)
 - **mxcli test and lint:** unit-test, lint-that-actually-runs, harness-architecture, learned-db-assertions.
 - **Studio Pro and local DB:** mpr-corruption-and-sp-load-errors, restart-sp-reopen-and-hang-detection,
   scriptable-sp-verification, learned-local-db-confusion, preview-over-hub-tunnel. (Since 2026-12-28 the lessons of the first and

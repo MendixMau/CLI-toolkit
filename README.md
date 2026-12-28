@@ -598,7 +598,8 @@ routing blocks of `CLAUDE.local.md`. Company conventions stay in your own reposi
 
 | Task | Skill to load |
 |---|---|
-| Designing or reviewing a Workflow's SHAPE before or after the MDL — where a path may end, boundary event vs event sub-process, parallel-split limits, outcome minimums, targeting from the sentence, multi-user decision methods, which edits break running instances; and any CE6689/CE1844/CE1845/MW0012 after a clean mxcli check | `skills/workflow-structure-rules.md` |
+| Building a workflow with approve, decline or send back, or a workflow that builds but misbehaves: blank task page, task not in the inbox, button does nothing, "assigned to someone else", case failed or stuck — one complete example that ran, and the run-time rules | `skills/learned-workflow-runtime.md` |
+| Designing or reviewing a Workflow's SHAPE before or after it is written — where a path may end, boundary event vs event sub-process, parallel-split limits, outcome minimums, targeting from the sentence, multi-user decision methods, which edits break running instances; which constructs a Mendix CLI form writes; and any CE6689/CE1844/CE6682/CE6686 from the check | `skills/workflow-structure-rules.md` |
 
 **Build · Integration**
 
