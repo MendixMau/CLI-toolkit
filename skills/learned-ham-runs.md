@@ -105,5 +105,9 @@ compiled and that its journeys passed.
 - **Browser passes, not builds.** Pilot fix round: builds 3 to 6 s, browser tests 31 to 56 min per arm. On a running 0.x app
   `start-app!` reloads in 7 s (page), 20 s (domain), 0.4 s (SCSS); 11.16 packages and restarts.
 - **Unit tests with no default set** (`testing-shape.md` §3, #274): 143 minutes of them found stale strings, not one logic bug.
+- **Full runs per row.** One row was built in 35 minutes and tested for 90 (six full runs started), while the "full" run left
+  out the restart, row-lock and health proofs.
+- **The start on an empty database.** A fresh-clone run found an after-startup flow that failed there ("The password cannot be
+  empty", exit 101) which every start on the build's own data had hidden.
 - **On-demand passes.** In four build studies (one build per cell) the sweep, integrity, coherence, monkey and separate unhappy passes found
   nothing the first run of each journey, the access probes or the judge had not.

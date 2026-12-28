@@ -20,7 +20,7 @@
 #          then drops the best-practice findings without a word. A module name the project does not hold is exit 2, because the
 #          CLI answers "no errors" for it, exit 0. Exit 1: an error-level finding. A CLI without --best-practice: SKIP.
 #          Then five rules `app check` has no equal of, through mxcli if it is installed (MXCLI=<path>, else PATH; else SKIP), on a
-#          temp copy, ~4 s, exit code unchanged: CONV020 created, never saved · ERR001 error swallowed · MPR018 model name typed as
+#          temp copy, one mxcli run per module (~4 s each), exit code unchanged: CONV020 created, never saved · ERR001 error swallowed · MPR018 model name typed as
 #          text (in a decision or call) · SEC008 personal data readable without a row filter · SEC011 page filter over an association
 #          the role may not read (the page fails at Production).
 #   model-checks  bin/model-checks.scm: how many attributes a flow or page filters or sorts on have no index (N of M, app
@@ -350,21 +350,32 @@ do_model_checks() {  # $1 brief: the two counts only (after lint and a release b
   [ -z "$blind" ] || return 2
 }
 XRULES="CONV020 ERR001 MPR018 SEC008 SEC011"
-do_extra_rules() {  # $1 modules, comma-separated; $2 the report. Five mxcli rules that `app check` has no equal of. Never changes lint's exit code.
+# do_extra_rules <report>: five mxcli rules that `app check` has no equal of, on the modules in $tests. Advice: never changes
+# lint's exit code. One mxcli call per module, so a list it ignores or reads as one name cannot pass for clean, on one copy
+# of the model (mxcli writes a .mxcli catalog beside it). A subshell: the copy is also gone after Ctrl-C or a stop.
+do_extra_rules() (
   mx=${MXCLI:-$(command -v mxcli 2>/dev/null)}; here="$(cd "$(dirname "$0")" && pwd)"
   { [ -n "$mx" ] && [ -x "$mx" ]; } || { echo "extra rules: SKIP (optional: mxcli is not on PATH; $XRULES did not run)"; return 0; }
   for f in lint-err001.star lint-sec008.star; do [ -f "$here/$f" ] || { echo "extra rules: SKIP (no bin/$f: run the toolkit's sync-project.sh)"; return 0; }; done
-  xd=$(mktemp -d "${TMPDIR:-/tmp}/lintx.XXXXXX") || return 0; t0=$(date +%s)  # a copy: mxcli writes a .mxcli catalog beside the model
-  mkdir -p "$xd/.claude/lint-rules"; cp "$here"/lint-err001.star "$here"/lint-sec008.star "$xd/.claude/lint-rules/"
-  cp "$mpr" "$xd/"; [ ! -d "$(dirname "$mpr")/mprcontents" ] || cp -R "$(dirname "$mpr")/mprcontents" "$xd/"
-  "$mx" lint -q -p "$xd/$(basename "$mpr")" -m "$1" $(printf -- '-r %s ' $XRULES) > "$xd/out" 2> "$xd/err"; t=$(( $(date +%s) - t0 ))
-  xs=$(grep -E '^([0-9]+ issues?: |No issues found)' "$xd/out" | tail -1)
-  if [ -n "$xs" ]; then
-    echo "extra rules (mxcli): $xs (${t}s)"; { echo; echo "Extra rules (mxcli): $XRULES"; cat "$xd/out"; } >> "$2"
-    for r in $XRULES; do n=$(grep -c "\[$r\]\$" "$xd/out"); [ "$n" = 0 ] || printf '%4d %s\n' "$n" "$r"; done
-  else echo "extra rules: COULD NOT RUN, nothing was checked:"; cat "$xd/err" "$xd/out" | sed "s#$xd/##g" | tail -4; fi
-  rm -rf "$xd"
-}
+  xd=; trap '[ -z "$xd" ] || rm -rf "$xd"' EXIT; trap 'exit 129' HUP; trap 'exit 130' INT; trap 'exit 143' TERM
+  xd=$(mktemp -d "${TMPDIR:-/tmp}/lintx.XXXXXX") || { echo "extra rules: COULD NOT RUN, no temporary folder"; return 0; }
+  t0=$(date +%s); mkdir -p "$xd/.claude/lint-rules"; cp "$here"/lint-err001.star "$here"/lint-sec008.star "$xd/.claude/lint-rules/"
+  { cp "$mpr" "$xd/" && { [ ! -d "$(dirname "$mpr")/mprcontents" ] || cp -R "$(dirname "$mpr")/mprcontents" "$xd/"; }; } || { echo "extra rules: COULD NOT RUN, the model could not be copied"; return 0; }
+  : > "$xd/all"; : > "$xd/sums"; ran=""; not=""
+  for m in $tests; do
+    "$mx" lint -q -p "$xd/$(basename "$mpr")" -m "$m" $(printf -- '-r %s ' $XRULES) > "$xd/out" 2> "$xd/err"
+    xs=$(grep -E '^([0-9]+ issues?: |No issues found)' "$xd/out" | tail -1)
+    if [ -z "$xs" ]; then not="$not $m"; echo "extra rules: COULD NOT RUN for $m, nothing was checked there:"; cat "$xd/err" "$xd/out" | sed "s#$xd/##g" | tail -4; continue; fi
+    ran="$ran $m"; echo "$xs" >> "$xd/sums"; { echo; echo "== $m"; sed 's/ (e\.g\. GRANT .*)\(, or \)/\1/' "$xd/out"; } >> "$xd/all"  # GRANT: a statement of mxcli's language
+  done
+  if [ -n "$ran" ]; then
+    awk -v t=$(( $(date +%s) - t0 )) -v ran="${ran# }" '/^[0-9]/ { for (i = 1; i < NF; i++) { if ($(i+1) ~ /^issue/) n += $i; if ($(i+1) ~ /^error/) e += $i; if ($(i+1) ~ /^warning/) w += $i; if ($(i+1) ~ /^info/) f += $i } }
+      END { printf "extra rules (mxcli): %d issues: %d errors, %d warnings, %d info in %s (%ds)\n", n, e, w, f, ran, t }' "$xd/sums"
+    for r in $XRULES; do n=$(grep "\[$r\]" "$xd/all" | grep -vc 'inspected NOTHING'); [ "$n" = 0 ] || printf '%4d %s\n' "$n" "$r"; done
+    grep 'inspected NOTHING' "$xd/all" | sort -u | sed 's/^[^A-Z]*/extra rules: BLIND, not clean: /'
+  fi
+  { echo; echo "Extra rules (mxcli): $XRULES"; [ -z "$not" ] || echo "COULD NOT RUN for:$not"; cat "$xd/all"; } >> "$1"
+)
 
 do_lint() {  # the module names are in $tests
   [ -n "$tests" ] || { echo "usage: $0 lint <Module>...  (your own modules, not the Marketplace ones)" >&2; return 2; }
@@ -387,7 +398,7 @@ do_lint() {  # the module names are in $tests
   echo "GATE lint $names: $sum (${t}s)"
   LC_ALL=C sed -nE -e 's/^([^ -~]+ )?(error|warning|deprecation|info) +([A-Z]+[0-9]+).*/\2 \3/p' \
     -e 's/^\[(error|warning|deprecation|info)[a-z]*\] \[([A-Z]+[0-9]+)\].*/\1 \2/p' -e 's/^Best Practice ([A-Z]+[0-9]+) at .*/info \1/p' "$rep" | sort | uniq -c | sort -rn
-  do_extra_rules "$names" "$rep"
+  do_extra_rules "$rep"
   echo "every finding: ${rep#"$root"/}"
   lrc=$rc; do_model_checks brief
   return $lrc

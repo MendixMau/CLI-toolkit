@@ -1,5 +1,8 @@
 # lint-sec008.star: read by mxcli, started by `bin/mendix-gate.sh lint` (extra rules).
-# Source: sec_unconstrained_pii_read.star of mxcli (mendixlabs/mxcli, Apache License 2.0); only this header differs.
+# Source: sec_unconstrained_pii_read.star of mxcli (mendixlabs/mxcli, Apache License 2.0).
+# Changed here, 2026-12-28: the name test. ssn and bsn count only as a word of their own (SSN, CustomerSsn, ssn_nr),
+# not inside BusinessName, ProcessName or WebsNr, and a yes/no attribute about the data (IsEmailConfirmed, EmailVerified,
+# or any Boolean) is not the data. An all-lowercase joined name (customerssn) is not seen. The rest is mxcli's text.
 #
 # SEC008: Unconstrained READ on Entities Containing PII Attributes
 #
@@ -24,18 +27,32 @@ PII_PATTERNS = [
     "dateofbirth",
     "date_of_birth",
     "birthdate",
-    "ssn",
     "socialsecurity",
     "passport",
     "phonenumber",
     "phone_number",
-    "bsn",
     "iban",
     "taxid",
     "tax_id",
     "nationalid",
     "driverlicense",
 ]
+
+# Short patterns, as a whole word: ssn, ssn_nr | Ssn, CustomerSsn | SSN, SSNNumber, BSNnummer.
+PII_WORDS = "(^|[^A-Za-z])(ssn|bsn)([^a-z]|$)|(Ssn|Bsn)([^a-z]|$)|(^|[^A-Z])(SSN|BSN)([^A-Z]|[A-Z][a-z]|$)"
+
+# Names that say something about the data and do not hold it.
+YES_NO = "^(Is|Has|Can|Should|Allow|Use|Send)[A-Z]|^(is|has)_|[a-z](Confirmed|Verified|Validated|Sent|Required|Enabled)$|(_|email)(confirmed|verified|validated|sent|required|enabled)$"
+
+def is_pii(name, data_type):
+    if data_type.lower() == "boolean" or matches(name, YES_NO):
+        return False
+    if matches(name, PII_WORDS):
+        return True
+    for pattern in PII_PATTERNS:
+        if pattern in name.lower():
+            return True
+    return False
 
 def check():
     violations = []
@@ -46,11 +63,8 @@ def check():
         # Check for PII-sounding attributes
         pii_attrs = []
         for attr in attributes_for(e.qualified_name):
-            attr_lower = attr.name.lower()
-            for pattern in PII_PATTERNS:
-                if pattern in attr_lower:
-                    pii_attrs.append(attr.name)
-                    break
+            if is_pii(attr.name, getattr(attr, "data_type", "") or ""):
+                pii_attrs.append(attr.name)
 
         if len(pii_attrs) == 0:
             continue

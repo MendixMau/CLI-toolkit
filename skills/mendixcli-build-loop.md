@@ -107,8 +107,8 @@ module, the ones outside `tests/journeys.js` too (its `Run` column), and ends on
 `module-close <M>: N of N planned proofs ran (journey 7 of 7, restart 1 of 1)`; `N < M` or a red is not closed. After a red
 or a fix: `node bin/journeys-run.js --smoke T-12`, the red and affected ids (a `Run` command too) plus the plan's line `Smoke set: T-01, T-12` (3 or 4
 journeys, about 3 minutes, written with the plan); `--module` again only after a fix in shared code (layout, security, shared Java). `--module all`
-once: the last module closes with it, after the behaviour review, its LOOK and lint fixes, and it is the release's full run too. A second green run of an unchanged model proves nothing. Field: one row was built in 35 minutes and tested for 90
-(six full runs started), while the "full" run left out the restart, row-lock and health proofs.
+once: the last module closes with it, after the behaviour review, its LOOK and lint fixes, and it is the release's full run too. A second green run of an unchanged model proves nothing. Failure: a row built in 35 minutes,
+tested for 90 (`learned-ham-runs.md` §9).
 `SKIPPED (cascade of T-12/save)` is not a finding and not a pass: fix T-12, run both again.
 
 - **New tests**: run each id alone until it has passed once, then the full run. Field: 4 near-full runs before the first close.
@@ -136,7 +136,7 @@ once: the last module closes with it, after the behaviour review, its LOOK and l
 5. **Lint, counts not a score**: `bin/mendix-gate.sh lint <Module>` lists the warnings, notes and best-practice findings the row
    gate hides, this module only (never a loader or import module). Fix each warning and each `MXP`/`MXS` (security), or write why not in
    `docs/progress/FINDINGS.md` with the `MXS` count before → after; notes are advice.
-   `extra rules` are five mxcli rules, run only where mxcli is installed: treat them as warnings; SKIP is not clean. Fixes go in before step 0's full run. A cleared
+   So are the `extra rules` (mxcli, only where installed): fix a real one, dismiss a false one in a few words; SKIP is not clean. Fixes go in before step 0's full run. A cleared
    security finding is fixed only once the journey over that flow passes again.
 
 ## The walking skeleton (Stage 5 start, before the first module)
@@ -242,8 +242,8 @@ the LOOK is written (`module-review.md`), never a number alone. The full table w
   the final LOOK (`module-review.md`), with the test-agent and review-agent above. Gate: `bin/gate-check.sh <root> 6`.
   The data rung reads the stored row: `(app-query …)` (`e2e-harness-base.md`), or the UI as a second role.
   Once before Stage 6 closes, run the journeys after a start on an EMPTY database (a fresh clone, or `(stop-app!)`
-  then `(start-app! 'fresh-data)`, ignored while the app runs; 11.16: a bare `(start-app!)`, which on 0.0.11 and 0.9 keeps the data): a fresh-clone run found an after-startup flow
-  that failed there ("The password cannot be empty", exit 101) which every start on the build's own data had hidden.
+  then `(start-app! 'fresh-data)`, ignored while the app runs; 11.16: a bare `(start-app!)`, which on 0.0.11 and 0.9 keeps the data).
+  Failure: an after-startup flow failed only there (`learned-ham-runs.md` §9).
 - Before any READY line or fix-round close: `learned-ham-runs.md` §4-7; a code or runtime symptom no baseline row explains: `mendixcli-traps.md`.
 - Stage 7 (greenfield = close, migration = cutover decision): `bin/mendix-gate.sh build release --keep` produces the
   portable package outside the project (path printed), makes it production-clean (DTAPMode P, no dev constant
@@ -279,7 +279,7 @@ the LOOK is written (`module-review.md`), never a number alone. The full table w
 
 ## Not on this path (cut from the fork, do not look for them)
 
-mxcli, MDL, `upstream/project-bin/exec.sh`, `mdlsource/`, `mxcli check/lint/describe/docker/run/oql/test`, `.mxcli/`, catalog.db,
+mxcli (except the optional extra rules in `mendix-gate.sh lint`), MDL, `upstream/project-bin/exec.sh`, `mdlsource/`, `mxcli check/lint/describe/docker/run/oql/test`, `.mxcli/`, catalog.db,
 Studio Pro live edit or reopen, `upstream/project-bin/snapshot-mpr.sh`/`upstream/project-bin/restore-mpr.sh` (git is the history; an apply is one transaction),
 `upstream/skills/learned-mdl-preflight.md`, `upstream/bin/mdl-rules.sh`, the MDL cookbooks, `upstream/bug-logs/mxcli-bugs.md`. A skill that still
 mentions one of them: follow its method, ignore that command, use the translation in `ROUTING-MENDIXCLI.md`.
