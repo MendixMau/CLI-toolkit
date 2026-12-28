@@ -11,7 +11,8 @@ are verbatim from those runs; their captures are not committed to the toolkit. R
 `upstream/pipelines/mendix-mpr/README.md` → "Field runs".
 
 **Not this skill:** a third-party REST API with JSON structures and mappings →
-`rest-integration-first-time-right.md`. Where to cut an app → `upstream/skills/decompose-app.md`.
+`rest-integration-first-time-right.md`. One REST contract between two of your own apps, the reader's
+side and testing across apps → `rest-between-mendix-apps.md`. Where to cut an app → `upstream/skills/decompose-app.md`.
 
 ---
 
@@ -85,11 +86,12 @@ version overwrites the contract every environment sees — bump and redeploy
 *Anti (observed once on mxcli v0.28, on a copy of mxcli's public `testdata/testapp-views` model; not field-run):* `impact`/`refs` do not see OData exposure — an attribute a published
 service exposes reports "no references found", and removing it passes `check` and `exec` while the
 service still advertises it. Grep the published service before removing or renaming a member
-(the contract check script is cut in this fork).
-Rolling a version out across several apps: `upstream/skills/multi-app-release.md`.
+(for REST, `bin/contract-check.sh check` finds it; OData it does not read).
+Rolling a version out across several apps: `multi-app-release.md`.
 
 **P11 Secrets.** Basic-auth password only in each app's machine-local constant store (one secret,
-two stores); model default `__SET_ME__` plus a guard wherever code acts on it; the API account
+two stores); model default `__SET_ME__` plus a guard wherever code acts on it, or empty where that
+guard tests for empty (`learned-constants-and-secrets.md` Step 3 says when); the API account
 password meets the Mendix password policy (`learned-constants-and-secrets.md`).
 *Anti:* a generated password with no symbol failed inside the after-startup account create —
 `This requires the password to contain non-alphanumeric characters` →

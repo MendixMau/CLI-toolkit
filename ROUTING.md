@@ -186,6 +186,11 @@ picks the row up. That is the whole procedure — there is no second list to rem
 | Writing the script of a REST call, an import mapping or its error branch: one complete Mendix CLI example that ran (call, mapping, message, test, page), to copy from | `skills/rest-call-example.md` | build | 5 | ondemand |
 | Adding a constant, installing a marketplace module, deploying to a new environment, or needing a Mendix PAT — where an encryption key, API credential, endpoint or access token gets its value, why a free node has only one channel, and why a token missing from the files you grepped is not missing | `skills/learned-constants-and-secrets.md` | build,architect,gate | 4,5,6 | ondemand |
 | Wiring a service seam between two Mendix apps — one app's OData or REST consumed by another, replacing a stub by an external entity, joining data that lives in the other app, or choosing keys and auth for an app-to-app service | `skills/mendix-service-seam.md` | lead,architect,build | 3,5 | ondemand |
+| A second Mendix app joins the project, or sessions build two or more apps of one system: before the next app's first script, where each app, the contracts and the shared decisions live, and one sign-in for all apps | `skills/multi-app-system.md` | lead,architect | 3,4,5 | ondemand |
+| One of your own Mendix apps is about to read another's data over REST, or its copy shows old, empty or contradicting data: before the contract, the publisher or the reader is built, and to choose the cross-app tests | `skills/rest-between-mendix-apps.md` | lead,architect,build,test | 3,5,6 | ondemand |
+| Writing the row script for a published REST service with a sign-in, or for the app that reads it: two apps and one contract that ran, to copy | `skills/multi-app-example.md` | build | 5 | ondemand |
+| A change touches a contract, a shared module or reference data that more than one Mendix app uses: before the first app is changed or a release order is written | `skills/multi-app-release.md` | lead,architect | 5,6,7 | ondemand |
+| Tracing a numbered failure in rest-between-mendix-apps.md back to what happened | `skills/rest-between-mendix-apps-register.md` | lead,review | - | ondemand |
 
 #### Build · Security
 

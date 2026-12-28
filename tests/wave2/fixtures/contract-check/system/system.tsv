@@ -1,0 +1,3 @@
+# name	path	role	url
+order-app	order-app	publisher	http://localhost:8085
+stock-app	stock-app	consumer	http://localhost:8086

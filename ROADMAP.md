@@ -17,7 +17,8 @@ A phase starts when the one before it has evidence, not on a date.
 
 - An honest end state for unattended runs (release candidate plus the decisions a person must confirm).
 - Close the Mendix CLI gaps the field builds logged (91 of 262 findings: REST, task queues, security, demo users, locking).
-- Multi-app support (per-app server, gate and Stage 6).
+- Multi-app support in one project root (per-app server, gate and Stage 6), and a gate for the system. One project per app
+  works since 2026-12-28 (`skills/multi-app-system.md`).
 - Runs on macOS and Windows.
 - Adopt `show-conversion-diagnostics`, `export-security-overview` and `mendix agents setup` where they replace our own scripts.
 

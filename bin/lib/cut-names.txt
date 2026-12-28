@@ -55,8 +55,6 @@ mobile-dev-loop-prompt.md
 module-dependency-review.md
 module-review-look.md
 mpr-corruption-and-sp-load-errors.md
-multi-app-release.md
-multi-app-system.md
 mxcli-bugs.md
 mxcli-reports.md
 mxtk_ai001_genai_without_commons.star
@@ -74,7 +72,6 @@ preflight-skill-baseline-2026-08-31.md
 preview-over-hub-tunnel.md
 process-learnings.md
 rehost-app.md
-rest-between-mendix-apps.md
 restart-sp-reopen-and-hang-detection.md
 roadmap.md
 rules-access.md

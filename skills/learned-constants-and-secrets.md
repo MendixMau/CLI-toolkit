@@ -182,6 +182,11 @@ GenAI problem: an empty string is a legal value that downstream code accepts and
 several layers away, in someone else's error message. A sentinel fails at the first use, with
 your constant's name in the message.
 
+**An app-to-app password: `__SET_ME__`, or empty?** `__SET_ME__`, unless the code itself tests for empty before it uses
+the value, keeps the account closed and logs the constant's name; then empty is fine and the app still starts
+(`multi-app-example.md` does this). Test for the default you chose: a guard on `''` lets `__SET_ME__` through and makes an
+account whose password everyone can read.
+
 **A sentinel needs a guard wherever code acts on it** — e.g. create the API account at startup
 only when the password constant is not `__SET_ME__`. **One integration secret, two stores:** an
 app-to-app service password lives in both apps' machine-local stores; rotate both together.
