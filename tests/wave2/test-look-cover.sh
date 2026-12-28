@@ -63,6 +63,8 @@ is "U4 a page listed as NOT DONE with its reason is covered" look '*PASS*2 of 2*
 rep "ui-review-$NEW.html" '3 of 3 pages' 0 Alpha.Home Beta.Home Beta.Item_Edit
 echo "(create-page! 'Beta 'Later)" > "$P/scripts/02-later.scm"; git -C "$P" add scripts; git -C "$P" commit -qm later
 is "U5 a page made after VALID AT does not reopen a closed module" look '*PASS*2 of 2*'
+echo "(create-page! 'Alpha 'Item_Edit)" > "$P/scripts/03-same-name.scm"; git -C "$P" add scripts; git -C "$P" commit -qm same-name
+is "U5b also when another module already had a page of that name" look '*PASS*2 of 2*'
 rep "ui-review-$NEW2-shell.html" '2 of 2 shell surfaces' 0 Alpha.Home Beta.Home; rm "$R/ui-review-$NEW.html"
 is "U6 a shell report under the old name discharges nothing" look '*PENDING*0 of 2*'
 
@@ -78,12 +80,44 @@ mk; mkdir -p "$P/apps/One" "$P/apps/Two"; clean "$NEW"
 rep "shell-review-$NEW-One.html" '3 of 3 shell surfaces' 1 Alpha.Home; rep "shell-review-$NEW2-Two.html" '3 of 3 shell surfaces' 0 Beta.Home
 is "S5 several apps: the newer clean report of one does not hide the P1 of the other" look "*FAIL*shell-review-$NEW-One.html: OPEN P1 1*"
 
+rep "shell-review-$NEW-One-r2.html" '3 of 3 shell surfaces' 0 Alpha.Home
+is "S6 its -r2 of the same day closes it" look '*PASS*2 of 2*'
+rm -r "$P/architecture/modules"/* "$P/scripts" "$P/design/ui-reviews/shell-review-$NEW2-Two.html" "$P/design/ui-reviews/shell-review-$NEW-One-r2.html"
+is "S7 with no module open for work the shell P1 is still read" look "*FAIL*no module has been opened*shell-review-$NEW-One.html: OPEN P1 1*"
+
 mk; clean "$NEW"; rep "final-look-$NEW.html" '3 of 3 pages, 2 of 2 roles' 2 Alpha.Home Beta.Home Beta.Item_Edit
 is "F1 an open P1 in the final look is FAIL" final-look '*FAIL*OPEN P1 2*'
 printf '<pre>VALID AT: %s\nPROOF-OF-LOOK: Alpha.Home@1280 = shots/s-1280.png\nOpen totals P1: 0 · P2: 1</pre>\n' "$H" >> "$R/final-look-$NEW.html"
 is "F2 an addendum with the new totals closes it" final-look '*PASS*1 of 1*'
 rep "final-look-$NEW.html" '3 of 3 pages, 2 of 2 roles' - Alpha.Home Beta.Home Beta.Item_Edit
 is "F3 no totals line: not held" final-look '*PASS*1 of 1*'; says "F4 but said" '*final-look-*no *Open totals*'
+
+# R: the round of the same day, in the folder and in a clone where the file times say the opposite.
+pair() { # <later VALID AT 0|1>: P1 first, clean second, as final look, shell report and Beta's report
+  mk; clean "$NEW"; rep "ui-review-$NEW-Beta.html" '2 of 2 pages' 1 Beta.Home Beta.Item_Edit
+  rep "final-look-$NEW.html" '3 of 3 pages, 2 of 2 roles' 1 Alpha.Home Beta.Home Beta.Item_Edit; rep "shell-review-$NEW.html" '3 of 3 shell surfaces' 1 Alpha.Home
+  [ "$1" = 0 ] || { echo m2 > "$P/${APP}App.mpr"; git -C "$P" commit -qam fix; sleep 1; H="$(git -C "$P" rev-parse --short HEAD)"; for w in 1280 390; do head -c 12000 /dev/zero > "$R/shots/s-$w.png"; done; }
+  rep "ui-review-$NEW-Beta$2.html" '2 of 2 pages' 0 Beta.Home Beta.Item_Edit
+  rep "final-look-$NEW$2.html" '3 of 3 pages, 2 of 2 roles' 0 Alpha.Home Beta.Home Beta.Item_Edit; rep "shell-review-$NEW$2.html" '3 of 3 shell surfaces' 0 Alpha.Home
+  git -C "$P" add -A; git -C "$P" commit -qm reports
+  git clone -q "$P" "$P-clone"; P="$P-clone"; R="$P/design/ui-reviews"; sleep 1
+  touch "$R/ui-review-$NEW-Beta.html" "$R/final-look-$NEW.html" "$R/shell-review-$NEW.html"
+}
+pair 0 -r2
+is "R1 clone: -r2 at the same VALID AT wins (look, shell)" look '*PASS*2 of 2*'; is "R2 (final look)" final-look '*PASS*1 of 1*'
+pair 1 -b
+is "R3 clone: the later VALID AT wins without a -rN (look, shell)" look '*PASS*2 of 2*'; is "R4 (final look)" final-look '*PASS*1 of 1*'
+pair 0 -b
+is "R5 clone: nothing decides, and the message says so (shell)" look "*FAIL*shell-review-$NEW.html: OPEN P1 1*shell-review-$NEW-b.html has the same day*only the file time decides*"
+is "R6 (final look)" final-look "*FAIL*final-look-$NEW-b.html has the same day*only the file time decides*"
+sleep 1; touch "$R/final-look-$NEW-b.html"
+says "R7 and also when the clean one happens to win" "*NOTE — final-look-$NEW-b.html was read; final-look-$NEW.html has the same day*"
+
+mk; rm "$P/architecture/modules" -r; mkdir -p "$P/architecture/modules/Alpha" "$P/architecture/modules/Beta"
+rep "ui-review-Beta.html" '2 of 2 pages' 1 Beta.Home Beta.Item_Edit; rep "ui-review-Alpha.html" '2 of 2 pages' 0 Alpha.Home Beta.Home; git -C "$P" add -A; git -C "$P" commit -qm reports
+git clone -q --depth 1 "file://$P" "$P-shallow"; P="$P-shallow"; touch -t 202001010000 "$P/design/ui-reviews/ui-review-Beta.html"
+export MXTK_LOOK_COVER_SINCE=2000-01-01 # whatever today is
+is "Q1 a shallow clone cannot date an undated report: old, verdict kept" look '*PASS*2 of 2*'; says "Q2 with the NOTE" '*NOTE*Beta(ui-review-Alpha.html: it is the report of Alpha*'; unset MXTK_LOOK_COVER_SINCE
 
 mk; rep "ui-review-$OLD-Beta.html" '2 of 2 pages' 1 Beta.Home Beta.Item_Edit; sleep 1; rep "ui-review-$OLD-Alpha.html" '2 of 2 pages' 0 Alpha.Home Beta.Home
 rep "final-look-$OLD.html" '3 of 3 pages, 2 of 2 roles' 2 Alpha.Home Beta.Home Beta.Item_Edit
@@ -99,7 +133,7 @@ printf "(create-page! 'Loader 'Data_Admin)\n(create-page! 'Loader 'Reset_Confirm
 cat "$FX"/ui-review-*.html | grep -oE 'shots/2026-12-25-look/[A-Za-z0-9_.-]+' | sort -u | while read -r s; do head -c 12000 /dev/zero > "$R/$s"; done
 put() { sed "s/VALID AT: 1d54213/VALID AT: $H/" "$FX/ui-review-2026-12-25-$1.html" > "$R/ui-review-$NEW-$1.html"; }
 put Loader; sleep 1; put Parts
-is "L1 Loader's open P1 is seen behind the newer Parts report that mentions Loader" look "*FAIL*1 of 2*Loader(ui-review-$NEW-Loader.html: OPEN P1 1)*"
+is "L1 Loader's open P1 is seen behind the newer Parts report that mentions Loader" look "*FAIL*1 of 2*Loader(ui-review-$NEW-Loader.html: OPEN P1 1 *"
 sed -i.bak 's/PROOF-OF-LOOK: Parts (data shown on another module page)/PROOF-OF-LOOK: Loader.Data_Admin/' "$R/ui-review-$NEW-Parts.html"
-is "L2 the same when Parts cites the borrowed page by its real name; Parts itself stays closed" look '*FAIL*1 of 2*Loader(*OPEN P1 1)*'
+is "L2 the same when Parts cites the borrowed page by its real name; Parts itself stays closed" look '*FAIL*1 of 2*Loader(*OPEN P1 1 *'
 echo "PASS=$PASS FAIL=$FAIL"; [ "$FAIL" = 0 ]

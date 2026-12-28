@@ -81,8 +81,9 @@ owed: a final LOOK still covers every page as every role (`module-review.md` "Th
    under that name cites a page per module, so `look` read PASS 2 of 2 with no module reviewed, and an open P1 in an older module report
    disappeared.*
    **The gate reads `Open totals` in the shell report and in a `final-look` file** dated from 2026-12-29: an open P1 there is FAIL. The lead
-   files it, has it fixed and has it looked at again. It closes with a newer report, or an addendum in the same file whose last line reads
-   `Open totals P1: 0 · P2: n`. In an older `final-look` file the gate only prints a NOTE, so there the lead holds the close by hand.
+   files it, has it fixed and has it looked at again. It closes with a newer report, or an addendum in the same file. The last
+   `Open totals P1: n · P2: n` in a file counts, so the addendum ends with its own. Of two reports of the same day, the later `VALID AT`
+   commit wins, then the higher `-r2`, `-r3` at the end of the name; only then the file time, which a clone loses. In an older `final-look` file the gate only prints a NOTE, so there the lead holds the close by hand.
 4. **Nobody grades their own work.** Whoever built or fixed a page does not review it, the shell included. A re-look after a fix
    goes to an agent that did not make the fix.
 5. **Licence seats.** Reading a packet takes none; a reviewer driving a browser takes one per session, so at most 5 drive at once on a
