@@ -2,7 +2,7 @@
 
 **Applies to:** change an existing app, when somebody proposes to take a part out of it and make that an app of its own
 **Purpose:** decide whether to split at all, find the cut that costs least for a part the business recognises, and move it in steps
-that can each be undone, until the old app no longer holds it.
+of which the way back is known beforehand, until the old app no longer holds it.
 **Input:** the app map (`bin/app-map.sh`), `bin/cut-score.sh`, a person who can say who owns which data.
 
 **Not this file:** what the map says about modules inside one app → `module-dependencies.md`. Two apps as one system, one sign-in →
@@ -36,7 +36,8 @@ Put it to the user (`interview-protocol.md`), end the turn, wait. The decision i
 
 ## 2. Read the app
 
-`bin/app-map.sh <project>`, then `bin/cut-score.sh <project>`. Exit 3 of either: parts were not read, so do not choose a cut on it.
+`bin/app-map.sh <project>`, then `bin/cut-score.sh <project>`. Exit 3 of either: parts were not read, or the
+map is older than the model or of unknown age. Make it again and do not choose a cut on it.
 **The numbers can be trusted for what they count (SHOWN):** for one real cut the score said 17 broken references in the old app and 10
 in the new one, and the CLI then reported exactly 17 and 10 (CE7710).
 
@@ -80,6 +81,9 @@ app had published its core first.*
   people get two accounts: passwords are stored as hashes and cannot be read out, so plan a reset.
 - **Rights:** each role that works in the part, in the new app: which user role holds it, and what it may no longer see in the old one.
   A rule whose limit runs through the other app (`[Order/Customer/Region = …]`) cannot be kept: copy the value it needs, or decide again.
+- **Phones and offline use:** a native app cannot hold external entities offline. It needs local entities filled over REST, and a
+  push that ended in a commit flow of the old app has to call that REST service (`mendix-service-seam.md`, "External-entity limits",
+  Offline). Which app owns the native profile and the synchronised entities is part of the cut.
 - **Reports and exports** that join both sides: which app, on what copy, how old it may be.
 - **The way back** for each step in section 5, and who decides to use it.
 
@@ -89,15 +93,22 @@ Each step is a change of its own with its own baseline and proof, and the app st
 
 | Step | Do | Done when | Way back |
 |---|---|---|---|
-| **1. Cut inside the old app** | Reverse or remove the crossings while both sides are still one app: helpers to a shared module, data access behind flows of the owner | new map: the score of this cut is what section 4 says it will be | git |
-| **2. Contracts** | The old app publishes what the part needs; contract files, `bin/contract-check.sh` | `check` exit 0, or 3 with rows you read | take it out again |
-| **3. New app** | Move the modules (below), replace what is still broken by calls | `0 errors`, build, its own journeys with its own sign-in | throw the new app away |
-| **4. Data, once** | Section 6, on a copy of production first | counts and sums equal, twice in a row | empty the new database |
+| **1. Cut inside the old app** | Reverse or remove the crossings while both sides are still one app: helpers to a shared module, data access behind flows of the owner | new map: the score of this cut is what section 4 says it will be | git, until this version has started on a database with real rows; after that the backup made just before it |
+| **2. Contracts** | The old app publishes what the part needs; contract files, `bin/contract-check.sh` | `check` exit 0, or 3 with rows you read | take it out again, as long as nobody calls it |
+| **3. New app** | Move the modules (below), replace what is still broken by calls | `0 errors`, build, its own journeys with its own sign-in | throw the new app away, as long as nobody works in it |
+| **4. Data, once** | Section 6, on a copy of production first | counts and sums equal, twice in a row | empty the new database, only before the switch |
 | **5. Switch** | One constant in the old app: the part is served here or there. Old side read-only | an agreed period without use of the old side | switch back; see section 7 |
-| **6. Take away** | Remove the modules, then the switch | `0 errors`, all journeys of the old app, 0 hits for the module name in code and text | the database backup only |
+| **6. Take away** | Remove the modules, then the switch | `0 errors`, all journeys of the old app, 0 hits for the module name in code and text | the backup made just before it only; what was entered after it is lost |
 
-**Do as much as possible in step 1.** There a mistake costs a commit; from step 3 on it costs two apps. Many splits may stop after it,
-because the reason was the tangle.
+**Do as much as possible in step 1.** There a mistake costs one app and, before the first start on real rows, only a commit; from step 3
+on it costs two apps. Many splits may stop after it, because the reason was the tangle.
+
+**Step 1 can destroy data too.** An association, inheritance or attribute that is taken away loses its links or columns at the first
+start of that version, and git does not bring rows back. So use two releases: **one adds the replacement** (the other side's key, its own
+attributes) **and fills it from the old one; a later one removes the old one**, after counts show that no row is left unfilled. *Failure
+this prevents: the association and its replacement in one release. The new attribute is empty, and the links it had to come from are
+gone.* Before each release: `bin/review-branch.sh`, and a backup that somebody has restored once. The same holds for a contract that needs
+a key in step 2: adding it is safe, taking it away again is not.
 
 **Moving the modules (SHOWN up to a build; `mendixcli-existing-app.md` "Move a module" has the commands):**
 - Export from the whole app folder. A copy of only the `.mpr` and `mprcontents/` fails on missing widgets and theme.
@@ -128,7 +139,9 @@ NOT SHOWN as a whole on this route.
 - **Removing a module destroys its data at the first start (SHOWN).** The module was removed, the app started once, the module put
   back exactly as it was: its rows were gone. So step 6 waits until the period is over, and a database backup is made just before it and
   restored once on a test environment.
-- `bin/review-branch.sh` marks each removed or remade entity in that release with **data loss**: every line has to be expected.
+- `bin/review-branch.sh` marks in every release, not only that one, what loses rows or values: **data loss** for an entity, attribute or
+  association that is removed or made again, an entity that is no longer stored, and a text made shorter; **data loss possible** for
+  another attribute type. Every line has to be expected.
 
 ## 8. Say how far it is
 
@@ -137,6 +150,10 @@ NOT SHOWN as a whole on this route.
 | **1. Builds** | both apps `0 errors` and build. Name the number of calls that still go to an empty stand-in |
 | **2. Works together** | no stand-ins; security on, roles mapped; one journey per kind of crossing (read, write, link, failure of the other app) with the data checked in **both** databases |
 | **3. Split** | data moved and compared, the period over, the modules gone from the old app, its journeys green, twice in a row |
+
+**On a trial licence** each call or OData session of the other app takes a user session: journeys then fail with `402 Payment Required` or
+`Maximum number of sessions exceeded!`, and nothing is wrong with the split (FIELD). Restart both apps between batches of journeys, or
+test in a licensed environment.
 
 *Failure this prevents (FIELD): "the split is done" at level 1, with the 120 calls to nothing.* On this CLI level 1 was reached for the new
 app only; 2 and 3 are NOT SHOWN.

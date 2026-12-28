@@ -9,7 +9,7 @@ W="$(mktemp -d)"; trap 'rm -rf "${W:?}"' EXIT
 n=0; bad=0
 ok() { n=$((n+1)); if [ "$2" = "$3" ]; then echo "ok   $1"; else bad=$((bad+1)); echo "FAIL $1"; echo "     want: $3"; echo "     got:  $2"; fi; }
 has() { n=$((n+1)); if printf '%s\n' "$2" | grep -qF -- "$3"; then echo "ok   $1"; else bad=$((bad+1)); echo "FAIL $1: no '$3' in"; printf '%s\n' "$2" | cut -c1-400 | sed 's/^/     /'; fi; }
-map() { mkdir -p "$W/$1/$2/mprcontents/aa/bb"; : > "$W/$1/$2/App.mpr"; echo one > "$W/$1/$2/mprcontents/aa/bb/aabb-1.mxunit"; MXTK_APPMAP_REPLAY="$F/$1" bash "$R/bin/app-map.sh" "$W/$1" >/dev/null 2>&1; }
+map() { mkdir -p "$W/$1/$2/mprcontents/aa/bb"; : > "$W/$1/$2/App.mpr"; echo one > "$W/$1/$2/mprcontents/aa/bb/aabb-1.mxunit"; MXTK_APPMAP_REPLAY="$F/${3:-$1}" bash "$R/bin/app-map.sh" "$W/$1" >/dev/null 2>&1; }
 run() { local p="$W/$1"; shift; OUT="$(bash "$T" "$p" "$@" 2>&1)"; RC=$?; }
 map demo .; map tangle app; map stopped app
 
@@ -31,6 +31,12 @@ ok "a map with gaps: exit" "$RC" 3; has "no number looks whole" "$OUT" "OLD app:
 run demo --cut Report; ok "no such module: exit" "$RC" 2; has "and it names ours" "$OUT" "Ours are: DemoData"
 run demo --cut DemoData,Orders,Products,Reports,Shared,Shop; ok "nothing stays: exit" "$RC" 2
 run demo --cut Reports --copy Reports; ok "cut and copied: exit" "$RC" 2
+map aged . demo
+U="$W/aged/mprcontents/aa/bb/aabb-1.mxunit"; run aged --cut Reports --copy Shared; ok "a map of the saved model: exit" "$RC" 0; has "and it says so" "$OUT" "still the saved model"
+echo two > "$U"; run aged --cut Reports --copy Shared
+ok "a map older than the model: exit" "$RC" 3; has "and how much changed" "$OUT" "1 of 1 parts of the model changed since"; has "and it is said under the numbers" "$OUT" "NOT SHOWN TO BE A MAP OF THE MODEL AS IT IS NOW"
+has "the numbers are still there, not as at least" "$OUT" "Breaks in the OLD app: 17 reference(s)"
+echo one > "$U"; rm "$W/aged/analysis/app-facts/manifest.json"; run aged; ok "no manifest: exit" "$RC" 3; has "and that the age is not known" "$OUT" "its age is not known"
 mkdir "$W/none"; run none; ok "no map: exit" "$RC" 2; has "and how to make it" "$OUT" "bin/app-map.sh"
 echo '{"edges": []}' > "$W/demo/analysis/app-facts/dependencies.json"; run demo; ok "a map in another form: exit" "$RC" 2
 echo "test-cut-score: $((n-bad)) of $n ok"; [ $bad = 0 ]

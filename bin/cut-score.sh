@@ -12,8 +12,9 @@
 # A number is references stored in the model, as on the map, not calls at run time and not days of work. It leaves out what the
 # map cannot see (Java, JavaScript, names built at run time, OQL text, page URLs, other apps, rows in the database) and an
 # expression that names a module which is also used in another way.
-# Exit: 0 counted from a whole map · 3 counted, but the map has parts that were not read or a failed check, so each number is "at
-#       least" · 2 nothing counted (no map, a name that is no module of ours). Not a gate: no stage or status reads it.
+# Exit: 0 counted from a whole map of the model as it is saved now · 3 counted, but do not choose a cut on it, and the screen says
+#       why: parts were not read or a check failed (each number is "at least"), or the map is older than the model or its age is not
+#       known (a number can be too high or too low) · 2 nothing counted (no map, a name that is no module of ours). Not a gate: no stage or status reads it.
 # Field run (2026-12-28, CLI 0.9.0-beta, Mendix 11.18): a weblog app of 6 own modules, one module cut out and one copied. The
 # script says 17 references break in the old app and 10 in the new one. Then it was really done: module export, import in an empty
 # app, removal in the old one. The CLI reported CE7710 (a reference to something that is not there) 17 and 10 times.
@@ -34,8 +35,10 @@ ROOT=${ROOT:-.}; [ -z "$COPY" ] || [ -n "$CUT" ] || { echo "cut-score: --copy go
 D="$ROOT/analysis/app-facts/dependencies.json"
 [ -f "$D" ] || { echo "cut-score: no map at $D. Make it: bin/app-map.sh $ROOT" >&2; exit 2; }
 require_py
-bash "$HERE/app-map.sh" --freshness "$ROOT" 2>/dev/null
-"$PY" - "$D" "$CUT" "$COPY" <<'P'
+AGE=$(bash "$HERE/app-map.sh" --freshness "$ROOT" 2>/dev/null | tr -d '\r')
+[ -n "$AGE" ] || AGE="app map: its age is not known (no analysis/app-facts/manifest.json, or no model here); make it again: bin/app-map.sh"
+echo "$AGE"; OLD=1; case "$AGE" in *", still the saved model"*) OLD="" ;; esac
+"$PY" - "$D" "$CUT" "$COPY" "$OLD" <<'P'
 import collections, json, sys
 try: sys.stdout.reconfigure(newline="\n", encoding="utf-8", errors="replace")
 except AttributeError: pass
@@ -91,6 +94,8 @@ else:
     for n, m, o, i in sorted(rows, key=lambda r: (r[0], r[1])):
         t = o + i; print("| %s | %s%d | %s | %s | %s |" % (m, least, n, words(o), words(i), "%d" % (t["associate"] + t["inherit"]) if t["associate"] + t["inherit"] else "none"))
 print("\nNot in these numbers: Java and JavaScript, names built at run time, OQL text, page URLs, other apps that call this one, and every row in the database.")
-if gaps:
-    print("\nNOT A WHOLE MAP, every number is \"at least\". Not read: " + "; ".join(gaps)); sys.stderr.write("cut-score: the map is not whole, so do not choose a cut on it\n"); sys.exit(3)
+why = []
+if gaps: print("\nNOT A WHOLE MAP, every number is \"at least\". Not read: " + "; ".join(gaps)); why.append("is not whole")
+if sys.argv[4]: print("\nNOT SHOWN TO BE A MAP OF THE MODEL AS IT IS NOW (first line above): a number can be too high or too low. Make it again: bin/app-map.sh"); why.append("is older than the model, or its age is not known")
+if why: sys.stdout.flush(); sys.stderr.write("cut-score: the map %s, so do not choose a cut on it\n" % " and ".join(why)); sys.exit(3)
 P

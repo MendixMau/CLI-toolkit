@@ -16,7 +16,12 @@
 # Model: the project folder, its app/, the one app under apps/, or MENDIX_PROJECT=<.mpr>. Storage format 2 (mprcontents/).
 #
 # The check on itself: every document whose stored content or place differs must be in the CLI's list. One that is not is named
-# under "Not compared". For a password, a key or a constant it says that the value changed, never the value.
+# under "Not compared". What was made again inside a document (a new step in the place of the old one) the CLI lists without what is
+# in it, so that part is read from the two documents; when it is not found there, it is under "Not compared" too.
+# NOT SHOWN, only that it changed: the value of a constant, of a header, of a custom setting (but a few harmless ones), of anything
+# named like a password, key or token; and inside any other text `Bearer ...`, `//user:pass@`, `key=...`. It goes by names: a
+# secret typed in an expression or text that nothing names so IS shown, and other.diff is git's own text with nothing hidden.
+# Read both before you paste them elsewhere.
 # It cannot see: whether a change is right or works; Java, styling and widgets beyond a list of files; the inside of a new
 # document (nothing to compare with: read it whole); a detail the CLI itself does not print.
 #
@@ -54,7 +59,7 @@ MPR=$(find_project_mpr "$PROJECT_ROOT") && [ -f "$MPR" ] || die "no .mpr in $PRO
 APP=$(cd "$(dirname "$MPR")" && pwd -P)
 REPO=$(git -C "$APP" rev-parse --show-toplevel 2>/dev/null) || die "$APP is not in a git repository"
 PRE=$(git -C "$APP" rev-parse --show-prefix); REL=$PRE$(basename "$MPR")      # relative to the repository
-g() { git -C "$REPO" -c core.quotepath=off "$@"; }
+g() { GIT_OPTIONAL_LOCKS=0 git -C "$REPO" -c core.quotepath=off "$@"; }
 
 if [ -z "$BASE" ]; then
   BASE=$(g symbolic-ref -q --short refs/remotes/origin/HEAD 2>/dev/null || true)
@@ -67,8 +72,13 @@ fi
 H=$(g rev-parse -q --verify "$HEAD_REF^{commit}") || die "no commit '$HEAD_REF'"
 g rev-parse -q --verify "$BASE^{commit}" >/dev/null || die "no commit '$BASE'"
 [ "$HEAD_REF" != HEAD ] || HEAD_REF=$(g symbolic-ref -q --short HEAD || echo HEAD)
+# What is not committed is in no report, so say it, also when there is nothing else to say.
+NOTE=""
+[ -z "$(g status --porcelain -- "$REL" "${PRE}mprcontents")" ] || NOTE="The app has changes that are not committed. They are not in this report."
+_n=$(g status --porcelain -- . ":(exclude,literal)$REL" ":(exclude,literal)${PRE}mprcontents" ':(exclude)*docs/review/*' | wc -l | tr -d ' ')
+[ "$_n" = 0 ] || NOTE="$NOTE${NOTE:+ }Files beside the model (Java, styling, scripts) that are not committed: $_n. Not in this report; see git status."
 MB=$(g merge-base "$BASE" "$H") || die "'$HEAD_REF' and '$BASE' have no common commit here (a shallow clone? git fetch --unshallow)"
-[ "$MB" != "$H" ] || die "nothing to review: $HEAD_REF has no commit that $BASE does not have"
+[ "$MB" != "$H" ] || die "nothing to review: $HEAD_REF has no commit that $BASE does not have.${NOTE:+ $NOTE}"
 MB8=$(printf %.8s "$MB"); H8=$(printf %.8s "$H")
 
 # The app at a commit: the same path, else the one .mpr that commit has (an app that moved to app/, or was renamed).
@@ -94,8 +104,6 @@ unpack() {  # unpack <base|head> <commit> <its .mpr> <the folder of that>
 unpack base "$MB" "$BREL" "$BDIR"; unpack head "$H" "$HREL" "$HDIR"
 
 g log --no-merges --format='%h %s' "$MB..$H" > "$WORK/commits" || die "git log failed"
-NOTE=""
-[ -z "$(g status --porcelain -- "$REL" "${PRE}mprcontents")" ] || NOTE="The app has changes that are not committed. They are not in this report."
 SAME=0; CONV=""
 if [ "$BREL" = "$HREL" ] && g diff --quiet "$MB" "$H" -- "$HREL" "${HDIR}mprcontents"; then SAME=1
 else
@@ -174,21 +182,222 @@ def new(v): return rx.sub(lambda x: ren[x.group(0)], v) if rx and v else v
 def follows(b, m): return b != m and new(b) == new(m)
 
 # ---------- values ----------
-SECRET = re.compile(r'passw|secret|token|credential|(api|private|access|encryption) ?key|connection ?string', re.I)
-LIST = re.compile(r'\n|^(\d+|\+)\. ')            # more lines, or a numbered list of one
+SECRET = re.compile(r'passw|passphrase|pwd|secret|token|credential|(api|private|access|account|encryption|shared|subscription) ?-?key|connection ?string|authorization', re.I)
+HARMLESS = {'DTAPMode', 'DatabaseType', 'SessionTimeout', 'ClusterManagerActionInterval', 'ScheduledEventExecution'}   # custom settings
 NOISE = {'GUID', 'Name', 'Documentation', 'Aria role', 'Tab index', 'Export level', 'Render type'}
+GONE = '(not shown)'
+MASKS = [(re.compile(r"\b(Bearer|Basic)(\s*'\s*\+\s*'[^']*'?)", re.I), r'\1 ' + GONE), (re.compile(r"\bBearer\s+(?!\(not)[^\s'\"<>]+", re.I), 'Bearer ' + GONE),
+         (re.compile(r"(?:(?<=['\":] )|(?<=['\":])|\b(?!Basic\s+[a-z]+\b))Basic\s+(?!\(not)[^\s'\"<>]+"), 'Basic ' + GONE), (re.compile(r"//[^\s/@:'\"]*:(?!\d+/)[^\s'\"]*@"), '//' + GONE + '@'),
+         (re.compile(r"""((?:[\w.-]*(?:key(?!word|board)|token|secret|passw(?:or)?d|passphrase|pwd|pass|credentials?|signature)[\w-]*|\bsig)\\?["']?\s*(?:!?=|:)\s*)"""
+                     r"""(?!\$|\[%|(?:empty|true|false)\b|\(not)('\s*\+\s*'[^']*'?|\\"[^"]*"|"[^"]*"|'[^']*'|[^\s&;,'"\\)\]}]+)""", re.I), r'\1' + GONE)]
+def mask(v):
+    for r, t in MASKS: v = r.sub(t, v)
+    return v
 def one(v, n=300):
-    v = re.sub(r'\s+', ' ', v).strip()
+    v = mask(re.sub(r'\s+', ' ', str(v)).strip())
     return q(v if len(v) <= n else '%s … (cut here, %d characters in all)' % (v[:n], len(v))) if v else 'empty'
-def lines_of(v): return collections.Counter(re.sub(r'^(\d+|\+)\. ', '', l).strip() for l in v.split('\n') if l.strip())
+UNSEEN = 'changed in a part that is not shown here'
+def arrow(b, m, n=300):
+    x, y = (re.sub(r'\s+', ' ', v).strip() for v in (b, m))
+    if x == y: return 'only spaces differ, in ' + one(m, n)
+    x, y = mask(x), mask(y)
+    if x == y: return '%s: %s' % (UNSEEN, one(m, n))
+    k = next((i for i, (c, d) in enumerate(zip(x, y)) if c != d), min(len(x), len(y)))
+    if k > n - 40: x, y = ('… ' + v[k - 60:] for v in (x, y))      # a long text: show where they part
+    return '%s → %s' % (one(x, n), one(y, n))
+ITEM = re.compile(r'(\d+|\+)\. (.*)', re.S)
+def numbered(v):                                 # the CLI's list of parts: [(number, text)]. A `+` is a part that was not there before
+    out = []
+    for l in v.split('\n'):
+        m = ITEM.match(l)
+        if m: out.append((m.group(1), m.group(2).strip()))
+        elif not out: return None
+        else: out[-1] = (out[-1][0], out[-1][1] + ' ' + l.strip())
+    return out
+def lists(b, m):                                 # (new parts, parts that went, what else to say), or None when it is no such list
+    x, y = numbered(b) if b else [], numbered(m) if m else []
+    if x is None or y is None or not (x or y) or [n for n, _ in x] != [str(i + 1) for i in range(len(x))]: return None
+    kept = [int(n) for n, _ in y if n != '+' and int(n) <= len(x)]; t = []
+    if kept != sorted(kept): t.append('the same parts in another order (the old places, as they stand now: %s)' % ', '.join(map(str, kept)))
+    was = dict(x); t += ['%s is now %s' % (one(was[n]), one(v)) for n, v in y if n in was and was[n] != v]
+    return [v for n, v in y if n not in was], [v for n, v in x if int(n) not in kept], t
 def delta(b, m):
-    x, y = lines_of(b), lines_of(m); plus, minus = list((y - x).elements()), list((x - y).elements())
+    x, y = ([l.strip() for l in v.split('\n') if l.strip()] for v in (b, m)); X, Y = collections.Counter(x), collections.Counter(y)
+    plus, minus = list((Y - X).elements()), list((X - Y).elements())
     t = ['added ' + ', '.join(one(l) for l in plus)] * bool(plus) + ['removed ' + ', '.join(one(l) for l in minus)] * bool(minus)
-    return '; '.join(t) or 'the same lines in another order'
+    if plus and minus and '; '.join(map(one, plus)) == '; '.join(map(one, minus)): t = [UNSEEN]
+    return '; '.join(t) or ('the same lines in another order' if x != y else 'only spaces or empty lines differ')
 def change(prop, b, m, hidden):
     if hidden: return '%s: %s (value not shown)' % (prop, 'set' if not b else 'emptied' if not m else 'changed')
-    if b == m: return '%s: changed, and the CLI prints the same text for both (%s)' % (prop, one(b, 60))
-    return '%s: %s' % (prop, delta(b, m) if LIST.search(b) or LIST.search(m) else '%s → %s' % (one(b), one(m)))
+    return '%s: %s' % (prop, delta(b, m) if '\n' in b or '\n' in m else arrow(b, m))
+
+# ---------- parts made again, read from the documents: the CLI says that a part is new, not what is in it ----------
+UID = re.compile(r'[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$')
+CANVAS = {'RelativeMiddlePoint', 'Size', 'Line', 'CanvasWidth', 'CanvasHeight', 'OriginConnectionIndex', 'DestinationConnectionIndex'}
+INNER = {'$ID', '$Type', 'GUID', 'DataStorageGuid', 'StableId'}
+CALLED = ('Name', 'Key', 'UserName', 'VariableName', 'ChangeVariableName', 'OutputVariableName', 'ResultVariableName', 'Attribute', 'Association', 'Parameter', 'Constant', 'ConstantId', 'PropertyKey', 'LanguageCode', 'Microflow', 'Entity', 'Caption')
+PLAIN = {'', 'Default', 'None', 'Rollback', 'Inherit', 'Activity', 'False', '0', '0;0'}      # left out of what a new part holds, and so are:
+DULL = {'AutoGenerateCaption', 'Documentation', 'LanguageCode', 'RenderType', 'AriaRole', 'TabIndex', 'DisabledDuringExecution', 'TypePointer'}
+SORT = {'Exclusive split': 'Decision', 'Exclusive merge': 'Merge', 'Inheritance split': 'Type decision', 'Entity impl': 'Entity', 'Create change': 'Create', 'Div container': 'Container'}
+def spaced(k): return re.sub(r'(?<=[a-z])(?=[A-Z])', ' ', k).lower().capitalize()
+def skip(k, v): return k in INNER or (k in CANVAS and (not isinstance(v, str) or bool(re.match(r'-?\d+;-?\d+$', v))))
+def private(e, key, sec):
+    """Is what stands in this element a value to hide? It goes by the name of the element, of its property, or of what it sets."""
+    t = str(e.get('$Type')).split('$')[-1]
+    if sec or SECRET.search(spaced(key)) or ('Header' in t and 'Value' in e) or t in ('Constant', 'ConstantValue') or (t == 'CustomSetting' and e.get('Name') not in HARMLESS): return True
+    valued = any(k in e for k in ('Value', 'DefaultValue', 'InitialValue', 'Argument', 'ParameterValue', 'NewType'))
+    return any(isinstance(e.get(k), str) and SECRET.search(spaced(e[k].split('.')[-1])) for k in CALLED if k not in ('Microflow', 'Entity', 'Caption') and (k != 'Name' or valued))
+def hush(k, v, sec, e):
+    if not isinstance(v, str) or not v: return False
+    if SECRET.search(spaced(k)) and k not in CALLED: return True
+    if not sec or not re.search('value|argument|expression|text', k, re.I): return False
+    strict = 'Header' in str(e.get('$Type')) or str(e.get('$Type')).startswith(('Constants$', 'Settings$'))
+    return strict or "'" in v or not re.match(r'(\$|@|empty$)', v)          # `$Order/Token` holds no secret, 'abc' may
+def parts_of(o):
+    if isinstance(o, dict):
+        if '$ID' in o: yield o
+        for v in o.values(): yield from parts_of(v)
+    elif isinstance(o, list):
+        for v in o: yield from parts_of(v)
+def hushed(o, key='', sec=False):                # every value to hide in a document: the CLI may print one under another name
+    if isinstance(o, dict):
+        sec = private(o, key, sec)
+        for k, v in o.items():
+            if hush(k, v, sec, o): yield v
+            else: yield from hushed(v, k, sec)
+    elif isinstance(o, list):
+        for v in o: yield from hushed(v, key, sec)
+
+class Again:
+    """Compares two states of one document, part by part, on the ids. rec: (property, what holds it, how, part, details), how = added, removed,
+    again (in a list), moved, single (the one part of its property, made again) or other (that property holds another sort of part now, or none)."""
+    def __init__(self, b, h):
+        self.b, self.h = {e['$ID']: e for e in parts_of(b)}, {e['$ID']: e for e in parts_of(h)}
+        self.pb, self.ph = {}, {}; self.up(b, None, self.pb); self.up(h, None, self.ph)
+        self.map, self.rec, self.late = {}, [], []
+        self.walk(b, h, '', '', False)
+        for d, p, x, y in self.late:             # what points at a part is judged when every part has found its own again
+            if self.map.get(x, x) != y: d.append('%s: %s → %s' % (p, self.at(x), self.at(y)))
+    def up(self, o, i, E):                       # which part holds which
+        if isinstance(o, dict):
+            if '$ID' in o: E[o['$ID']] = i; i = o['$ID']
+            for v in o.values(): self.up(v, i, E)
+        elif isinstance(o, list):
+            for v in o: self.up(v, i, E)
+    def at(self, i):
+        e = self.b.get(i) or self.h.get(i); return self.label(e) if e else 'another part' if i else 'nothing'
+    def label(self, e):
+        a = e.get('Action') if isinstance(e.get('Action'), dict) and str(e.get('$Type')).endswith('Activity') else e
+        t = spaced(re.sub(r'(Action|ActionItem)$', '', str(a.get('$Type', '?')).split('$')[-1]) or 'Action')
+        t = SORT.get(t, t)
+        if 'OriginPointer' in e: return '%sflow %s to %s' % ('error ' if e.get('IsErrorHandler') else '', self.at(e['OriginPointer']), self.at(e.get('DestinationPointer')))
+        kind = self.b.get(e.get('TypePointer')) or self.h.get(e.get('TypePointer')) or {}
+        for x in (a.get('MicroflowCall') or {}, a, a.get('ResultHandling') or {}, kind):
+            for k in CALLED:
+                if isinstance(x, dict) and isinstance(x.get(k), str) and x[k] and not UID.match(x[k]): return '%s %s' % (t, one(x[k], 80))
+        return t
+    def norm(self, o, loc, old):                 # the content without ids, places and names that only follow a rename
+        if isinstance(o, dict): return {k: self.norm(v, loc, old) for k, v in o.items() if k == '$Type' or not skip(k, v)}
+        if isinstance(o, list): return [self.norm(v, loc, old) for v in o if not isinstance(v, int)]
+        if isinstance(o, str): return ('#%d' % loc[o] if o in loc else self.map.get(o, o) if old else o) if UID.match(o) else new(o) if old else o
+        return o
+    def sig(self, e, old): return json.dumps(self.norm(e, {p['$ID']: i for i, p in enumerate(parts_of(e))}, old), sort_keys=True)
+    def pointing(self, o):                       # does it point at another part? then it is compared after that part
+        if isinstance(o, dict): return any(self.pointing(v) for k, v in o.items() if k not in INNER)
+        if isinstance(o, list): return any(self.pointing(v) for v in o)
+        return isinstance(o, str) and (o in self.b or o in self.h)
+    def keys(self, b, h): return sorted((k for k in set(b) | set(h) if not skip(k, h.get(k, b.get(k)))), key=lambda k: (self.pointing(b.get(k)) or self.pointing(h.get(k)), k))
+    def match(self, bl, hl):
+        """(pairs with the same id, pairs made again, removed, added). Made again: the same content first, then the most alike of one sort."""
+        bl, hl = mi.items(bl), mi.items(hl); ids = {e.get('$ID'): e for e in hl}
+        same = [(e, ids[e['$ID']]) for e in bl if e.get('$ID') in ids]; k = {e['$ID'] for e, _ in same}
+        moved = [(self.b[e['$ID']], e) for e in hl if e.get('$ID') not in k and e.get('$ID') in self.b]
+        r = [e for e in bl if e.get('$ID') not in k and e.get('$ID') not in self.h]; a = [e for e in hl if e.get('$ID') not in k and e.get('$ID') not in self.b]
+        pairs = []; sr, sa = [self.sig(e, True) for e in r], [self.sig(e, False) for e in a]
+        for i, x in enumerate(sr):
+            if x in sa: j = sa.index(x); pairs.append((r[i], a[j])); sa[j] = r[i] = None
+        r = [e for e in r if e]; a = [e for e, x in zip(a, sa) if x is not None]
+        if r and a:
+            def bag(e, old): return set(re.findall(r'"[^"]*": (?:"(?:[^"\\]|\\.)*"|[\w.]+)', self.sig(e, old)))
+            def sort_of(e): return (e.get('$Type'), (e.get('Action') or {}).get('$Type') if isinstance(e.get('Action'), dict) else None)
+            br, ba = [bag(e, True) for e in r], [bag(e, False) for e in a]; lr, la = [new(self.label(e)) for e in r], [self.label(e) for e in a]; score = []
+            for i, x in enumerate(r):
+                for j, y in enumerate(a):
+                    if sort_of(x) == sort_of(y) and 'OriginPointer' not in x:
+                        n = len(br[i] & ba[j]) / float(max(len(br[i]), len(ba[j]), 1)) + (1 if lr[i] == la[j] else 0)
+                        if n >= .5: score.append((-n, abs(i - j), i, j))
+            for _, _, i, j in sorted(score):
+                if r[i] and a[j]: pairs.append((r[i], a[j])); r[i] = a[j] = None
+        return same, pairs, [e for e in r if e], [e for e in a if e], moved
+    def whole(self, e, key='', sec=False):       # a part with what it holds
+        t = []
+        def go(o, p, key, sec):
+            if isinstance(o, dict):
+                sec = private(o, key, sec)
+                for k in sorted(o):
+                    v = o[k]
+                    if skip(k, v) or v is None or k in DULL or str(v) in PLAIN: continue
+                    if k == 'Type' and isinstance(v, dict) and str(v.get('$Type')).startswith('CustomWidgets$'): t.append('widget ' + one(v.get('WidgetId'))); continue
+                    if isinstance(v, list): go(v, p, k, sec)
+                    elif isinstance(v, dict):
+                        n = len(t); go(v, p + [spaced(k)], k, sec); w = spaced(str(v.get('$Type')).split('$')[-1])
+                        if len(t) == n and p == [] and not w.startswith('No ') and spaced(k) not in w: t.append('%s: %s' % (spaced(k), w))
+                    elif UID.match(str(v)): t.extend(['%s %s' % (' > '.join(p + [spaced(k)]), self.at(v))] if v in self.b or v in self.h else [])
+                    elif not (p == [] and one(v, 80) in self.label(e)): t.append('%s %s' % (' > '.join(p + [spaced(k)]), '(value not shown)' if hush(k, v, sec, o) else one(v)))
+            else:
+                for v in o:
+                    if isinstance(v, dict): go(v, p + [self.label(v)], key, sec)
+                    elif isinstance(v, str): t.append('%s %s' % (' > '.join(p + [spaced(key)]), '(value not shown)' if sec else one(v)))
+        if 'OriginPointer' not in e: go(e, [], key, sec)
+        else: go(e.get('CaseValues') or [], [], '', sec)
+        if len(t) > 12: t = t[:12] + ['and %d more value(s), not listed here: read it in the app' % (len(t) - 12)]
+        return self.label(e) + (' (%s)' % '; '.join(t) if t else '')
+    def deep(self, b, h, p, d, key, sec, o):     # every difference between two parts that stand for one another
+        if isinstance(b, dict) and isinstance(h, dict):
+            if b.get('$Type') != h.get('$Type'): d.append('%s: %s → %s' % (p or 'it', self.whole(b, key, sec), self.whole(h, key, sec))); return
+            if self.sig(b, True) == self.sig(h, False):
+                self.map.update((x['$ID'], y['$ID']) for x, y in zip(parts_of(b), parts_of(h))); return
+            if b.get('$ID'): self.map[b['$ID']] = h.get('$ID')
+            if str(b.get('$Type')) == 'CustomWidgets$CustomWidgetType': d.append('the definition of the widget itself differs (another version of the widget?)')
+            sec = private(b, key, sec) or private(h, key, sec)
+            for k in self.keys(b, h): self.deep(b.get(k), h.get(k), (p + ' > ' if p else '') + spaced(k), d, k, sec, h)
+        elif isinstance(b, list) or isinstance(h, list):
+            b, h = b if isinstance(b, list) else [], h if isinstance(h, list) else []
+            same, pairs, r, a, moved = self.match(b, h)
+            for x, y in same + pairs + moved: self.deep(x, y, '%s > %s' % (p, self.label(y)), d, key, sec, o)
+            d += ['%s: removed %s' % (p, self.whole(e, key, sec)) for e in r] + ['%s: added %s' % (p, self.whole(e, key, sec)) for e in a]
+            place = {y['$ID']: i for i, y in enumerate(mi.items(h)) if y.get('$ID')}; to = {x['$ID']: place[y['$ID']] for x, y in same + pairs if x.get('$ID')}
+            now = [to[e['$ID']] for e in mi.items(b) if e.get('$ID') in to]
+            if now != sorted(now) and key not in ('Objects', 'Flows'): d.append(p + ': in another order')
+            x, y = [new(v) for v in b if isinstance(v, str)], [v for v in h if isinstance(v, str)]
+            if x != y: d.append('%s: %s' % (p, 'changed (value not shown)' if sec else delta('\n'.join(x), '\n'.join(y))))
+        elif isinstance(b, dict) or isinstance(h, dict): d.append('%s: %s' % (p, 'removed ' + self.whole(b, key, sec) if isinstance(b, dict) else 'added ' + self.whole(h, key, sec)))
+        elif isinstance(b, str) and isinstance(h, str) and (UID.match(b) or UID.match(h)): self.late.append((d, p, b, h))
+        elif b != h and new(b if isinstance(b, str) else str(b)) != str(h): d.append(change(p, '' if b is None else str(b), '' if h is None else str(h), hush(key, b, sec, o) or hush(key, h, sec, o)))
+    def held(self, E, i):                        # the nearest part with a name around this one
+        while E.get(i):
+            i = E[i]; e = (self.b if E is self.pb else self.h)[i]
+            if e.get('Name') and E.get(i): return self.label(e)
+        return 'the document itself'
+    def walk(self, b, h, key, own, sec):         # parts with the same id: what differs in them the CLI prints. Look for the ones without
+        if isinstance(b, dict) and isinstance(h, dict):
+            if b.get('$Type') != h.get('$Type'): self.rec.append((key, own, 'other', self.label(h), ['%s → %s' % (self.whole(b, key, sec), self.whole(h, key, sec))])); return
+            sec = private(b, key, sec) or private(h, key, sec)
+            if key and (str(h.get('$Type')).endswith('Activity') or (h.get('Name') and h.get('Name') != own)): own = self.label(h)
+            for k in self.keys(b, h):
+                x, y = b.get(k), h.get(k)
+                if isinstance(x, dict) and isinstance(y, dict) and x.get('$ID') != y.get('$ID'):
+                    if x.get('$Type') == y.get('$Type'): d = []; self.deep(x, y, '', d, k, sec, h); self.rec.append((k, own, 'single', self.label(y), d))
+                    self.walk(x, y, k, own, sec)                                                        # the CLI looks inside such a part too
+                elif isinstance(x, dict) != isinstance(y, dict): self.rec.append((k, own, 'other', self.label(x or y), ['%s %s' % ('added' if y else 'removed', self.whole(y or x, k, sec))]))
+                else: self.walk(x, y, k, own, sec)
+        elif isinstance(b, list) and isinstance(h, list):
+            same, pairs, r, a, moved = self.match(b, h)
+            for x, y in same + moved: self.map[x['$ID']] = y['$ID']; self.walk(x, y, key, own, sec)
+            for x, y in pairs: d = []; self.map[x['$ID']] = y['$ID']; self.deep(x, y, '', d, key, sec, h); self.rec.append((key, own, 'again', self.label(y), d))
+            self.rec += [(key, own, 'moved', self.label(y), ['from %s to %s' % (self.held(self.pb, x['$ID']), self.held(self.ph, y['$ID']))]) for x, y in moved]
+            for l, how in ((r, 'removed'), (a, 'added')): self.rec += [(key, own, how, self.whole(e, key, sec), []) for e in l]
+def flat_name(p): return re.sub(r'[^a-z0-9]', '', p.split(' > ')[-1].lower())
 
 # ---------- access rules, read from the documents: the CLI does not say whose rule it is ----------
 RIGHT = {'None': 'no rights', 'ReadOnly': 'read', 'ReadWrite': 'read and write'}
@@ -218,7 +427,7 @@ def rules(b, h, name):
             t.append('a member added later gets %s → %s' % (right(o.get('DefaultMemberAccessRights')), right(r.get('DefaultMemberAccessRights'))))
         a, c = o.get('XPathConstraint') or '', r.get('XPathConstraint') or ''
         if a != c and not follows(a, c):
-            t.append('limit REMOVED, now every object; it was ' + one(a, 600) if not c else 'limit added: ' + one(c, 600) if not a else 'limit %s → %s' % (one(a, 600), one(c, 600)))
+            t.append('limit REMOVED, now every object; it was ' + one(a, 600) if not c else 'limit added: ' + one(c, 600) if not a else 'limit ' + arrow(a, c, 600))
         old = {new(mname(m)): m.get('AccessRights') for m in items(o, 'MemberAccesses')}
         for m in items(r, 'MemberAccesses'):
             was = old.get(mname(m), 'None')
@@ -248,10 +457,16 @@ out, missing = collections.defaultdict(list), []
 follow, visual, moved, vendor = [], [], [], collections.defaultdict(lambda: collections.defaultdict(list))
 LOST = 'its stored values are dropped at the first start of this version'
 
-GEN = {PB[k][0]: {'Persistable': False} if PB[k][2].get('Source') else PB[k][2].get('MaybeGeneralization') or {} for k in PB if PB[k][1] == 'Entity'}
-def stored(n, depth=0):                          # not: memory only (also by what it inherits from), a view, another app's
-    g = GEN.get(n) or {}
-    return bool(g.get('Persistable', True)) if not g.get('Generalization') or depth > 20 else stored(g['Generalization'], depth + 1)
+def gens(P): return {P[k][0]: {'Persistable': False} if P[k][2].get('Source') else P[k][2].get('MaybeGeneralization') or {} for k in P if P[k][1] == 'Entity'}
+GEN, GENH = gens(PB), gens(PH)
+def stored(n, G=GEN, depth=0):                   # not: memory only (also by what it inherits from), a view, another app's
+    g = G.get(n) or {}
+    return bool(g.get('Persistable', True)) if not g.get('Generalization') or depth > 20 else stored(g['Generalization'], G, depth + 1)
+WIDER = {('Integer', 'Long'), ('Integer', 'Decimal'), ('Long', 'Decimal'), ('AutoNumber', 'Long')}
+def loses(o, a):                                 # what a changed type or length does to the values in the database
+    (x, m), (y, n) = [(str(t.get('$Type')).split('$')[-1].replace('AttributeType', ''), t.get('Length')) for t in (v.get('NewType') or v.get('Type') or {} for v in (o, a))]
+    if x == y == 'String': return ': **data loss**, a stored text longer than that does not fit' if n and (not m or n < m) else ''
+    return '' if (x, y) in WIDER else ': **data loss possible**, Mendix converts some types and drops the stored values of the others at the first start of this version'
 def domain(b, h):
     """Entities, attributes, associations and access of one of our modules; b or h is None for a new or removed one."""
     L, S = out[DATA], out[SEC]
@@ -270,6 +485,10 @@ def domain(b, h):
         L.append('REMOVED %s %s%s' % (t.lower(), q(n), ' (nothing stored in this app)' if owner(n, t, e) in mem else ': **data loss**, ' + LOST))
     for k, (n, t, e) in ph.items():
         o = again.get((n, t))
+        if k in pb and t == 'Entity' and stored(pb[k][0]) != stored(n, GENH):
+            L.append('Entity %s: %s' % (q(n), 'stored in the database → NOT stored any more: **data loss**, its rows are dropped at the first start of this version' if stored(pb[k][0]) else 'not stored → stored in the database'))
+        if k in pb and t == 'Attribute' and new(attr(pb[k][2])) != attr(e):
+            L.append('Attribute %s, type: %s → %s%s' % (q(n), attr(pb[k][2]), attr(e), ' (nothing stored in this app)' if owner(pb[k][0], t, pb[k][2]) in mem else loses(pb[k][2], e)))
         if o is not None and k not in pb:
             if t == 'Attribute' and owner(n, t, e) in goneE and owner(n, t, e) in newE: continue
             if o.get('GUID') != e.get('GUID') and owner(n, t, e) not in mem: L.append('%s %s was removed and made again under the same name: **data loss**, for the database it is another one and %s' % (t, q(n), LOST))
@@ -293,7 +512,10 @@ for d in sorted(diffs, key=order):
     if u['appstore']: vendor[u['module']][how].append(label(u)); continue
     if how == 'Moved' or (b and h and b['container'] != h['container']):
         if b and h: moved.append('moved: %s: %s → %s' % (label(u), q(place(B, b)), q(place(H, h))))
-        if how == 'Moved' and not det: continue
+        elif how == 'Moved': missing.append('%s: the CLI says "Moved", and it is on one side only' % label(u)); continue
+        if how == 'Moved' and not det:
+            if b['doc'] != h['doc']: missing.append('%s: moved, and its content differs too, which the CLI does not list' % label(u))
+            continue
     L = out[section(u['type'])]
     if how in ('Added', 'Deleted'):
         word = 'NEW' if how == 'Added' else 'REMOVED'
@@ -306,20 +528,22 @@ for d in sorted(diffs, key=order):
         if how == 'Added' and ar: out[SEC].append('%s is new and open to %s' % (label(u), ', '.join(q(x) for x in ar)))
         continue
     own, said = domain(b, h) if u['type'] == 'DomainModels$DomainModel' else (False, False)
-    skipped = flat = 0; said = said or own; lines = []
+    skipped = flat = 0; said = said or own; lines = []; dom = u['type'] == 'DomainModels$DomainModel'
+    want, parts2 = [], []                        # parts that are new or gone: (property, new, gone, words of the CLI)
+    secrets = {re.sub(r'\s+', ' ', v).strip() for x in (b, h) for v in hushed((x or {}).get('doc'))}; secrets = {v for v in secrets if len(v) > 3}
     for c in det:
         what, props, ch = c.get('changeDescription') or '?', c.get('changeDetails') or [], c.get('change')
-        if ch not in ('Added', 'Deleted', 'Modified'): missing.append('%s, %s: a sort of change this report does not know (%s)' % (label(u), what, ch)); continue
+        if ch not in ('Added', 'Deleted', 'Modified', 'Moved') or (ch == 'Moved' and dom): missing.append('%s, %s: a sort of change this report does not know (%s)' % (label(u), what, ch)); continue
         if c.get('onlyVisualChanges'): flat += 1; continue
-        if u['type'] == 'DomainModels$DomainModel':
+        if dom:
             if own and re.match(r'Access rule\b', what): continue
             if ch != 'Modified' and re.match(r'(Entity|Attribute|Association|Cross.?association)\b', what, re.I): continue
-        const = u['type'] == 'Constants$Constant' or bool(re.match(r'Constant value', what, re.I))
-        def hide(p, ctx=what): return bool(SECRET.search(p)) or (const and bool(re.search('value', p, re.I))) or (bool(SECRET.search(ctx)) and bool(re.search('value', p, re.I)))
-        if ch != 'Modified':
-            v = [(p.get('property') or '?', p.get('mineValue' if ch == 'Added' else 'baseValue') or '') for p in props]
-            v = ['%s %s' % (p, '(value not shown)' if hide(p) else one(x, 160)) for p, x in v if x and p not in NOISE]
-            lines.append('%s: %s%s' % ('added' if ch == 'Added' else 'removed', what, ' (%s)' % '; '.join(v) if v else '')); continue
+        def hide(p, *v):
+            s = [x.strip() for x in p.split(' > ')]; val = bool(re.search('value|text|expression|argument', s[-1], re.I)); at = ' > '.join([what] + s[:-1])
+            m = re.findall(r"Custom setting '([^']*)'", at)
+            if SECRET.search(s[-1]) or (val and (u['type'] == 'Constants$Constant' or re.search(r'Constant value\b|header entr|headers? (>|\'|")', at, re.I) or (m and m[-1] not in HARMLESS) or SECRET.search(at))): return True
+            return any(k == w or (len(k) > 7 and k in w) for w in (re.sub(r'\s+', ' ', x).strip() for x in v) for k in secrets)
+        if ch != 'Modified': parts2.append((ch, what)); continue
         if not props: missing.append('%s, %s: changed, and the CLI does not say how' % (label(u), what)); continue
         t = []
         for p in props:
@@ -327,8 +551,40 @@ for d in sorted(diffs, key=order):
             if p.get('onlyVisualChanges'): flat += 1; continue
             if follows(x, y) or (n == 'Name' and any((x, y) == (k.split('.')[-1], v.split('.')[-1]) for k, v in ren.items())): skipped += 1; continue
             if re.match(r'Allowed (module )?roles$', n, re.I): out[SEC].append('%s, who may use it: %s' % (label(u), delta(x, y))); said = True; continue
-            t.append(change(n, x, y, hide(n)))
-        if t: lines.append('%s: %s' % (what, '; '.join(t)))
+            if dom and x != y and n in ('New type', 'New type > Length', 'New type > Enumeration', 'Maybe generalization > Persistable') and said: continue   # domain() said it
+            l = lists(x, y)
+            if l:
+                if l[0] or l[1]: want.append((n, len(l[0]), len(l[1]), '%s, %s: new %s; gone %s' % (what, n, ', '.join(map(one, l[0])) or 'nothing', ', '.join(map(one, l[1])) or 'nothing')))
+                if l[2]: t.append('%s: %s' % (n, '; '.join(l[2])))
+                elif not (l[0] or l[1]): want.append((n, 1, 1, '%s, %s' % (what, n)))
+            elif x == y: want.append((n, 1, 1, '%s, %s' % (what, n)))
+            else: t.append(change(n, x, y, hide(n, x, y)))
+        if t: lines.append('%s: %s' % (mask(what), '; '.join(t)))
+    if b and h:
+        A = Again(b['doc'], h['doc']); rec = A.rec; same_again = []
+        for n in {flat_name(w[0]) for w in want}:
+            plus, minus = (sum(w[i] for w in want if flat_name(w[0]) == n) for i in (1, 2)); r = [x for x in rec if x[0].lower() == n]
+            if plus > sum(x[2] != 'removed' for x in r) or minus > sum(x[2] != 'added' for x in r):
+                missing.extend('%s, %s: made again, the content may differ and the CLI does not show it' % (label(u), w[3]) for w in want if flat_name(w[0]) == n)
+        if sum(c == 'Moved' for c, _ in parts2) > sum(r[2] == 'moved' for r in rec): missing.append('%s: a part was moved, and the documents do not show where: %s' % (label(u), ', '.join(mask(w) for c, w in parts2 if c == 'Moved')))
+        for ch, how2, x, y in (('Added', 'removed', H, B), ('Deleted', 'added', B, H)):
+            n = sum(c == ch for c, _ in parts2); fresh = {e['$ID'] for e in parts_of(x[uid]['doc'])} - {e['$ID'] for e in parts_of(y[uid]['doc'])}
+            if n and (n > len(fresh) or not any(r[2] != how2 for r in rec)):
+                missing.append('%s: %s %s, and the documents do not show what is in it' % (label(u), 'added' if ch == 'Added' else 'removed', ', '.join(mask(w) for c, w in parts2 if c == ch)))
+        asked = {flat_name(w[0]) for w in want}
+        for k, holder, how2, part, d in rec:
+            if dom and (k in ('AccessRules', 'MemberAccesses') or (k in ('Entities', 'Attributes', 'Associations', 'CrossAssociations') and (how2 != 'again' or not d))):
+                if k == 'MemberAccesses' and not own: same_again.append(part)
+                continue                         # rules() and domain() said it
+            if how2 == 'single' and k.lower() not in asked: continue                                    # the CLI prints what is in it
+            where = ' in ' + holder if holder else ''
+            if how2 in ('added', 'removed'): lines.append('%s%s: %s' % (how2, where, part))
+            elif not d: same_again.append(part)
+            elif how2 == 'moved': lines.append('moved %s: %s' % ('; '.join(d), part))
+            elif how2 == 'other': lines.append('%s%s: %s' % (spaced(k), where, '; '.join(d)))
+            else: lines.append('%s%s, made again and changed: %s' % (part, where, '; '.join(d[:40])))
+            if len(d) > 40: missing.append('%s, %s: %d more differences than the 40 listed' % (label(u), part, len(d) - 40))
+        if same_again: lines.append('made again with the same content, %d: %s' % (len(same_again), ', '.join(sorted(set(same_again))[:12]) + (' and others' if len(set(same_again)) > 12 else '')))
     if lines: L.append((label(u), lines))
     elif said: pass
     elif skipped and b['qname'] != h['qname']: pass       # the rename itself: listed by name below
@@ -388,7 +644,7 @@ if files:
 P('\n## Not compared\n')
 for x in missing: P('- **' + x + '**')
 if not missing: P('- nothing was left out: ' + ('the model is the same on both sides' if same else 'each document that differs on disk is in the list the CLI gave (%d)' % touched))
-P('- never in this report: whether a change is right or works, the inside of a NEW document (read it whole), and the lines of Java, styling and scripts')
+P('- never in this report: whether a change is right or works, the inside of a NEW document (read it whole), which of its settings a part added inside a document leaves at their default, and the lines of Java, styling and scripts')
 sys.exit(3 if missing else 0)
 PYEOF
 rc=$?
