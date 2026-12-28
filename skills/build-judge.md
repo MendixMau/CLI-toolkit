@@ -402,5 +402,5 @@ judge's P1s and P2s. DEMO-READY: ship the judged package and keep the branch for
 Commit `docs/judge/judge.json` to the build: `gate-check.sh <project> 6` FAILs while its newest report has one open. It closes with
 a newer report without it; with `judge J-01 (<judged commit, 7 characters>): fixed, T-137` in `STAGE6-CLOSE.md`, that test green on
 the final build; or with a person's CONFIRMED row in `PROJECT.md` naming both.
-Small-app mode has no Stage 6 gate, so there the lead holds this bar (`poc-build.md` step 9). *Failure (2026-12-24): a judge filed "a
+Small-app mode has no Stage 6 gate, so there the lead holds this bar (`poc-build.md` step 9); gate-check's last line, "Hand-over (small-app mode)", says while it is open. *Failure (2026-12-24): a judge filed "a
 Limited member can read settings and files through the client API" as P2 and said DEMO-READY; the build shipped it.*
