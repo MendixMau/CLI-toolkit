@@ -2943,14 +2943,19 @@ stage6_judge_check() {
 # mode, or no model work yet). skills/poc-build.md "Done when": the judge report and the must-haves mark. Why, and the rules:
 # project-bin/judge-state.py. Said, never enforced: no exit code and no stage verdict reads it.
 handover_check() {
-  local py must=""
+  local py must="" fail="PENDING|judge|judge report not read (no working Python 3, or project-bin/judge-state.py failed), which is not a pass"
   [ "$BUILD_TYPE" = poc ] || return 0
   # An earlier stage's query does not run the obligations: judge-state.py then looks for the mark itself.
-  case "$REQUESTED_STAGE" in ""|[567]) must=ok; case ", ${MXTK_OB_OPEN:-}" in *", must-haves "*) must=open ;; esac ;; esac
+  case "$REQUESTED_STAGE" in ""|[567]) must=ok
+    [ -z "${MXTK_OB_UNMEASURED-unset}" ] || must=unmeasured   # its pages could not be counted, or the obligations never ran
+    case ", ${MXTK_OB_OPEN:-}" in *", must-haves "*) must=open ;; esac ;; esac
+  # Without the script: the same "is there model work" question, so a young project stays silent.
+  [ -n "$(find "$PROJECT_DIR/scripts" "$PROJECT_DIR/mdlsource" \( -name '*.scm' -o -name '*.mdl' \) 2>/dev/null | head -1)" ] \
+    || [ "$(grep -c '^[0-9][0-9][0-9][0-9]-' "$PROJECT_DIR/docs/progress/GATE-LOG.tsv" 2>/dev/null || true)" -gt 1 ] 2>/dev/null || fail=""
   . "$TOOLKIT_DIR/bin/lib/portable.sh"
-  py="$(resolve_py)" || { echo "PENDING|judge|judge report not read (no Python 3 found), which is not a pass"; return 0; }
+  py="$(resolve_py)" || { printf '%s\n' "$fail"; return 0; }
   "$py" -I "$(native_path "$TOOLKIT_DIR/project-bin/judge-state.py")" handover "$(native_path "$PROJECT_DIR")" --small-app \
-    --must-haves "$must" --register "$(native_path "${REGISTER:-}")" || echo "PENDING|judge|judge report not read (project-bin/judge-state.py failed), which is not a pass"
+    --must-haves "$must" --register "$(native_path "${REGISTER:-}")" || printf '%s\n' "$fail"
 }
 
 # The verdict, and for a project whose only test surface is the older pair one note behind it. The note changes no verdict.
@@ -5023,7 +5028,10 @@ if [ -n "$HO_LINE" ]; then
   HO_LINE="${HO_LINE#*|}"
   [ -z "$HO_OWED" ] || HO_LINE="not finished, still to do before you say done or hand over: $HO_LINE"
   echo "Hand-over (small-app mode): $HO_STATUS — $HO_LINE"
-  [ -z "$HO_OWED" ] || echo "  not needed here, with a reason: $0 $PROJECT_DIR --waive artifact/judge-report --reason \"...\" (the other one: --waive must-haves)"
+  # The way out is named only where it applies: the judge waiver covers "no judge report", never a finding or a stale report.
+  _ho_w="A person may decide one is not needed here; an agent never does, not to turn this green"
+  case "$HO_LINE" in *"judge: no judge report"*) echo "  $_ho_w: $0 $PROJECT_DIR --waive artifact/judge-report --reason \"<who decided, and why>\"" ;; esac
+  case "$HO_OWED" in *must-haves*) echo "  $_ho_w: $0 $PROJECT_DIR --waive must-haves --reason \"<who decided, and why>\"" ;; esac
 fi
 if [ "$N_WAIVED" = "0" ] && { [ "$N_PENDING" -ge 4 ] || [ "$N_FAIL" -ge 3 ]; }; then
   # Said once, and only where it could actually apply: a project with several empty stages is

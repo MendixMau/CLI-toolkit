@@ -6,7 +6,8 @@
 # without a judge (2026-12-28) while gate-check read MANUAL and WAIVED only.
 #   H1 young project: silent   H2 model work: PENDING, in all places it is shown, exit 0   H3 full build: silent
 #   H4 captured judge reports: clean, P1, security P2, fixed line, CONFIRMED row   H5 the app changed after the judge
-#   H6 waivers, with and without a reason   H7 a report that proves nothing   H8 mendix-gate and commit-guard say it
+#   H6 waivers: with and without a reason, never over a finding   H7 a report that proves nothing   H8 mendix-gate and commit-guard say it
+#   H9 older checkout, no git   H10 pages that cannot be counted, through gate-check   H11 no Python
 # judge.json is captured (fixtures/judge-tools/CAPTURE.md); only its `commit` is set to the temp repository's own commit.
 # Every case runs with the .mpr at the root and under app/.
 set -uo pipefail
@@ -61,7 +62,7 @@ for lay in . app; do
   judge pvn-complex; want "H4 a clean captured report: PASS" "$(ho)" "PASS||"
   gc "$P"; case "$line" in *"judge: "*) bad "H4 gate-check no longer names the judge" "$line" ;; *) ok "H4 gate-check no longer names the judge" ;; esac
   save judged; want "H4 committing the report owes nothing" "$(ho)" "PASS||"
-  echo v3 > "$M"; want "H5 an uncommitted app change after it" "$(ho)" "uncommitted: "
+  echo v3 > "$M"; want "H5 an uncommitted app change after it" "$(ho)" "take them out (bin/demo-login-tiles.sh --remove"
   save "users removed"; want "H5 a committed app change after it" "$(ho)" "the app changed after the judged commit $J7 (1 commit(s): $S7"
   note "judge hand-over ($J7): 0000000 demo users removed"; want "H5 a line naming no real commit does not cover it" "$(ho)" "the app changed after"
   note "judge hand-over ($J7): $S7 demo users removed"; want "H5 the hand-over line covers it" "$(ho)" "PASS||"
@@ -79,6 +80,33 @@ for lay in . app; do
   sed '$d' "$P/PROJECT.md" > "$P/x.tmp" && mv "$P/x.tmp" "$P/PROJECT.md"
   bash "$TK/bin/gate-check.sh" "$P" --waive artifact/judge-report --reason "throwaway spike" >/dev/null 2>&1
   want "H6 gate-check --waive with a reason" "$(ho)" "WAIVED||judge waived: throwaway spike"
+
+  echo v5 > "$M"; save "another round"; judge prlean2-judge4   # a new commit: the CONFIRMED row above names the old one
+  want "H6 the waiver does not hide an open P1" "$(ho)" "PENDING|judge|(1) judge: 1 serious finding(s) open"
+  gc "$P"; case "$out" in *"--waive artifact/judge-report"*) bad "H6 no judge waiver is offered over a finding" ;; *) ok "H6 no judge waiver is offered over a finding" ;; esac
+
+  # H9 git states: an older checkout, a diverged branch, no git at all.
+  mkp "$lay" poc; work; old="$SHA"; echo v3 > "$M"; save later; judge pvn-complex
+  want "H9 the judged commit itself" "$(ho)" "PASS||"
+  cp -R "$P/docs/judge" "$WORK/jr"; g checkout -q "$old"; mkdir -p "$P/docs"; cp -R "$WORK/jr" "$P/docs/judge.new"; rm -rf "$P/docs/judge" "$WORK/jr"; mv "$P/docs/judge.new" "$P/docs/judge"
+  want "H9 a checkout older than the judged commit" "$(ho)" "the app here is not the judged one"
+  mv "$P/.git" "$WORK/git$N"; out="$(ho)"; mv "$WORK/git$N" "$P/.git"
+  want "H9 no git: says so" "$out" "git cannot read this project"
+
+  # H10 the must-haves through gate-check itself: pages made by a helper cannot be counted, which is not "nothing owed".
+  mkp "$lay" poc; work
+  printf '%s\n' '(define (add-page m n) (create-page! m n))' '(add-page (find-module "App") "Home")' > "$P/scripts/02-pages.scm"; save pages
+  mkdir -p "$P/docs/progress"; printf '2026-12-28 10:00\tR1\tcheck\tPASS\t3\n2026-12-28 11:00\tR2\tcheck\tPASS\t3\n' > "$P/docs/progress/GATE-LOG.tsv"
+  judge pvn-complex; gc "$P"
+  want "H10 setup: the obligation is a FAULT" "$(printf '%s\n' "$out" | grep '^Obligation must-haves')" "FAULT"
+  want "H10 pages that cannot be counted: PENDING" "$line" "PENDING — not finished"; want "H10 and named as not measured" "$line" "must-haves: not measured"
+  bash "$TK/bin/gate-check.sh" "$P" --waive must-haves --reason "no pages in the demo" >/dev/null 2>&1
+  gc "$P"; want "H10 waived by a person: PASS" "$line" "PASS — "
+
+  # H11 no Python: silent without model work, PENDING with it. Every python on the PATH answers 1.
+  mkdir -p "$WORK/nopy"; for x in python3 python py; do printf '#!/bin/sh\nexit 1\n' > "$WORK/nopy/$x"; chmod +x "$WORK/nopy/$x"; done  # portability-ok: writes failing stand-ins, runs no Python
+  out="$(PATH="$WORK/nopy:$PATH" bash "$TK/bin/gate-check.sh" "$P" 2>&1 | grep '^Hand-over')"; want "H11 no Python, model work: PENDING" "$out" "judge report not read"
+  mkp "$lay" poc; out="$(PATH="$WORK/nopy:$PATH" bash "$TK/bin/gate-check.sh" "$P" 2>&1 | grep '^Hand-over')"; none "H11 no Python, no model work: silent" "$out"
 
   mkp "$lay" full; work; gc "$P"; none "H3 a full build: gate-check is silent" "$line"; none "H3 and so is the script" "$(ho)"
 

@@ -287,7 +287,7 @@ handover_note() {
   _hp=$(find_py) || return 0
   _hr=$root; command -v cygpath >/dev/null 2>&1 && _hr=$(cygpath -m "$root")  # portability-ok: Git Bash only, probed
   _hl=$("$_hp" -I "$_hr/bin/judge-state.py" handover "$_hr" 2>/dev/null | tr -d '\r')
-  case "$_hl" in "PENDING|"*) _hl=${_hl#*|}; echo "HAND-OVER NOT DONE (small-app mode): do not say finished yet. ${_hl#*|}" ;; esac
+  case "$_hl" in "PENDING|"*) _hl=${_hl#*|}; echo "HAND-OVER NOT DONE (small-app mode): do not say finished yet. ${_hl#*|}. (You are the judge, in your own copy? Then this line is for the lead: go on with your round.)" ;; esac
 }
 if [ "${1:-}" = handover ]; then handover_note; exit 0; fi
 

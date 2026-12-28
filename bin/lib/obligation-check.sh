@@ -1826,7 +1826,12 @@ mxtk_obligations_report() {
   # divergences nobody fixed or accepted, for its Stage 5 module close.
   MXTK_OB_OPEN=""; MXTK_OB_DIVERGE=""; MXTK_OB_FINAL_NYD=""; MXTK_OB_RESUME_NYD=""; MXTK_OB_ACCEPT=""
 
+  # Rows whose scope could not be counted, for gate-check's small-app hand-over line. Not in MXTK_OB_OPEN: a full build's
+  # Stage 6 line reads that one.
+  MXTK_OB_UNMEASURED=""
+
   if [ ! -f "$OBLIGATIONS_TSV" ]; then
+    MXTK_OB_UNMEASURED="must-haves"
     # The table is the thing this check IS. Missing table is a fault in the check, and it says so
     # rather than printing a clean sheet — the exact failure mode the table exists to retire.
     printf 'Obligations: FAULT — %s not found; no pass was checked (this is the checker failing, not the project)\n' \
@@ -2079,6 +2084,7 @@ mxtk_obligations_report() {
         # The model has been built on (build_ev) and nothing could count its pages: "could not
         # measure" is FAULT, never "0 pages built". Counted once for all module rows, not per row.
         printf 'Obligation %-10s FAULT — no module brief or verify run, and the built pages could not be counted (no readable create-page! in scripts/*.scm, no look ledger, no page statements in *.mdl, no .claude/loop/page-scope.json) though the model has been built on (%s); write architecture/modules/<Module>/module-brief.md for each module that holds pages, or --waive the row (%s)\n' "$ob" "$build_ev" "$skill"
+        [ "$ob" != must-haves ] || _ob_must_haves_advisory "$reg" >/dev/null || MXTK_OB_UNMEASURED="must-haves"
         if [ "$floor_fault_counted" = 0 ]; then
           MXTK_OB_STATUS="FAULT"; MXTK_OB_N_FAULT=$((MXTK_OB_N_FAULT+1)); floor_fault_counted=1
         fi

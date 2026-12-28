@@ -3,7 +3,7 @@
 
   judge-state.py open <docs-dir> <STAGE6-CLOSE.md> <PROJECT.md>
       Normal mode, Stage 6 (bin/gate-check.sh stage6_judge_check): "FAIL|..." for an open serious finding, or nothing.
-  judge-state.py handover <project-root> [--small-app] [--must-haves open|ok] [--register <PROJECT.md>]
+  judge-state.py handover <project-root> [--small-app] [--must-haves open|ok|unmeasured] [--register <PROJECT.md>]
       Small-app mode (`Build type: poc`), the hand-over: one line "<PENDING|PASS|WAIVED>|<what is owed>|<text>", or nothing
       when the project is not in small-app mode (--small-app: the caller knows) or has no model work yet. Exit 0 always.
 
@@ -18,7 +18,8 @@ HANDOVER, the judge: a report that states its commit and its aspects; no open P1
 since that commit. No second round is owed for a fix (poc-build.md step 9), so a line in PROJECT.md accounts for it:
   judge J-01 (1a2b3c4): fixed in 5d6e7f8, proof journey step 12        closes J-01 and covers commit 5d6e7f8
   judge hand-over (1a2b3c4): 5d6e7f8 demo users removed                covers a commit that fixes no finding
-or a person's CONFIRMED row naming J-01 and 1a2b3c4. Waiver: `Waived artifact judge-report: <reason>`.
+or a person's CONFIRMED row naming J-01 and 1a2b3c4. Waiver, a person's: `Waived artifact judge-report: <reason>`. It covers a report that is not there,
+never an open finding, a stale report or one that cannot be read.
 The must-haves: gate-check passes what its must-haves obligation said. Without that (a project's own bin/) only a missing
 mark is seen, and only where the register says `Must-haves: bound`.
 LIMIT: reports under apps/<App>/docs/ are not read. A line in PROJECT.md is a claim: this checks that its commit exists.
@@ -102,11 +103,13 @@ def is_app(f):   # the same rule as app_moved in bin/gate-check.sh and bin/judge
     return (not re.match(r"(docs|design|tests|architecture|analysis)/", f)
             and re.search(r"\.mpr$|(^|/)(mprcontents|theme|themesource|javasource|javascriptsource|widgets|userlib|resources)/", f))
 
-def judge_owed(root, register):
+def judge_owed(root, register, waiver):
     """(why it is owed or '', what to say when it is not)"""
     _, name, j, why = newest(os.path.join(root, "docs"))
     if why:
         return why, ""
+    if not j and waiver:
+        return "", "judge waived: " + say(waiver)
     if not j:
         return ("no judge report (docs/judge/judge.json): commit, then start one fresh judge-agent that did not build the app "
                 "(skills/build-judge.md, \"Small-app mode\"); the builder's own checks do not count"), ""
@@ -122,6 +125,8 @@ def judge_owed(root, register):
             return None
         return None if g.returncode else g.stdout.decode("utf-8", "replace").splitlines()
     changed = git("diff", "--name-only", "--relative", full, "--")
+    if changed is None and git("rev-parse", "--git-dir") is None:
+        return "git cannot read this project (not a git repository, or git is not here), so what changed after %s is not known: judge a committed state" % name, ""
     if changed is None:
         return "the commit %s that %s judged is not in this repository, so the report cannot be dated (a shallow clone? 'git fetch --unshallow')" % (sha, name), ""
     commits, cur = {}, ""   # every commit since: its app files
@@ -142,12 +147,24 @@ def judge_owed(root, register):
                 % (len(left), name, sha, titles(left), i, sha, i, sha)), ""
     if any(is_app(f) for f in changed):
         covered = set(c for l in lines for c in named(l))
+        # Differences no commit after the judged one made: an older checkout, or a branch without the judged work.
+        made = set(f for files in commits.values() for f in files)
+        behind = [f for f in git("diff", "--name-only", "--relative", full, "HEAD", "--") or [] if is_app(f) and f not in made]
+        if behind:
+            return ("the app here is not the judged one: %s differs from commit %s and no later commit changed it (an older checkout, or a branch or merge "
+                    "without the judged work): check out or merge the judged commit, or judge this one" % (say(behind[0]), sha)), ""
         loose = [c for c, files in commits.items() if files and c not in covered]
         dirty = [f for f in git("diff", "--name-only", "--relative", "HEAD", "--") or [] if is_app(f)]
-        if loose or dirty:
-            what = " and ".join((["%d commit(s): %s" % (len(loose), ", ".join(c[:7] for c in loose[:4]))] if loose else []) + (["uncommitted: %s" % say(dirty[0])] if dirty else []))
-            return ("the app changed after the judged commit %s (%s). A fix of a finding: write in PROJECT.md 'judge J-<nn> (%s): fixed in <commit>, proof <journey step>'; "
-                    "a hand-over step: 'judge hand-over (%s): <commit> <what>'; any other change: a new judge round" % (sha, what, sha, sha)), ""
+        out = []
+        if loose:
+            out.append("the app changed after the judged commit %s (%d commit(s): %s). A fix of a finding: write in PROJECT.md 'judge J-<nn> (%s): fixed in <commit>, "
+                       "proof <journey step>'; a hand-over step: 'judge hand-over (%s): <commit> <what>'; any other change: a new judge round"
+                       % (sha, len(loose), ", ".join(c[:7] for c in loose[:4]), sha, sha))
+        if dirty:
+            out.append("the app has uncommitted changes since the judge (%s): demo tiles or demo users: take them out (bin/demo-login-tiles.sh --remove; "
+                       "skills/poc-build.md step 9); anything else: commit it" % say(", ".join(dirty[:2])))
+        if out:
+            return ". Also: ".join(out), ""
     return "", "judge report %s of commit %s, 0 serious findings open" % (name, sha)
 
 def cmd_handover(root, args):
@@ -161,13 +178,18 @@ def cmd_handover(root, args):
         waived = re.search(r"(?im)^[ \t>*_-]*waived obligation must-haves(/\S+)?[ \t*_]*:[ \t*_]*\S", register)
         must = "open" if field(register, "must-haves").lower().startswith("bound") and not marks and not waived else "ok"
     waiver = field(register, "waived artifact judge-report")
-    why, fine = ("", "judge waived: " + say(waiver)) if waiver else judge_owed(root, register)
-    owed = ([("judge", why)] if why else []) + (
-        [("must-haves", "no complete mark: tick the list of skills/must-haves.md into docs/progress/must-haves/<Module>.md, per module with pages")] if must == "open" else [])
+    why, fine = judge_owed(root, register, waiver)
+    todo = "tick the list of skills/must-haves.md into docs/progress/must-haves/<Module>.md, per module with pages"
+    owed = [("judge", why)] if why else []
+    if must == "open":
+        owed.append(("must-haves", "no complete mark: " + todo))
+    elif must == "unmeasured":
+        owed.append(("must-haves", "not measured: gate-check could not count the built pages (its 'Obligation must-haves' line says what makes them countable), "
+                                   "so no mark is proven: do that, and " + todo))
     if owed:
         print("PENDING|%s|%s" % (", ".join(k for k, _ in owed), "; ".join("(%d) %s: %s" % (n, k, say(t)) for n, (k, t) in enumerate(owed, 1))))
     else:
-        print("%s||%s; must-haves: nothing owed" % ("WAIVED" if waiver else "PASS", fine))
+        print("%s||%s; must-haves: nothing owed" % ("WAIVED" if fine.startswith("judge waived") else "PASS", fine))
 
 if __name__ == "__main__":
     if len(sys.argv) >= 5 and sys.argv[1] == "open":
@@ -175,4 +197,4 @@ if __name__ == "__main__":
     elif len(sys.argv) >= 3 and sys.argv[1] == "handover":
         cmd_handover(sys.argv[2], sys.argv[3:])
     else:
-        sys.exit("usage: judge-state.py open <docs> <close> <register> | handover <project-root> [--small-app] [--must-haves open|ok] [--register <PROJECT.md>]")
+        sys.exit("usage: judge-state.py open <docs> <close> <register> | handover <project-root> [--small-app] [--must-haves open|ok|unmeasured] [--register <PROJECT.md>]")
