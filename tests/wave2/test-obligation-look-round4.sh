@@ -71,6 +71,30 @@ printf 'Accepted divergence Core/Home: KPI strip deferred to release 2 — ASSUM
 case "$(row "$O" look)" in *FAIL*) ok "W4 ASSUMED acceptance outside auto mode does not count" ;; *) bad "W4" "$(row "$O" look)" ;; esac
 sed -i.bak 's/^Interview mode: steering/Interview mode: auto/' "$P/PROJECT.md"; rm -f "$P/PROJECT.md.bak"; O="$(ob "$P")"
 case "$(row "$O" look)" in *FAIL*"structural divergence"*) ok "W5 visual round: an ASSUMED acceptance under auto no longer discharges it (PR #85)" ;; *) bad "W5" "$(row "$O" look)" ;; esac
+# S: `match` counts the wireframe's sections (module-review.md 4d); fewer found than it has is a divergence.
+PS="$(mkp s1)"; report "$PS" "<p>WIREFRAME-MATCH: Core.Home = match (sections 5 of 7)</p>"; O="$(ob "$PS")"
+case "$(row "$O" look)" in *FAIL*"structural divergence"*"Core.Home"*"5 of 7"*) ok "S1 match with sections 5 of 7: FAIL, a divergence" ;; *) bad "S1" "$(rows "$O" look)" ;; esac
+report "$PS" "<p>WIREFRAME-MATCH: Core.Home = match (sections 7 of 7)</p>"; O="$(ob "$PS")"
+case "$(rows "$O" look)" in *"without its section count"*) bad "S2 note on a counted match" "$(rows "$O" look)" ;; *PASS*) ok "S2 sections 7 of 7: PASS, no note" ;; *) bad "S2" "$(rows "$O" look)" ;; esac
+report "$PS" "<p>WIREFRAME-MATCH: Core.Home = match</p>"; O="$(ob "$PS")"
+case "$(row "$O" look)" in *PASS*) ok "S3 match with no count: still PASS" ;; *) bad "S3" "$(rows "$O" look)" ;; esac
+case "$O" in *"without its section count"*"Core.Home"*) ok "S4 ... with a note naming the page" ;; *) bad "S4" "$(rows "$O" look)" ;; esac
+for w in "5 of 7 sections" "sections 5/7" "5/7 sections" "sections: 5 of 7"; do
+  report "$PS" "<p>WIREFRAME-MATCH: Core.Home = match ($w)</p>"; O="$(ob "$PS")"
+  case "$(row "$O" look)" in *FAIL*"5 of 7"*) ok "S6 '$w' is read as a count: FAIL" ;; *) bad "S6 '$w'" "$(rows "$O" look)" ;; esac
+done
+# Prose after `match` that happens to hold numbers is no count: PASS with the note, never a FAIL.
+for w in "; section 3 of 7 is slightly taller" "; 1 of 7 sections uses a deliberate new icon" ", section 3/4 width as drawn" ", checked 12/28 sections 7 of 7"; do
+  report "$PS" "<p>WIREFRAME-MATCH: Core.Home = match$w</p>"; O="$(ob "$PS")"
+  case "$(rows "$O" look)" in *FAIL*) bad "S8 'match$w'" "$(rows "$O" look)" ;; *PASS*"without its section count"*) ok "S8 'match$w': PASS and the note" ;; *) bad "S8 'match$w'" "$(rows "$O" look)" ;; esac
+done
+report "$PS" "<p>WIREFRAME-MATCH: Core.Home = match, sections 5 of 7; section 3 of 3 is taller</p>"; O="$(ob "$PS")"
+case "$(row "$O" look)" in *FAIL*"5 of 7"*) ok "S9 a real short count with prose behind it: FAIL" ;; *) bad "S9" "$(rows "$O" look)" ;; esac
+report "$PS" "<p>WIREFRAME-MATCH: Core.Home = match (7 of 7 sections)</p>"; O="$(ob "$PS")"
+case "$(rows "$O" look)" in *"without its section count"*|*FAIL*) bad "S7" "$(rows "$O" look)" ;; *PASS*) ok "S7 '7 of 7 sections': PASS, no note" ;; *) bad "S7" "$(rows "$O" look)" ;; esac
+report "$PS" "<p>WIREFRAME-MATCH: Core.Home = match</p>"
+mv "$PS/design/ui-reviews/ui-review-Core.html" "$PS/design/ui-reviews/ui-review-2026-12-20-Core.html"; O="$(ob "$PS")"
+case "$O" in *"without its section count"*) bad "S5 note on an older report" "$(rows "$O" look)" ;; *) ok "S5 a report dated before the rule: no note" ;; esac
 # W5o: the same report dated before the visual round (2026-12-12) keeps round 4's reading.
 mv "$P/design/ui-reviews/ui-review-Core.html" "$P/design/ui-reviews/ui-review-2026-12-12-Core.html"; O="$(ob "$P")"
 case "$(row "$O" look)" in *PASS*"1 of 1"*) ok "W5o a 2026-12-12 report: ASSUMED under Interview mode: auto discharges it" ;; *) bad "W5o" "$(row "$O" look)" ;; esac

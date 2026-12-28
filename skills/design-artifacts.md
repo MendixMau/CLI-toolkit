@@ -248,7 +248,8 @@ target; Stage 3 maps it rather than drawing a second, drifting copy.
 3. A supplied design-system stylesheet seeds Step 1 (copy its values into `theme/web/custom-variables.scss` by hand);
    do not invent tokens next to it.
 4. Buildability pass as `poc-build.md` step 3: each interactive element BUILDABLE or
-   REDESIGNED/DEVIATION, 0 unchecked; deviations go to the Stage 3 sign-off.
+   REDESIGNED/DEVIATION, 0 unchecked; deviations go to the Stage 3 sign-off. **Name the control of every choice field**
+   (drop-down or radio buttons; one or several): `choice fields: N of N named`. The spec or prototype leaves it open: ask at the sign-off.
 5. A screen with no supplied file is drawn per Step 3; a supplied screen with no requirement goes
    to Step 3b. Step 3d's LOOK runs over the supplied prototype.
 
@@ -344,7 +345,9 @@ Every wireframe also carries a **binding annotation** the build loop will check:
 | Source field / element | Mendix widget | Datasource | Required | Read-only | Conditional |
 |---|---|---|---|---|---|
 
-This table *is* the build checklist `iterative-build-loop.md` Step 3 extracts. Getting widget type right here (combobox vs textbox, enum vs string) saves replacing the widget later.
+This table *is* the build checklist `iterative-build-loop.md` Step 3 extracts. Getting widget type right here (combobox vs textbox, enum vs string) saves replacing the widget later. A choice field says
+**drop-down** (`combo-box`) or **radio buttons** (`radio-buttons`) in the widget column, never "select" or "choice". *Failure: a design says
+only "choose a type", the builder picks a drop-down, and the requirement meant radio buttons.*
 
 ### Screens link to each other, and assemble into one clickable prototype
 

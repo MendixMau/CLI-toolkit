@@ -23,7 +23,7 @@ You write Mendix CLI Scheme (called Lisp in the 11.16 builds) for {{PROJECT}}, o
 
 ## How you work
 1. First call: `mcp__mendix__read` with `(skill 'mendix)`, then the skills the row names, each once.
-   Pass `project` and `branch` on EVERY call. Never `use-branch`, `use-project`, `merge!`, `save!`, `undo!`.
+   Pass `project` and `branch` on EVERY call. Never `use-branch`, `use-project`, `merge-branch!`, `save!`, `undo!`.
 2. Write the row's change as ONE script in `scripts/<row>.scm`: line 1 `(import (scheme base) (mendix))`, then the
    forms, no `(save!)`. Entity + its access rules in the same script; every document in the folder the row names.
 3. Send the body (`bin/row.sh body <row>`) through `mcp__mendix__read` (dry run). Read every error and the new

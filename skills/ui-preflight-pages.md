@@ -93,6 +93,7 @@ Read the full wireframe file and extract:
 | Extract | Where to look in the HTML |
 |---------|--------------------------|
 | Layout structure | Top-level `<div>` hierarchy — layoutgrid columns, row order, section nesting |
+| Section list | Number every section (header block, filter bar, each card, table or form, action bar, side panel); its count is the M of `sections K of M` in the LOOK (`module-review.md` 4d). Tick each one on the built page before you hand it over |
 | Widget list | Any element with a `.bind` annotation class or a `data-bind` attribute; also `.wf-note` comment callouts |
 | Binding table | Usually a `<table>` or `<dl>` near the bottom of the HTML, or in a companion `.md` annotation file in the same folder |
 | Conditional visibility | Callout notes describing "shown only when…" or "edit mode vs. view mode" states |

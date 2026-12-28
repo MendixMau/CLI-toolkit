@@ -298,6 +298,13 @@ printf '# Orders brief\n' > "$P/architecture/modules/Orders/module-brief.md"   #
 V="$(verdict "$P" 4)"
 case "$V" in *PASS*'3 of 3 modules'*) ok "a plan with every closing row passes; a numbered question table after it is not a step" ;;
              *) bad "false red on a complete plan: $V" ;; esac
+# The behaviour review has a row, right after the first complete version; missing is a warning, never a FAIL.
+case "$V" in *PASS*'WARN no `behaviour-review` row'*) ok "no behaviour-review row: warned, still PASS" ;; *) bad "missing behaviour-review row: $V" ;; esac
+cp "$P/architecture/build-plan.md" "$P/plan.nobr"
+awk '/gate-check.sh <project> 5/ { print "| 88 | HARNESS | behaviour-review by a fresh agent | docs/progress/behaviour-review.md | | `skills/build-judge.md` | |" } { print }' "$P/plan.nobr" > "$P/architecture/build-plan.md"
+V="$(verdict "$P" 4)"
+case "$V" in *PASS*) case "$V" in *WARN*) bad "behaviour-review row still warned: $V" ;; *) ok "with the row: PASS, no warning, not read as a judge row" ;; esac ;; *) bad "behaviour-review row refused: $V" ;; esac
+mv "$P/plan.nobr" "$P/architecture/build-plan.md"
 # Demo video, polish and judge rows come after a pre-judge row (build-judge.md, incident 2026-12-23).
 cp "$P/architecture/build-plan.md" "$P/plan.keep"
 vrow() { awk -v r="$1" '/gate-check.sh <project> 5/ { printf "%s", r } { print }' "$P/plan.keep" > "$P/architecture/build-plan.md"; V="$(verdict "$P" 4)"; }

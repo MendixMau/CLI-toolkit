@@ -24,6 +24,11 @@ another tab of the same session still had a request running answered 200 and the
 counted (a 5th sign-in was refused beside two such ghosts), until `SessionTimeout`. Seen after a Ctrl-C mid-run (3 of 4
 runs) and at a normal end (3 of 13 runs); the runner names them after the run and lowers the next run's budget.
 
+**Every REST call with a user name and password is a sign-in too, and takes a seat** (field, 2026-12).
+So in the test plan: give REST tests their own `Run` command, run them one after another and not beside the lanes, name how many
+calls each makes, and keep the wrong-login cases last. `401`/`402` with "Maximum number of sessions exceeded" in the log is the cap, not
+a refusal by the app: a negative test that expects 401 checks the log, or it passes for the wrong reason.
+
 Count seats with `(app-users)` (live, one name per user however many sessions it holds), never with `(app-status)` or
 `(app-statistics)`: those change only at the sweep.
 

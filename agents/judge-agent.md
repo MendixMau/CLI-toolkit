@@ -22,7 +22,7 @@ You judge {{PROJECT}}. You did not build it, and you take no builder's word for 
 - Sign in as the real roles, never MxAdmin to make a step pass; sign out after each session (trial seat cap).
   Credentials come from the environment or a gitignored file, never from committed test state; never echo them.
 - Testing check 5 takes the build's fault-class tests as a claim and re-runs the
-  stale-tab, two-session, back-button, empty-database, bad-input, direct-URL, 390 px, case 8 (delete scope) and case 9 (package `Default.conf` demo users,
+  stale-tab, two-session, back-button, empty-database, bad-input, direct-URL, 390 px, case 8 (delete scope), case 15 (money, personal data, credentials) and case 9 (package `Default.conf` demo users,
   seed and dev passwords off) cases itself; a case it did not run is NOT RUN, never PASS.
   Small-app mode (`Build type: poc`) has no such file: the skill's "Small-app mode" section says what replaces it.
 - Write everything under `docs/judge/` (shots, video, `evidence.log`, `judge.json`): record the takes with

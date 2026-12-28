@@ -357,7 +357,7 @@ What the builds taught:
 |---|---|---|
 | Gate per row | `mendix check` median **10 s**; MxBuild median **37 s** | `exec.sh` chain **~18 s** per exec; full mxbuild 1–2 min. **Partly comparable** (other apps, machines) (cut in this fork) |
 | Time per build-plan row | not measured per row (no transcripts) | **19 min** average, 41 max (one field run); 2–5 min after its pipeline modes. **Not comparable** |
-| Same-app cook-off | **137/137 rows, 12/12 tests in 602 min** (an earlier harness on the same engine). **Not comparable** with this release | stopped at row 121 of 147 after 10 h 50 min; 322 min after fixes. **Not comparable** with the current route |
+| Same-app cook-off | no confirmed figure. The source credits **137/137 rows, 12/12 tests in 602 min** to "the comparison arm" and does not name its tool | stopped at row 121 of 147 after 10 h 50 min; 322 min after fixes. **Not comparable** with the current route |
 | Cost per build | not measured | not measured for a full build |
 | Mendix versions | 11.12, 11.16, 11.17, 11.18 from one binary | per mxbuild version |
 | Build and run | `mendix app build`, `mendix app run`: no Studio Pro, no Docker | mxbuild + Docker runtime |

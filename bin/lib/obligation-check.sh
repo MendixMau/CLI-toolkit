@@ -1156,7 +1156,9 @@ _ob_build_evidence() {
 #    packing/activity lists"
 # and the look obligation discharged, because a P2 is prose and this file reads marks. So the
 # review writes one mark per page and this reads it (module-review.md stage 5):
-#   WIREFRAME-MATCH: <Module>.<Page> = match | diverges: <what> | no wireframe
+#   WIREFRAME-MATCH: <Module>.<Page> = match (sections 7 of 7) | diverges: <what> | no wireframe
+# `sections K of N`: the wireframe's sections found on the page. K below N is a divergence, whatever the word before it says;
+# a `match` without the count is said in a NOTE, never held (reports dated on/after _OB_WFM_SEC_SINCE).
 # `diverges` is a STRUCTURAL divergence (a missing region or container, KPIs not as tiles, an
 # inverted hierarchy, a missing field). It holds the module's look until a later section of the
 # report says `match`, or the register accepts it:
@@ -1164,6 +1166,7 @@ _ob_build_evidence() {
 # Owed when the project has wireframes, by reports dated on/after _OB_WFM_SINCE or dateless
 # (the same adoption rule as PROOF-OF-LOOK: never retro-brick an older dated report).
 _OB_WFM_SINCE="2026-12-10"
+_OB_WFM_SEC_SINCE="2026-12-29"
 
 # SUPPLIED PROTOTYPES (#42). A spec can arrive with its own clickable prototypes; design-artifacts.md Step 2a
 # makes that folder the wireframe set through design/wireframes/PAGE-MAP.tsv (<Page><TAB><path>, the path
@@ -1285,15 +1288,16 @@ _ob_unescape() {
 #   _OB_WFM_N      of those, match / no wireframe / accepted divergence
 #   _OB_WFM_BAD    " Module.Page(what)" per structural divergence nobody fixed or accepted
 #   _OB_WFM_NOMARK " Module.Page" per looked-at page with no WIREFRAME-MATCH line
+#   _OB_WFM_NOSEC  " Module.Page" per `match` that does not count its sections (a NOTE)
 # Returns 1 (sets nothing owed) when the rule does not apply to this report. Per page, the line
 # in the NEWEST VALID AT section wins (by commit time; file order breaks ties and stands in when
 # a stamp does not resolve) — so a later pass that fixed the page clears it, whichever end of the
 # file its addendum was written at.
-_OB_WFM_M=0; _OB_WFM_N=0; _OB_WFM_BAD=""; _OB_WFM_NOMARK=""; _OB_WFM_ASSUMED=""; _OB_VR_BAD=""
+_OB_WFM_M=0; _OB_WFM_N=0; _OB_WFM_BAD=""; _OB_WFM_NOMARK=""; _OB_WFM_NOSEC=""; _OB_WFM_ASSUMED=""; _OB_VR_BAD=""
 _ob_wfm() {
   local root="$1" reg="$2" hit="$3" mod="$4" fdate tokens pages stamps h t tmap="" p v what
-  local vr=0 indep=1 who="" tot="" self="" no390=""
-  _OB_WFM_M=0; _OB_WFM_N=0; _OB_WFM_BAD=""; _OB_WFM_NOMARK=""; _OB_WFM_ASSUMED=""; _OB_VR_BAD=""
+  local vr=0 indep=1 who="" tot="" self="" no390="" sec
+  _OB_WFM_M=0; _OB_WFM_N=0; _OB_WFM_BAD=""; _OB_WFM_NOMARK=""; _OB_WFM_NOSEC=""; _OB_WFM_ASSUMED=""; _OB_VR_BAD=""
   _ob_has_wireframes "$root" || return 1
   fdate="$(basename "$hit" | grep -oE '[0-9]{4}-[0-9]{2}-[0-9]{2}' | head -1)"
   # A report is dated by its last commit, so one written before the rule is left alone until its next
@@ -1341,7 +1345,17 @@ _ob_wfm() {
     fi
     case "$v" in
       '') _OB_WFM_NOMARK="$_OB_WFM_NOMARK $p" ;;
-      [Mm][Aa][Tt][Cc][Hh]*|[Nn][Oo][[:space:]][Ww][Ii][Rr][Ee]*) _OB_WFM_N=$((_OB_WFM_N+1)) ;;
+      [Mm][Aa][Tt][Cc][Hh]*)
+        # The count decides, not the word: "match (sections 5 of 7)" is two sections short. It is a count only directly after
+        # `match`, "sections" in the plural and closed off; "match; section 3 of 7 is taller" is prose, and gets the note.
+        sec="$(printf '%s\n' "$v" | grep -oiE '^match[^[:alnum:]]*(sections[[:space:]:(]+[0-9]+[[:space:]]*(of|/)[[:space:]]*[0-9]+|[0-9]+[[:space:]]*(of|/)[[:space:]]*[0-9]+[[:space:]]+(wireframe[[:space:]]+)?sections)[[:space:]]*([),;.]|$)' | grep -oE '[0-9]+' | tr '\n' ' ')"
+        if [ -n "$sec" ] && [ "$((10#${sec%% *}))" -lt "$((10#$(cut -d' ' -f2 <<<"$sec")))" ]; then
+          _OB_WFM_BAD="$_OB_WFM_BAD $p(match, but sections ${sec%% *} of $(cut -d' ' -f2 <<<"$sec"))"
+        else
+          _OB_WFM_N=$((_OB_WFM_N+1))
+          [ -n "$sec" ] || { [ -n "$fdate" ] && [[ "$fdate" < "$_OB_WFM_SEC_SINCE" ]]; } || _OB_WFM_NOSEC="$_OB_WFM_NOSEC $p"
+        fi ;;
+      [Nn][Oo][[:space:]][Ww][Ii][Rr][Ee]*) _OB_WFM_N=$((_OB_WFM_N+1)) ;;
       [Dd][Ii][Vv][Ee][Rr][Gg][Ee]*)
         # Visual round: an ASSUMED acceptance is the builder grading itself (PR #85); the independent
         # reviewer's 0/0 close takes the written divergence as its P3.
@@ -1816,7 +1830,7 @@ mxtk_obligations_report() {
     [ "$ob" = "prototype-look" ] && [ "$sup_only" = 0 ] && needs_proto=1
     [ "$ob" = look ] && MXTK_OB_LOOK_READ=1
     local total=0 done_n=0 waived_n=0 failed="" incomplete="" noctl="" negv pending="" faulted="" stale="" noproof="" unstamped="" noproto="" norun="" nomap="" nomap_all="" kshort="" why="" u hit="" reason stale_at proof_why candidates c newest=""
-    local short="" assumed_acc="" is_login=0 login_file="" nologin="" nowfm="" wfm_n=0 wfm_m=0 diverge="" brief_note="" bf rdy applied
+    local short="" assumed_acc="" nosec="" is_login=0 login_file="" nologin="" nowfm="" wfm_n=0 wfm_m=0 diverge="" brief_note="" bf rdy applied
     while IFS= read -r u; do
       [ -n "$u" ] || continue
       total=$((total+1))
@@ -1931,7 +1945,7 @@ mxtk_obligations_report() {
             stale="$stale $u(valid-at ${stale_at%%+*}, $(cut -d+ -f2 <<<"$stale_at") model/theme commit(s) since, newest $(_ob_commit_name "$root" "${stale_at##*+}"))"
             continue
           fi
-          wfm_n=$((wfm_n+_OB_WFM_N)); wfm_m=$((wfm_m+_OB_WFM_M)); assumed_acc="$assumed_acc$_OB_WFM_ASSUMED"
+          wfm_n=$((wfm_n+_OB_WFM_N)); wfm_m=$((wfm_m+_OB_WFM_M)); assumed_acc="$assumed_acc$_OB_WFM_ASSUMED"; nosec="$nosec$_OB_WFM_NOSEC"
           if [ -n "$_OB_WFM_BAD" ]; then
             failed="$failed $u(structural divergence from the wireframe:$_OB_WFM_BAD)"
             diverge="$diverge$_OB_WFM_BAD"
@@ -1940,7 +1954,7 @@ mxtk_obligations_report() {
           [ -n "$_OB_WFM_NOMARK" ] && nowfm="$nowfm$_OB_WFM_NOMARK"
         else
           [ "$ob" = "look" ] && [ "$is_login" = 0 ] && [ "$_OB_WFM_M" -gt 0 ] 2>/dev/null \
-            && { wfm_n=$((wfm_n+_OB_WFM_N)); wfm_m=$((wfm_m+_OB_WFM_M)); assumed_acc="$assumed_acc$_OB_WFM_ASSUMED"; }
+            && { wfm_n=$((wfm_n+_OB_WFM_N)); wfm_m=$((wfm_m+_OB_WFM_M)); assumed_acc="$assumed_acc$_OB_WFM_ASSUMED"; nosec="$nosec$_OB_WFM_NOSEC"; }
           done_n=$((done_n+1)); [ "$ob" = look ] && MXTK_OB_LOOK_OK="$MXTK_OB_LOOK_OK $u"
           # HAM KIT: tests/results.jsonl has no positive-control row; the control check reads summary.tsv only.
           [ "$ob" = "journeys" ] && [ "${hit##*/}" != results.jsonl ] && _ob_control_unrecorded "$hit" && noctl="$noctl $u"
@@ -2025,7 +2039,7 @@ mxtk_obligations_report() {
         [ -n "$faulted" ] && why_bits="NO DENOMINATOR:$faulted — a pass that cannot say what it covered has not covered it"
       fi
       [ -n "$short" ] && why_bits="${why_bits:+$why_bits; }DENOMINATOR SHORT:$short — the first N of M the mark states must be M of M, or list each missing item as a 'NOT DONE: <reason>' line (upstream #898)"
-      [ -n "$nowfm" ] && why_bits="${why_bits:+$why_bits; }NO WIREFRAME-MATCH:$nowfm — the project has wireframes; each looked-at page owes one line 'WIREFRAME-MATCH: <Module>.<Page> = match | diverges: <what> | no wireframe' (module-review.md 4d)"
+      [ -n "$nowfm" ] && why_bits="${why_bits:+$why_bits; }NO WIREFRAME-MATCH:$nowfm — the project has wireframes; each looked-at page owes one line 'WIREFRAME-MATCH: <Module>.<Page> = match (sections N of N) | diverges: <what> | no wireframe' (module-review.md 4d)"
       [ -n "$unstamped" ] && why_bits="${why_bits:+$why_bits; }NO VALID AT:$unstamped — an unstamped final LOOK can never go stale, so it is treated as no report (stamp it with the commit it was true at)"
       [ -n "$noproto" ] && why_bits="${why_bits:+$why_bits; }NO PROTOTYPE-SHA:$noproto — a prototype LOOK must name the assembled page it looked at (copy the sha256 assemble-prototype.js prints)"
       [ -n "$noproof" ] && why_bits="${why_bits:+$why_bits; }NO PROOF-OF-LOOK — a visual verdict with no verifiable screenshot is a CSS review, treated as no report"
@@ -2107,6 +2121,7 @@ mxtk_obligations_report() {
       # carry an accepted divergence. Said whenever any report wrote the marks.
       [ "$wfm_m" -gt 0 ] && printf 'Obligation %-10s   WIREFRAME: %d of %d looked-at page(s) match or are accepted (WIREFRAME-MATCH lines, module-review.md 4d)\n' \
         "$ob" "$wfm_n" "$wfm_m"
+      [ -n "$nosec" ] && printf 'Obligation %-10s   NOTE: `match` without its section count:%s — go through the wireframe section by section and write `match (sections 7 of 7)` (module-review.md 4d)\n' "$ob" "$nosec"
       [ -n "$diverge" ] && printf 'Obligation %-10s   DIVERGES FROM WIREFRAME:%s — structural; blocks the module close until a later pass says match, or PROJECT.md carries '"'"'Accepted divergence <Module>/<Page>: <reason>'"'"' (CONFIRMED; ASSUMED under Interview mode: auto)\n' \
         "$ob" "$diverge"
       [ -n "$failed" ] && [ -n "$nowfm" ] && printf 'Obligation %-10s   NO WIREFRAME-MATCH:%s — each looked-at page owes one WIREFRAME-MATCH line (module-review.md 4d)\n' "$ob" "$nowfm"

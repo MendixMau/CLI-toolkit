@@ -16,8 +16,11 @@
 #
 # GUARDS (a NOTE, never a verdict). A criterion that says never, only, once, final or per user is a rule somebody can break,
 # and the page that hides the button is not what stops them. The row that claims it says what does, on the claim line:
-#   F002/useCases/3/acceptanceCriteria/1 (guard: Shop.ACT_Order_Submit refuses a second submit)
+#   F002/useCases/3/acceptanceCriteria/1 (guard: Shop.ACT_Order_Submit refuses a second submit; refused by: T-14)
 # Criteria of that kind without `guard:` on their claim line are listed. "at once" (= immediately) is not counted.
+# A name proves nothing: a guard can be missing, never called, or let the second attempt through. So a line that names a guard
+# also names the test that tries the breach, and the id must stand in TEST-PLAN.md or under tests/; the ones that do not are
+# listed in a second NOTE. `(guard: none, wording)` owes no test.
 #
 # WHEN. FAIL for a module this build has written (scripts/*.scm, built pages, a verify run or a --module journeys run);
 # PENDING before that. A criterion belongs to the module whose ledger or plan row claims it, else to its BRD's `modules`.
@@ -79,6 +82,21 @@ _ac_test_lines() {
   return 0
 }
 
+# _ac_test_ids <root> → every test id (T-...) in the first cell of a TEST-PLAN row outside the generated block, or in a test file.
+_ac_test_ids() {
+  local b f
+  for b in "$1" "$1/app"; do
+    f="$(mxtk_test_plan_file "$b")" && awk -F'|' '
+      /plan-render:test-stubs BEGIN/ { s = 1 } /plan-render:test-stubs END/ { s = 0; next }
+      !s && /^[ \t]*\|/ { id = $2; gsub(/[`* \t\r]/, "", id); if (id ~ /^T-[A-Za-z0-9]/) print id }' "$b/$f"
+    [ -d "$b/tests" ] && find "$b/tests" -name node_modules -prune -o -type f \
+        \( -name '*.js' -o -name '*.mjs' -o -name '*.cjs' -o -name '*.ts' -o -name '*.scm' -o -name '*.sh' -o -name '*.py' \) \
+        -exec grep -hoE 'T-[A-Za-z0-9]([A-Za-z0-9_-]|\.[A-Za-z0-9])*' {} + 2>/dev/null \
+      | sed -E 's/-+$//;h;s/\.[a-z].*$//;x;G'   # an id may hold a dot (T-F001.2); a file named T-14 plus an extension names T-14 as well
+  done | LC_ALL=C sort -u
+  return 0
+}
+
 # _ac_modes <register lines> <current stage> → per key, "a" (acceptanceCriteria) and "p" (postconditions):
 #   key  BOUND|ADVISORY  why it is advisory  modules closed before the rule  a note to print  a note for a FAIL
 _ac_modes() {
@@ -102,7 +120,8 @@ _ac_modes() {
 
 # mxtk_acceptance_scan <root> <register-lines "key<TAB>value", key lowercased> <built modules, one per line> [current stage]
 # Prints one TSV line per criterion:  STATE  modules  pointer  why  tests  text
-# and an 8th column: "rule" for a never/only/once/final/per user criterion whose exact claim lines name no guard, else "-".
+# and an 8th column for a never/only/once/final/per user criterion: "rule" when its exact claim lines name no guard,
+# "untested" when they name a guard and no test id that a plan or test file has; else "-".
 #   STATE  OK | WAIVED | CLOSED (module closed before the rule) | FAIL (owed now) | LATER (its module is not built yet) |
 #          ADVISORY (its key's register line says so)
 # rc 0 scanned (no lines = neither key anywhere) · 2 could not read (reason on stdout)
@@ -130,8 +149,12 @@ mxtk_acceptance_scan() {
       [ -f "$b/architecture/build-plan.md" ] || continue
       tr -d '\r' < "$b/architecture/build-plan.md" > "$t/plan"   # _claims.sh does not read a bare pointer that ends in CR
       mxtk_extract_claims_tsv "$t/plan" 2>/dev/null \
-        | awk -F'\t' -v plan="$t/plan" 'BEGIN { while ((getline l < plan) > 0) if (++n && tolower(l) ~ /guard[ \t]*:[ \t]*[^ \t;)]/) g[n] = 1 }
-            { print "P\t-\t-\t" $5 "\t" $4 "\t" (($2 in g) ? "guard" : "") }'
+        | awk -F'\t' -v plan="$t/plan" 'BEGIN { while ((getline l < plan) > 0) if (++n && match(tolower(l), /guard[ \t]*:[ \t]*[^ \t;)]/)) { r = substr(l, RSTART)
+              g[n] = tolower(r) ~ /^guard[ \t]*:[ \t]*none([^a-z0-9_]|$)/ ? "none" : "guard"
+              # a dot belongs to the id only between two of its characters: "T-14..T-16" is two ids; "T-14.The" is T-14 and a new sentence
+              while (match(r, /T-[A-Za-z0-9]([A-Za-z0-9_-]|\.[A-Za-z0-9])*/)) { id = substr(r, RSTART, RLENGTH); r = substr(r, RSTART + RLENGTH)
+                sub(/-+$/, "", id); g[n] = g[n] " " id; if (sub(/\.[A-Za-z][a-z].*$/, "", id)) g[n] = g[n] " " id } } }
+            { print "P\t-\t-\t" $5 "\t" $4 "\t" g[$2] }'
     done
     _ac_ledgers "$root" | while IFS=$'\t' read -r m f; do
       b="${f##*/}"
@@ -146,6 +169,10 @@ mxtk_acceptance_scan() {
     done
   } > "$t/claims"
   _ac_test_lines "$root" > "$t/tests"
+  # The ids a claim line's refusal test may name: the plan's own rows, and whatever a file under tests/ mentions. Read only
+  # when a claim line names a guard.
+  : > "$t/ids"
+  ! awk -F'\t' '$6 ~ /^guard/ { f = 1; exit } END { exit !f }' "$t/claims" || _ac_test_ids "$root" > "$t/ids"
   printf '%s\n' "$reg" | grep -E '^waived obligation acceptance' > "$t/reg"
   _ac_modes "$reg" "${4:-}" > "$t/modes"
   printf '%s\n' "$built" > "$t/built"
@@ -182,7 +209,8 @@ mxtk_acceptance_scan() {
                 own = $2 == "-" ? words($5, b) : $2
                 if ($1 == "N") { led[b, p] = 1; next }
                 if (!w) exact[b, p] = 1; else wild[b, p] = 1
-                if ($6 == "guard") guarded[b, p] = 1
+                if ($6 != "") { guarded[b, p] = 1; n = split($6, a, " "); if (a[1] == "none") refused[b, p] = 1
+                                for (i = 2; i <= n; i++) if (a[i] in tid) refused[b, p] = 1 }
                 if (own != "" && ($2 != "-" || !((b, p) in owner))) owner[b, p] = own
                 next }
     pass == 3 { s = $0; sub(/^[^\t]*\t/, "", s)          # every whole pointer token on the line, with or without a BRD id
@@ -192,6 +220,7 @@ mxtk_acceptance_scan() {
                   sub(/[.\/-]+$/, "", p); p = split_ptr(p); b = brd(ID, p, "", "")
                   if (b != "" && !((b, p, $1) in tseen)) { tseen[b, p, $1] = 1; test[b, p] = test[b, p] (test[b, p] == "" ? "" : ", ") $1 } }
                 next }
+    pass == 7 { tid[$1] = 1; next }
     pass == 6 { if ($2 == "ADVISORY") adv[$1] = 1
                 n = split($4, a, /[ \t]*[,;][ \t]*/); for (i = 1; i <= n; i++) closed[$1, tolower(trim(a[i]))] = 1; next }
     pass == 4 { k = $1; sub(/^waived obligation acceptance/, "", k); if (k != "" && k !~ /^\//) next
@@ -214,9 +243,9 @@ mxtk_acceptance_scan() {
         for (j = 1; j <= n; j++) { if (tolower(a[j]) in built) due = 1; if (!((key, tolower(a[j])) in closed)) cl = 0 }
         w = waiver(p, own, b)
         st = key in adv ? "ADVISORY" : w != "" ? "WAIVED" : (cl ? "CLOSED" : (why == "" ? "OK" : (due ? "FAIL" : "LATER")))
-        print st "\t" (own == "" ? "-" : own) "\t" pid[b] p "\t" (w != "" ? w : why) "\t" (ex ? 1 : 0) "\t" (ts == "" ? "-" : ts) "\t" T[i] "\t" (R[i] == "rule" && !((b, p) in guarded) ? "rule" : "-")
+        print st "\t" (own == "" ? "-" : own) "\t" pid[b] p "\t" (w != "" ? w : why) "\t" (ex ? 1 : 0) "\t" (ts == "" ? "-" : ts) "\t" T[i] "\t" (R[i] != "rule" ? "-" : (!((b, p) in guarded) ? "rule" : ((b, p) in refused ? "-" : "untested")))
       } }
-  ' pass=1 "$t/leaves" pass=2 "$t/claims" pass=3 "$t/tests" pass=4 "$t/reg" pass=6 "$t/modes" pass=5 "$t/built"
+  ' pass=1 "$t/leaves" pass=7 "$t/ids" pass=2 "$t/claims" pass=3 "$t/tests" pass=4 "$t/reg" pass=6 "$t/modes" pass=5 "$t/built"
   rm -rf "$t"
 }
 
@@ -256,6 +285,8 @@ $(printf '%s\n' "$modes" | cut -f6)"
   printf '%s\n' "$notes" | awk '$0 != "" && !($0 in s) { s[$0] = 1; printf "Obligation %-10s   NOTE: %s\n", "acceptance", $0 }'
   printf '%s\n' "$out" | awk -F'\t' -v key=acceptance '$1 ~ /^(OK|FAIL|LATER)$/ && $8 == "rule" { if (++n <= 6) l = l (n > 1 ? ", " : "") $3 }
     END { if (n) printf "Obligation %-10s   NOTE: %d criteria say never, only, once, final or per user and their claim line names no guard: %s%s. The row that claims one builds what stops the breach too, and says so there: <pointer> (guard: <flow, access rule or index>) (brd-to-build-plan.md Step 5b)\n", key, n, l, (n > 6 ? ", +" n - 6 " more" : "") }'
+  printf '%s\n' "$out" | awk -F'\t' -v key=acceptance '$1 ~ /^(OK|FAIL|LATER)$/ && $8 == "untested" { if (++n <= 6) l = l (n > 1 ? ", " : "") $3 }
+    END { if (n) printf "Obligation %-10s   NOTE: %d guard(s) named with no refusal test: %s%s. A named guard can be missing, never called, or let a second attempt through: plan one test that tries the breach and is refused, and name it on the claim line: (guard: <flow, access rule or index>; refused by: T-14)\n", key, n, l, (n > 6 ? ", +" n - 6 " more" : "") }'
   case "$v" in PASS) MXTK_AC_VERDICT=PASS; return 0 ;; FAIL|PENDING) MXTK_AC_VERDICT="$v" ;; *) return 0 ;; esac
   printf '%s\n' "$out" | awk -F'\t' -v cap="${COVERAGE_CHECK_CAP:-40}" '
     $1 != "FAIL" && $1 != "LATER" { next }
