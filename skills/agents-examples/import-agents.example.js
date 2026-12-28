@@ -43,14 +43,16 @@
 //
 // Exit 1 when: a file never reaches dialog 2 (not imported), REPLACE=1 does not find exactly one agent with that
 // Title (deletes nothing), the model combobox is not found, a file reaches dialog 2 with no model to
-// bind, or AGENT_MODEL matches no option. Each of those leaves an agent that answers nothing
+// bind, AGENT_MODEL matches no option, or Confirm did not go through (no button, a message, dialog 2 still open).
+// Exit 2 when there is no file to import. Each of those leaves an agent that answers nothing
 // while the run itself looks clean.
 //
 // Field run 2026-10-06 (Mendix 11.15, Agent Commons 4.3.1): a single-call agent replaced and
 // bound to a model; OQL on AgentCommons.Version read the binding back; the app's
 // chat then answered 3/3 questions from the model.
 // On the Mendix CLI route, 2026-12-28 (Mendix 11.18, Agent Commons 4.5.0): import, model picked, a plain re-import
-// that changed nothing, and REPLACE=1 that did. The exact match and the refusals ran against a mocked page only.
+// that changed nothing, and REPLACE=1 that did. The exact match, the refusals and the check that
+// the model was bound ran against a mocked page only.
 // ============================================================================
 const path = require('path');
 const fs = require('fs');
@@ -69,7 +71,7 @@ fs.mkdirSync(OUT, { recursive: true });
 
 const FILES = args.length ? args.map((f) => path.resolve(f)) : (() => {
   const dir = path.join(ROOT, 'resources', 'agents');
-  return fs.readdirSync(dir).filter((f) => f.endsWith('.agent.json')).map((f) => path.join(dir, f));
+  return !fs.existsSync(dir) ? [] : fs.readdirSync(dir).filter((f) => f.endsWith('.agent.json')).map((f) => path.join(dir, f));
 })();
 
 const REPLACE = /^(1|true|yes)$/i.test(process.env.REPLACE || '');
@@ -123,7 +125,7 @@ async function drainDialogs(page, { max = 4 } = {}) {
   const seen = [];
   for (let i = 0; i < max; i += 1) {
     const dlg = page.locator('.mx-dialog, .modal-dialog').filter({ has: page.locator('button:text-is("OK")') }).first();
-    if (!(await dlg.isVisible({ timeout: 1200 }).catch(() => false))) break;
+    if (!(await dlg.waitFor({ state: 'visible', timeout: 1200 }).then(() => true).catch(() => false))) break;  // isVisible() does not wait
     seen.push((await dlg.innerText().catch(() => '')).replace(/\s+/g, ' ').trim());
     await jsClickByText(page, null, /^OK$/);
     await page.waitForTimeout(600);
@@ -191,6 +193,10 @@ async function chooseModel(page, want) {
 }
 
 (async () => {
+  if (!FILES.length) {
+    console.error('No .agent.json file to import: name one, or put them in resources/agents/. Nothing was done.');
+    process.exit(2);
+  }
   console.log('Importing:', FILES.map((f) => path.basename(f)).join(', '));
   await H.start();
   const summary = { before: [], after: [], perFile: [] };
@@ -229,9 +235,9 @@ async function chooseModel(page, want) {
       await page.waitForTimeout(3500);
 
       // ── dialog 2: agent settings / model binding ──
-      const rec = { file: name, uuid, modelOptions: null, modelPicked: null, dialogs: [] };
+      const rec = { file: name, uuid, modelOptions: null, modelPicked: null, confirm: null, dialog2Gone: null, dialogs: [] };
       const settings = page.locator('.modal-dialog').filter({ hasText: /Check Agent settings after import/i }).first();
-      if (await settings.isVisible({ timeout: 8000 }).catch(() => false)) {
+      if (await settings.waitFor({ state: 'visible', timeout: 30000 }).then(() => true).catch(() => false)) {
         rec.reachedDialog2 = true;
         await shot(page, `settings-dialog-${stem}`);
         const { options, picked } = await chooseModel(page, WANT_MODEL);
@@ -242,19 +248,28 @@ async function chooseModel(page, want) {
         // Measured 2026-10-06: a re-import without AGENT_MODEL bound the first option (Haiku 4.5) instead of the
         // model the agent was built for, and nothing said so. With more than one option, say it loudly.
         if (!WANT_MODEL && Array.isArray(options) && options.length > 1) {
-          console.warn(`   WARN: AGENT_MODEL unset, so the FIRST of ${options.length} options was bound. Set AGENT_MODEL='<caption>' to choose.`);
+          console.warn(`   WARN: AGENT_MODEL unset, so the FIRST of ${options.length} options was taken. Set AGENT_MODEL='<caption>' to choose.`);
         }
 
         // Confirm only binds something when a model was actually picked;
         // otherwise dismiss, so we never confirm an empty binding.
-        await jsClickByText(page, '.modal-dialog', picked ? /^confirm$/ : /^not now$/);
-        await page.waitForTimeout(2500);
+        // A pick is not a binding yet: that needs the click, no message, and dialog 2 gone (checked at the end).
+        const button = settings.locator('button').filter({ hasText: picked ? /^\s*confirm\s*$/i : /^\s*not now\s*$/i }).first();
+        rec.confirm = (await button.count()) ? await button.evaluate((b) => { b.click(); return 'clicked'; }) : 'no-button';
+        if (rec.confirm === 'clicked') {
+          const okButton = page.locator('.mx-dialog, .modal-dialog').locator('button:text-is("OK")').first();
+          await Promise.race([settings.waitFor({ state: 'detached', timeout: 20000 }), okButton.waitFor({ state: 'visible', timeout: 20000 })].map((w) => w.catch(() => {})));
+          await page.waitForTimeout(2500);        // a message can still follow
+        }
       } else {
         console.log('   no settings dialog appeared');
       }
 
       rec.dialogs = await drainDialogs(page);
       rec.dialogs.forEach((m) => console.log('   dialog:', m));
+      rec.dialog2Gone = (await settings.count()) === 0;
+      rec.bound = !!rec.modelPicked && rec.confirm === 'clicked' && !rec.dialogs.length && rec.dialog2Gone;
+      if (rec.modelPicked) console.log('   model bound:', rec.bound ? 'yes' : `NO (Confirm: ${rec.confirm}, message: ${rec.dialogs.length ? 'yes' : 'none'}, dialog ${rec.dialog2Gone ? 'closed' : 'still open'})`);
 
       // Anything still standing gets closed.
       await jsClickByText(page, '.modal-dialog', /^(cancel|close|not now)$/);
@@ -294,6 +309,11 @@ async function chooseModel(page, want) {
   const notPicked = summary.perFile.filter((r) => WANT_MODEL && Array.isArray(r.modelOptions) && r.modelOptions.length && !r.modelPicked);
   if (notPicked.length) {
     console.error(`\nFAIL: AGENT_MODEL='${WANT_MODEL}' matched no option for ${notPicked.map((r) => r.file).join(', ')}; "Not now" was clicked.`);
+    process.exit(1);
+  }
+  const notBound = summary.perFile.filter((r) => r.modelPicked && !r.bound);
+  if (notBound.length) {
+    console.error(`\nFAIL: a model was picked but not bound for ${notBound.map((r) => r.file).join(', ')}. See the "model bound" and dialog lines above.`);
     process.exit(1);
   }
   const noModels = summary.perFile.filter((r) => Array.isArray(r.modelOptions) && r.modelOptions.length === 0);

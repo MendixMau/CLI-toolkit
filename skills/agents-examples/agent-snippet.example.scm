@@ -17,6 +17,7 @@
 ;;   6. ONLY AN ID in that prompt, and only when it looks like one (isMatch). A name or a note is typed by somebody, and
 ;;      in the system prompt the model takes it as an instruction. The model gets the rest from a tool.
 ;; Shown 2026-12-28 on Mendix 11.18, as a plain user: starters, subtitle, an answer, the context in the request.
+;; Point 6 came after the run with a real model, whose prompt also held the item's name. NOT RUN with a real model since.
 
 (define chat (or (folder 'Assistant "Chat" #f) (create-folder! 'Assistant "Chat")))
 

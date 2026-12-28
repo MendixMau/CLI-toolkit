@@ -9,6 +9,7 @@
 ;;   3. The service refuses metadata whose value is empty (400 "must not be empty"), and one empty value fails that
 ;;      whole chunk. Guard every optional value, as in step 11.
 ;; Shown 2026-12-28 on Mendix 11.18 with a real knowledge base: four rows loaded, and a question answered from the right one.
+;; Changed after that run: only the collection's name (it had another one). NOT RUN again under this name.
 ;; Without a resource it answers false with its log line. The three failures come from earlier field runs.
 ;; GIVE IT A FEW MINUTES: "loaded" comes before the rows can be found. A search right after the load found nothing, the same
 ;; one a little later was right.

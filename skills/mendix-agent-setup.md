@@ -64,7 +64,7 @@ base64 text from the Mendix Portal. There is no way without one. A single-call a
   test meant to send one invalid key also sent two real ones, because the script took every variable that was set. The
   script now wants the names in `GENAI_KEYS`.
 - **Success is silent.** The import dialog closes with no message (Connector 7.4.1); a message is a refusal or "no models". The script
-  counts only that as imported, waits up to 90 s, and exits 1 on anything else. SHOWN with real keys, by a copy of the script that took a closed dialog without a message as success.
+  counts only that as imported, with the page itself still there, or a message with the text "imported successfully" and no "no models"; it waits up to 90 s, and exits 1 on anything else. SHOWN with real keys, by a copy of the script that took a closed dialog without a message as success.
 
 **A person sets it up:** the GenAI Resources page, by hand or with `agents-examples/configure-genai.example.js`. SHOWN with
 real keys for text, embeddings and a knowledge base, and with an invalid one. Before a second run, read its note on key names.

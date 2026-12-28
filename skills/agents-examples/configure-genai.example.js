@@ -47,6 +47,7 @@
 // success and kept the key out of errors and pictures. This exact text ran against a mocked page only. "no models", and the "Index knowledge base" button: NOT RUN.
 // ============================================================================
 delete process.env.DEBUG;                        // Playwright's debug log prints what it types, so also the key
+delete process.env.INTEGRITY_CAPTURE;            // lib.js would then write every request body to a file, so also the key
 const path = require('path');
 const fs = require('fs');
 const H = require('./lib.js');                   // the journey helpers: start, login, stop; password from $DEMO_PW
@@ -119,7 +120,7 @@ async function drainDialogs(page, { max = 4 } = {}) {
   const seen = [];
   for (let i = 0; i < max; i += 1) {
     const dlg = page.locator('.mx-dialog, .modal-dialog').filter({ has: page.locator('button:text-is("OK")') }).first();
-    if (!(await dlg.isVisible({ timeout: 1200 }).catch(() => false))) break;
+    if (!(await dlg.waitFor({ state: 'visible', timeout: 1200 }).then(() => true).catch(() => false))) break;  // isVisible() does not wait
     seen.push((await dlg.innerText().catch(() => '')).replace(/\s+/g, ' ').trim());
     await jsClickByText(page, null, /^OK$/);
     await page.waitForTimeout(600);
@@ -157,7 +158,8 @@ function clickTab(page, re) {
 // What the app did with the key. ACT_ConfigurationStringImport_Save (GenAI Connector 7.4.1) says success by CLOSING the
 // import dialog, with no message. A message is a warning ("imported successfully, but no models could be retrieved")
 // or an error; a value it cannot use leaves the dialog open with a validation text. So only these two count as
-// imported: the dialog closed and stayed closed without a message, or a message that says so without the models part.
+// imported: the dialog closed and stayed closed without a message while the page's own "Import key" button is there, or a
+// message that says so without the models part. No such button: the page is gone (session lost, sign-in form), not a success.
 // Everything else, and nothing within the limit, is not imported.
 // Seen for a key it cannot read: "Something went wrong while importing the configuration. Make sure you have copied the
 // correct key from the Mendix Portal." Nothing was stored for it. In the module, not seen: "The key was imported successfully,
@@ -167,13 +169,15 @@ const RESULT_LIMIT = Number(process.env.GENAI_RESULT_TIMEOUT_MS || 90000);
 async function importResult(page) {
   const end = Date.now() + RESULT_LIMIT;
   let closedAt = 0;
+  let goneAt = 0;
   while (Date.now() < end) {
     const now = await page.evaluate((s) => {
       const vis = (e) => !!e && e.getClientRects().length > 0;
       const ok = [...document.querySelectorAll('.mx-dialog button, .modal-dialog button')].some((b) => vis(b) && /^\s*OK\s*$/i.test(b.innerText || ''));
       const v = [...document.querySelectorAll('.modal-dialog .mx-validation-message')].find(vis);
       const busy = [...document.querySelectorAll('.mx-progress')].some(vis);
-      return { ok, field: !!document.querySelector(s), validation: v ? v.innerText.trim() : '', busy };
+      const pageButton = [...document.querySelectorAll('button')].some((b) => vis(b) && !b.closest('.modal-dialog, .mx-dialog') && /import key/i.test(b.innerText || ''));
+      return { ok, pageButton, field: !!document.querySelector(s), validation: v ? v.innerText.trim() : '', busy };
     }, KEY_FIELD);
     if (now.ok) {
       const msgs = await drainDialogs(page);
@@ -183,10 +187,15 @@ async function importResult(page) {
       return { state: 'rejected', msgs };
     }
     if (now.validation) return { state: 'rejected', msgs: [now.validation] };
-    if (!now.field && !now.busy) {
+    if (!now.field && !now.busy && !now.pageButton) {
+      closedAt = 0;
+      goneAt = goneAt || Date.now();
+      if (Date.now() - goneAt > 15000) return { state: 'rejected', msgs: ['the GenAI Resources page is gone (session lost?), so the result is unknown'] };
+    } else if (!now.field && !now.busy) {
+      goneAt = 0;
       closedAt = closedAt || Date.now();
       if (Date.now() - closedAt > 3000) return { state: 'imported', msgs: [] };
-    } else closedAt = 0;
+    } else { closedAt = 0; goneAt = 0; }
     await page.waitForTimeout(250);
   }
   return { state: 'rejected', msgs: [`no result within ${Math.round(RESULT_LIMIT / 1000)} s`] };
