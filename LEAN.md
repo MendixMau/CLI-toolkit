@@ -69,7 +69,7 @@ Cut as "MDL skills", but the lessons are about Mendix. Rewritten short for the M
 
 ## Restored 2026-12-28: delivery
 - **Three guides**, on demand, from upstream and rewritten for the Mendix CLI: `deploy-to-sandbox.md`, `handoff-to-studio-pro.md` (with the hand-over page `docs/handover.md`), `teamserver-alignment.md`.
-- **`platform-link.md`**: "Teach Team Server a commit made elsewhere" is back, with plain git and `bin/mendix-gate.sh` in place of the replay script it needed upstream.
+- **`platform-link.md`**: "Teach Team Server a commit made elsewhere" is back, as an ordinary git merge beside the project plus `bin/mendix-merge.sh`, in place of the replay script it needed upstream.
 - **`bin/mendix-constants.sh list`** does the work of the cut `constants-audit.sh`: every constant with a verdict, never a value; also the demo users.
 - **The gate names a missing hand-over page** at Stage 7 of a full build. It never blocks, and a small app or a changed app does not owe it.
 - **Taken in, not as files:** what is not mxcli in `preview-over-hub-tunnel.md` (proxy, proof of the new build, a real call) is in `deploy-to-sandbox.md`; in `mpr-corruption-and-sp-load-errors.md` (a commit can carry half a model) in `teamserver-alignment.md`.

@@ -8,7 +8,7 @@ project: `platform-link.md`.
 **What went wrong (2026-09).** A push to Team Server was reported to the user as blocked three times in two sessions. It was
 never blocked: the token was in the environment and the user name was wrong.
 
-Status: the git steps were run on local repositories in both layouts, with a real model in one of them (2026-12-28). **Not run
+Status: the blocks here and in `platform-link.md` run in `tests/wave2/test-teamserver-recovery.sh` on local repositories in both layouts. **Not run
 from this kit: a push to Team Server.**
 
 ## 1. Read which remote counts
@@ -20,6 +20,9 @@ part of `https://git.api.mendix.com/<app id>.git` and of the app's page in the p
 ## 2. Take in, then push
 
 Close the app first: the MCP server and Studio Pro both hold the model.
+
+**The model is under `app/`?** Then the `teamserver` rows below are not for you: the two histories are not related, so the log always lists
+commits and both merges refuse. Do the `origin` rows, then use `platform-link.md` §3, "Recovering a split-off Team Server copy", for every sync.
 
 ```bash
 git fetch origin; git fetch teamserver
@@ -42,8 +45,6 @@ git push --dry-run teamserver main:main     # a..b, no `+` in front
 git push teamserver main:main               # first Team Server, then the code host
 git push origin main
 ```
-
-A project with the model under `app/` pushes its export branch instead of `main` (`platform-link.md` §3, subtree route).
 
 ## 3. Before you say "blocked": four checks
 
@@ -80,7 +81,23 @@ Look before you restore; nearly every step below was skipped once, and good work
 4. **Is the search right?** Units are binary: `grep -a`, and first search a name that you know is there. No hit without that
    control says nothing.
 5. **Then choose the point to go back to:** list the commits with time, author and gate result, and take the last one that
-   passed. Restore the `.mpr` and the **whole** `mprcontents/` from the same commit, on a side branch. Then the gate.
+   passed. Then restore the `.mpr` and the **whole** `mprcontents/` from that one commit, on a side branch. The block refuses while there is
+   uncommitted work. Commit that first, also when it looks broken: `git switch -c broken-model`, `git add -- <mpr> mprcontents`, `git commit`.
+
+```bash
+# restore-model: <commit> <mpr> <mprcontents folder>, as in: 1a2b3c4 app/App.mpr app/mprcontents
+bash -euo pipefail -s -- <commit> App.mpr mprcontents <<'BLOCK'
+{ C=$1; shift; stop() { echo "STOP: $*" >&2; exit 1; }
+cd "$(git rev-parse --show-toplevel)"
+[ -z "$(git status --porcelain)" ] || stop "there is uncommitted or untracked work: commit it first"
+for p in "$@"; do git cat-file -e "$C:$p" 2>/dev/null || stop "$C has no $p"; done
+git switch -c restored-model
+git restore --source="$C" --staged --worktree -- "$@"
+git status --short; exit 0; }
+BLOCK
+```
+
+   Then the gate, then commit. Back: after that commit, `git switch` to the branch you came from. It was not changed.
 
 Never repair units by hand or with another tool: Mendix calls a model changed that way corrupt, and going back to an earlier
 commit is the remedy.

@@ -4,6 +4,7 @@
 (create-constant! 'MyFirstModule 'PartnerToken 'String "__SET_ME__")
 (create-constant! 'MyFirstModule 'EncryptionKey 'String "")
 (create-constant! 'MyFirstModule 'PartnerUrl 'String "http://localhost:8081/partner")
+(create-constant! 'MyFirstModule 'PartnerFeed 'String "https://sample:Sample-value-4@feed.example.com/v1")
 (create-constant! 'MyFirstModule 'PageSize 'Integer "20")
 (create-constant! 'MyFirstModule 'MailFrom 'String "app@example.com")
 (define c (locate (ref (settings-part 'ConfigurationSettings)) (selector ConfigurationSettings (part configurations) (where (= name 'Default)))))

@@ -8,4 +8,5 @@ one scheduled event. The two
 | File | Command |
 |---|---|
 | `run.txt` | `mendix script run <App.mpr> bin/handover-facts.scm --dry-run --lines-only --fuel 4000000000 --time-limit 300 --output-limit 1000000`, exit 0 |
+| `run-renamed.txt` | the same after the configuration `Default` was renamed to `Local` (`transform!`, `(with x 'name "Local")`), exit 0; the first version of the script raised MML5014 there |
 | `run-fuel.err` | stderr of the same with `--fuel 1000`, exit 64 (path of the script shortened to `bin/`) |

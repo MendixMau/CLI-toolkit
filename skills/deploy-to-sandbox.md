@@ -26,11 +26,11 @@ Per target, from its documentation, before the build. For a **Free App**
 | Constants per environment | the value in the model is the only one: step 2 |
 | Runtime settings, log levels, metrics, manual start and stop | nothing that needs one of these can be shown there |
 | Scheduled events | they do not run: say so on the hand-over page, or give an admin page a button that calls the same flow |
-| Deployment by pipeline or package upload | a person publishes from Studio Pro (`platform-link.md` §4) |
+| Deployment by pipeline or package upload | a person publishes from Studio Pro. The Build API page says otherwise: `platform-link.md` §4 |
 | A second environment, access restriction | tests and visitors share one public app |
 | Always on | it sleeps after about an hour without use; the first request then takes long. Asleep for 3 months: it can be archived, with its data |
 | Room | 0.5 GB database, 1 GB files, 1 GB memory |
-| Backups on demand | daily ones, kept two weeks; you cannot upload one made elsewhere, so demo data comes from a seed flow |
+| Backups on demand | daily ones, kept two weeks; you [cannot upload one made elsewhere](https://docs.mendix.com/developerportal/operate/restore-backup/), so demo data comes from a seed flow |
 
 A licensed node has all of these. Any target: no database access for your tests, no debugger, no MCP server.
 
@@ -70,6 +70,8 @@ Fill the last column of every row that ends in `?`. What each verdict asks:
   removing them from the model, leaves them able to sign in. Remove or re-password them in the app itself.
 - Check seeded accounts too: the list cannot see them. Read the seed flow and the switch that guards it (`mendixcli-app-rules.md` rule 8).
 - Open the address without signing in: the sign-in page, never a home page with data.
+- A token that only a script on somebody's machine can make cannot be made again after the hand-over. Commit that script, without
+  its secrets, or name who issues the token.
 - A secret that was ever committed is spent. Change it before the URL or the source leaves the team.
 
 ## 4. Deploy, then prove which build is running

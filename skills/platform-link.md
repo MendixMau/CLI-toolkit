@@ -67,7 +67,7 @@ This is the single most expensive thing in this document.
 **Measured in 2026-09; the documentation has changed since (read 2026-12-28, not run again).** The
 [Deploy API](https://docs.mendix.com/apidocs-mxsdk/apidocs/deploy-api/) and the
 [Build API](https://docs.mendix.com/apidocs-mxsdk/apidocs/build-api/) now take a PAT too (`Authorization: MxToken <pat>`, scopes
-`mx:deployment:*` and `mx:build:*`), and API keys stop on 1 February 2027. Trap 3 already saw v1 accept one. So for a **licensed** app
+`mx:deployment:*` and `mx:build:*`, and to start a build also `mx:modelrepository:write`), and API keys stop on 1 February 2027. Trap 3 already saw v1 accept one. So for a **licensed** app
 try v1 with the PAT before you say that only a pipeline can deploy; the account also needs API access and transport rights on
 the environment.
 
@@ -409,42 +409,105 @@ force: the merge above costs one commit and destroys nothing.
 
 **Every later sync repeats the merge.** `subtree split` is deterministic — the previous split tip
 is an ancestor of the next — but its output never contains the merge commits made on your side, so
-a bare `git subtree push` is rejected as non-fast-forward. Re-merge each time.
+a bare `git subtree push` is rejected as non-fast-forward. Use the blocks below instead: they need no split.
 
-**Recovering a split-off Team Server copy** (`status.sh`: *"Team Server has commits made outside the toolkit"*). The copy moved on
-without the project. Bring its model in, and make the project the only copy again. Below, `M` is the folder of the model: `.` or `app`.
-Run on local repositories in both layouts, once with a real model (2026-12-28): the check gave 0 errors and the document that was
-new on Team Server was there. Not run against a real Team Server.
+**Recovering a split-off Team Server copy, and every later sync of a project with `app/`.** (`status.sh`: *"Team Server has commits
+made outside the toolkit"*.) An ordinary three-way merge from the last state that both sides had, in a folder beside the project. It
+takes in every file that a colleague changed, keeps yours, and stops where both changed the same thing. Do not "take their model
+folders" and join with `merge -s ours`: that dropped a colleague's `widgets/` and `themesource/`, and the push looked like a plain fast-forward.
 
-1. **See what they did.** Stop the MCP server, commit your own work, `git fetch teamserver`, then
-   `git diff --name-status <last shared commit> teamserver/main`. Last shared commit: `git merge-base main teamserver/main`, or
-   with `app/` the tip of `ts-export`. **You changed the model too since then?** Stop: step 2 throws your side's model away. Put the
-   three versions through `bin/mendix-merge.sh <base.mpr> <mine.mpr> <theirs.mpr>` (`mendixcli-existing-app.md`), or do
-   step 2 and apply your own `scripts/<row>.scm` again on top.
-2. **Take their model whole, on a side branch.** Removing first is what drops the documents they deleted; a copy over the old
-   folder leaves those on disk, unregistered.
-   ```bash
-   M=.                                            # or: M=app
-   T="App.mpr mprcontents javasource theme"       # the model folders that differ, by step 1
-   git checkout -b ts-recover main
-   for t in $T; do git rm -rq "$M/$t"; done; mkdir -p "$M"
-   git archive teamserver/main -- $T | tar -x -C "$M"
-   (cd "$M" && git add -- $T); git commit -m "Take the model of Team Server"
-   ```
-   The file name comes with it: `mprcontents/mprname` must name the `.mpr` on disk (trap 6b). Yours had another name: `git rm` that one.
-3. **The gate:** `bin/mendix-gate.sh check` 0 errors, `bin/mendix-gate.sh build`, and `(modules)` gives the count that you expect.
-4. **Join the histories; the files stay as you just proved them.**
-   ```bash
-   git merge -s ours -m "Join the Team Server history" teamserver/main     # M=. only
-   git diff --stat HEAD^1 HEAD                                             # MUST print nothing
-   git merge-base --is-ancestor teamserver/main HEAD                       # MUST pass
-   git push --dry-run teamserver ts-recover:main                           # a..b, no `+`
-   ```
-   With `app/`: never merge `teamserver/main` into the project (its model would land in the root). Split `ts-export` again and join
-   it with the `git commit-tree` lines above, then push `ts-export:main`.
-5. **Read it back** (`git ls-remote`), merge `ts-recover` into `main`, run the gate once more. The notes: trap 6c.
-6. **Retire the other copy.** Record the remote in `PROJECT.md`, then archive or delete that checkout. Who needs Studio Pro opens
-   the app from Team Server.
+Close Studio Pro and stop the MCP server. Commit everything first; take in the code host first (`teamserver-alignment.md` §2). In both blocks
+`M` is the model's folder in this repository, `.` or `app`. Each block stops at the first problem, and nothing of yours is changed until step 3.
+
+1. **Merge beside the project.**
+
+```bash
+# ts-recover, block 1: merge in ../<project>-ts, your files stay as they are
+M=.
+bash -euo pipefail -s -- "$M" <<'BLOCK'
+{ M=${1%/}; T=teamserver/main; stop() { echo "STOP: $*" >&2; exit 1; }
+cd "$(git rev-parse --show-toplevel)"; W="$PWD-ts"
+[ "$(git rev-parse --abbrev-ref HEAD)" = main ] || stop "check out main first"
+[ -z "$(git status --porcelain)" ] || stop "there is uncommitted or untracked work: commit it first"
+[ ! -e "$W" ] || stop "$W is there from an earlier run: finish that one, or clean up (step 4)"
+if [ "$M" = . ]; then TREE=$(git rev-parse 'main^{tree}'); else TREE=$(git rev-parse -q --verify "main:$M") || stop "main has no folder $M"; fi
+git ls-tree --name-only "$TREE" | grep '\.mpr$' >/dev/null || stop "no .mpr directly in $M: wrong folder"
+git fetch teamserver
+git ls-tree --name-only "$T" | grep '\.mpr$' >/dev/null || stop "no .mpr at the top of $T"
+if [ "$M" = . ]; then
+  MINE=$(git rev-parse main); BASE=$(git merge-base main "$T") || stop "no shared history with $T: adopt first (above)"
+else   # the newest commit there whose files are the ones that a commit here had in $M
+  mine=" $(for c in $(git rev-list --full-history main -- "$M"); do git rev-parse -q --verify "$c:$M" || :; done | tr '\n' ' ')"; BASE=
+  for c in $(git rev-list --topo-order "$T"); do
+    case "$mine" in *" $(git rev-parse "$c^{tree}") "*) BASE=$c; break ;; esac
+  done
+  [ -n "$BASE" ] || stop "$T never had the same files as $M: no shared state to merge from"
+  MINE=$(git commit-tree "$TREE" -p "$BASE" -m "Model folder $M of $(git rev-parse --short main)")
+fi
+git branch ts-before main; mkdir "$W"
+git worktree add -q -b ts-recover "$W/merge" "$MINE"; cd "$W/merge"
+ok=1; git merge --no-ff --no-commit -X no-renames "$T" || ok=0
+git -c core.quotePath=false diff --name-only "$BASE" "$T" | while IFS= read -r f; do
+  case "$f" in *.mpr|mprcontents/*) continue ;; esac
+  git diff --quiet "$T" -- "$f" || echo "BOTH CHANGED, read the result: $f"
+done
+model() { git diff --name-only "$BASE" "$1" -- '*.mpr' mprcontents; }
+if [ -n "$(model "$MINE")" ] && [ -n "$(model "$T")" ]; then
+  git rm -rfq --ignore-unmatch -- '*.mpr' mprcontents
+  git checkout "$MINE" -- '*.mpr'; if git cat-file -e "$MINE:mprcontents" 2>/dev/null; then git checkout "$MINE" -- mprcontents; fi
+  git worktree add -q --detach "$W/base" "$BASE"; git worktree add -q --detach "$W/theirs" "$T"
+  stop "both sides changed the model: step 2, second part"
+fi
+[ $ok = 1 ] || stop "conflicts in $W/merge: solve them there with both sides in view, git add, git commit"
+git rev-parse -q --verify MERGE_HEAD >/dev/null && git commit -q -m "Take in Team Server $(git rev-parse --short "$T")"
+echo "MERGED in $W/merge"; exit 0; }
+BLOCK
+```
+
+2. **The gate, on the merged copy.** From the project: `MENDIX_PROJECT=<project>-ts/merge/<App>.mpr bin/mendix-gate.sh check`, 0 errors, then
+   `build`; `(modules)` gives the count that you expect; read each file named `BOTH CHANGED`. A fix is a commit in that folder.
+
+   **Both sides changed the model:** git cannot merge that. The folder `merge` now has your model and is not committed; `base` and `theirs` are
+   beside it. From the project: `bin/mendix-merge.sh <project>-ts/base/<App>.mpr <project>-ts/merge/<App>.mpr <project>-ts/theirs/<App>.mpr`. At exit 0, in `merge`:
+   `git add -- '*.mpr' mprcontents`, solve what `git status` still calls unmerged, `git commit`. Then the gate.
+3. **Push, then bring it into the project.** Look first: `git push --dry-run teamserver ts-recover:main` shows `a..b`, no `+`.
+
+```bash
+# ts-recover, block 2: Team Server first, then main; never forced
+M=.
+bash -euo pipefail -s -- "$M" <<'BLOCK'
+{ M=${1%/}; T=teamserver/main; stop() { echo "STOP: $*" >&2; exit 1; }
+cd "$(git rev-parse --show-toplevel)"; W="$PWD-ts"
+[ "$(git rev-parse --abbrev-ref HEAD)" = main ] || stop "check out main first"
+[ -z "$(git status --porcelain | grep -v ' docs/progress/GATE-LOG.tsv$' || :)" ] || stop "there is uncommitted or untracked work: commit it first"
+LEFT=$(git -c core.excludesFile="$PWD/.gitignore" -C "$W/merge" status --porcelain)   # the tools' own folders do not count
+[ -z "$LEFT" ] || stop "$W/merge has work that is not committed: $LEFT"
+git -C "$W/merge" rev-parse -q --verify MERGE_HEAD >/dev/null && stop "the merge in $W/merge is not committed"
+git merge-base --is-ancestor "$T" ts-recover || stop "ts-recover does not contain $T"
+if [ "$M" = . ]; then TREE=$(git rev-parse 'main^{tree}'); else TREE=$(git rev-parse -q --verify "main:$M") || stop "main has no folder $M"; fi
+git log --format=%T ts-recover | grep -x "$TREE" >/dev/null || stop "main has model work that the merge does not: clean up (step 4) and start again"
+NEW=$(git rev-parse ts-recover)
+if [ "$M" != . ]; then
+  GIT_INDEX_FILE=$(mktemp -d)/index; export GIT_INDEX_FILE
+  git read-tree main; git rm -rfq --cached "$M"; git read-tree --prefix="$M/" ts-recover
+  NEW=$(git commit-tree "$(git write-tree)" -p main -m "Take in Team Server $(git rev-parse --short "$T")"); unset GIT_INDEX_FILE
+fi
+git merge-base --is-ancestor main "$NEW" || stop "main has commits that the merge does not: clean up (step 4) and start again"
+git push teamserver ts-recover:main || stop "refused: somebody pushed meanwhile. Clean up (step 4) and start again"
+git merge -q --ff-only --no-overwrite-ignore "$NEW" || stop "Team Server has it, this project not yet: move the file named above away, then git merge --ff-only $NEW"
+if [ "$M" != . ]; then git push -q . ts-recover:ts-export || echo "ts-export was not moved: keep the branch ts-recover"; fi
+git ls-remote teamserver refs/heads/main; echo "DONE: compare with $(git rev-parse ts-recover)"; exit 0; }
+BLOCK
+```
+
+   Then the gate in the project, and push `main` to the code host. The notes: trap 6c.
+4. **Back, or clean up.** `ts-before` is your `main` of before step 1. Before step 3 the project is untouched. After it: `git reset --keep ts-before`
+   (it refuses when it would overwrite work); what is on Team Server stays there, and never force it back. To clean up: `git worktree remove <folder>`
+   for each folder in `<project>-ts` (it refuses while something there is not committed; only `.mendix-cache/`, `.mendix-serve/` or `deployment/` left: add `--force`), remove that empty folder, then `git branch -D ts-recover ts-before`.
+5. **Retire the other copy.** Record the remote in `PROJECT.md`, then archive that checkout. Who needs Studio Pro opens the app from Team Server.
+
+`tests/wave2/test-teamserver-recovery.sh` runs these blocks as printed, on local repositories in both layouts; once run with a real model under
+`app/` that both sides changed (2026-12-28): both changes in, the gate 0 errors. Not run against a real Team Server.
 
 ### 4. Deploy
 
@@ -473,6 +536,10 @@ Mendix's Free App limitations table is explicit, and it invalidates the obvious 
 The Deploy API agrees: *"Only Retrieve apps, Create Free App environment, and Retrieve app API
 calls are supported for Free Apps."* So on a Free App there is **no pipeline to trigger**, and a
 `pipelineId` you cannot obtain is not a blocker you can engineer around.
+
+**The documentation contradicts itself here** (read 2026-12-28). The [limitations table](https://docs.mendix.com/developerportal/deploy/mendix-cloud-deploy/)
+says Studio Pro only; the [Build API](https://docs.mendix.com/apidocs-mxsdk/apidocs/build-api/) says that starting a build of a Free App also
+deploys it, and the Deploy API page points there. Measured (trap 3): that call gave `500 BUILD_FAILED`. Plan for Studio Pro; try the call once when it matters.
 
 **Three consequences worth knowing before you promise any of them:**
 

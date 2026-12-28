@@ -86,6 +86,7 @@ Data that a start-up flow makes cannot be cleared or made again without a restar
   reference data and connection settings, and say so in the button's caption. Delete children before parents.
 - **A value from an environment variable needs a second way in:** an admin page where a person can type it, and a line that says
   whether it is set. In Studio Pro and on a Free App the variable does not exist.
+- **An AI agent's model is a database row.** Show it live on that page, `model bound: yes / no`, so that somebody sees it before the demo.
 - Demo records that people will edit are easier to keep as Excel files in git, with one import per file.
 
 More about which data to make: `fixture-seeding.md`.

@@ -272,11 +272,12 @@ reads the model without stopping the server. Exit 2 is BLIND: the model was not 
 ends at **0 unwaived findings**. `WAIVED` is legal; silence is not — an audit nobody ran is not
 a clean audit, and `EMPTY` is never green-by-absence.
 
-The list also says whether the Default configuration carries a value: `yes, in git` (shared: every clone has it) or `this machine only`
+The list also says whether a configuration of the model carries a value: `yes, in git` (shared: every clone has it) or `this machine only`
 (private: nobody else has it).
 
 **The secret test is a name heuristic, and it is a floor.** It is the CLI's own `credential-name?`: `WidgetApiKey` and
-`PartnerToken` match, `FeedbackModule.LocalStorageKey` (a browser bucket name) does not, and it will miss a secret named `Foo`. The register, not the regex, is what makes
+`PartnerToken` match, `FeedbackModule.LocalStorageKey` (a browser bucket name) does not, and it will miss a secret named `Foo`.
+An address with `user:password@` in it counts as a secret under any name. The register, not the regex, is what makes
 a classification real.
 
 ---

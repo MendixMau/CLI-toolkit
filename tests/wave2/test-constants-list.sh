@@ -19,6 +19,7 @@ case "$1 ${2:-}" in
     case "$CL_MODE" in
       ok) cat "$CL_FX/constants-list/run.txt" ;;
       crlf) sed "s/\$/$(printf '\r')/" "$CL_FX/constants-list/run.txt" ;;
+      renamed) cat "$CL_FX/constants-list/run-renamed.txt" ;;
       cut) head -5 "$CL_FX/constants-list/run.txt" ;;
       fuel) cat "$CL_FX/constants-list/run-fuel.err" >&2; exit 64 ;;
     esac ;;
@@ -31,10 +32,10 @@ for lay in . app apps/Hub; do
   P="$WORK/p"; rm -rf "$P"; mkdir -p "$P/bin" "$P/docs" "$P/$lay"; echo m > "$P/$lay/App.mpr"
   for f in mendix-constants.sh handover-facts.scm mendix-bin.sh mendix-java.sh; do cp "$TK/project-bin/$f" "$P/bin/"; done
   out="$(L ok)"; rc=$?
-  [ $rc = 0 ] && grep -qx 'constants: 10 in App.mpr (Mendix 11.18.0), 1 CLIENT-SECRET, 2 EMPTY, 1 LOCAL-URL, 1 MODEL-SECRET, 1 SENTINEL, 4 SET' <<<"$out" \
+  [ $rc = 0 ] && grep -qx 'constants: 11 in App.mpr (Mendix 11.18.0), 1 CLIENT-SECRET, 2 EMPTY, 1 LOCAL-URL, 2 MODEL-SECRET, 1 SENTINEL, 4 SET' <<<"$out" \
     && ok "L1[$lay] the total and one count per verdict, findings are exit 0" || bad "L1[$lay] (rc $rc)" "$out"
 done
-[ "$(grep -c '^| [A-Za-z]*\.[A-Za-z]* |' <<<"$out")" = 10 ] && ok "L2 one row per constant" || bad "L2" "$out"
+[ "$(grep -c '^| [A-Za-z]*\.[A-Za-z]* |' <<<"$out")" = 11 ] && ok "L2 one row per constant" || bad "L2" "$out"
 miss=""; while IFS= read -r l; do grep -qxF -- "$l" <<<"$out" || miss="$miss$l
 "; done <<'ROWS'
 | MyFirstModule.WidgetApiKey | CLIENT-SECRET | String | yes | no | ? |
@@ -42,6 +43,7 @@ miss=""; while IFS= read -r l; do grep -qxF -- "$l" <<<"$out" || miss="$miss$l
 | MyFirstModule.PartnerUser | EMPTY | String | no | yes, this machine only | ? |
 | MyFirstModule.PartnerUrl | LOCAL-URL | String | no | no | ? |
 | MyFirstModule.PartnerPassword | MODEL-SECRET | String | no | no | ? |
+| MyFirstModule.PartnerFeed | MODEL-SECRET | String | no | no | ? |
 | MyFirstModule.PartnerToken | SENTINEL | String | no | no | ? |
 | MyFirstModule.MailFrom | SET | String | no | yes, in git | ? |
 | MyFirstModule.PageSize | SET | Integer | no | no | the model default |
@@ -51,7 +53,7 @@ demo users in the model: 2 (the feature is on); security level CheckNothing; adm
 start-up flow: MyFirstModule.ASU_Start; scheduled events: 1: MyFirstModule.SCE_Nightly (off)
 ROWS
 [ -z "$miss" ] && ok "L3 each verdict as sample.scm made it, the demo users, the start-up flow and the event" || bad "L3 missing rows" "$miss"
-grep -qE 'Sample-value|example\.com|localhost' "$FX/constants-list/run.txt" && bad "L4 a value in the real CLI output" || ok "L4 no value in what the script printed (captured from the real CLI)"
+grep -qE 'Sample-value|example\.com|localhost' "$FX/constants-list/run.txt" "$FX/constants-list/run-renamed.txt" && bad "L4 a value in the real CLI output" || ok "L4 no value in what the script printed (captured from the real CLI)"
 [ -e "$P/docs/progress" ] && bad "L5 it wrote a file" || ok "L5 a list, not a gate: no file, no GATE-LOG row"
 printf 'Waived constant MyFirstModule.PartnerPassword: demo account, burned | see README\r\nWaived constant MyFirstModule.EncryptionKey:\n' > "$P/docs/constants-register.md"
 out="$(L ok)"
@@ -59,6 +61,7 @@ grep -qxF '| MyFirstModule.PartnerPassword | WAIVED (MODEL-SECRET) | String | no
   && grep -q ', 2 EMPTY, .*, 1 WAIVED$' <<<"$out" && ok "L6 a register line waives with its reason; without a reason it does not" || bad "L6" "$out"
 rm "$P/docs/constants-register.md"
 [ "$(L crlf)" = "$(L ok)" ] && ok "L7 CR LF from mendix.exe is read" || bad "L7" "$(L crlf)"
+[ "$(L renamed)" = "$(L ok)" ] && ! grep -q "(locate " "$P/bin/handover-facts.scm" && ok "L13 no configuration named Default: the same list (locate raised there: BLIND)" || bad "L13" "$(L renamed)"
 for c in "cut:no complete result" "fuel:exit 64"; do
   out="$(L "${c%%:*}")"; rc=$?
   [ $rc = 2 ] && grep -q "BLIND .*${c#*:}" <<<"$out" && ! grep -q '^constants:' <<<"$out" && ok "L8 ${c%%:*}: BLIND, exit 2, no list" || bad "L8 ${c%%:*} (rc $rc)" "$out"
