@@ -1,7 +1,14 @@
 # `report.json` — the contract between measuring and rendering
 
-**Applies to:** any mxcli project running the journey-proof pipeline (`journey-proof.md`), or any
-project that wants a second instrument to appear in the same report as the first.
+> **On this route nothing writes `docs/report.json` any more.** An older project's file is still accepted: Stage 6 counts it
+> with `docs/verification/report.html`, and `report-disposition-check.sh` reads it. New test results are the lines of
+> `tests/results.jsonl`, and `node bin/test-report.js` makes the page from them and the test plan; do not keep a
+> report file by hand. What still holds is the verdict enum and the rendering rules below:
+> `bin/brd-report.sh` and `bin/extraction-report.sh` follow them, and so should any new report. Read the field
+> lists as an example of a contract, not as a file you owe.
+
+**Applies to:** any project that builds a new report or a second renderer, or that still holds a
+`docs/report.json` from the older pipeline.
 
 **Purpose:** one file that instruments **append to** and renderers **read only**. Neither imports
 the other, so the renderer can be swapped — static HTML, fleet dashboard, markdown — without

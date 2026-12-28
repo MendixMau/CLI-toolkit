@@ -291,7 +291,7 @@ the BRD names = P1. Evidence: one shot per step, `works-<nn>-<role>-<step>.png`.
 | `mxcli test` unit tests | testflows: `bin/mendix-gate.sh test <Module>` | `test` row in GATE-LOG; `No testflows found` is PENDING |
 | upstream/project-bin/mxcli-reports.sh pre-release block | `mendix app check` + `(diagnostics 'M 'error)` | release check row |
 | security S-check | same + role-matrix/access-view | `STAGE6-CLOSE.md` line |
-| report.json / test-report.html | `tests/results.jsonl` + `bin/gate-check.sh <p> 6` | gate 6 output, re-run |
+| report.json / test-report.html | `node bin/test-report.js` over `tests/results.jsonl`, then `bin/gate-check.sh <p> 6` | the page's "did not run" count, gate 6 output, re-run |
 | upstream/project-tests/e2e/demo-polish.js | `bin/judge-video.js` | `docs/judge/video/` |
 
 ### 5. Demo video (`video`)
@@ -319,6 +319,19 @@ finish = P1 in `works` too; a visible error dialog in a take = P2.
    runtime started with NO env file, sign-in as a demo user and as the admin with the model's password must fail.
    Failure: a judge read the model default (demo accounts off) and passed a package whose Default.conf held
    `"Core.DemoAccounts" = "true"`, `"Integration.ApiKey" = dev-key` and `DTAPMode = D`.
+   **What the release does to the customer's data and libraries** (three questions, each with its count):
+   - *Which stored entities, attributes and associations does this release throw away?* Compare the model that is live with the one
+     you judge (each with its `mprcontents/`, so a `git worktree` of the live commit):
+     `mendix legacy diff <live>.mpr <new>.mpr diff.json; grep -oE '"change":"Deleted","changeDescription":"(Entity|Attribute|Association) [^"]*"' diff.json`
+     Each hit loses its stored rows or values when the release starts, also when the same name is `Added` beside it: made again is a
+     new entity to the database, and only a rename (`Modified`, form `(rename! ...)`) keeps the rows. Failure (tried on PostgreSQL,
+     0.9.0-beta): one row, entity removed and made again under its own name, 0 rows after the restart. The CLI warns (`CW8453`)
+     only when both happen in one change; with a save between them nothing warned, and `(app-database-changes)` was empty. Report
+     `N deleted, M with a decision in PROJECT.md`; a hit without one = P1. No live release yet: `N/A: first release`.
+   - *Were the libraries checked for known holes?* Nothing here does it by itself. `NOT RUN` is the honest answer, and never "clean".
+   - *Did the findings go down?* Compare the count per code with the last release, not a score: one new error hides behind ten
+     cleared notes. A finding that is gone is not a proven fix: the rule may have stopped looking, or the page was deleted. Name the
+     test or screen that shows the fix.
 5. **Security level** production, `(security-view)`; access rules on every persistent entity (N of M).
    `python3 bin/model-impact.py access <app-dir>` lists the rules that lack a condition of the entity they lead to: try each by id as that role.
 

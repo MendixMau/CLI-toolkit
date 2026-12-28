@@ -88,3 +88,15 @@ Cut as "MDL skills", but the lessons are about Mendix. Rewritten short for the M
 - **Dropped, because not checked again:** an empty container that crashes a page, a shared error page for a step, and `= empty` on an association as a general rule.
 - **Dropped, because not checked on this version:** the Java code that completes a task as another user (`Core.getUser`, `Core.initializeSession`, a microflow call in that session, `Core.logout`). The guide keeps one FIELD line that it worked once.
 - **Dropped, because not true here:** "targeting by role name hides the tasks from administrators". In a running app someone with `System.Administrator` saw every task, and opened and approved one without being targeted. The guide now warns about that instead.
+
+## Restored 2026-12-28: test report and release questions
+
+- **`project-bin/test-report.js`** (new; the job of the old report engine): `reports/test-report.html` from the test plan and `tests/results.jsonl`, what did not run first, no pass rate. Every module run writes it. Nothing is kept by hand.
+- **The progress page shows proof again:** per module its last module build, tests passed, failed and not run, and open findings; per row whether its script exists and when it was built. It read files only the old engine wrote, so the section was empty on every Mendix CLI build.
+- **A second review on the same day can no longer hide:** a review report with findings that no register row names gives a warning at Stages 5 and 6. The verdict is unchanged.
+- **Back as rules, no engine:** from `lint-that-actually-runs`, a check that sees nothing reports a clean pass (`tool-output-is-not-ground-truth.md`); from `mxcli-reports`, the release questions on lost customer data, libraries and cleared findings (`build-judge.md`, Security 4). The first has a command that ran here: `mendix legacy diff` lists an entity that was removed and made again.
+- **`test-result-audit.md`** reads what a run writes now. All its checks stayed.
+- **Still accepted:** `docs/report.json` with `docs/verification/report.html`, the older format of the test report. A project that has the pair keeps its Stage 6 verdict and gets a note on how to make the new page; `report-disposition-check.sh` still reads the file. Dropping either is the owner's choice.
+- **Stays out:** what wrote those two files (the old normalizer and renderer), the design fidelity score, the lint engine with its rule files, ledgers and vendor list, the platform's report commands and their score.
+- **Kept, the owner's choice:** `report-schema.md` describes a file this route no longer writes. Its verdict words and page rules are still used, so it stays with a note at the top.
+- **Not solved:** nothing checks libraries for known holes. The judge must write `NOT RUN`, never "clean".

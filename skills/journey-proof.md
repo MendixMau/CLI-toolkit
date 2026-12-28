@@ -313,19 +313,15 @@ A module with a ledger and no journey is a `fault`, not a silent pass.
 ## Pipeline
 
 ```
-journeys/<Module>.journey.json          the contract (persona, steps, effects, data read-back, requirement)
-  → the project's lib.js runner         the walk        → artifacts/journey-findings.json
-  → positive-control run                                → artifacts/journey-findings-control.json
-  → report normalize + render           → docs/report.json, docs/verification/report.html
+docs/progress/TEST-PLAN.md              what is owed: one row per test, its module and its kind
+  → node bin/journeys-run.js            the walk        → tests/results.jsonl (one line per step)
+  → positive-control run                                → journey-findings-control.json, never the walk's file
+  → node bin/test-report.js             → reports/test-report.html
 ```
 
-The normalizer names every input in one table and emits an `instruments[]` row **whether or not the
-file exists** — a missing instrument is reported as `fault`, never as silence. Instruments carry
-`canExpressFault` and `evidenceStrength`, so a green from a source whose enum is `pass`/`fail` only
-(it cannot say "did not run") is visibly weaker evidence than a journey green.
-
-Both normalizer and renderer are self-testing (`--selftest`) and deterministic — byte-identical
-across runs, so a diff in the report means a diff in the project.
+The page has a line for every planned test **whether or not it ran**: a test without a result reads "did not run",
+never silence, and those come first. It prints no pass rate, and a verdict stitched from several runs says so.
+A green that cannot say "did not run" is weaker evidence than a journey green.
 
 ---
 
