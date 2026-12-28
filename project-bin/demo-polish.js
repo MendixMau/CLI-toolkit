@@ -312,8 +312,8 @@ window.draw=async(file,x,y,w,h,keep)=>{if(file!==src){const i=new Image();i.src=
 // Camera render: each output frame drawn on a canvas from a fractional source rect (sub-pixel), piped to x264.
 // o.keepBottom: CSS px of a fixed bottom band (caption strip) composited unzoomed on top of the zoomed picture.
 async function render(dir, out, o = {}) {
-  const {chromium} = playwright();
   dir = path.resolve(dir); const {meta, frames, events} = load(dir), {toOut, len} = mapper(meta), V = meta.viewport, fps = o.fps || 60;
+  const {chromium} = playwright();   // after the take is read: an empty take says so on a machine without Playwright too
   const plan = shots(meta, events, {...o.knobs, keepBottom: o.keepBottom || 0}); fs.writeFileSync(path.join(dir, 'shots.json'), JSON.stringify(plan, null, 1));
   const W = o.width || V.width, H = Math.round(W * V.height / V.width / 2) * 2, keep = o.keepBottom || 0;
   const kept = frames.map(f => ({...f, o: toOut(f.t)})).filter(f => f.o != null);
