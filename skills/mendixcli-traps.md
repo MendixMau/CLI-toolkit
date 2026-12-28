@@ -37,6 +37,7 @@ Sources: the HAM four-app and one-app runs on 11.16.0 and 11.16.1 (salvaged from
 | `createdDate` or `changedDate` on a page while the entity does not store it | CE7710 | store it on the entity, or use an own DateTime attribute that a microflow sets | V 0.9 |
 | a design property option from memory (`"Row"`) | CE6085 | read the options: `(design-properties 'DivContainer)` | V 0.9 |
 | a list view over a many-to-many association, ordered in the microflow | no error: database order | a list view with `(microflow-source 'M.DS_Rows)` that returns the sorted list | 11.16, not re-checked |
+| `'((PrivateValue))`, as the CW8442 advice prints it, to keep a configuration value on this machine only | refused | `(with v 'sharedOrPrivateValue '(PrivateValue))`: one list fewer | V 0.9 |
 
 ## Writer: security
 

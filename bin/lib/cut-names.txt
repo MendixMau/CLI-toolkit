@@ -21,13 +21,11 @@ css-focus-ring-and-atlas-carriers.md
 data_change_microflows.star
 decompose-app.md
 demo-recording-polish.md
-deploy-to-sandbox.md
 doctor-triage.md
 entity_business_key.star
 err001_error_swallowed.star
 existing-app-mode-design.md
 full-harness-audit.md
-handoff-to-studio-pro.md
 harness-architecture.md
 improvement-plan-e2e-reporting.md
 layering-review.md
@@ -100,7 +98,6 @@ sec014_external_role_write.star
 share-demo-package.md
 speed-setup.md
 studio-tools.md
-teamserver-alignment.md
 token-path-ab-2026-09-09.md
 toolkit-guide.html
 toolkit-init.md

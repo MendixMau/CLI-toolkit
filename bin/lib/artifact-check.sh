@@ -439,6 +439,8 @@ mxtk_artifacts_report() {
     [ "$id" = "trace" ] && continue
     # Nor is small-app mode's light plan: kept as the seed of a full build, it would make all of Stage 3 owed early.
     [ "$id" = "light-plan" ] && continue
+    # Nor is the hand-over page: written early, or by small-app mode, it would make Stages 3 to 6 owed.
+    [ "$id" = "handover" ] && continue
     _art_find "$root" "$paths"
     [ -n "$ART_HIT" ] && present_rank="$r"
   done < "$ARTIFACT_TSV"
@@ -461,7 +463,12 @@ mxtk_artifacts_report() {
     if [ "$r" -gt "$limit_rank" ]; then skipped_n=$((skipped_n+1)); continue; fi
 
     # Entry mode: excused stages are said out loud, never skipped silently. An unknown mode
-    # (young register, no line yet) excuses nothing.
+    # (young register, no line yet) excuses nothing. `full` in the list: small-app mode does not owe the row.
+    case ",$modes," in *,full,*)
+      if _art_small_app "$reg"; then
+        printf 'Artifact %-24s N/A — not owed (full build only)\n' "$id"; continue
+      fi ;;
+    esac
     if [ "$modes" = poc ]; then
       if ! _art_small_app "$reg"; then
         printf 'Artifact %-24s N/A — not owed (small-app mode only)\n' "$id"; continue
