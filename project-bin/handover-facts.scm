@@ -3,7 +3,7 @@
 ;; Never prints a constant's value, a configuration's value or a password: EMPTY or SET, the type and the flags.
 ;; Verdicts, worst first (what to do: skills/learned-constants-and-secrets.md, Step 5):
 ;;   CLIENT-SECRET a credential (the CLI's own credential-name?, a default it hides as (secret),
-;;                 or an address with user:password@ in it) exposed to the browser
+;;                 or a default with user:password@ or password= in it) exposed to the browser
 ;;   EMPTY         no model default: blank wherever the environment cannot set constants (a Free App)
 ;;   LOCAL-URL     the default names localhost or 127.0.0.1: right on this machine, wrong in every deployed environment
 ;;   MODEL-SECRET  a credential whose value is the model default: in git, in Team Server, in every copy
@@ -26,6 +26,11 @@
           ((not (eq? (property (car l) 'constant) n)) (loop (cdr l) found))
           ((eq? (car (cadr (caddr (element (car l) 'all)))) 'PrivateValue) (loop (cdr l) "private"))
           (else "shared"))))
+;; user:password@ with or without a scheme, any character in the password, and password=, token= and the like. Rather one
+;; too many (http://host:8080/@name) than one missed: a waiver line in the register settles that.
+(define (hf-credential? d)
+  (or (and (regexp-match? "[^ ]:(/[^/ ]|[^/ ])[^ ]*@" d) (not (regexp-match? "^mailto:" d)))
+      (regexp-match? "([Pp][Aa][Ss][Ss]([Ww][Oo][Rr]?[Dd])?|[Pp][Ww][Dd]|[Ss][Ee][Cc][Rr][Ee][Tt]|[Tt][Oo][Kk][Ee][Nn]|[Kk][Ee][Yy]|[Ss][Ii][Gg]) *= *[^&; ]" d)))
 (define (hf-verdict secret exposed d)  ; d: the default, only tested here, never shown
   (cond ((and exposed secret) "CLIENT-SECRET")
         ((string=? d "") "EMPTY")
@@ -39,7 +44,7 @@
   (lambda (c)
     (let* ((n (qualified-name c)) (v (constant-view n)) (exposed (property c 'exposedToClient #f)) (d (property c 'defaultValue #f))
            (secret (or (credential-name? (hf-text (property c 'name))) (not (string? (list-ref v 3)))
-                       (and (string? d) (regexp-match? "://[^/?# ]*:[^/?# ]+@" d)))))
+                       (and (string? d) (hf-credential? d)))))
       (hf-say "constant " n " " (hf-verdict secret exposed (if (string? d) d ""))
               " " (list-ref v 2) " " (if exposed "exposed" "server") " " (hf-local n))))
   hf-constants)

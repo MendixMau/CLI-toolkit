@@ -19,7 +19,7 @@ case "$1 ${2:-}" in
     case "$CL_MODE" in
       ok) cat "$CL_FX/constants-list/run.txt" ;;
       crlf) sed "s/\$/$(printf '\r')/" "$CL_FX/constants-list/run.txt" ;;
-      renamed) cat "$CL_FX/constants-list/run-renamed.txt" ;;
+      renamed|noconfig|credential) cat "$CL_FX/constants-list/run-$CL_MODE.txt" ;;
       cut) head -5 "$CL_FX/constants-list/run.txt" ;;
       fuel) cat "$CL_FX/constants-list/run-fuel.err" >&2; exit 64 ;;
     esac ;;
@@ -62,6 +62,9 @@ grep -qxF '| MyFirstModule.PartnerPassword | WAIVED (MODEL-SECRET) | String | no
 rm "$P/docs/constants-register.md"
 [ "$(L crlf)" = "$(L ok)" ] && ok "L7 CR LF from mendix.exe is read" || bad "L7" "$(L crlf)"
 [ "$(L renamed)" = "$(L ok)" ] && ! grep -q "(locate " "$P/bin/handover-facts.scm" && ok "L13 no configuration named Default: the same list (locate raised there: BLIND)" || bad "L13" "$(L renamed)"
+out="$(L noconfig)"; rc=$?; [ $rc = 0 ] && grep -q '^constants: 11 ' <<<"$out" && ! grep -q '| yes, ' <<<"$out" && ok "L14 no configuration at all: the list, nothing set locally" || bad "L14 (rc $rc)" "$out"
+out="$(L credential | sed -n 's/^| MyFirstModule.Case\([0-9]*\) | \([A-Z-]*\) .*/\1 \2/p' | sort -n | tr '\n' ' ')"; want="$(for i in 1 2 3 4 5 6 7; do printf '%s MODEL-SECRET ' $i; done; for i in 8 9 10 11 12 13 14 15; do printf '%s SET ' $i; done)"
+[ "$out" = "$want" ] && ! grep -q 'Sample-v' "$FX/constants-list/run-credential.txt" && ok "L15 seven values that hold a credential under a plain name, eight that do not; none printed" || bad "L15" "$out"
 for c in "cut:no complete result" "fuel:exit 64"; do
   out="$(L "${c%%:*}")"; rc=$?
   [ $rc = 2 ] && grep -q "BLIND .*${c#*:}" <<<"$out" && ! grep -q '^constants:' <<<"$out" && ok "L8 ${c%%:*}: BLIND, exit 2, no list" || bad "L8 ${c%%:*} (rc $rc)" "$out"

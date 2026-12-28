@@ -277,7 +277,8 @@ The list also says whether a configuration of the model carries a value: `yes, i
 
 **The secret test is a name heuristic, and it is a floor.** It is the CLI's own `credential-name?`: `WidgetApiKey` and
 `PartnerToken` match, `FeedbackModule.LocalStorageKey` (a browser bucket name) does not, and it will miss a secret named `Foo`.
-An address with `user:password@` in it counts as a secret under any name. The register, not the regex, is what makes
+A value with `user:password@` or `password=` (`token=`, `key=`) in it counts as a secret under any name. It is a guess on the safe
+side: an address like `http://host:8080/@name` is flagged too, and a waiver line settles that. The register, not the regex, is what makes
 a classification real.
 
 ---

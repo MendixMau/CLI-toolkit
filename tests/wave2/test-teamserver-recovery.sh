@@ -15,7 +15,7 @@ block() { awk -v k="$2" '/^```/ { if (on) exit; next } index($0, k) == 1 { on = 
 block platform-link.md '# ts-recover, block 1' > "$WORK/b1"; block platform-link.md '# ts-recover, block 2' > "$WORK/b2"
 block teamserver-alignment.md '# restore-model' > "$WORK/b3"
 out=""; for b in b1 b2 b3; do t "the block $b is in the guide, closed" '[ "$(tail -1 "$WORK/$b")" = BLOCK ]'; done
-run() { sed "s|^M=\\.\$|M=$2|" "$WORK/$1" > "$WORK/run.sh"; out="$(cd "$P" && bash "$WORK/run.sh" 2>&1)"; rc=$?; }
+run() { sed -e "s|^M=\\.\$|M=$2|" -e "s|^B= .*|B=${3:-}|" "$WORK/$1" > "$WORK/run.sh"; out="$(cd "$P" && bash "$WORK/run.sh" 2>&1)"; rc=$?; }
 restore() { sed "s|-- <commit> App.mpr mprcontents|-- $*|" "$WORK/b3" > "$WORK/run.sh"; out="$(cd "$P" && bash "$WORK/run.sh" 2>&1)"; rc=$?; }
 g() { git -C "$P" "$@"; }
 put() { mkdir -p "$(dirname "$1")"; printf '%s\n' "$2" > "$1"; }
@@ -68,7 +68,7 @@ gate row"
   b=$(g rev-parse ts-before); g reset -q --keep ts-before; t "R2 back: reset --keep ts-before gives the old project" '[ "$(cat "$D/App.mpr")" = "index 2 theirs" ] && [ "$(g rev-parse main)" = $b ]'
 
   seed $lay; theirs; run b1 $lay; r1=$rc; run b2 $lay; t "R3 nothing of mine: theirs comes in whole" '[ $r1 = 0 ] && [ $rc = 0 ] && all_in theirs && same_ts'
-  seed $lay; mine; run b1 $lay; r1=$rc; run b2 $lay; t "R4 nothing of theirs: my work is pushed" '[ $r1 = 0 ] && [ $rc = 0 ] && same_ts && [ "$(cat "$D/javasource/J.java")" = "my java" ]'
+  seed $lay; g rm -rq docs; mine; g rm -rq docs; g commit -qm nodocs; run b1 $lay; r1=$rc; put "$P/docs/progress/GATE-LOG.tsv" first; run b2 $lay; t "R4 nothing of theirs, and a first GATE-LOG not yet in git: my work is pushed" '[ $r1 = 0 ] && [ $rc = 0 ] && same_ts && [ "$(cat "$D/javasource/J.java")" = "my java" ]'
 
   seed $lay; theirs; mine; H0=$(g rev-parse main); T0=$(git -C "$TS" rev-parse main)
   echo dirty >> "$D/App.mpr"; run b1 $lay; t "S1 uncommitted model work: STOP, still there" '[ $rc != 0 ] && grep -q "STOP: there is uncommitted" <<<"$out" && grep -q dirty "$D/App.mpr" && untouched $H0 $T0 && [ ! -e "$P-ts" ]'; g checkout -q -- .
@@ -95,15 +95,29 @@ gate row"
 unit c mine
 unit b" ] && [ ! -e "$X/mprcontents/new.mxunit" ] && [ "$(cat "$P-ts/base/App.mpr")" = "index 1" ] && [ "$(cat "$P-ts/theirs/App.mpr")" = "index 2 theirs" ]'
   run b2 $lay; t "M1 block 2 refuses it" '[ $rc != 0 ] && untouched $H0 $T0'
+  git -C "$X" commit -qm "looks finished"; run b2 $lay; t "M2 a plain commit without the model merge: STOP, nothing pushed" '[ $rc != 0 ] && grep -q "STOP: the model is not merged" <<<"$out" && untouched $H0 $T0'
+  git -C "$X" add -A; git -C "$X" commit -qm "marker too"; run b2 $lay; t "M2 the marker committed: STOP" '[ $rc != 0 ] && untouched $H0 $T0'
+  git -C "$X" rm -q MODEL-NOT-MERGED; git -C "$X" commit -qm "marker away"; run b2 $lay; t "M2 committed and removed again: STOP, it never leaves" '[ $rc != 0 ] && grep -q "is in a commit" <<<"$out" && untouched $H0 $T0'
+  clean; run b1 $lay; rm -f "$X/MODEL-NOT-MERGED"  # what step 2 does after a real merge
   put "$X/App.mpr" "index merged"; put "$X/mprcontents/new.mxunit" "unit new"; put "$X/.mendix-cache/f" cache; git -C "$X" add -- '*.mpr' mprcontents; git -C "$X" commit -qm merged; put "$X/mprcontents/forgot.mxunit" u; run b2 $lay
   t "M1 a unit that was not added: STOP" '[ $rc != 0 ] && grep -q "not committed: ?? mprcontents/forgot" <<<"$out" && untouched $H0 $T0'; rm "$X/mprcontents/forgot.mxunit"; run b2 $lay
   t "M1 after the model merge: my unit, theirs, and their files outside the model are in" '[ $rc = 0 ] && [ "$(cat "$D/App.mpr")" = "index merged" ] && [ -f "$D/mprcontents/m.mxunit" ] && [ -f "$D/mprcontents/new.mxunit" ] && [ -f "$D/modules/x.mxmodule" ] && [ "$(cat "$D/widgets/W.mpk")" = "widget 2" ] && same_ts'
+
+  seed $lay; put "$D/App.mpr" "index 2 x"; put "$D/mprcontents/x.mxunit" x; g add -A; g commit -qm "page x"; run b1 $lay; run b2 $lay; clean
+  ( cd "$C" && git pull -q --ff-only 2>/dev/null; put App.mpr "index 1"; git rm -q mprcontents/x.mxunit; git add -A; git commit -qm "page x removed"; git push -q origin main 2>/dev/null )
+  put "$D/javasource/J.java" "my java"; g commit -qam java; H0=$(g rev-parse main); T0=$(git -C "$TS" rev-parse main)
+  run b1 $lay; if [ $lay = app ]; then t "U1 the colleague undid what I had pushed: STOP, both commits named" '[ $rc != 0 ] && grep -q "^STOP: one side went back" <<<"$out" && grep -q "page x removed" <<<"$out" && untouched $H0 $T0 && [ ! -e "$P-ts" ]'
+    run b1 app HEAD~1; t "U1 another commit as B: STOP" '[ $rc != 0 ] && grep -q "STOP: B " <<<"$out"'; run b1 app "$(git -C "$TS" rev-parse main~1)"; fi
+  r1=$rc; run b2 $lay; t "U2 the removal stays, my Java is in" '[ $r1 = 0 ] && [ $rc = 0 ] && [ ! -e "$D/mprcontents/x.mxunit" ] && [ "$(cat "$D/App.mpr")" = "index 1" ] && [ "$(cat "$D/javasource/J.java")" = "my java" ] && same_ts'
+  clean; for b in ts-before ts-recover; do g branch $b main~1; run b1 $lay; t "S9 a branch $b is there: STOP with what to do, the branch stays" '[ $rc != 0 ] && grep -q "^STOP: the branch $b exists" <<<"$out" && g show-ref -q --verify refs/heads/$b && [ ! -e "$P-ts" ]'; g branch -qD $b; done
 
   seed $lay; if [ $lay = . ]; then A="App.mpr mprcontents"; else A="app/App.mpr app/mprcontents"; fi; good=$(g rev-parse main)
   put "$D/App.mpr" broken; put "$D/mprcontents/z.mxunit" z; g rm -q --cached "$D/mprcontents/a.mxunit"; rm "$D/mprcontents/a.mxunit"; g add -A; g commit -qm bad; bad=$(g rev-parse main)
   echo mywork >> "$D/App.mpr"; restore $good $A; t "B1 restore with uncommitted work: STOP, still there" '[ $rc != 0 ] && grep -q mywork "$D/App.mpr"'; g checkout -q -- .
   put "$D/mprcontents/u.mxunit" u; restore $good $A; t "B2 restore with an untracked unit: STOP" '[ $rc != 0 ] && [ -f "$D/mprcontents/u.mxunit" ]'; rm "$D/mprcontents/u.mxunit"
   restore $good ${A%mprcontents}mprcontent; t "B3 restore with a wrong folder name: STOP, nothing changed" '[ $rc != 0 ] && [ -z "$(g status --porcelain)" ] && [ "$(g rev-parse --abbrev-ref HEAD)" = main ]'
+  g rm -q --cached "$D/mprcontents/c.mxunit"; echo c.mxunit >> "$P/.gitignore"; g commit -qam "c is ignored now"; bad=$(g rev-parse main); put "$D/mprcontents/c.mxunit" "only here"
+  restore $good $A; t "B5 an ignored file that the old commit has: STOP, named, still there" '[ $rc != 0 ] && grep -q "STOP: git ignores.*c.mxunit" <<<"$out" && [ "$(cat "$D/mprcontents/c.mxunit")" = "only here" ]'; rm "$D/mprcontents/c.mxunit"
   restore $good $A; t "B4 restore: the model is that commit's, whole; main keeps the later work" '[ $rc = 0 ] && [ -z "$(g diff --cached --name-only $good -- $A)" ] && [ ! -e "$D/mprcontents/z.mxunit" ] && [ -f "$D/mprcontents/a.mxunit" ] && [ "$(g rev-parse main)" = $bad ]'
 done
 seed .; g checkout -q --orphan other; g commit -qm unrelated; g branch -M main; run b1 .; t "S8 no shared history (.): STOP, adopt first" '[ $rc != 0 ] && grep -q "no shared history" <<<"$out"'

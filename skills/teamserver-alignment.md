@@ -91,6 +91,8 @@ bash -euo pipefail -s -- <commit> App.mpr mprcontents <<'BLOCK'
 cd "$(git rev-parse --show-toplevel)"
 [ -z "$(git status --porcelain)" ] || stop "there is uncommitted or untracked work: commit it first"
 for p in "$@"; do git cat-file -e "$C:$p" 2>/dev/null || stop "$C has no $p"; done
+HIT=$(git -c core.quotePath=false ls-files -o -i --exclude-standard -- "$@" | while IFS= read -r f; do if git cat-file -e "$C:$f" 2>/dev/null; then echo "$f"; fi; done)
+[ -z "$HIT" ] || stop "git ignores these files now, and $C would overwrite them: copy them aside first: $HIT"
 git switch -c restored-model
 git restore --source="$C" --staged --worktree -- "$@"
 git status --short; exit 0; }
