@@ -39,6 +39,8 @@ case "$1 ${2:-}" in
 esac
 STUB
 chmod +x "$WORK/mendix-linux" "$WORK/7/mendix-linux"
+printf '#!/bin/sh\necho "$*" > "$MX_ARGS"; echo "${MX_ERR:-}" >&2; cat "$MX_OUT"; exit 1\n' > "$WORK/mxcli"; chmod +x "$WORK/mxcli"
+export MXCLI=/none MX_ARGS="$WORK/mxargs"
 G() { env -u MENDIX_ENGINE -u MENDIX_METAMODEL MENDIX_BIN="$WORK/mendix-linux" CL_FX="$FX" "${E[@]}" sh "$WORK/p/bin/mendix-gate.sh" "$@" 2>&1; }
 G7() { o=$1; shift; env -u MENDIX_ENGINE -u MENDIX_METAMODEL MENDIX_BIN="$WORK/7/mendix-linux" CL_FX7="$FX7" CL_OUT="$o" sh "$WORK/p/bin/mendix-gate.sh" "$@" 2>&1; }
 for lay in . app; do
@@ -65,6 +67,13 @@ for lay in . app; do
   printf 'Order\0' > "$WORK/p/$lay/mprcontents/b.mxunit"  # an entity or variable named Order
   E=(CL_MODE=unknown); out="$(G lint Order)"; rc=$?; [ $rc = 2 ] && grep -q 'no module of that name' <<<"$out" && ok "L12[$lay] a name that is no module: the CLI's warning is exit 2" || bad "L12[$lay] (rc $rc)" "$out"
   E=(CL_MODE=nosum); out="$(G lint Orders)"; rc=$?; [ $rc = 0 ] && grep -q 'some other report' <<<"$out" && grep -q SKIP <<<"$out" && ok "L13[$lay] no known summary: the report and SKIP, exit 0" || bad "L13[$lay] (rc $rc)" "$out"
+  E=(A=1); out="$(G lint Orders)"; rc=$?; [ $rc = 0 ] && grep -q '^extra rules: SKIP (optional: mxcli' <<<"$out" && ok "L15[$lay] no mxcli: SKIP, exit 0" || bad "L15[$lay] (rc $rc)" "$out"
+  E=(MXCLI="$WORK/mxcli" MX_OUT="$FX/mxcli-extra-rules.txt"); cp "$TK"/project-bin/lint-*.star "$WORK/p/bin/" 2>/dev/null; out="$(G lint Orders)"; rc=$?
+  [ $rc = 0 ] && grep -q '^extra rules (mxcli): 7 issues: 1 errors' <<<"$out" && [ "$(grep -cE '^   [12] (CONV020|ERR001|MPR018|SEC008|SEC011)$' <<<"$out")" = 5 ] && grep -q 'SUB_Lost' "$WORK/p/docs/progress/lint-Orders.txt" \
+    && ok "L16[$lay] five rules counted, in the report, lint's exit code unchanged" || bad "L16[$lay] (rc $rc)" "$out"
+  grep -qE -- '-m Orders' "$WORK/mxargs" && ! grep -qF -- "$WORK/p/" "$WORK/mxargs" && ok "L17[$lay] mxcli gets a copy, never the project" || bad "L17[$lay]" "$(cat "$WORK/mxargs")"
+  E=(MXCLI="$WORK/mxcli" MX_OUT=/dev/null MX_ERR="Error: unknown rule id(s): MPR018"); out="$(G lint Orders)"; rc=$?; [ $rc = 0 ] && grep -q 'COULD NOT RUN, nothing was checked' <<<"$out" && grep -q 'unknown rule' <<<"$out" && ok "L18[$lay] an older mxcli: COULD NOT RUN, not clean" || bad "L18[$lay] (rc $rc)" "$out"
+  rm -f "$WORK/p/bin/"lint-*.star
   E=(CL_ARGS="$WORK/args"); G lint Orders >/dev/null; grep -q -- '--enable-security-recommendations' "$WORK/args" && ok "L14[$lay] the MXS findings are switched on" || bad "L14[$lay]" "$(cat "$WORK/args")"
 done
 echo "test-gate-lint: $PASS passed, $FAIL failed"

@@ -135,7 +135,8 @@ once: the last module closes with it, after the behaviour review, its LOOK and l
 4. **Ledger**: flip the module's `coverage-ledger` status cells to `built` for what the walk found (field: 259 of 259 SampleAppA ledger rows still read CLAIMED at release).
 5. **Lint, counts not a score**: `bin/mendix-gate.sh lint <Module>` lists the warnings, notes and best-practice findings the row
    gate hides, this module only (never a loader or import module). Fix each warning and each `MXP`/`MXS` (security), or write why not in
-   `docs/progress/FINDINGS.md` with the `MXS` count before → after; notes are advice. Fixes go in before step 0's full run. A cleared
+   `docs/progress/FINDINGS.md` with the `MXS` count before → after; notes are advice.
+   `extra rules` are five mxcli rules, run only where mxcli is installed: treat them as warnings; SKIP is not clean. Fixes go in before step 0's full run. A cleared
    security finding is fixed only once the journey over that flow passes again.
 
 ## The walking skeleton (Stage 5 start, before the first module)

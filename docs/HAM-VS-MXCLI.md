@@ -146,7 +146,7 @@ skill or field build named. The 0.0.11-beta names come from the verified rename 
 | Gap | What the toolkit does instead | Source |
 |---|---|---|
 | **No Marketplace search or download, no auth** [A §4] | Download the `.mpk` from the Marketplace website by hand, or by script from the Marketplace API with your own access token [B §4], then `(import-module! …)`. Build H waived Workflow Commons and Charts for this reason | `skills/mendixcli-gotchas.md` (Marketplace import), `ROUTING-MENDIXCLI.md` |
-| **No custom lint rules** (mxcli lint and its Starlark rules) | `bin/mendix-gate.sh lint` (Mendix's own warnings and best practices), `mendix app check`, MxBuild, the server's `review-view`, and the independent LOOK | `HAM-PORT.md` § What was cut |
+| **No custom lint rules** (mxcli lint and its Starlark rules) | `bin/mendix-gate.sh lint` (Mendix's own warnings and best practices, plus five mxcli rules where mxcli is installed), `mendix app check`, MxBuild, the server's `review-view`, and the independent LOOK | `HAM-PORT.md` § What was cut |
 | **Unit tests: native testflows only, Mendix 11.18 and later** | `bin/mendix-gate.sh test` (`mendix app test`) and `bin/warm-app.sh test` run testflows. Tests of the Unit Testing module do not run from the CLI, and there is no end-to-end command: Playwright journeys prove behaviour | [C §8], `skills/mendixcli-gotchas.md` |
 | **No page-audit, no design-audit port** | The LOOK and wireframe-match by an independent reviewer | `skills/build-judge.md` parity table, `ROUTING-MENDIXCLI.md` (module-review row) |
 | **No OTel trace rung** | The database rung is there: `(app-query …)` reads any stored row (`skills/e2e-harness-base.md`). `(app-trace N)` returns at most the newest 50 traces | `skills/mendixcli-gotchas.md`, V-15 |
@@ -181,5 +181,5 @@ Neither CLI decides whether an app is done. These pieces did that in the field b
   source does not name the tool of the arm that finished, and the MDL arm has since been fixed. A fair current A/B has not been run.
 - **Time goes after the gates.** Independent review rounds took longer than the first build: ≈ 13.75 h after A's
   first release candidate. More gate speed will not shorten that. Better review bars will.
-- **Gaps that matter for a real project:** no Marketplace download in the CLI, no custom lint rules, no data reset on
+- **Gaps that matter for a real project:** no Marketplace download in the CLI, no custom lint rules beyond five borrowed from mxcli, no data reset on
   PostgreSQL, a beta CLI (field-built on 0.0.7-beta; the pinned 0.9.0-beta has a field run and a probe), and only Linux field-proven.

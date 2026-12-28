@@ -1,0 +1,32 @@
+✓ Graph analysis complete
+Probe
+-----
+  ✗ The data source of 'g2' on page Probe.Customer_Overview filters through Probe.Customer_Secret from Probe.Customer, which user role 'Receiver' can open the page but may not read on Probe.Customer — at Production the page fails to open: "No access rights for Probe$Customer/Probe.Customer_Secret" [SEC011]
+      at Probe.Customer_Overview
+      → Grant read on the Probe.Customer_Secret member in Probe.Customer's access rule for a module role those user roles hold (e.g. GRANT READ (…, Customer_Secret) ON ENTITY Probe.Customer TO <role>, repeating that rule's XPath so the grant merges into it), or filter without crossing it
+
+  ⚠ Entity 'Probe.Customer' contains PII attributes (Email) and is readable without XPath row constraints by: Probe.Reader [SEC008]
+      at Probe.Customer
+      → Add XPath constraints to scope access to the current user's own data, e.g. [Sales.Order_Customer/Sales.Customer/id = '[%CurrentUser%]']
+
+  ⚠ Probe.SUB_Swallow catches errors on 1 activity ('RetrieveAction') but never logs, raises, or calls an error handler: the error is swallowed. [ERR001]
+      at Probe.SUB_Swallow
+      → In the handler branch (or right after a 'Continue' activity) add a Log message at ERROR level with $latestError/Message, or raise the error again; or call the project's SUB_LogError. If the error truly does not matter, say so in an annotation next to the activity.
+
+  ⚠ Probe.SUB_SwallowCustom catches errors on 1 activity ('RetrieveAction') but never logs, raises, or calls an error handler: the error is swallowed. [ERR001]
+      at Probe.SUB_SwallowCustom
+      → In the handler branch (or right after a 'Continue' activity) add a Log message at ERROR level with $latestError/Message, or raise the error again; or call the project's SUB_LogError. If the error truly does not matter, say so in an annotation next to the activity.
+
+  ⚠ Microflow 'Probe.SUB_Lost' creates $C (Probe.Customer) without committing it, and never commits, returns or passes it on: the object is discarded when the microflow ends. [CONV020]
+      at Probe.SUB_Lost
+      → Commit $C (or create it with commit), return it, or pass it on; if it is only a temporary value, use a non-persistent entity.
+
+  ⚠ The microflow 'Probe.SUB_Name2' names 'Probe.Customer' as text, so no check sees the reference: renaming or moving it passes Studio Pro, mx check and 'mxcli check --references', and fails at runtime. [MPR018]
+      at Probe.SUB_Name2
+      → Pass the element as a real reference where the action allows one. Where it can only take text (a Java action taking a microflow name), keep the name in one place — a constant — so a rename has one site to update, and note in the element's documentation that it is called by name.
+
+  ⚠ The microflow 'Probe.SUB_Name2' names 'Probe.SUB_Name' as text, so no check sees the reference: renaming or moving it passes Studio Pro, mx check and 'mxcli check --references', and fails at runtime. [MPR018]
+      at Probe.SUB_Name2
+      → Pass the element as a real reference where the action allows one. Where it can only take text (a Java action taking a microflow name), keep the name in one place — a constant — so a rename has one site to update, and note in the element's documentation that it is called by name.
+
+7 issues: 1 errors, 6 warnings, 0 info
