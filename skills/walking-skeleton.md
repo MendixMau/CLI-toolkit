@@ -35,7 +35,7 @@ project convention splits security out.
 | 3 | The smallest screen set that lets the action happen — usually an overview with a "New" button plus the form it opens | Built through `ui-preflight-pages.md`, on the app's owned layout; `(page-view 'M.P)` shows the shell you meant. This is the first place the design system is tested. |
 | 4 | One navigation item + one module role + one user role + one demo user | The journey logs in as the demo user and clicks the nav item. Admin-only reachability is a fail. |
 | 5 | One journey | Log in → click nav → fill the form → run the action → assert the row exists (a list page of the entity as Administrator, or the data route in server skill `mendix-project`). Playwright via the project's harness (`lib.js`). |
-| 6 | One screenshot of the page, kept | `docs/looks/00-skeleton.png`, judged with the four `ui-loop.md` questions. |
+| 6 | One screenshot of the page, kept | `docs/looks/00-skeleton.png`, judged with the four `ui-loop.md` questions. **Beside it the page's wireframe, opened in a browser at the same size**, and one verdict per part, same or different: menu, top bar, brand, user block, form labels (cut off?), grid row height and row buttons, amounts and dates. No wireframe: `NOT COMPARED: <reason>`. A difference here returns on every page: 44 of 44 pages had the wrong menu, found after the build was called done. It sits in the theme or the layout; fix it before the second page. |
 
 ## Completion — all six, with the evidence named
 

@@ -13,7 +13,8 @@ You write Mendix CLI Scheme (called Lisp in the 11.16 builds) for {{PROJECT}}, o
 - The brief the lead hands you (`templates/helper-brief.md`): the row's Build steps line, the folders, the spec rows,
   the wireframes, at most 3 skills, the views of every element it reads (pasted in when you have no MCP), and the
   done-check. You are a dispatched helper: skip the session-start ritual and read nothing the brief does not name.
-  A Reads name you cannot find: STOP, tell the lead.
+  A Reads name you cannot find: STOP, tell the lead. An open question in the brief that touches your row: STOP too, never fill it in
+  yourself. Where this project's own records (PROJECT.md, FINDINGS.md) and a general guide disagree, the project's records win.
 - A microflow that posts, completes, schedules, finalizes or writes a shared balance or an owned record: Stage 6's
   integrity pack sends it twice, from a peer and at the same moment (`skills/data-integrity-pack.md`, its failure table).
   Write the state guard, the lock and re-read, owner associations read-only, and a setter that applies the difference.

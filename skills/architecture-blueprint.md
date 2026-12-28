@@ -363,7 +363,7 @@ Stage 3 ✋ gate.
 
 ---
 
-## Step 6: The Three Decisions the Source Can't Answer ✋
+## Step 6: The Four Decisions the Source Can't Answer ✋
 
 These are genuine decisions, not derivable from the BRD or the source — run the full interview protocol (`conversion-runbook.md` §1) for each, and record every answer in `PROJECT.md`. This is a `✋` gate: `CONFIRMED` only, no `ASSUMED` past it (under `Interview mode: auto`: `interview-protocol.md` §"What `auto` obliges you to do").
 
@@ -391,6 +391,16 @@ For every integration point the fit-gap flagged (Step 4) as needing a live conne
 Record each as a row in `PROJECT.md` (Step 5's register) with its `CONFIRMED`/`ASSUMED` status, not as a separate untracked list — it's a dependency like any other.
 
 An integration between two Mendix apps (one publishes, the other consumes) also needs keys, auth roles, error contract, ownership and external-entity limits decided → `mendix-service-seam.md`.
+
+### 6d. Where the Data Comes From
+
+One row per persistent entity, in every entry mode, also when there is no old system. For an existing app: only the entities that the change touches. Late answers cost a rebuild: a user asked in the build whether old data, Excel files and exports were in scope, and no step had put the question.
+
+| Entity | First filled by | Format and owner of the source | Import or export for users |
+|---|---|---|---|
+| e.g. `Customer` | one of: migrated · seeded · live service · typed in by users · stand-in for now | "Excel, 4,000 rows, finance" | export to Excel |
+
+Fill it from the BRDs, then ask only what stays open, by the way of asking in `interview-protocol.md` rule 2. **Done when** `N of N entities have a first source` (N as above); a stand-in names what replaces it. The rows with "migrated" are the scope of the data migration at Stage 7; "seeded" rows go to `fixture-seeding.md`.
 
 ---
 

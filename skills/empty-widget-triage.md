@@ -84,7 +84,7 @@ hypothesis has been falsified. At that point:
   `security-is-not-a-later-script.md`, then `(save!)`) — sometimes the compiled security XML only
   regenerates on an actual write to the entity, not a rebuild of an unchanged model.
 - If that doesn't clear it either, this is now a tool defect worth proving with
-  `upstream/skills/sandbox-ab-tool-defect-probe.md`, not a fixable app-config problem — don't keep spending rebuild
+  `sandbox-ab-tool-defect-probe.md`, not a fixable app-config problem — don't keep spending rebuild
   cycles on it.
 
 ## Reporting checklist
