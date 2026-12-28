@@ -5483,7 +5483,7 @@ if [ -n "$REQUESTED_STAGE" ]; then
     fi
 
     echo "" >&2
-    echo "  See them, as a chat-ready batch:" >&2
+    echo "  See them, as your worklist (ask up to three at a time):" >&2
     echo "    $OQ_SCRIPT $PROJECT_DIR${arg:+ $arg}" >&2
     [ -n "$QR_OUT" ] && echo "  BRD report, questions under the process map (open this, and give the user the path): $QR_OUT" >&2
     # Back-compat: the retired page is never read and never fails a gate; it only gets pointed away from.
@@ -5494,8 +5494,8 @@ if [ -n "$REQUESTED_STAGE" ]; then
     echo "  An assumption they never saw does not." >&2
     echo "" >&2
     echo "  HOW to raise is not free-form — read skills/interview-protocol.md. In short:" >&2
-    echo "  ask in chat, in batches, every question carrying two named options and your" >&2
-    echo "  recommendation. A bare question hands your analysis back to the user." >&2
+    echo "  ask in chat, up to three at a time, every question with its context, two named" >&2
+    echo "  options and your recommendation. A bare question hands your analysis back to the user." >&2
     exit 1
   }
   # Pre-build readiness: a wiring preflight, not a numeric stage.

@@ -31,6 +31,8 @@ n=$(grep -c "^#### $HEAD" "$SUBJECT")
 EX="$(awk '/^```question$/{f=1;next} f&&/^```/{exit} f' "$SUBJECT")"
 [ -n "$EX" ] && ok "a \`\`\`question example block is present" || bad "no \`\`\`question example block"
 printf '%s\n' "$EX" | grep -q '^Q: ' && ok "example has a Q: line" || bad "example has no Q: line"
+printf '%s\n' "$EX" | grep -q "^context: .*If you don't answer" && ok "example has a context: line that says what happens without an answer" \
+  || bad "example has no context: line, or it does not say what happens without an answer"
 H="$(printf '%s\n' "$EX" | sed -n 's/^header: //p')"
 if [ -n "$H" ] && [ "${#H}" -le 12 ]; then ok "example header '$H' is <=12 chars (AskUserQuestion limit)"
 else bad "example header '$H' missing or longer than 12 chars"; fi

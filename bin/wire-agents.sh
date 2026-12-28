@@ -113,7 +113,8 @@ machine? Run `bin/sync-project.sh <this project>` from a clone of the toolkit, o
   PENDING or FAIL means stop and say so; it is never "done except for".
 - **Gate questions go to the user in the chat**: with your tool's question picker if it has one (`AskUserQuestion` in
   Claude Code), otherwise as numbered markdown options with "something else" last. End with
-  `⏸ Waiting for you — <the question in one line>`, then end your turn and wait. Never answer your own question (`<toolkit>/skills/interview-protocol.md` §3).
+  `⏸ Waiting for you — <the question in one line>`, then end your turn and wait. At most three questions at a time, each with its
+  context in plain words. Never answer your own question (`<toolkit>/skills/interview-protocol.md` rules 2 and 3).
 - **No subagents in your tool?** Play the roles yourself, one at a time: read `<toolkit>/agents/<role>-agent.md` before
   you act in that role. Do the review in a fresh session, not in the one that built.
 - **No new `.md` or `.html` in the project root**: use `docs/`, `architecture/`, `analysis/` or `design/`.

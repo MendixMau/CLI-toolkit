@@ -569,14 +569,15 @@ else
   fi
   cat <<'HDR'
 ─────────────────────────────────────────────────────────────────────────────
-PASTE THIS BATCH INTO THE CHAT. Then end the turn and wait.
+YOUR WORKLIST, NOT A MESSAGE. Ask up to three in the chat, the most blocking first, each with
+its context, two options and your recommendation (skills/interview-protocol.md, rule 2). Say how
+many wait. Then end the turn and wait.
 Where a drafting position is shown, the user only has to confirm or overturn it.
 ─────────────────────────────────────────────────────────────────────────────
 HDR
   echo ""
-  echo "I have $N_BLOCKING open question(s) that have never been put to you. Several already"
-  echo "have a drafting position I took to keep going — those are NOT settled decisions, and"
-  echo "I need you to either confirm them or overturn them."
+  echo "$N_BLOCKING open question(s) have never been put to the user. Where a drafting position"
+  echo "was taken to keep going, that is NOT a settled decision: the user confirms or overturns it."
   echo ""
   printf '%s\n' "$FILTERED" | awk -F'\t' -v blk="$VOCAB_BLOCKING" '
     NF>=9 && ($1=="UNRAISED" || $1=="UNRECOGNISED") {
@@ -589,8 +590,8 @@ HDR
       print ""
     }'
   cat <<'FTR'
-Answer any subset. For anything you would rather I decide, say so explicitly — that
-records as ASSUMED with your consent, which is a different thing from me deciding quietly.
+Tell the user they may answer any subset, or say "you decide": that records as ASSUMED with
+their consent, which is a different thing from deciding quietly.
 FTR
 fi
 

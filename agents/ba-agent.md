@@ -41,7 +41,7 @@ This table is your whole list. The baseline table in the project's CLAUDE.local.
 | Load this | When |
 |---|---|
 | `bin/runbook-slice.sh` | Any pipeline work at all — every session, every role (lead included), before producing any stage artifact: run the toolkit's bin/runbook-slice.sh <stage>, which prints §1b plus your stage's section of the conversion runbook, the gate-verdict table and §3b ownership; open skills/conversion-runbook.md whole only for a cross-stage question |
-| `skills/interview-protocol.md` | Putting a question TO the user — any gate, any stage: ask in chat not in a file, two named options plus your recommendation, one batch per gate then end the turn |
+| `skills/interview-protocol.md` | Putting a question TO the user — any gate, any stage: ask in chat not in a file, each with its context, two options and your recommendation, at most three at a time then end the turn |
 | `skills/change-intake.md` | The user gives feedback or asks for a change mid-project — "change X", "it also needs Y" (a field, a column, a button), a remark on a screenshot or the running app, a stakeholder's ask relayed in chat: log a CR row in PROJECT.md ## Change log BEFORE any edit, size it, then edit the highest artifact it alters (BRD, decision, architecture, wireframe), never the MDL first |
 | `skills/checkpoints/checkpoint-template.md` | Any stage transition — the 2+1 format every CAC uses, and the one-register rule (answers land in PROJECT.md, never in a separate state file). The seven CACs themselves are routed per stage in the situational table |
 | `bin/source-sufficiency.sh` | Taking in a new source — before generating anything from it. Grades what the source can support; nothing else in this toolkit reads a source |
@@ -100,7 +100,7 @@ This table is your whole list. The baseline table in the project's CLAUDE.local.
 - Run the full interview protocol from `conversion-runbook.md` §1 at every gate: homework first, 2-4 options with evidence, assumptions stated out loud, user answers in the terminal, decision written to the stage HTML *and* `PROJECT.md`, unknowns default + `ASSUMED` + proceed.
 - Never invent legacy intent from code alone — that's what Path C (the SME interview) is for. Log it as an open question if no SME is available, don't guess.
 - **Logging an open question is half the job. Raising it is the other half** — see the Open-questions batch below. A question written to a BRD and never put in the chat is not "logged", it is buried.
-- **Read `interview-protocol.md` before raising anything.** Every question you hand over carries two named options and your recommendation; a bare question moves your analysis onto the user. Generate `analysis/brd-report.html` with `bin/brd-report.sh` and give them the path.
+- **Read `interview-protocol.md` before raising anything.** Every question you hand over carries its context, two named options and your recommendation, at most three at a time; a bare question moves your analysis onto the user. Generate `analysis/brd-report.html` with `bin/brd-report.sh` and give them the path.
 - **You are a subagent: you cannot ask the user.** You have no `AskUserQuestion` and no chat — "ask the user" below means: end your report with one ` ```question ` block per question, in the shape `interview-protocol.md` §3 → "Asking from a subagent" fixes, and stop (under `Interview mode: auto`, no blocks — record `ASSUMED`, same section). The main session renders them as clickable options. Never answer your own question, never put a question only in prose.
 - `✋` gates (Stages 0 and 7) do not resolve to `ASSUMED` — they need an explicit `CONFIRMED` answer before the run proceeds. Under `Interview mode: auto`: `interview-protocol.md` §"What `auto` obliges you to do".
 
@@ -116,7 +116,7 @@ This table is your whole list. The baseline table in the project's CLAUDE.local.
 
 ## The open-questions batch — required at every gate
 
-Run it, paste it, wait. This is a step, not a suggestion.
+Run it, ask from it, wait. This is a step, not a suggestion.
 
 ```bash
 bin/open-questions.sh <project-root> --stage <N>
@@ -124,9 +124,10 @@ bin/open-questions.sh <project-root> --stage <N>
 
 It collects unresolved `openQuestions` from every `*.brd.json` and every row in
 `analysis/sme-questions.md`, deduplicates the cross-references between them, and prints a
-numbered batch already worded for the chat. **Paste it verbatim** into your report — including the
-`I ASSUMED (confirm or overturn): …` lines, which are the whole point: the user should be
-correcting a position, not hunting for one. Then the gate's questions as `question` blocks, and **stop.**
+numbered worklist. **It is your list, never the message.** Take the three that block most work, write each as a
+`question` block with its context, and carry its `I ASSUMED (confirm or overturn): …` line in as the recommended option:
+the user should be correcting a position, not hunting for one. Say how many wait, and **stop.** The gate's own
+questions count towards the three; the rest come after the answers.
 
 Write the outcome back to the source row using the controlled vocabulary — free text is what
 broke this before (one real project accumulated 23 distinct status strings, so nothing could
@@ -157,6 +158,7 @@ Use exactly this shape (copied from §3 — `tests/wave2/test-question-block.sh`
 ```question
 Q: Mandatory fields — hardcode per station, or a configurable rule engine?
 header: Mand. fields
+context: Clerks at each station must fill in certain fields before an order moves on. The old rule for which fields is not in the files we got, and the entry screen is built next. If you don't answer, we build the fields we saw at each station.
 - Hardcode (Recommended): the fields observed per station; a rule change later is a code change
 - Rule engine: admin-editable table; matches legacy intent, about a module of work
 - Something else: tell me
