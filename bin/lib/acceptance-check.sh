@@ -91,7 +91,8 @@ _ac_test_ids() {
       !s && /^[ \t]*\|/ { id = $2; gsub(/[`* \t\r]/, "", id); if (id ~ /^T-[A-Za-z0-9]/) print id }' "$b/$f"
     [ -d "$b/tests" ] && find "$b/tests" -name node_modules -prune -o -type f \
         \( -name '*.js' -o -name '*.mjs' -o -name '*.cjs' -o -name '*.ts' -o -name '*.scm' -o -name '*.sh' -o -name '*.py' \) \
-        -exec grep -hoE 'T-[A-Za-z0-9][A-Za-z0-9_-]*' {} + 2>/dev/null
+        -exec grep -hoE 'T-[A-Za-z0-9][A-Za-z0-9._-]*' {} + 2>/dev/null \
+      | sed -E 's/[.-]+$//;h;s/\.[a-z].*$//;x;G'   # an id may hold a dot (T-F001.2); a file named T-14 plus an extension names T-14 as well
   done | LC_ALL=C sort -u
   return 0
 }
@@ -150,7 +151,7 @@ mxtk_acceptance_scan() {
       mxtk_extract_claims_tsv "$t/plan" 2>/dev/null \
         | awk -F'\t' -v plan="$t/plan" 'BEGIN { while ((getline l < plan) > 0) if (++n && match(tolower(l), /guard[ \t]*:[ \t]*[^ \t;)]/)) { r = substr(l, RSTART)
               g[n] = tolower(r) ~ /^guard[ \t]*:[ \t]*none([^a-z0-9_]|$)/ ? "none" : "guard"
-              while (match(r, /T-[A-Za-z0-9][A-Za-z0-9_-]*/)) { g[n] = g[n] " " substr(r, RSTART, RLENGTH); r = substr(r, RSTART + RLENGTH) } } }
+              while (match(r, /T-[A-Za-z0-9][A-Za-z0-9._-]*/)) { id = substr(r, RSTART, RLENGTH); r = substr(r, RSTART + RLENGTH); sub(/[.-]+$/, "", id); g[n] = g[n] " " id } } }
             { print "P\t-\t-\t" $5 "\t" $4 "\t" g[$2] }'
     done
     _ac_ledgers "$root" | while IFS=$'\t' read -r m f; do

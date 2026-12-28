@@ -278,7 +278,7 @@ def report(run, mod, root, date=None):
     for q in shot:
         v = pages.get(q)
         if not v: errs.append('no verdict section for %s' % q)
-        elif not v['wfm']: errs.append('no WIREFRAME-MATCH value for %s (match | diverges: <what> | no wireframe)' % q)
+        elif not v['wfm']: errs.append('no WIREFRAME-MATCH value for %s (match (sections N of N) | diverges: <what> | no wireframe)' % q)
     # Every module page a hand LOOK would open is owed here too: a page the capture did not reach (no recipe, no role,
     # refused, failed) holds the report unless the register waives that page (review of #93).
     shot_set = set(shot)

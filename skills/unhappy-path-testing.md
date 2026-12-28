@@ -22,7 +22,7 @@ defect hides in plain sight.
 
 Each class that applies is one row of the test plan (Kind `fault`), on the main path that shows it best, run by the journeys
 runner in the module that owns that path: at module close, on the release candidate, and after a fix that touches it. One
-case per class across the whole app, not per module and not per form, except case 14, which names its own denominator.
+case per class across the whole app, not per module and not per form, except cases 14 and 15, which name their own denominator.
 Not journeys: case 1 (inputs: `testing-shape.md` §3a), 7 (the LOOK at 390), 9 (the release gate strips the package) and 10
 (on demand). Small-app mode (`poc-build.md` step 8) runs cases 3, 4, 5, 12, 13, 14 and 15 from this same list.
 **A separate whole-app pass** over the release package, monkey run included, is on demand: before a public demo, or when a person asks.

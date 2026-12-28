@@ -1347,7 +1347,7 @@ _ob_wfm() {
       '') _OB_WFM_NOMARK="$_OB_WFM_NOMARK $p" ;;
       [Mm][Aa][Tt][Cc][Hh]*)
         # The count decides, not the word: "match (sections 5 of 7)" is two sections short.
-        sec="$(printf '%s' "$v" | grep -oiE 'sections?[[:space:]]+[0-9]+[[:space:]]+of[[:space:]]+[0-9]+' | head -1 | grep -oE '[0-9]+' | tr '\n' ' ')"
+        sec="$(printf '%s' "$v" | grep -oiE 'sections?[[:space:]:(]+[0-9]+[[:space:]]*(of|/)[[:space:]]*[0-9]+|[0-9]+[[:space:]]*(of|/)[[:space:]]*[0-9]+[[:space:]]+(wireframe[[:space:]]+)?sections?' | head -1 | grep -oE '[0-9]+' | tr '\n' ' ')"
         if [ -n "$sec" ] && [ "$((10#${sec%% *}))" -lt "$((10#$(cut -d' ' -f2 <<<"$sec")))" ]; then
           _OB_WFM_BAD="$_OB_WFM_BAD $p(match, but sections ${sec%% *} of $(cut -d' ' -f2 <<<"$sec"))"
         else
@@ -2038,7 +2038,7 @@ mxtk_obligations_report() {
         [ -n "$faulted" ] && why_bits="NO DENOMINATOR:$faulted — a pass that cannot say what it covered has not covered it"
       fi
       [ -n "$short" ] && why_bits="${why_bits:+$why_bits; }DENOMINATOR SHORT:$short — the first N of M the mark states must be M of M, or list each missing item as a 'NOT DONE: <reason>' line (upstream #898)"
-      [ -n "$nowfm" ] && why_bits="${why_bits:+$why_bits; }NO WIREFRAME-MATCH:$nowfm — the project has wireframes; each looked-at page owes one line 'WIREFRAME-MATCH: <Module>.<Page> = match | diverges: <what> | no wireframe' (module-review.md 4d)"
+      [ -n "$nowfm" ] && why_bits="${why_bits:+$why_bits; }NO WIREFRAME-MATCH:$nowfm — the project has wireframes; each looked-at page owes one line 'WIREFRAME-MATCH: <Module>.<Page> = match (sections N of N) | diverges: <what> | no wireframe' (module-review.md 4d)"
       [ -n "$unstamped" ] && why_bits="${why_bits:+$why_bits; }NO VALID AT:$unstamped — an unstamped final LOOK can never go stale, so it is treated as no report (stamp it with the commit it was true at)"
       [ -n "$noproto" ] && why_bits="${why_bits:+$why_bits; }NO PROTOTYPE-SHA:$noproto — a prototype LOOK must name the assembled page it looked at (copy the sha256 assemble-prototype.js prints)"
       [ -n "$noproof" ] && why_bits="${why_bits:+$why_bits; }NO PROOF-OF-LOOK — a visual verdict with no verifiable screenshot is a CSS review, treated as no report"

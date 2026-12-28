@@ -270,8 +270,8 @@ the BRD names = P1. Evidence: one shot per step, `works-<nn>-<role>-<step>.png`.
    | awk '/^### Stage 6/,/^### Stage 7/'`, `git ls-tree --name-only refs/upstream/master project-tests/e2e/`); an
    upstream instrument not in the table gets a row. Missing equivalent with no `Waived` line = P2.
 5. **Fault classes** (`unhappy-path-testing.md` § "The fault classes"): re-run on your runtime the stale-tab, two-session (rules marked
-   `concurrent`), back-button, empty-database, bad-input, direct-URL and 390 px cases, and cases 8 and 9 (a delete removes only its own
-   row; the package's `Default.conf` has demo users, seed and dev passwords off). Denominator: classes run of classes that apply. The
+   `concurrent`), back-button, empty-database, bad-input, direct-URL and 390 px cases, and cases 8, 9 and 15 (a delete removes only its own
+   row; the package's `Default.conf` has demo users, seed and dev passwords off; the attack cases for money, personal data and credentials, N of 5). Denominator: classes run of classes that apply. The
    build's own rows for them are claims.
 
 | Upstream Stage 6 instrument | Mendix CLI equivalent | Ran in this build = |

@@ -79,6 +79,13 @@ case "$(rows "$O" look)" in *"without its section count"*) bad "S2 note on a cou
 report "$PS" "<p>WIREFRAME-MATCH: Core.Home = match</p>"; O="$(ob "$PS")"
 case "$(row "$O" look)" in *PASS*) ok "S3 match with no count: still PASS" ;; *) bad "S3" "$(rows "$O" look)" ;; esac
 case "$O" in *"without its section count"*"Core.Home"*) ok "S4 ... with a note naming the page" ;; *) bad "S4" "$(rows "$O" look)" ;; esac
+for w in "5 of 7 sections" "sections 5/7" "5/7 sections" "sections: 5 of 7"; do
+  report "$PS" "<p>WIREFRAME-MATCH: Core.Home = match ($w)</p>"; O="$(ob "$PS")"
+  case "$(row "$O" look)" in *FAIL*"5 of 7"*) ok "S6 '$w' is read as a count: FAIL" ;; *) bad "S6 '$w'" "$(rows "$O" look)" ;; esac
+done
+report "$PS" "<p>WIREFRAME-MATCH: Core.Home = match (7 of 7 sections)</p>"; O="$(ob "$PS")"
+case "$(rows "$O" look)" in *"without its section count"*|*FAIL*) bad "S7" "$(rows "$O" look)" ;; *PASS*) ok "S7 '7 of 7 sections': PASS, no note" ;; *) bad "S7" "$(rows "$O" look)" ;; esac
+report "$PS" "<p>WIREFRAME-MATCH: Core.Home = match</p>"
 mv "$PS/design/ui-reviews/ui-review-Core.html" "$PS/design/ui-reviews/ui-review-2026-12-20-Core.html"; O="$(ob "$PS")"
 case "$O" in *"without its section count"*) bad "S5 note on an older report" "$(rows "$O" look)" ;; *) ok "S5 a report dated before the rule: no note" ;; esac
 # W5o: the same report dated before the visual round (2026-12-12) keeps round 4's reading.
