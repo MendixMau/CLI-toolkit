@@ -100,6 +100,8 @@ reviewers who did not write the app check it:
 | Legacy source code | Migration | P, 0 to 7 |
 | Specs, a slide deck, wireframes or an API contract | Requirements-driven | P, 0 to 6, then release |
 | Just an idea for a real app | Requirements-driven, with the conversation as the source | P, 0 to 6, then release |
+| A live Mendix app you want to change | Change an existing app (`skills/existing-app-change.md`) | P, 0 to 6, over the change |
+| A Mendix app to audit or test, nothing to change | None: `skills/existing-app-assurance.md` | none |
 | A new app without stage sign-offs, or a demo | Small-app mode (`Build type: poc`) | a shorter route ([`skills/poc-build.md`](skills/poc-build.md)) |
 
 The agent proposes the mode at kickoff, and you confirm it. Small-app mode is recommended for a new app from a spec or a
@@ -287,7 +289,7 @@ Approve the project's `mendix` MCP server when Claude Code asks. It starts the m
 a cloud session too. That server keeps the app open for writing: `bin/mendix-serve.sh stop` before you open it in Studio Pro.
 
 Then say where you start: *"Start the toolkit pipeline. The requirements are in `sources/`."* The agent reads the
-runbook and proposes an entry mode: migration or requirements-driven. It then runs the kickoff interview
+runbook and proposes an entry mode: migration, requirements-driven or change an existing app. It then runs the kickoff interview
 and asks its gate questions. For an unattended run, put `Interview mode: auto` in `PROJECT.md`: every decision is
 recorded `ASSUMED`, and the run ends at a release candidate that a person confirms. In later sessions,
 `~/Mendix/ham-toolkit/bin/status.sh <project-root>` is the first command.
@@ -566,6 +568,7 @@ routing blocks of `CLAUDE.local.md`. Company conventions stay in your own reposi
 | Adding a second language, a language picker or a translation script — and the moment a language picker errors, shows a blank label or changes nothing: source language, enabled languages, the user's starting language, a switch a non-admin role can use | `skills/learned-multilingual-app.md` |
 | Stage 5 start, before the first module of any entry mode — one entity, flow, page, nav, demo user, journey and screenshot proven in the running app, so build/run/look/test are known to work before a module depends on them | `skills/walking-skeleton.md` |
 | Installing or updating the Mendix CLI, or a script says "mendix CLI: NOT FOUND" | `ham/INSTALL-CLI.md` |
+| The user wants to add to, alter or restructure a Mendix app that already exists (Entry mode: Change an existing app), or a change request arrives for one — map the live model, prove what works today, scope what the change touches, build it, re-run the baseline | `skills/existing-app-change.md` |
 | Opening an .mpr you did not just create, merging two copies of an app, moving a module between apps, or a project on another Mendix version — STOP rows for merge exit 2 / modeler-merge-marker, the one-way upgrade save and module import order | `skills/mendixcli-existing-app.md` |
 | At project birth (before the first build script) and any time a model needs a platform home: creating the Team Server app, adopting an existing GitHub-born model into it without rewriting history, or deploying; also when the Platform SDK returns 403, git rejects the PAT, a deploy cannot be triggered from a PAT, or the app turns out to be a Free App | `skills/platform-link.md` |
 | PROJECT.md says Build type: poc, or choosing small-app mode at kickoff (Q16); POC, proof of concept, demo, pilot or quick build asked for, something clickable to show (designed first, one human stop, not the nine stage gates) | `skills/poc-build.md` |
@@ -623,6 +626,8 @@ routing blocks of `CLAUDE.local.md`. Company conventions stay in your own reposi
 | Tracking scope delta between the BRD and the built state | `skills/learned-skill-scope-delta.md` |
 | Any report from a test/review run is about to be published — no report ends without a disposition for every finding | `skills/finding-disposition.md` |
 | Starting Stage 5 from a supplied spec and prototypes, writing a brief for helpers, a gate line reading "nothing owed", or about to write READY / close a fix round — process traps of the HAM build runs: unopened prototypes, a brief that contradicts the spec, own gates narrower than the acceptance, stubs hiding cross-app defects, fix checks that do not reproduce the failure | `skills/learned-ham-runs.md` |
+| Audit, understand or regression-test an existing Mendix app nobody is changing yet, or record what it does today before an upgrade, a refactor or a change | `skills/existing-app-assurance.md` |
+| Review one change request, round or branch on an app people already rely on, before it is pushed or merged — a fresh reviewer, the model diff against the base, REVIEW.md with a verdict | `skills/change-review.md` |
 | Load, performance or stress testing a page ("will it hold 1000 users", concurrent users, k6, JMeter) — record the real /xas/ calls with Playwright and replay them instead of correlating tokens by hand, and report what the number does NOT prove (requests vs users, empty data, whose limit was hit) | `skills/load-test.md` |
 
 **Diagnose — something is broken and it may be the tooling**

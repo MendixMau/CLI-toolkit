@@ -48,7 +48,14 @@ _mxtk_emt() {
   # Phrases on the WHOLE value, before the first-word cut: "Change an existing app" starts with
   # "change", which matches nothing; "a la carte" starts with "a". Phrases, not bare globs, so
   # "Migration from an existing Oracle Forms system" still reads as migration.
-  if [[ "$full" == *"change an existing app"* || "$full" == *"existing app change"* || "$full" == *"existing-app change"* ]]; then
+  # Only at the START: "Requirements-driven — we do not change an existing app" named the phrase, lost its marks and
+  # skipped the plan guard. "Existing app" alone counts as the whole value or before a dash, not "Existing app in Java".
+  # project-bin/progress-report.py entry_token() mirrors this rule; tests/wave2/test-entry-mode.sh holds both to one table.
+  local _p_=$'^["\'\x60]*(change an existing (mendix )?app([^a-z]|$)|existing[ -]app change([^a-z]|$)|existing app[[:blank:]]*(—|–|- |$))'
+  # A value that also names another mode is not this one: it falls through and is reported as not recognised.
+  local _o_='(^|[^a-z])(migration|requirements[ -]driven|greenfield|poc|[aà][ -]la[ -]carte)([^a-z]|$)' _two=0
+  [[ "$full" =~ $_o_ ]] && _two=1
+  if [ "$_two" = 0 ] && [[ "$full" =~ $_p_ ]]; then
     [ "$_nc" = 1 ] || shopt -u nocasematch; _EMT="existing-app-change"; return 0
   fi
   if [[ "$full" == "a la carte"* || "$full" == "à la carte"* ]]; then
@@ -66,7 +73,7 @@ _mxtk_emt() {
   if   [[ "$v" == greenfield ]]; then tok="greenfield-retired"
   elif [[ "$v" == requirements-driven || "$v" == requirements || "$v" == requirement ]]; then tok="requirements-driven"
   elif [[ "$v" == migration ]]; then tok="migration"
-  elif [[ "$v" == existing-app-change || "$v" == existing-app || "$v" == existing ]]; then tok="existing-app-change"
+  elif [ "$_two" = 0 ] && [[ "$v" == existing-app-change || "$v" == existing-app ]]; then tok="existing-app-change"
   elif [[ "$v" == a-la-carte || "$v" == à-la-carte || "$v" == alacarte || "$v" == ala-carte ]]; then tok="a-la-carte"
   elif [[ "$v" == poc ]]; then tok="poc"
   elif [ -n "$v" ]; then known=0; fi

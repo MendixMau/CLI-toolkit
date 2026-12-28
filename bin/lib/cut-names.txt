@@ -11,7 +11,6 @@ asking-mechanics.md
 baseline-incident-history.md
 bug-submission-checklist.md
 build-company-brain.md
-change-review.md
 cloud-dev-environment.md
 company-brain.md
 context-cost-research-2026-09-30.md
@@ -26,8 +25,6 @@ deploy-to-sandbox.md
 doctor-triage.md
 entity_business_key.star
 err001_error_swallowed.star
-existing-app-assurance.md
-existing-app-change.md
 existing-app-mode-design.md
 full-harness-audit.md
 handoff-to-studio-pro.md

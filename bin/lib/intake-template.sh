@@ -53,17 +53,17 @@ present — is the agent's homework, brought back as "I found X, confirm?" rathe
 here. Do that homework FIRST: it is what turns each question below into a recommendation
 with evidence instead of a blank prompt.
 
-## 1. Entry mode: migration or requirements-driven?
+## 1. Entry mode: migration, requirements-driven or change an existing app?
 
 _Not yet asked._ The agent proposes with evidence and the user confirms — never a silent
 inference (conversion-runbook.md "Entry Modes"; classification rules apply in order, first
 match wins: a live Mendix `.mpr` you are adding to or altering, not rebuilding →
-requirements-driven, scoped to the change: this fork has no separate mode for it, so tell the
-user, and read mendixcli-existing-app.md before opening the `.mpr`; else any legacy source →
+change an existing app (existing-app-change.md; read mendixcli-existing-app.md before opening
+the `.mpr`); else any legacy source →
 migration; else specs/BRDs/wireframes, or just an idea for a real app → requirements-driven,
 the conversation as the source; a small app or a demo is Q16's small-app mode. There is no greenfield
 mode: retired 2026-11-17, because every mode now designs and plans). Auditing an app nobody is
-changing is not a mode at all and skips the pipeline. Getting this wrong skips whole stages:
+changing is not a mode at all and skips the pipeline (existing-app-assurance.md). Getting this wrong skips whole stages:
 real misrouting, 2026-07-14.
 
 ## 2. What is this project, and what is driving it?

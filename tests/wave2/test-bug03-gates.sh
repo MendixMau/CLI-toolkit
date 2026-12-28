@@ -193,6 +193,29 @@ P="$(mkexisting t12-parked 'Change an existing app')"; printf '{}\n' > "$P/analy
 V="$(verdict "$P" 0)"
 case "$V" in *PENDING*'waiting on the change'*) ok "mapped + unsigned triage in this mode reads PENDING, parked" ;;
              *) bad "parked existing-app project not PENDING: $V" ;; esac
+doss() {  # <name> <dossier text> <want> <why> [extra triage heading]
+  P="$(mkexisting "$1" 'Change an existing app')"; mkdir -p "$P/architecture"; printf "$2" > "$P/architecture/app-dossier.md"
+  [ -z "${5:-}" ] || printf '\n%s\n\n- `Orders.Order_Overview`\n' "$5" >> "$P/triage.md"
+  V="$(verdict "$P" 0)"
+  case "$3:$V" in parked:*PENDING*'waiting on the change'*|FAIL:*FAIL*) ok "$4" ;; *) bad "$4 (wanted $3): $V" ;; esac
+}
+doss d-blank   '\n'                                  FAIL   "a dossier with one blank line is no map"
+doss d-char    'x'                                   FAIL   "a dossier of one character is no map"
+doss d-digit   '1\n'                                 FAIL   "a lone digit is no map"
+doss d-heading '# App dossier\n\n## 12 modules\n'    FAIL   "headings alone are no map"
+doss d-version '# App dossier\n\nMendix 11.18.0, modules to follow\n' FAIL "a version number is no map"
+case "$V" in *'holds no count'*) ok "the FAIL names the missing count" ;; *) bad "the FAIL blames something else: $V" ;; esac
+doss d-named   '# App dossier\n\n12 modules, 38 pages\n' FAIL "mapped, change named, placeholder sign-off" '## What this change touches'
+doss d-named2  '# App dossier\n\n12 modules, 38 pages\n' FAIL "the same with another heading level and case" '### 1. What This Change Touches'
+doss d-bold    '# App dossier\n\n12 modules, 38 pages\n' FAIL "the change named in a bold line" '**What this change touches**'
+case "$V" in *'holds no count'*) bad "a counted map is told it has no count: $V" ;; *"Confirmed by:"*) ok "change named: the FAIL is about the sign-off" ;; *) bad "change named: $V" ;; esac
+doss d-bolded  '# App dossier\n\n12 modules, 38 pages\n' parked "a sentence that mentions it is not the list" 'We write **what this change touches** later.'
+doss d-index   '# App dossier\n\n| # | Task |\n|---|---|\n| 1 | todo |\n' FAIL "a row index is no map"
+doss d-markup  '# App dossier\n\n**39** entities\n'    parked "a bold count is a map"
+doss d-words   '# App dossier\n\n6 marketplace modules\n' parked "a word between count and noun is a map"
+doss d-idxrow  '# App dossier\n\n| 1 | Orders | 12 |\n' parked "an index row with a count is a map"
+doss d-table   '# App dossier\n\n| Module | Entities | Pages |\n|---|---|---|\n| Orders | 12 | 8 |\n' parked "a table of counts is a map"
+doss d-count   '# App dossier\n\n12 modules, 38 pages, 144 microflows\n' parked "a line of counts is a map"
 V="$(verdict "$P" 1)"
 case "$V" in *'Path D'*) ok "Stage 1 hint names the live-model path in this mode" ;;
              *) bad "Stage 1 hint still points at extractors in existing-app mode: $V" ;; esac

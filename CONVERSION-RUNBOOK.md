@@ -26,7 +26,7 @@ Then open your agent (Claude Code or equivalent) in `<project-root>` and say wha
 | Requirements/specs only, no code | Requirements-driven | P, 1–6 |
 | Just an idea — a real app | Requirements-driven, the conversation as the source | P, 0–6 |
 | A new app from a spec or an idea, without stage sign-offs; or a demo | Small-app mode: `Build type: poc` (`skills/poc-build.md`; which mode when: `skills/conversion-runbook.md` → "Which build mode") | its own steps 0–9 |
-| A live Mendix app you are changing | Requirements-driven, scoped to the change (`skills/mendixcli-existing-app.md` first) | P, 0–6 |
+| A live Mendix app you are changing | Change an existing app: the stages run over the change (`skills/existing-app-change.md`) | P, 0–6 |
 
 ## Running unattended — the kick-off brief
 

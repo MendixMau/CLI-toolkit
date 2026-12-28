@@ -29,7 +29,7 @@ Tracked files 1423 to 284 (markdown 422 to 121). Skills 151 to 81 files. mxcli/M
 ## Not done
 - Still mxcli text: conversion-runbook (35), checkpoint-build, brd-generation, change-intake-detail,
   architecture-blueprint, report-schema, sidebar-collapse-icons, agent-permission-friction, README, agents/README,
-  HAM-PORT, CLAUDE.md prose. Dead existing-app branches stay in status.sh and gate-check; mentions of cut skills
+  HAM-PORT, CLAUDE.md prose. The existing-app branches of status.sh and gate-check are live again (below); mentions of cut skills
   remain in CLAUDE.md, README and artifact-manifest.tsv.
 - Lisp forms in adapted text come from ROUTING-MENDIXCLI.md and idioms, not run on a live 11.16 server.
 - Dropped tests that already failed on base or need cut scripts. Still failing as on base: test-routing-tier, portability.
@@ -60,3 +60,9 @@ Cut as "MDL skills", but the lessons are about Mendix. Rewritten short for the M
 - **Four guides:** `learned-microflow-patterns` (takes in the microflow cookbook), `learned-page-patterns` (takes in `learned-dg2-patterns`), `oneshot-page-structure-patterns`, `learned-detection-gaps`.
 - **Lessons of the lint rules and of `learned-mdl-preflight`** went into the guides that were still here: `mendixcli-traps`, `microflow-preflight`, `ui-preflight-pages`, `architecture-blueprint`, `must-haves`, and one line in `mendixcli-app-rules`.
 - **Stay out, because they are mxcli or MDL:** statement syntax, `ALTER PAGE`, `SHOW` and `DESCRIBE` reading, BUG numbers, canvas annotations as MDL, the lint engine, `learned-mdl-cannot-express`, `learned-datagrid-customcontent-binding`.
+
+## Restored 2026-12-27: change an existing app, and change review
+- **Three guides**, from upstream, with every model read, gate and proof in Mendix CLI form: `existing-app-change.md`, `existing-app-assurance.md`, `change-review.md`. All on demand.
+- **The entry mode**: intake Q1, `kickoff.sh --mode change`, both runbooks. This mode does not owe the marks that read the whole of a new app (walking skeleton, design-reaches-app, workflow count, the look at the sign-in page). A hand-written `architecture/app-dossier.md` counts as the map.
+- **Not back yet:** the scripts that draw the map (`app-facts.sh`) and make the review pack (`review-branch.sh`): both read the model through mxcli. The guides give the forms and commands to do it by hand.
+- **Dropped from the texts:** `mxcli brain plan` (the coverage ledger does it), the BSON patch route, the full MDL diff (`mendix legacy diff` does it), the Marketplace diff (no CLI equivalent known).

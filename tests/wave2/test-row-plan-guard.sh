@@ -77,7 +77,8 @@ if command -v jq >/dev/null 2>&1; then
 else echo "  NOT RUN: G2 build-ready cases (no jq)"; fi
 
 echo "== G3: registers that never owe it =="
-for l in "Entry mode: existing-app-change" "Entry mode: a-la-carte" "Adopted at stage: 5 — build was underway"; do mk; printf '%s\n' "$l" >> "$P/PROJECT.md"; allowed "G3 $l"; done
+for l in "Entry mode: Requirements-driven — we do not change an existing app" "Entry mode: Migration or change an existing app"; do mk; printf '%s\n' "$l" >> "$P/PROJECT.md"; refused "G3 $l"; done
+for l in "Entry mode: Change an existing app" "Entry mode: existing-app-change" "Entry mode: a-la-carte" "Adopted at stage: 5 — build was underway"; do mk; printf '%s\n' "$l" >> "$P/PROJECT.md"; allowed "G3 $l"; done
 mk; echo "Adopted at stage: 3 — specs came from elsewhere" >> "$P/PROJECT.md"; refused "G3 adopted at 3 still owes Stage 4"
 
 echo "== G4: applied rows =="

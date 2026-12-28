@@ -389,7 +389,7 @@ mxtk_artifacts_report() {
   # shape, as obligation-check.sh — the two checks must agree on what "not a pipeline project"
   # means or their disagreement becomes a third thing to debug.
   if [ ! -f "$reg" ] && [ ! -d "$root/architecture/modules" ]; then
-    printf 'Artifacts: N/A — no PROJECT.md and no architecture/modules/; this is not a pipeline project (upstream/skills/existing-app-assurance.md)\n'
+    printf 'Artifacts: N/A — no PROJECT.md and no architecture/modules/; this is not a pipeline project (skills/existing-app-assurance.md)\n'
     return 0
   fi
 

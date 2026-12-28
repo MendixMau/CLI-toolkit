@@ -2,7 +2,7 @@
 
 **Applies to:** Mendix CLI 11.16; on demand (2026-12-25): a click that does nothing was reported, a module has pages no journey
 opens, or `PROJECT.md` says `Required obligation sweep: <reason>`; also a module that already exists and is being
-audited (runs as part of `upstream/skills/existing-app-assurance.md` Track B, step 5).
+audited (runs as part of `existing-app-assurance.md` Track B, step 5).
 **Instrument:** `playwright-cli snapshot` + `click`, driven by hand or by an agent — no new
 harness file. This is a driving procedure over the Playwright CLI (or `tests/lib.js`), not a
 bespoke script. The kit does not install `playwright-cli`: when `command -v playwright-cli` finds nothing, do the same
