@@ -1,6 +1,6 @@
 # Workflow Structure Rules: what the Mendix engine accepts, for any writer
 
-**Applies to:** Mendix CLI 11.16 (MCP `read` / `apply`), designing, extending or reviewing a Mendix native Workflow.
+**Applies to:** Mendix CLI 0.9.0-beta (MCP `read` / `apply`), designing, extending or reviewing a Mendix native Workflow.
 **Purpose:** the platform rules a workflow must satisfy *regardless of tool*: where a path may
 end, what a boundary event or event sub-process may contain, how many outcomes an activity
 needs, who a task may target, which edits break running instances. The shape rules hold for any
@@ -10,11 +10,10 @@ this file is the shape the model must have before any form is written. Read it a
 after a clean dry run.
 
 **Source:** the Mendix MCP team's `workflow-common` / `workflow-update` skills (received
-2026-09-02), translated to construct names. **What is NOT verified here:** that Mendix CLI can
-express every construct below. A rule in this file is a constraint on the *model*, never
-evidence that a given form exists. Check it in the dry run (`read`) and with
-`bin/mendix-gate.sh check`; where the server skill has no form for a construct, say so in the
-build plan and flatten to the happy path (§11).
+2026-09-02), translated to construct names. A rule in this file is a constraint on the *model*;
+whether a Mendix CLI form writes the construct is in the probed table of §11. What happens when people
+use the workflow (task pages, targeting, send back, stuck cases), with one complete example:
+`learned-workflow-runtime.md`.
 
 **Where this file deliberately differs from that source** (a conflict is resolved toward what a
 probe or a field run proved, never toward whichever text is newer):
@@ -112,9 +111,11 @@ event path*, or a non-interrupting one ending in *End workflow*. Decide the type
 writing the body; the terminator follows from it. Whether the task deserves a timer at all is a
 separate question — no SLA in the requirements, no timer.
 
-**One interrupting boundary per activity, and a non-interrupting path cannot end the workflow.**
-A second interrupting boundary on the same parent is CE6697; `end workflow` inside a
-non-interrupting path is CE1844. So once a task
+**One interrupting boundary per activity is the safe design, and a non-interrupting path cannot end the workflow.**
+On Mendix 11.15 a second interrupting boundary on the same parent was refused (CE6697). On 11.18.0 the check and
+MxBuild accept two; in a running app the first to fire ended the task and the second never fired (probed on
+0.9.0-beta). Check your version before you design with two. `end workflow` inside a
+non-interrupting path is CE1844. On a version that refuses the second one, once a task
 carries an interrupting cancellation timer, a second "abort on signal" trigger can be neither
 kind of boundary. Field case (a card-disbursement requirements-driven build,
 2026-09-26): the design wanted an API call to notify a boundary on a task that already had an
@@ -134,7 +135,7 @@ which begins with exactly one start event, of one of four kinds: {notification, 
   default is `addDays([%CurrentDateTime%], 1)`). Only the **non-interrupting timer** may recur:
   `interval ≥ 1`, unit one of Minute/Hour/Day/Week/Month (Second and Year exist in the enum and
   are refused), `maxExecutions ≥ 2` counting the first fire. A value outside those bounds is
-  refused, not rounded — say so, offer the nearest legal value, never report it as applied.
+  refused, not rounded (the Mendix CLI writes it and only warns: CW8614) — say so, offer the nearest legal value, never report it as applied.
 - **Interrupting** cancels the main flow *and every other running sub-process* first, then
   runs. Use for abort/override. **Non-interrupting** runs in parallel: notifications, audit,
   monitoring.
@@ -157,10 +158,11 @@ Naming: `ESP_<Purpose>`.
 
 ## 4. Parallel split — branches end locally, never the instance
 
-- At least **two** paths (CE1845 below that).
+- At least **two** paths (CE1845 below that; the Mendix CLI form adds an empty second path itself, so a split
+  written with one path passes: read it back).
 - No *End workflow* anywhere inside a branch, at any depth — including outcomes of a user task
   nested in the branch (CE1844).
-- No *Jump to* inside a branch (MW0012), and a jump placed under a split may never target
+- No *Jump to* inside a branch (CE6682 and CE7415 in the Mendix CLI check, MW0012 in the older one), and a jump placed under a split may never target
   *End workflow*.
 - Each branch closes with *end of parallel split path*.
 
@@ -172,10 +174,9 @@ Naming: `ESP_<Purpose>`.
 > stations with no error anywhere. **Count paths, not branches:** a nested split needs terminators
 > for its inner paths too.
 >
-> Whether the Mendix CLI form writes the terminator: load server skill `mendix-workflows` and
-> read the workflow back after the write as that skill describes. No Mendix CLI equivalent of the
-> old post-exec terminator patch pass (`wf-add-path-terminators`): do not run it; a script that
-> rewrites the workflow must be checked again afterwards.
+> The Mendix CLI form writes the terminators itself (`end-path`, also in a nested split), and a split of three
+> paths with a nested split ran every path (probed on 0.9.0-beta). A script that rewrites the flow as raw
+> elements must be checked again afterwards.
 >
 > Verify a split with a **live run** and the workflow activity entity `System.WorkflowActivity`
 > in the running app. A green `bin/mendix-gate.sh check` is not evidence in either direction.
@@ -187,9 +188,9 @@ cancellation as an interrupting event sub-process (§3). Before flagging a missi
 as often as needed, or not at all, so the order of the flow no longer enforces a business rule. Before
 you use one, write the invariants down (who may act, four-eyes, which outcomes are allowed in which
 state) and enforce each one in the task logic or its access rules, not in the shape. It is off by default
-(a Studio Pro preference; with it off, Studio Pro reports consistency errors on a model that holds one). On
-the Mendix CLI route nobody has tried it, and it is unknown whether `mendix app check` or MxBuild reports
-the same errors: probe the form, the check and a build before a design depends on it. Sources:
+(a Studio Pro preference; with it off, Studio Pro reports consistency errors on a model that holds one). The
+Mendix CLI writes it, MxBuild builds it and it ran (probed on 0.9.0-beta, §11); the check gives only the note
+CI8486 about the preference. Sources:
 [release notes](https://docs.mendix.com/releasenotes/studio-pro/11.18/),
 [Ad-Hoc Sub-Processes](https://docs.mendix.com/refguide/workflow-ad-hoc-sub-processes/).
 
@@ -206,9 +207,12 @@ the same errors: probe the form, the check and a build before a design depends o
   Empty outcome carries no value. Route Empty somewhere sensible — usually a user task that
   supplies the missing value.
 
-  The failure: an entity attribute left unassigned reaches a decision with no Empty branch and
-  the instance **stalls with no error** — it is not an exception, the token simply has nowhere
-  to go, so it surfaces days later as "the workflow is stuck" with a green model behind it.
+  The failure: an entity attribute left unassigned reaches a decision nobody planned an Empty branch for. With the
+  Mendix CLI, `create-workflow!` with `(enumeration E)` **silently adds** each outcome you left out, with no steps, and
+  the case goes on past the decision as if nothing was missing (ran on 0.9.0-beta: an empty value and an unhandled
+  value both went on). No check reports it, so read the workflow back and give Empty its steps. CE6686 comes only when
+  the outcome is removed afterwards, or when `(enumeration E)` is left out. In the older engine the case stalled there
+  with no error.
 
   Do not confuse *outcomes* with *outcome bodies*. The dead-branch smell is about an outcome whose **body** is empty and pointless; it is not
   licence to omit the outcome. Declare every value, leave the bodies you do not act on empty.
@@ -274,7 +278,7 @@ nomination, not as the targeting expression.
 one-element list.** "Which users match this rule" and "the one this row names" are not different
 questions to a targeting microflow — a microflow that reads the nominee off the context object and
 returns `[that user]` is a faithful expression of assignment-by-data, and it works as a
-targeting microflow (§11) where the *On created* handler may not be writable by the form set you have (§11).
+targeting microflow (§11). The *On created* handler can be written too (§11).
 Prefer the microflow unless something specifically needs the handler. Two things fall out of it for free:
 
 - **The empty-result rule above is satisfied structurally**, without a separate error handler. Write
@@ -286,8 +290,7 @@ Prefer the microflow unless something specifically needs the handler. Two things
   wrapper, not a new rule.
 
 The handler shape stays correct and stays documented — take it when the assignment must be written
-onto the task *as a side effect* rather than merely computed, or when a probe shows the slot writes
-cleanly with the Mendix CLI forms. Recording either choice needs the sentence it came from, per this section's rule.
+onto the task *as a side effect* rather than merely computed. Recording either choice needs the sentence it came from, per this section's rule.
 
 The failure this avoids: modelling a nominated assignee as an XPath over a role delivers the task
 to *everyone* holding that role. On a 15-station process with ~700 nominations per station that is
@@ -298,7 +301,7 @@ confirm the role exists — do not downgrade to no targeting because the word is
 
 XPath syntax note: **both role-filter forms are valid**, the MCP team's token
 `System.UserRoles = '[%UserRole_X%]'` and the three-segment path
-`System.UserRoles/System.UserRole/Name = 'X'`. Do not write a *two*-segment path: that is CE0161.
+`System.UserRoles/System.UserRole/Name = 'X'`. Do not write a *two*-segment path: that is CE7801 in the Mendix CLI check (CE0161 in Studio Pro).
 
 ## 7. Multi-user tasks
 
@@ -314,7 +317,7 @@ returns no outcome fails the instance — always return a default.
 Workflow expressions (decision conditions, due dates, timer `firstExecutionTime`, wait-for-timer
 delay, name/description parameters `{1}`, `{2}`) see exactly `$WorkflowContext` (your context
 entity) and `$WorkflowInstance` (`System.Workflow`). `$currentUser`, `$currentSession` and any
-microflow variable are **not** available — anything that needs them goes in a called microflow.
+microflow variable are **not** available.
 Non-string values are converted (`toString`, `formatDateTime`) before use in captions.
 
 The failure, verbatim — these are the two forms agents actually write, and both are rejected:
@@ -326,7 +329,7 @@ $WorkflowContext/Order/Amount     ← right: everything hangs off the context en
 $WorkflowInstance/DueDate         ← right: instance metadata
 ```
 
-Anything genuinely needing `$currentUser` is a *call microflow*, which has it — **but a call microflow does not have `$WorkflowUserTask`.** Its scope is `$currentUser` plus whatever you pass in `WITH`, and what you can pass is `$WorkflowContext` / `$WorkflowInstance` only. See §11.
+A *call microflow* does not help either: the engine runs it as System, so `$currentUser` is not the person who decided. Record the decider in the task page's own microflow, or on the ended task. **It does not have `$WorkflowUserTask`**: what you can pass is `$WorkflowContext` / `$WorkflowInstance`, and on a boundary path of a user task also `$ParentTask`. See §11.
 A bracketed association filter in a decision expression is not available either: that is a microflow with a retrieve.
 
 **Compute, then branch.** A *decision* reads an expression on the context; it cannot call a
@@ -379,33 +382,80 @@ easy to miss when writing the runbook for cutover:
 |---|---|---|
 | CE6689 | activity unreachable: written after a terminal | §1, §3 |
 | CE1844 | *End workflow* inside a non-linear path (parallel branch, or a non-interrupting boundary path) | §4, §2 |
-| CE6697 | a second interrupting boundary event on one activity | §2 |
+| CE6697 | a second interrupting boundary event on one activity (11.15; accepted on 11.18.0) | §2 |
 | CE1845 | parallel split with fewer than two paths | §4 |
-| MW0012 | *Jump to* inside a parallel branch | §4 |
+| MW0012, CE6682, CE7415 | *Jump to* inside a parallel branch, or into or out of one | §4 |
+| CE0105 | a path that does not end in an end or a jump | §1 |
+| CE6686 | the outcomes do not match the expression or the microflow's return type; an outcome was removed, or `(enumeration E)` was left out. An outcome you never wrote is not reported | §5 |
+| CE6678 | a called microflow returns something other than nothing, Boolean or an enumeration | §5 |
+| CE6677 | a targeting microflow with the wrong parameters | §11 |
 | CE1834 | user task has no page. The page's parameter must be **`System.WorkflowUserTask`**; `System.UserTask` does not exist, and a page built against it never satisfies the check |  §11 |
 | CE1876 | single-outcome shape | §5 |
-| CE0161 | targeting XPath malformed | §6 |
+| CE7801, CE0161 | targeting XPath malformed (Mendix CLI check, Studio Pro) | §6 |
 | CE6681 | a jump that does not resolve: read it as "no valid target exists", then check the target's kind | §1 |
 
 Other codes (CE7412, CE0117, CE0111): `bin/mendix-gate.sh check` prints them; load server skill `mendix-workflows`.
 
 ## 11. Writing coverage on Mendix CLI
 
-The previous version of this file held a table of which workflow constructs an older script engine
-could write. That table does not apply to Mendix CLI 11.16, and
-no replacement table has been probed. What survives is the part that is a rule of the platform,
-not of a writer:
+Probed 2026-12-28 with Mendix CLI 0.9.0-beta on Mendix 11.18.0. *Ran*: the step was executed in a running app and
+its effect read back. *Built*: dry run without error and MxBuild with 0 errors. *Dry run*: no error from
+`(diagnostics …)`, nothing more. Notation: `(skill 'mendix-workflows "references/notation.md")`.
 
-- **A task page takes `System.WorkflowUserTask` in addition to `$WorkflowContext`**, never the
-  context entity alone. A page parameterised on the context entity only reads back fine and the
-  build then refuses it. So **the task pages are a prerequisite of the workflow row**, not a later
+| Construct | Form | Result |
+|---|---|---|
+| User task with outcomes | `user-task`, `(outcome "Text" …)` | probed on 0.9.0-beta: ran |
+| Task page with task **and** context parameter | `(parameter Task System.WorkflowUserTask) (parameter Request M.Request)` | probed on 0.9.0-beta: ran, both filled |
+| Targeting users | `xpath-users`, `microflow-users` | probed on 0.9.0-beta: ran |
+| Targeting groups | `xpath-groups` with the token, `microflow-groups` | probed on 0.9.0-beta: ran up to a task for the group; completing it as a member not probed |
+| No targeting | `(targeting none)` | probed on 0.9.0-beta: ran; the task is open and nobody has it |
+| Assign when one user is found | `(autoAssignSingleTargetUser #t)` | not probed |
+| Due date | `(due "expr")` | probed on 0.9.0-beta: built |
+| *On created* microflow of a task | `(onCreatedEvent (MicroflowBasedEvent (microflow M.MF)))` | probed on 0.9.0-beta: ran |
+| Multi-user task: consensus, veto, majority, threshold, microflow | `multi-user-task` with `(completionCriteria …)` | probed on 0.9.0-beta: all five ran, with one or two voters |
+| Number of required users | `(targetUserInput (AbsoluteAmountUserInput …))` | not probed |
+| Wait for all votes | `(awaitAllUsers #t)` | probed on 0.9.0-beta: built; the waiting itself not seen |
+| Decision, Boolean | `decision`, outcomes `#t` `#f` | probed on 0.9.0-beta: ran (true side), false side built |
+| Decision, enumeration | `(enumeration E)`, one outcome per value plus `empty` | probed on 0.9.0-beta: ran, also with an empty value; outcomes you leave out are added without steps (§5) |
+| Call microflow: nothing, Boolean, enumeration | `call-microflow` | probed on 0.9.0-beta: ran |
+| Parallel split, also nested | `parallel`, `path` | probed on 0.9.0-beta: ran, all paths |
+| Jump back, forward, into another outcome | `(jump "name" "target")` | probed on 0.9.0-beta: ran |
+| Wait for a time | `(wait-timer … (delay "expr"))` | probed on 0.9.0-beta: ran |
+| Wait for a notification | `wait-notification` | probed on 0.9.0-beta: ran |
+| Boundary event on a user task: timer and notification, interrupting and not | `boundary` with `(name …)` | probed on 0.9.0-beta: all four ran |
+| Boundary event on a wait for notification | `non-interrupting-timer` | probed on 0.9.0-beta: ran |
+| Boundary event on a call microflow or call workflow | `boundary` | probed on 0.9.0-beta: dry run |
+| Event sub-process, four start kinds | `add-event-sub-process!` | probed on 0.9.0-beta: all four ran |
+| Repeating timer start | `(recurrence (LinearRecurrence …))` | probed on 0.9.0-beta: built, first run seen; the repeat not seen |
+| Call workflow | `call-workflow` | probed on 0.9.0-beta: ran, parent went on after the child |
+| Ad hoc sub-process (beta) | `ad-hoc-sub-process`, `activate-ad-hoc-sub-process` | probed on 0.9.0-beta: ran |
+| AI agent task | `ai-agent-task` | probed on 0.9.0-beta: ran with an ordinary microflow; with an agent not probed |
+| Workflow event handler | `onWorkflowEvent` with `WorkflowEventHandler`; the microflow takes `System.WorkflowEvent`, `System.WorkflowRecord` **and** `System.WorkflowActivityRecord` (else CE6691) | probed on 0.9.0-beta: ran |
+| Start and notify from a microflow | `call-workflow`, `notify-workflow` | probed on 0.9.0-beta: ran |
+| Abort, retry from a microflow | `(workflow-operation abort W (reason "…"))`, `retry` | probed on 0.9.0-beta: ran |
+| Pause, unpause, restart, continue | `workflow-operation` | probed on 0.9.0-beta: dry run |
+| Read the context, list jump options | `get-workflow-data`, `generate-jump-to-options` | probed on 0.9.0-beta: dry run |
+| Apply a jump option | `apply-jump-to-option` | not probed |
+| Microflow as a workflow action in the toolbox | `(workflow-action "Caption" "Category")` among the parameters | probed on 0.9.0-beta: built; the toolbox not looked at |
+| Annotation on the canvas | `Workflows$Annotation` | not probed |
+
+Known-bad controls in the same session were refused as they should be: a path without an end (CE0105), a step after an
+end (CE6689), an end or a jump in a split, a jump to an end, an interrupting path without an end, a
+String-returning microflow. **Not refused:** a second interrupting boundary (§2), a split written with one path (§4), a
+missing enumeration outcome (§5), and a repeat with a wrong unit or count (§3, only the warning CW8614).
+
+Rules of the platform, whatever writes the model:
+
+- **A task page takes `System.WorkflowUserTask`, and best also the context entity**, never the
+  context entity alone (CE7412). With only the task, the page has to find your record itself, and shows nothing
+  when the link is missing (`learned-workflow-runtime.md`). So **the task pages are a prerequisite of the workflow row**, not a later
   UI row: build them first.
 - **A targeting microflow takes TWO parameters, `System.Workflow` AND the context entity, in that
-  order.** One parameter is the natural thing to write and it is wrong; again caught only by the
-  build.
+  order.** One parameter is the natural thing to write and it is wrong (CE6677).
 - **A microflow called from a workflow does not have `$WorkflowUserTask`.** Its scope is
-  `$currentUser` plus what you pass in (`$WorkflowContext` / `$WorkflowInstance`). Passing the
-  task is CE0117. A microflow that needs the task looks it up off `$WorkflowInstance` through
+  what you pass in (`$WorkflowContext` / `$WorkflowInstance`), and it runs as System. Passing the
+  task is CE7823 (CE0117 in Studio Pro). **Exception:** on a boundary path of a user task,
+  `(param Task "$ParentTask")` works (ran on 0.9.0-beta). Elsewhere, a microflow that needs the task looks it up off `$WorkflowInstance` through
   `System.WorkflowEndedUserTask`.
 - **Decisions: prefer outcomes on the user task** where the branch is a human's answer. A decision
   is for a branch on data.
@@ -420,12 +470,9 @@ not of a writer:
 - **Use a known-bad control.** A probe with no known-bad control cannot tell "it works" from
   "the probe is blind".
 
-Which constructs the Mendix CLI forms can write (decision, parallel split with terminators, event
-sub-process, boundary events, notification waits, multi-user decision method, *On created*
-handler, AI agent task): No Mendix CLI equivalent of the old coverage table. Load server skill
-`mendix-workflows` and try the form in a `read` dry run on a throwaway branch with
-`bin/mendix-gate.sh check`. A construct whose form you cannot find stays a named row in the build
-plan ("not writable, confirm with the user"), never a silent omission.
+A construct that is *not probed* or only a *dry run* above: try it on a throwaway copy, build it and run it before
+a design depends on it. A construct with no form stays a named row in the build plan ("not writable, confirm with
+the user"), never a silent omission.
 
 ## 12. Before you call a workflow designed — count it
 
@@ -445,8 +492,8 @@ prevent.
 | 7 | Multi-user tasks with decision method **and** completion timing stated, sourced to a business rule (§7) | N of N multi-user tasks |
 | 8 | Expressions referencing only `$WorkflowContext` / `$WorkflowInstance` (§8) | N of N expressions |
 | 9 | Event sub-processes with exactly one start event, correct family, and recurrence within bounds (§3) | N of N sub-processes |
-| 10 | Constructs checked against §11 and marked *written by a Mendix CLI form* or *no form found* | N of N constructs used; every construct with no form is a build-plan checklist row |
-| 12 | Called microflows exposed as workflow actions (the workflow editor's toolbox). No Mendix CLI equivalent: skip the exposure marker, and take the called-microflow list from `(usages 'M.MF)` | N of N called microflows that are **not** `SUB_` prefixed |
+| 10 | Constructs checked against the table in §11 and marked *ran*, *built*, *dry run*, *not probed* or *no form* | N of N constructs used; every construct below *built* is a build-plan checklist row |
+| 12 | Called microflows exposed as workflow actions (the workflow editor's toolbox): `(workflow-action "Caption" "Category")` among the parameters, one category name per app | N of N called microflows that are **not** `SUB_` prefixed |
 | 11 | **If the source is a BPMN/swimlane diagram:** pools counted, lanes carried into row 5's targeting, and every element screened against §13 | N pools = N workflows; N of N source elements screened; every NOT-SUPPORTED element has a `fit-gap.md` row. *"Source is not a process diagram"* is a legal entry |
 | 13 | Later approval steps that exclude the requester and every earlier decider, in targeting **and** in the decision microflow (§6) | N of N later approval steps; a recorded owner decision that one person may do both is a legal entry |
 
@@ -506,7 +553,7 @@ between people, this decides how many workflows exist and who each task targets.
 | Receive task | **Native**: Wait for Notification | |
 | Call activity / reusable subprocess | **Native**: Call Workflow | |
 | Event sub-process | **Native** | form availability (§3, §11) |
-| Timer: intermediate catch, boundary interrupting/non-interrupting | **Native** | one interrupting boundary per activity (§2) |
+| Timer: intermediate catch, boundary interrupting/non-interrupting | **Native** | more than one interrupting boundary per activity: §2 |
 | Message / signal / conditional / escalation / compensation / cancel events | **Workaround**: microflow combinations | per-case; probe before promising |
 | Link events (throw/catch) | **Native** | form availability |
 | None start / none end | **Native** | end-of-branch has its own terminators (§4) |

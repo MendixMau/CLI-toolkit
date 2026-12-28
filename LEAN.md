@@ -80,3 +80,11 @@ Cut as "MDL skills", but the lessons are about Mendix. Rewritten short for the M
 - **Accessibility (axe), page title and H1, demo data**: the parts of `design-audit` and `check-page-shell` that need only the running app. They run inside `bin/fast-look.sh`, which already visits every page per role, so there is no second runner, no new obligation and nothing that blocks. Without axe-core the result is UNMEASURED.
 - **Was on main already, not built twice:** fields without a label and lists without an empty text (`look-dom-check.js`), and lists that are empty for one role on a fresh start (`demo-coverage.js`).
 - **Left out:** design-audit's class and design-token audit and the rest of check-page-shell (layout and page column): they read the model through mxcli. Landmarks: no axe rule for them is in WCAG A or AA.
+
+## Restored 2026-12-28: workflows at run time
+- **`learned-workflow-runtime.md`**, on demand: the run-time lessons of `learned-workflow-patterns` (14,133 words) in about 2,750, with one complete Scheme example that ran. The probed table of what a form can write is in `workflow-structure-rules.md` §11.
+- **Stay out, because they are mxcli or MDL:** version gates by BUG number, the `$Type` census, terminator and caption patch scripts, MDL syntax, `DESCRIBE` and catalog defects, `.mpr` byte checks, snapshot bisecting, lint codes.
+- **Dropped, because no longer needed:** the ways around a missing split or decision (a form writes both, and they ran), and the hand-made link as the only way to get data on a task page (a page with a second parameter gets it from the engine).
+- **Dropped, because not checked again:** an empty container that crashes a page, a shared error page for a step, and `= empty` on an association as a general rule.
+- **Dropped, because not checked on this version:** the Java code that completes a task as another user (`Core.getUser`, `Core.initializeSession`, a microflow call in that session, `Core.logout`). The guide keeps one FIELD line that it worked once.
+- **Dropped, because not true here:** "targeting by role name hides the tasks from administrators". In a running app someone with `System.Administrator` saw every task, and opened and approved one without being targeted. The guide now warns about that instead.

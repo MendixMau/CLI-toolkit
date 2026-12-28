@@ -174,7 +174,8 @@ picks the row up. That is the whole procedure — there is no second list to rem
 
 | Always relevant for | Load this | Agent(s) | Stage(s) | Tier |
 |---|---|---|---|---|
-| Designing or reviewing a Workflow's SHAPE before or after the MDL — where a path may end, boundary event vs event sub-process, parallel-split limits, outcome minimums, targeting from the sentence, multi-user decision methods, which edits break running instances; and any CE6689/CE1844/CE1845/MW0012 after a clean mxcli check | `skills/workflow-structure-rules.md` | architect,build,review | 3,4,5,6 | ondemand |
+| Building a workflow with approve, decline or send back, or a workflow that builds but misbehaves: blank task page, task not in the inbox, button does nothing, "assigned to someone else", case failed or stuck — one complete example that ran, and the run-time rules | `skills/learned-workflow-runtime.md` | build,architect,test,review | 4,5,6 | ondemand |
+| Designing or reviewing a Workflow's SHAPE before or after it is written — where a path may end, boundary event vs event sub-process, parallel-split limits, outcome minimums, targeting from the sentence, multi-user decision methods, which edits break running instances; which constructs a Mendix CLI form writes; and any CE6689/CE1844/CE6682/CE6686 from the check | `skills/workflow-structure-rules.md` | architect,build,review | 3,4,5,6 | ondemand |
 
 #### Build · Integration
 

@@ -35,6 +35,8 @@ session. **RUN** for such a REST operation and for a test flow; scheduled event 
 - **A queued task has the user of its caller.** Queued by a signed-in user it runs in a new context for that same user, and
   `[%CurrentUser%]` works. Queued from a system session it has no user either. **RUN** for both. Queued by an anonymous
   user: a new anonymous user (Mendix docs, *Task Queue*).
+- **A microflow that a workflow calls is different: it runs as System**, not as the person who started the case or
+  completed the task (Mendix docs, *Workflow Engine*). Never read the actor there.
 
 *Failure:* a shared flow gained `[%CurrentUser%]` for one screen. The REST start went from 201 to 500. Check, build and
 every screen test stayed green, because a browser always has a user. **FIELD**
@@ -55,6 +57,7 @@ Check: `(access-view 'Desk)` shows no role for it.
 | REST operation, caller signs in | `$currentUser/Name` |
 | REST operation without sign-in | the name of that service, such as `'REST: web shop'` |
 | scheduled event | its own name, such as `'Nightly close'` |
+| workflow step | nothing: the button on the task page stores the person (`learned-workflow-runtime.md`) |
 
 ```scheme
 (create-microflow! 'Desk

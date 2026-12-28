@@ -55,7 +55,8 @@ a skill that still names one: follow its method, use the translation above.
   `mendix-microflows` cover the writing.
   Back since 2026-12-27, rewritten for the Mendix CLI and on their own route: learned-microflow-patterns (with the
   microflow cookbook), learned-page-patterns (with learned-dg2-patterns), oneshot-page-structure-patterns,
-  learned-detection-gaps. The upstream texts keep the MDL listings.
+  learned-detection-gaps, and learned-workflow-patterns as learned-workflow-runtime (2026-12-28).
+  The upstream texts keep the MDL listings.
 - mxcli runners: bin/exec-approval.sh, project-bin/exec.sh, context-pack.sh (cut, no successor),
   verify-module.sh, app-facts.sh, conformance-check.sh, graph-sweep.sh, test-stack-up.sh, lint-gate.sh,
   constants-audit.sh (now `bin/mendix-constants.sh list`), coherence-cadence.sh, build-plan-status.sh, lint-that-actually-runs, unit-test,

@@ -328,7 +328,7 @@ Every row is one of five kinds, sharing one numbering and one dependency graph. 
 **Skills by row type.** Write what applies, at most 3, the first listed first; `bin/plan-render.sh` prints this same list for a
 row that names none and copies the cell into the helper's brief (its rules are the `#@row` lines of `bin/lib/skill-routing.tsv`):
 outside service → `rest-integration-first-time-right`; scheduled, batch or loop → `microflow-preflight`; workflow →
-`workflow-structure-rules`; PDF, Excel, SSO, e-mail → `marketplace-catalogue`; second language → `learned-multilingual-app`;
+`learned-workflow-runtime` (how to build it) and `workflow-structure-rules` (its shape); PDF, Excel, SSO, e-mail → `marketplace-catalogue`; second language → `learned-multilingual-app`;
 entities → `security-is-not-a-later-script`; page → `ui-preflight-pages`; button that saves or starts something →
 `learned-popup-feedback-pattern`; flow that commits, imports or runs without a user → `learned-microflow-patterns`; page with
 a list or inputs → `learned-page-patterns`. *Failure this prevents (field build, 2026-12):* 8 of 17 BUILD rows said `none`; the
@@ -414,18 +414,18 @@ rendered in `progress-report.html` like anything else.
 
 **Read `workflow-structure-rules.md` §11 and §12 before writing the phase.** Any module whose
 build includes a workflow gets one extra `BRIEF`-adjacent line listing **every construct
-the Stage-3 workflow diagram asks for**, each marked from §11:
+the Stage-3 workflow diagram asks for**, each marked from the probed table in §11. Whoever builds it starts from the example in `learned-workflow-runtime.md`:
 
 | Construct (from the diagram) | §11 status | Where it gets built |
 |---|---|---|
-| single user task + outcomes + role XPath targeting | proven | script NN |
-| parallel split, 7 paths | proven | script NN |
-| non-interrupting timer event sub-process | **hand-add (not writable by a form)** | checklist row NN-h |
+| single user task + outcomes + role XPath targeting | ran | script NN |
+| parallel split, 7 paths | ran | script NN |
+| annotation on the canvas | **not probed**: try it first; no form → hand-add | checklist row NN-h |
 
 A construct marked *hand-add* becomes its **own numbered row** — `Kind: RUN`, Step
 "add <construct> on <activity> by hand, save", with the same `Depends on` and `State`
 cells as any other row. It is never a footnote, never a sentence in the brief, and never left out
-because no form expressed it. No Mendix CLI equivalent to list which constructs a form can write: ask `(apropos "workflow")` and load server skill `mendix-workflows` before marking one hand-add.
+because no form expressed it. Before you mark one hand-add: §11, then `(apropos "workflow")` and server skill `mendix-workflows`.
 
 The failure this prevents, in full: No form writes the construct → the build script omits it →
 `mendix app check` passes, the module reports **done** → and the escalation the
