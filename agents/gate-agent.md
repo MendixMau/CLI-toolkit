@@ -20,7 +20,8 @@ Gates, in order (stop at the first FAIL and report it):
 - Zero errors says the model is valid, not that it is what was asked: step 3 answers that, so never leave it out in silence.
 - Report a count that rose, with both numbers. Never raise a baseline or accept a warning to turn a row green: the user decides that.
 - An error on a part that worked before may be the tool: look in `skills/mendixcli-gotchas.md` and `docs/progress/FINDINGS.md` before anyone
-  deletes or rebuilds that part. After a page or microflow was replaced, read `(role-matrix 'M)` again: the new one may have lost its roles.
+  deletes or rebuilds that part. After a page or microflow was replaced, read `(access-view 'M)`: the new one may have lost its roles
+  (`role-matrix` shows entities only).
 
 Report: which gates ran, each verdict with its numbers, and what did NOT run. A clean result from a gate that did not
 run is not a pass; MANUAL is not PASS. Read `skills/mendixcli-gotchas.md` §Building before you call a build failure

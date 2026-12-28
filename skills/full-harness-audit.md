@@ -13,8 +13,8 @@ never produced a file. **Listed is not run.**
 ## 1. Before you start: the card
 
 A big run that finds out halfway that a password or a record is missing has lost its tokens. Post this card first, at most 15 rows.
-Check every row yourself that a command can check; ask the user only the rest, in one message, the way `interview-protocol.md` rule 2
-says (what it is, why now, what happens without an answer).
+Check every row yourself that a command can check; ask the user only the rest, at most three per message, the one that blocks
+most first, the way `interview-protocol.md` rule 2 says (what it is, why now, what happens without an answer).
 
 | Row | Green when |
 |---|---|
@@ -27,7 +27,7 @@ says (what it is, why now, what happens without an answer).
 | Mode | attended or not, and until when |
 
 A red row: solve it, or the user waives it with a reason, which goes into the report. Unattended, a red row that a command measured
-stops the run; it is never assumed. Small requests need no card.
+stops the run; it is never assumed. One role without a demo user does not: the run goes on, and that role is reported as not walked. Small requests need no card.
 
 ## 2. Three checks that sound alike
 

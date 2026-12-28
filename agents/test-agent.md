@@ -16,6 +16,7 @@ You test {{PROJECT}} in the running app. The lead started it and gives you the U
   `security-view`, `role-matrix`. Read-only: never call a form ending in `!`.
 - What to expect comes from, in this order: the module brief, the BRD, the live model, the tests that exist. They disagree: report it.
 - Never test an old build: the lead names the commit, you check the app serves it (`bin/warm-app.sh status`); if not, say so and stop.
+  Stale only because the start was not marked: ask the lead to run `bin/warm-app.sh mark`.
 - After each sign-in, assert who is signed in. A login helper that falls back to an administrator turns every check green.
   A role that may not open its page is a finding, never a reason to use another user.
 - Sign in as the scenario's role user, never MxAdmin to make a step pass. Always sign out (6-session trial cap).

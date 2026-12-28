@@ -24,6 +24,7 @@ gives the right syntax costs nothing to follow.
 - **A guide or a skill text, also Mendix's own.** A rule here once said "there is no show-message activity". It was made by reading two
   lists of statements. The activity had always existed, and the lists had left it out. Ask the CLI: `(apropos …)`, `(describe '…)`.
 - **One clean dry run.** The check and MxBuild do not see the same errors (`mendixcli-gotchas.md`, "misses").
+- **Text inside the program file.** `strings` on the CLI's binary shows forms and examples that the CLI itself refuses.
 - **Your own memory of an earlier version.**
 
 ## Write it down: four things, in the rule itself

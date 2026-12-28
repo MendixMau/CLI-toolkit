@@ -28,19 +28,26 @@ Addresses below are under `https://docs.mendix.com/`. "none" means that this kit
 | Create, change or commit in a loop | `refguide/performance-best-practices/` | `microflow-loop-antipatterns.md` | MXP004, MXP005; `bin/mendix-gate.sh model-checks` |
 | Committing one variable twice | same page | `microflow-preflight.md` | MXP012 |
 | Retrieve or a call in a loop | `refguide/community-best-practices-for-app-performance/` | `microflow-loop-antipatterns.md` | `(loop-pitfalls 'M.MF)`; model-checks for a call that commits or deletes |
+| Bounded lists, batches | `refguide/community-best-practices-for-app-performance/` (Microflow) | `microflow-preflight.md`, "Bounded lists" | none: the pre-flight is the only check |
 | Writes near the end of the flow | `refguide/performance-best-practices/` | `microflow-preflight.md` | MXP014 |
 | Microflow that could run in the browser | same page | none | MXP006 |
 | Errors of an outside call | `refguide/error-handling-in-microflows/` | `rest-integration-first-time-right.md`, `rest-call-example.md` | none |
 | Validation | `refguide/setting-up-data-validation/`, `refguide/validation-rules/` | `learned-microflow-patterns.md` | none |
+| Event handlers on an entity | `refguide/event-handlers/` | `learned-microflow-patterns.md` | none |
+| Keeping objects that live in memory only (caching them on the session) | `refguide/performance-best-practices/` | none | MXP008 |
 | Calculated attributes, inheritance | `refguide/performance-best-practices/` | `modularize-domain.md` | MXP001, MXP002, MXP009 |
 | Indexes for sorting and filtering | `refguide/indexes/`, performance page | `mendixcli-app-rules.md` rule 9 | MXP003, MXP007, MXP016; model-checks |
 | Access rules, row limits | `refguide/access-rules/`, `howto/security/best-practices-security/` | `security-is-not-a-later-script.md` | `(access-view 'M)`, `(role-matrix 'M)`; MXP010, MXP013, MXP015 |
+| Pages in the navigation that no role may open | `refguide/access-rules/`, `howto/security/best-practices-security/` | `security-is-not-a-later-script.md` | `(navigation-pages-without-roles 'M)`; `(access-view 'M)` |
 | Session length, sign-in | `refguide/security/`, `refguide/session-management/` | none | none; read `(security-view)` |
 | Module borders | `refguide/community-best-practices-for-app-performance/` (Domain Model) | `modularize-domain.md` | `(architecture-view)`, `(module-cycles)` |
 | Pages: nesting, grids, forms | same page (Pages) | `ui-preflight-pages.md`, `learned-page-patterns.md` | MXP011 |
+| Documentation on entities and microflows | `refguide/dev-best-practices/` | none | none; `(set-documentation! …)` writes it |
+| A note in a large microflow | `refguide/annotations/` | `microflow-preflight.md` | `(microflows-needing-annotation 'M)`: more than 10 elements or 2 decisions and no note |
+| Layout of the microflow canvas | `refguide/extracting-and-using-sub-microflows/` | `microflow-preflight.md`, "Layout" | none; `(layout-microflow! 'M.MF)` places everything again |
 | Testing | `refguide/testing/` | `testing-shape.md`, `unit-test.md` | `bin/mendix-gate.sh test` |
 
-Checked 2026-12-28: the 13 pages answered 200, and MXP001 to MXP016 are the headings of the performance page. Not checked: that this CLI reports
+Checked 2026-12-28: the 15 pages answered 200, and MXP001 to MXP016 are the headings of the performance page. Not checked: that this CLI reports
 every one of the 16 codes. The `MXS` security codes have no public page we know of; `bin/mendix-gate.sh lint` turns them on.
 
 ## Keep it true

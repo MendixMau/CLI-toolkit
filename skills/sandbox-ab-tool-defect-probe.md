@@ -30,7 +30,7 @@ open with afterwards. Not for an error whose code the gotchas or traps already e
   `theme/` and `themesource/` (2,468 of them CE6083, "design property not supported by your theme"). Step 2 catches this; without it
   you report a broken app.
 - **A relative path copies the wrong arm.** A `cd` into arm A, then a copy "from here" to arm B, gives an arm B that already holds the
-  probe. Use absolute paths in every command.
+  probe. Use absolute paths in every command, and look just before the probe that what it will make is not there yet, in both arms.
 - **An error count hides the best-practice checks.** With one error in the app, `mendix app check -b` prints `0 recommendations` and a
   note that the checks were skipped. That is not a clean result: compare arms on the same kind of finding.
 - **A check that passes is not a build that passes.** When the fault is one only MxBuild sees, each arm needs

@@ -394,13 +394,13 @@ An integration between two Mendix apps (one publishes, the other consumes) also 
 
 ### 6d. Where the Data Comes From
 
-One row per persistent entity, in every entry mode, also when there is no old system. Late answers cost a rebuild: a user asked in the build whether old data, Excel files and exports were in scope, and no step had put the question.
+One row per persistent entity, in every entry mode, also when there is no old system. For an existing app: only the entities that the change touches. Late answers cost a rebuild: a user asked in the build whether old data, Excel files and exports were in scope, and no step had put the question.
 
 | Entity | First filled by | Format and owner of the source | Import or export for users |
 |---|---|---|---|
 | e.g. `Customer` | one of: migrated · seeded · live service · typed in by users · stand-in for now | "Excel, 4,000 rows, finance" | export to Excel |
 
-Fill it from the BRDs, then ask only what stays open, by the way of asking in `interview-protocol.md` rule 2. **Done when** `N of N entities have a first source`; a stand-in names what replaces it. The rows with "migrated" are the scope of the data migration at Stage 7; "seeded" rows go to `fixture-seeding.md`.
+Fill it from the BRDs, then ask only what stays open, by the way of asking in `interview-protocol.md` rule 2. **Done when** `N of N entities have a first source` (N as above); a stand-in names what replaces it. The rows with "migrated" are the scope of the data migration at Stage 7; "seeded" rows go to `fixture-seeding.md`.
 
 ---
 
