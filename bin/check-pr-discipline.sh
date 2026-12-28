@@ -15,8 +15,8 @@
 #         found it. Never a failure: whether a credit is right is for the reviewer.
 # Not taken over from the old toolkit: its check on BUG numbers. This repository has no numbered bug log.
 #
-# Field run 2026-12-28: the last 15 merged pull requests here: 0 FAIL, 0 WARN. The 136 commits on main before them: 0 FAIL;
-# most have a WARN, nearly all because the line went in above the bottom.
+# Field run 2026-12-28: the last 15 merged pull requests here: 0 FAIL, 0 WARN. The 136 commits on main before them: 0 FAIL,
+# 52 with a WARN, 51 of them because the line went in above the bottom.
 # Exit: 0 fine, warnings included · 1 the line is missing · 2 could not compare, which is not a pass
 set -uo pipefail
 BASE="${1:-origin/main}"; LOG=CHANGELOG-HAM.md
