@@ -97,7 +97,7 @@ for t in "${FIXTURES[@]}"; do
   subject=""
   if [ -n "$subj_name" ]; then
     for cand in "$TOOLKIT/bin/$subj_name" "$TOOLKIT/bin/lib/$subj_name" "$TOOLKIT/project-bin/$subj_name" \
-                "$TOOLKIT/skills/$subj_name" \
+                "$TOOLKIT/skills/$subj_name" "$TOOLKIT/agents/$subj_name" \
                 "$TOOLKIT/tests/behaviour/$subj_name" "$TOOLKIT/tests/advisory/$subj_name" "$TOOLKIT/$subj_name"; do
       [ -f "$cand" ] && { subject="$cand"; break; }
     done

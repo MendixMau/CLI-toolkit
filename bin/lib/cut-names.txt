@@ -3,7 +3,6 @@
 # edit here, the check looks for the file first. Removing a guide: add its name. Scripts are not listed; the check finds
 # a missing script by itself.
 CHANGELOG.md
-CONTRIBUTING.md
 RELEASE-PROCESS.md
 app-analysis.md
 architecture-views-design-note.md

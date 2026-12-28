@@ -56,7 +56,7 @@ This table is your whole list. The baseline table in the project's CLAUDE.local.
 | `skills/degrade-to-judgement.md` | Any pass whose input is missing, stale or unresolvable |
 | `skills/interview-protocol-detail.md` | Wanting a worked example of a gate question (the two-option shape, typical user-only questions) or arguing with an IP-n incident in interview-protocol.md: the examples and full incident prose moved out of the baseline file |
 | `skills/change-intake-detail.md` | Applying or proving a change request (CR row), a change whose class, size or status is unclear, or a "Change log:" gate line to explain: full class/size/ask tables, the wrong-vs-right example, apply and prove steps, the owners table and what the warn-only gate check counts |
-| `skills/grill-mode.md` | Deep, adaptive interview on one topic, on demand, when a checkpoint's 2+1 or a single question batch isn't enough |
+| `skills/grill-mode.md` | "Interview me", "grill me": deep, adaptive interview on one topic, on demand, when a checkpoint's 2+1 or a single question batch isn't enough |
 | `skills/checkpoints/checkpoint-scope.md` | CAC-1, closing Stage 0 in EVERY entry mode |
 | `skills/checkpoints/checkpoint-extraction.md` | CAC-1b, after Stage 1 |
 | `skills/checkpoints/checkpoint-brd.md` | CAC-2, after BRD scaffolding and before enrichment |
@@ -67,18 +67,18 @@ This table is your whole list. The baseline table in the project's CLAUDE.local.
 | `bin/question-kinds.sh` | Deciding who answers a question |
 | `bin/brd-report.sh` | Reviewing what the BRDs actually say |
 | `skills/qa-loop-goal-pattern.md` | Validating a new stack pipeline's extraction quality |
-| `skills/brd-generation.md` | Writing or enriching a BRD JSON |
-| `skills/brd-validation.md` | Validating BRDs against the code and document KB |
+| `skills/brd-generation.md` | Writing a BRD JSON from requirements, or enriching one |
+| `skills/brd-validation.md` | Is this BRD complete and correct? Validating BRDs against the code and document KB |
 | `skills/process-map.md` | Stage 2 close, before the open questions are raised (pass 1), and Stage 3 after the wireframes (pass 2): draw the process map. Required, both gates stay PENDING without it: one swimlane map per process, each step on its wireframe, every open question and ASSUMED decision pinned to a step (project-bin/process-map.js validate, anchor, build) |
 | `skills/interaction-model.md` | Stage 3, after the role model is CONFIRMED and BEFORE THE FIRST WIREFRAME |
-| `skills/data-integrity-pack.md` | A BRD rule the business relies on (never negative, only its own, one open per parent, "set to counted") at Stage 2; at Stage 6 on demand, for an app with a shared balance (stock, money, seats): every write action's second request (Back or stale tab after posting, reopen after the final state, a peer of the same role, two sessions at once, a page opened and left), result docs/progress/integrity.txt |
+| `skills/data-integrity-pack.md` | A BRD rule the business relies on (never negative, only its own, one open per parent, "set to counted") at Stage 2; at Stage 6 on demand, for an app with a shared balance (stock, money, seats): every write action's second request (a double click that creates it twice, Back or stale tab after posting, reopen after the final state, a peer of the same role, two sessions at once, a page opened and left), result docs/progress/integrity.txt |
 | `skills/close-the-loop.md` | Cutover and retrospective |
-| `skills/agent-permission-friction.md` | Any refused, denied or blocked command |
+| `skills/agent-permission-friction.md` | Any refused, denied or blocked command, or a permission prompt on every call |
 | `skills/gate-check-file-locations.md` | gate-check.sh reports a Stage 0 file not found that plainly exists |
 | `skills/existing-app-change.md` | The user wants to add to, alter or restructure a Mendix app that already exists (Entry mode: Change an existing app), or a change request arrives for one |
 | `skills/query-the-model.md` | Any question before asking the user or writing anything |
 | `skills/measured-claims.md` | Before citing ANY behavioural claim about the harness, the Mendix runtime or a test tool as evidence, or counting tokens from transcripts |
-| `skills/tool-output-is-not-ground-truth.md` | Any time an exit code, a tool's output or a subagent's report is about to become a stated finding, and before you believe "0 findings" |
+| `skills/tool-output-is-not-ground-truth.md` | Any time an exit code, a tool's output or a subagent's report is about to become a stated finding, and before you believe a clean result (a check or lint with 0 findings, "all tests passed") |
 | `skills/platform-link.md` | At project birth (before the first build script) and any time a model needs a platform home: creating the Team Server app, adopting an existing GitHub-born model into it without rewriting history, or deploying; also when the Platform SDK returns 403, git rejects the PAT, a deploy cannot be triggered from a PAT, or the app turns out to be a Free App |
 | `skills/source-triage.md` | Stage 0, filling triage.md: deciding whether to extract at all (migration mode, or a corpus with extractable structure), before any BRD gets generated |
 | `skills/assess-migration.md` | Assessing or planning a migration up front, before any pipeline is chosen |
@@ -90,7 +90,7 @@ This table is your whole list. The baseline table in the project's CLAUDE.local.
 | `skills/source-node-express-react.md` | Understanding Node/Express+React source, its layout assumptions and its gaps |
 | `skills/extractor-quality-loop.md` | Validating an extractor's output before its BRDs are trusted |
 | `skills/corpus-extraction-integrity.md` | Extracting structured requirements from a large delivered document corpus into per-scope knowledge-base files |
-| `skills/image-transcription.md` | Images to read listed by images-to-md or the documents index |
+| `skills/image-transcription.md` | The spec is screenshots, scans or photos, or images to read are listed by images-to-md or the documents index |
 | `skills/bootstrap-project.md` | Generating a new project's CLAUDE.md |
 | `skills/document-discovery.md` | Scanning or classifying an unstructured document folder |
 | `skills/kb-generation.md` | Extracting Excel/Word/PDF specs into a knowledge base |

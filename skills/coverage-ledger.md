@@ -35,7 +35,7 @@ it has one. **When no ledger is found, the instruments print all the paths they 
 "not found" that does not name what it looked for is not actionable.
 
 The per-BRD directory is read because a module with several BRDs splits its ledger that way and
-keeps `coverage-ledger.md` as an index. Conformance measures every `<BRDID>.md` in it and writes
+keeps `coverage-ledger.md` as an index. Upstream's conformance check (not in this fork: no report is written here) measures every `<BRDID>.md` in it and writes
 one `docs/conformance/report-<date>-<BRDID>.tsv` per BRD; baseline pointers carry the BRD
 (`<BRDID>:<pointer>`), because the same JSON pointer recurs across BRDs. An index read on its own
 (`LEDGER_FILE=…/coverage-ledger.md`, or a module whose index links to another module's per-BRD
@@ -82,9 +82,8 @@ NON-BUILDABLE table, so a leaf that was deliberately deferred or descoped shows 
 reviewing the derived file and committing it to the canonical path with reasons filled in is what
 upgrades the project to level 1.
 
-A derived ledger carries no `acceptance` cells, and
-conformance measures precisely those. So at level 2 conformance still reports NOT MEASURED (rc 3)
-rather than inventing acceptance commands.
+A derived ledger carries no `acceptance` cells, and those are what proves a row. The check that measured them is not in
+this fork: at level 2 nothing has been proven, so report the rows as NOT MEASURED rather than inventing acceptance commands.
 
 ### The boundary that is never crossed
 

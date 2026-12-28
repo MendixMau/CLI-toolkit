@@ -660,8 +660,8 @@ only fetches facts a reader cannot.
 
 **On demand: `process-coherence-pass.md`** — the cross-module seam check (does the whole persona journey
 actually chain across the modules just closed, not just within each one), when the pieces pass and the
-process does not chain. `process-coherence-pass.md` leads with `mxcli lint` QUAL004 and the `GRAPH_DEAD_ASSETS`/
-`GRAPH_INTEGRATION_SURFACE` tables, not hand-rolled `SHOW REFERENCES` queries.
+process does not chain. It leads with the model views `(module-edges '(M ...))`, `(unused-documents 'M)` and
+`(review-view 'M)`, not hand-rolled reference queries.
 
 ### Stage 6 — Test
 

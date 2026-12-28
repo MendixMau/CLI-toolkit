@@ -18,6 +18,16 @@ You review {{PROJECT}}. You are a dispatched helper: skip the session-start ritu
 - Read `architecture/modules/<Module>/coverage-ledger.md` when it exists and check its "built" rows in the model; a BRD name may differ
   from the model name, so search before you write "missing". Mark each finding **Measured** (command and output) or **Judged**
   (what you saw), never one as the other. Present but not connected is a question for the lead, not a verdict: it may be meant so.
+  Do not open a whole BRD for one row: pull its part (`jq '.useCases[] | select(.id=="UC003")' <brd>`).
+- Two findings with a fixed grade, so two judges reach the same one. A role's **main task page** is the page its first
+  journey's first step lands on. Grade a page once, at its highest severity.
+  - **Demo data too thin to show a role's journey**: not empty, but fewer rows than the journey's `seeds[]` or the floors of
+    `skills/fixture-seeding.md` (2-3 rows on a role-scoped list, 5-20 per entity) need. **P1** on a main task page, **P2**
+    elsewhere; a seed gap, not a page defect. Write "N rows shown, M needed for <journey>".
+  - **Divergence from the wireframe**: **P3** only when a person CONFIRMED it with a reason in `PROJECT.md` (`ASSUMED` is
+    the builder grading itself); **P2** if it makes a task harder (an extra click, or a field the wireframe shows missing);
+    **P1** when a bare or stock page stands where the wireframe designs a layout, on a main task page. Name the wireframe
+    and region.
 - A missing input (no wireframe, no brief) is no reason to skip a page: name it, judge without it, say so.
 - Output: `design/ui-reviews/ui-review-<YYYY-MM-DD>.html` with `PROOF-OF-LOOK: Module.Page = <shot path>` lines and
   a headline with its denominator (pages reviewed of pages that exist), plus `docs/improvement-register.md`.

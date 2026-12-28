@@ -45,7 +45,7 @@ This table is your whole list. The baseline table in the project's CLAUDE.local.
 | `skills/degrade-to-judgement.md` | Any pass whose input is missing, stale or unresolvable |
 | `skills/interview-protocol-detail.md` | Wanting a worked example of a gate question (the two-option shape, typical user-only questions) or arguing with an IP-n incident in interview-protocol.md: the examples and full incident prose moved out of the baseline file |
 | `skills/change-intake-detail.md` | Applying or proving a change request (CR row), a change whose class, size or status is unclear, or a "Change log:" gate line to explain: full class/size/ask tables, the wrong-vs-right example, apply and prove steps, the owners table and what the warn-only gate check counts |
-| `skills/grill-mode.md` | Deep, adaptive interview on one topic, on demand, when a checkpoint's 2+1 or a single question batch isn't enough |
+| `skills/grill-mode.md` | "Interview me", "grill me": deep, adaptive interview on one topic, on demand, when a checkpoint's 2+1 or a single question batch isn't enough |
 | `skills/checkpoints/checkpoint-scope.md` | CAC-1, closing Stage 0 in EVERY entry mode |
 | `skills/checkpoints/checkpoint-architecture.md` | CAC-3, after BRD validation and before architecture locks |
 | `skills/checkpoints/checkpoint-design.md` | CAC-4, after rearchitect sign-off and before any design artifact |
@@ -58,7 +58,7 @@ This table is your whole list. The baseline table in the project's CLAUDE.local.
 | `skills/microflow-loop-antipatterns.md` | Reading what loop bodies do (LOOP_TQ, deferred commit, nested loop, REST in loop, transaction control per item, scheduled-event reachability) from described MDL; the catalog holds top-level activities only and cannot see inside a loop |
 | `skills/modularize-domain.md` | Deciding how many modules an app gets, before the blueprint or the first new module: candidates from the business capabilities, five criteria, over- and under-split signals, one module plus folders as fallback |
 | `skills/architecture-blueprint.md` | Diagramming target architecture |
-| `skills/marketplace-catalogue.md` | Writing a fit-gap row, or about to hand-build an LLM call, AI agent, embeddings, SSO, Kafka/events, PDF, Excel import/export, encryption, chart or e-mail capability: which Marketplace component covers it and when Build is acceptable |
+| `skills/marketplace-catalogue.md` | Writing a fit-gap row, or about to build your own pluggable widget, or to hand-build an LLM call, AI agent, embeddings, SSO, Kafka/events, PDF, Excel import/export, encryption, chart or e-mail capability: which Marketplace component covers it and when Build is acceptable |
 | `skills/design-artifacts.md` | Designing the brand and ONE ANNOTATED WIREFRAME PER SCREEN before building pages |
 | `skills/process-map.md` | Stage 2 close, before the open questions are raised (pass 1), and Stage 3 after the wireframes (pass 2): draw the process map. Required, both gates stay PENDING without it: one swimlane map per process, each step on its wireframe, every open question and ASSUMED decision pinned to a step (project-bin/process-map.js validate, anchor, build) |
 | `skills/screen-brief.md` | Stage 3, after the screen inventory and BEFORE DRAWING A WIREFRAME |
@@ -68,7 +68,7 @@ This table is your whole list. The baseline table in the project's CLAUDE.local.
 | `bin/coverage-check.sh` | Checking a coverage ledger against its BRD |
 | `skills/learned-multilingual-app.md` | Adding a second language, a language picker or a translation script |
 | `skills/close-the-loop.md` | Cutover and retrospective |
-| `skills/agent-permission-friction.md` | Any refused, denied or blocked command |
+| `skills/agent-permission-friction.md` | Any refused, denied or blocked command, or a permission prompt on every call |
 | `skills/learned-workflow-runtime.md` | Building a workflow with approve, decline or send back, or a workflow that builds but misbehaves: blank task page, task not in the inbox, button does nothing, "assigned to someone else", case failed or stuck |
 | `skills/workflow-structure-rules.md` | Designing or reviewing a Workflow's SHAPE before or after it is written |
 | `skills/learned-constants-and-secrets.md` | Adding a constant, installing a marketplace module, deploying to a new environment, or needing a Mendix PAT |
@@ -80,12 +80,12 @@ This table is your whole list. The baseline table in the project's CLAUDE.local.
 | `skills/decompose-app.md` | Someone wants to split a running Mendix app into two or more, or to take a module out into an app of its own: before a module is exported or a second app is created, also when the answer may be not to split |
 | `skills/multi-app-system.md` | A second Mendix app joins the project, or sessions build two or more apps of one system: before the next app's first script, where each app, the contracts and the shared decisions live, and one sign-in for all apps |
 | `skills/rest-between-mendix-apps.md` | One of your own Mendix apps is about to read another's data over REST, or its copy shows old, empty or contradicting data: before the contract, the publisher or the reader is built, and to choose the cross-app tests |
-| `skills/multi-app-release.md` | A change touches a contract, a shared module or reference data that more than one Mendix app uses: before the first app is changed or a release order is written |
+| `skills/multi-app-release.md` | A change touches a contract, a shared module or reference data that more than one Mendix app uses: before the first app is changed or the order to deploy publisher and consumers is written |
 | `skills/measured-claims.md` | Before citing ANY behavioural claim about the harness, the Mendix runtime or a test tool as evidence, or counting tokens from transcripts |
-| `skills/mendix-best-practices-index.md` | An MXP or MXS code needs its reason, or you want the official Mendix page behind a choice, or are about to state a Mendix best practice from memory |
-| `skills/tool-output-is-not-ground-truth.md` | Any time an exit code, a tool's output or a subagent's report is about to become a stated finding, and before you believe "0 findings" |
+| `skills/mendix-best-practices-index.md` | Asked for a Mendix best practice or what Mendix recommends (performance, security), or about to state one from memory, or an MXP or MXS code needs its reason |
+| `skills/tool-output-is-not-ground-truth.md` | Any time an exit code, a tool's output or a subagent's report is about to become a stated finding, and before you believe a clean result (a check or lint with 0 findings, "all tests passed") |
 | `skills/platform-link.md` | At project birth (before the first build script) and any time a model needs a platform home: creating the Team Server app, adopting an existing GitHub-born model into it without rewriting history, or deploying; also when the Platform SDK returns 403, git rejects the PAT, a deploy cannot be triggered from a PAT, or the app turns out to be a Free App |
-| `skills/image-transcription.md` | Images to read listed by images-to-md or the documents index |
+| `skills/image-transcription.md` | The spec is screenshots, scans or photos, or images to read are listed by images-to-md or the documents index |
 | `skills/poc-build.md` | PROJECT.md says Build type: poc, or choosing small-app mode at kickoff (Q16); POC, proof of concept, demo, pilot or quick build asked for, something clickable to show (designed first, one human stop, not the nine stage gates) |
 | `skills/cloud-dev-environment.md` | The work runs in a container that does not last (Claude Code on the web or phone, a Codespace): setting a project up there, or a session starts and yesterday's files or tools are gone |
 | `skills/doctor-triage.md` | bin/doctor.sh prints FAIL or WARN and you are about to fix it, wave it away or ask a colleague |

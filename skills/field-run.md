@@ -56,6 +56,6 @@ The run itself has no pass. The end point of a run to Stage 4 is `bin/gate-check
 
 ## Afterwards
 
-The grader writes one page: both commits, the four checks, rows per class, the output of the end point, and for each finding `fixed`, `later` or `not`, with where. The findings go where they always go (`upstream-feedback.md`, `close-the-loop.md`); the page points there.
+The grader writes one page, `field-runs/<date>-<source>.md`, all runs in that one folder: both commits, the four checks, rows per class, the output of the end point, and for each finding `fixed`, `later` or `not`, with where. The findings go where they always go (`upstream-feedback.md`, `close-the-loop.md`); the page points there.
 
 **Done when** N of N rows have a decision and N of N have a `file:line`, an empty search or `UNVERIFIED`.

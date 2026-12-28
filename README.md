@@ -484,7 +484,7 @@ routing blocks of `CLAUDE.local.md`. Company conventions stay in your own reposi
 | Any pass whose input is missing, stale or unresolvable — before recording UNMEASURED, N/A or a silent skip: name what was missing, say what you assessed against instead, still deliver a verdict | `skills/degrade-to-judgement.md` |
 | Wanting a worked example of a gate question (the two-option shape, typical user-only questions) or arguing with an IP-n incident in interview-protocol.md: the examples and full incident prose moved out of the baseline file | `skills/interview-protocol-detail.md` |
 | Applying or proving a change request (CR row), a change whose class, size or status is unclear, or a "Change log:" gate line to explain: full class/size/ask tables, the wrong-vs-right example, apply and prove steps, the owners table and what the warn-only gate check counts | `skills/change-intake-detail.md` |
-| Deep, adaptive interview on one topic, on demand, when a checkpoint's 2+1 or a single question batch isn't enough | `skills/grill-mode.md` |
+| "Interview me", "grill me": deep, adaptive interview on one topic, on demand, when a checkpoint's 2+1 or a single question batch isn't enough | `skills/grill-mode.md` |
 | CAC-1, closing Stage 0 in EVERY entry mode — scope IN: full scope or a slice, and in what order. Opens with a brainstorm, not options | `skills/checkpoints/checkpoint-scope.md` |
 | CAC-1b, after Stage 1 — scope OUT: is what extraction produced what you meant. No gate stops you; run it late against the BRDs if it was skipped | `skills/checkpoints/checkpoint-extraction.md` |
 | CAC-2, after BRD scaffolding and before enrichment — capability grouping and enrichment order | `skills/checkpoints/checkpoint-brd.md` |
@@ -494,7 +494,7 @@ routing blocks of `CLAUDE.local.md`. Company conventions stay in your own reposi
 | Going live / cutover: CAC-6, after Stage 6 passes and before any cutover or old-data migration step — migration mode only, and a hard gate: every answer lands CONFIRMED, no ASSUMED defaults | `skills/checkpoints/checkpoint-cutover.md` |
 | An agent stub still has {{...}} placeholders (gate-check, status.sh, sync-project.sh and check-stubs-filled.sh name it), or adding or changing a project's dev-process subagents — init-project.sh already writes all six stubs, so this is setup, not every session | `skills/agent-roles.md` |
 | Arguing with a dispatching.md rule or one of its numbers: what each harness default cost, the helper prefix, the parallel-pages run, the LOOK helper start count, the lead's time spent polling helpers | `skills/dispatching-detail.md` |
-| Stage 0 sign-off when the inventory is at or under 1 module / 8 screens / 25 use cases, or the user says the app is small — declare the tier, then apply its per-stage caps and the three artifact waivers | `skills/small-project-tier.md` |
+| Stage 0 sign-off when the inventory is at or under 1 module / 8 screens / 25 use cases, or the user says the app is small — also when they ask whether all the stages are needed: declare the tier, then apply its per-stage caps and the three artifact waivers | `skills/small-project-tier.md` |
 | Deciding who answers a question — before putting any batch to the user. gap/conflict/choice/user-only is what keeps a gate batch at four questions instead of 127 | `bin/question-kinds.sh` |
 | Cutover and retrospective — promoting proven patterns back into the toolkit; hand-over in either build mode: write the trace table docs/trace.md | `skills/close-the-loop.md` |
 | Any review pass that runs more than once — module-review, coherence, monkey, wiring-sweep: findings accumulate across runs, a per-run report cannot show a trend | `skills/improvement-register.md` |
@@ -518,7 +518,7 @@ routing blocks of `CLAUDE.local.md`. Company conventions stay in your own reposi
 | Reading the OutSystems XML export schema | `skills/os-xml-schema.md` |
 | Understanding Node/Express+React source, its layout assumptions and its gaps | `skills/source-node-express-react.md` |
 | Validating an extractor's output before its BRDs are trusted | `skills/extractor-quality-loop.md` |
-| Images to read listed by images-to-md or the documents index — describe each unique picture once, into its own file, before Stage 2 closes | `skills/image-transcription.md` |
+| The spec is screenshots, scans or photos, or images to read are listed by images-to-md or the documents index — describe each unique picture once, into its own file, before Stage 2 closes | `skills/image-transcription.md` |
 | Scanning or classifying an unstructured document folder | `skills/document-discovery.md` |
 | Extracting Excel/Word/PDF specs into a knowledge base | `skills/kb-generation.md` |
 
@@ -528,8 +528,8 @@ routing blocks of `CLAUDE.local.md`. Company conventions stay in your own reposi
 |---|---|
 | Reviewing what the BRDs actually say — the Stage 2 surface, for BRDs from any source. Reads every knowledge base at once, and keeps a section that is absent-because-not-applicable apart from one that is absent-because-expected | `bin/brd-report.sh` |
 | Validating a new stack pipeline's extraction quality | `skills/qa-loop-goal-pattern.md` |
-| Writing or enriching a BRD JSON | `skills/brd-generation.md` |
-| Validating BRDs against the code and document KB | `skills/brd-validation.md` |
+| Writing a BRD JSON from requirements, or enriching one | `skills/brd-generation.md` |
+| Is this BRD complete and correct? Validating BRDs against the code and document KB | `skills/brd-validation.md` |
 | Turning BRDs plus architecture into a numbered, dependency-ordered build plan | `skills/brd-to-build-plan.md` |
 | Building the Stage 4 coverage ledger — every requirement either claimed by a build-plan row or catalogued with a reason, never invisible | `skills/coverage-ledger.md` |
 | Checking a coverage ledger against its BRD — every scalar leaf CLAIMED, LEDGERED, UNCLAIMED, PHANTOM or DOUBLE-CLAIMED, so coverage is measured rather than remembered | `bin/coverage-check.sh` |
@@ -543,7 +543,7 @@ routing blocks of `CLAUDE.local.md`. Company conventions stay in your own reposi
 | Placing any document in a module — before the first `create`. Feature group, then Pages/Microflows/Services/Resources; the path comes from the brief's folder plan, and the table says which types mxcli can actually place | `skills/module-folder-convention.md` |
 | Deciding how many modules an app gets, before the blueprint or the first new module: candidates from the business capabilities, five criteria, over- and under-split signals, one module plus folders as fallback | `skills/modularize-domain.md` |
 | Diagramming target architecture — module defs, wiring, fit-gap, marketplace, security, NFRs, integrations | `skills/architecture-blueprint.md` |
-| Writing a fit-gap row, or about to hand-build an LLM call, AI agent, embeddings, SSO, Kafka/events, PDF, Excel import/export, encryption, chart or e-mail capability: which Marketplace component covers it and when Build is acceptable | `skills/marketplace-catalogue.md` |
+| Writing a fit-gap row, or about to build your own pluggable widget, or to hand-build an LLM call, AI agent, embeddings, SSO, Kafka/events, PDF, Excel import/export, encryption, chart or e-mail capability: which Marketplace component covers it and when Build is acceptable | `skills/marketplace-catalogue.md` |
 | Which module depends on which in an existing Mendix app, a tangle or a wrong layer, or how far a change to one module reaches: after bin/app-map.sh, before the scope or a finding is written | `skills/module-dependencies.md` |
 | Someone wants to split a running Mendix app into two or more, or to take a module out into an app of its own: before a module is exported or a second app is created, also when the answer may be not to split | `skills/decompose-app.md` |
 
@@ -569,14 +569,14 @@ routing blocks of `CLAUDE.local.md`. Company conventions stay in your own reposi
 | Validating the module-review loop itself (seeded-defect pass, recall/precision), choosing an improvement-register defect class, or arguing with an MR-n incident in module-review.md: the full narratives and the twelve-row anti-pattern table | `skills/module-review-detail.md` |
 | The review standard for any Mendix change: correctness, security (IDOR, over-permissive access), quality, UI, performance, docs and tests, config and logging, merge hygiene, ranked by ~8,500 real peer-review remarks; cite the section (C1, S1...) on every finding | `skills/review-checklists.md` |
 | A guard, gate or lock refused a write or a commit, or building a module row by row: what to do on a refusal, Pipeline mode, coverage checklist | `skills/iterative-build-loop.md` |
-| Adding a second language, a language picker or a translation script — and the moment a language picker errors, shows a blank label or changes nothing: source language, enabled languages, the user's starting language, a switch a non-admin role can use | `skills/learned-multilingual-app.md` |
+| Adding a second language, a language picker or a translation script — and the moment a language picker errors, shows a blank label or changes nothing: an app in two or more languages, source language, enabled languages, the user's starting language, a switch a non-admin role can use | `skills/learned-multilingual-app.md` |
 | Stage 5 start, before the first module of any entry mode — one entity, flow, page, nav, demo user, journey and screenshot proven in the running app, so build/run/look/test are known to work before a module depends on them | `skills/walking-skeleton.md` |
 | Installing or updating the Mendix CLI, or a script says "mendix CLI: NOT FOUND" | `ham/INSTALL-CLI.md` |
 | The user wants to add to, alter or restructure a Mendix app that already exists (Entry mode: Change an existing app), or a change request arrives for one — map the live model, prove what works today, scope what the change touches, build it, re-run the baseline | `skills/existing-app-change.md` |
 | Opening an .mpr you did not just create, merging two copies of an app, moving a module between apps, or a project on another Mendix version — STOP rows for merge exit 2 / modeler-merge-marker, the one-way upgrade save and module import order | `skills/mendixcli-existing-app.md` |
 | At project birth (before the first build script) and any time a model needs a platform home: creating the Team Server app, adopting an existing GitHub-born model into it without rewriting history, or deploying; also when the Platform SDK returns 403, git rejects the PAT, a deploy cannot be triggered from a PAT, or the app turns out to be a Free App | `skills/platform-link.md` |
 | The code host and Mendix Team Server drift apart: a session starts on an app that has both, before an agent writes a model a colleague also opens in Studio Pro, before each push to Team Server, or git there says 403, non-fast-forward or shallow — fetch both, take the outside commit in, push, read the ref back | `skills/teamserver-alignment.md` |
-| Before the first deploy to a free or sandbox environment, or the app works here and is blank, silent or half broken there — what a free app cannot do, who sets each constant, proof that the running build is yours, one real call per integration | `skills/deploy-to-sandbox.md` |
+| Before the first deploy to a free or sandbox environment or cloud node, somebody needs a public link, or the app works on my laptop and is blank, silent or half broken there — what a free app cannot do, who sets each constant, proof that the running build is yours, one real call per integration | `skills/deploy-to-sandbox.md` |
 | A finished app leaves the session it was built in: somebody will open it in Studio Pro, demo it or take it over, or it runs empty on their machine — the hand-over page docs/handover.md: constants, accounts, what does not travel, known gaps | `skills/handoff-to-studio-pro.md` |
 | PROJECT.md says Build type: poc, or choosing small-app mode at kickoff (Q16); POC, proof of concept, demo, pilot or quick build asked for, something clickable to show (designed first, one human stop, not the nine stage gates) | `skills/poc-build.md` |
 
@@ -624,7 +624,7 @@ routing blocks of `CLAUDE.local.md`. Company conventions stay in your own reposi
 | A second Mendix app joins the project, or sessions build two or more apps of one system: before the next app's first script, where each app, the contracts and the shared decisions live, and one sign-in for all apps | `skills/multi-app-system.md` |
 | One of your own Mendix apps is about to read another's data over REST, or its copy shows old, empty or contradicting data: before the contract, the publisher or the reader is built, and to choose the cross-app tests | `skills/rest-between-mendix-apps.md` |
 | Writing the row script for a published REST service with a sign-in, or for the app that reads it: two apps and one contract that ran, to copy | `skills/multi-app-example.md` |
-| A change touches a contract, a shared module or reference data that more than one Mendix app uses: before the first app is changed or a release order is written | `skills/multi-app-release.md` |
+| A change touches a contract, a shared module or reference data that more than one Mendix app uses: before the first app is changed or the order to deploy publisher and consumers is written | `skills/multi-app-release.md` |
 | Tracing a numbered failure in rest-between-mendix-apps.md back to what happened | `skills/rest-between-mendix-apps-register.md` |
 
 **Verify — does it work**
@@ -636,8 +636,8 @@ routing blocks of `CLAUDE.local.md`. Company conventions stay in your own reposi
 | Writing or fixing a testflow, choosing which flow deserves a unit test, or a testflow is green and nobody has seen it red, or it passes once and fails on the second run | `skills/unit-test.md` |
 | Seed data, test data, demo data or fixtures are needed, or pages come up empty — BEFORE a journey run. Explore the data structure, choose rows by use case, scan for reset/delete actions, derive and measure, interview only the residue, never seed from inside the harness | `skills/fixture-seeding.md` |
 | Wording an unhappy case from a case class (required, length, duplicate, cancel, wrong state, backend down, concurrency, empty result, security posture), or a case that must prove something did NOT happen inside a time window | `skills/unhappy-path-reference.md` |
-| A BRD rule the business relies on (never negative, only its own, one open per parent, "set to counted") at Stage 2; at Stage 6 on demand, for an app with a shared balance (stock, money, seats): every write action's second request (Back or stale tab after posting, reopen after the final state, a peer of the same role, two sessions at once, a page opened and left), result docs/progress/integrity.txt | `skills/data-integrity-pack.md` |
-| A journey suite takes minutes, or you are about to run journeys in parallel or over several processes, or a sign-in says only "Sign in failed." (HTTP 560, trial cap 6 sessions), or a killed run left the app refusing sign-ins: lanes by declared touches, one session per user, session budget 5, seed snapshot, dev session timeout | `skills/parallel-journeys.md` |
+| A BRD rule the business relies on (never negative, only its own, one open per parent, "set to counted") at Stage 2; at Stage 6 on demand, for an app with a shared balance (stock, money, seats): every write action's second request (a double click that creates it twice, Back or stale tab after posting, reopen after the final state, a peer of the same role, two sessions at once, a page opened and left), result docs/progress/integrity.txt | `skills/data-integrity-pack.md` |
+| A journey suite takes minutes, or you are about to run journeys (browser tests) in parallel, side by side, or over several processes, or a sign-in says only "Sign in failed." (HTTP 560, trial cap 6 sessions), or a killed run left the app refusing sign-ins: lanes by declared touches, one session per user, session budget 5, seed snapshot, dev session timeout | `skills/parallel-journeys.md` |
 | On demand, before a public demo or a cutover: running the fuzz/crash net (about 50 actions per role) — and reading the result, which is NOT evidence the app works | `skills/monkey-test.md` |
 | Building a new report, or a second page over the same results: which verdicts exist (ran, failed, did not run) and how a page must show them; also when an older project still holds docs/report.json | `skills/report-schema.md` |
 | On demand: checking whether the whole journey hangs together rather than each piece — finds correctly-built components nothing reaches, which per-element conformance and UI tests both miss | `skills/process-coherence-pass.md` |
@@ -653,9 +653,9 @@ routing blocks of `CLAUDE.local.md`. Company conventions stay in your own reposi
 | Someone asks for a full test, "test everything" or "does everything work", or doubts a report that says end to end: the card to fill before a big run, the order of the checks, the line the report must open with | `skills/full-harness-audit.md` |
 | Review one change request, round or branch on an app people already rely on, before it is pushed or merged — a fresh reviewer, the model diff against the base, REVIEW.md with a verdict | `skills/change-review.md` |
 | Load, performance or stress testing a page ("will it hold 1000 users", concurrent users, k6, JMeter) — record the real /xas/ calls with Playwright and replay them instead of correlating tokens by hand, and report what the number does NOT prove (requests vs users, empty data, whose limit was hit) | `skills/load-test.md` |
-| Somebody asks for a demo film or a walkthrough recording, or a film came back with "nothing happens at the start", "you do not explain the steps" — script, captions, and each claim checked against its frame | `skills/record-demo-video.md` |
+| Somebody asks for a demo film, a video of the app or a walkthrough recording, or a film came back with "nothing happens at the start", "you do not explain the steps" — script, captions, and each claim checked against its frame | `skills/record-demo-video.md` |
 | Writing the recording script of a demo film, or it looks jerky, the scroll jumps, nobody sees where it clicks, a zoom makes people dizzy — bin/demo-polish.js | `skills/demo-recording-polish.md` |
-| A demo in a room or a call that must not depend on somebody clicking right: a script drives the app and the presenter can take over; also one-press sign-in buttons for demo users on this machine | `skills/live-demo-autopilot.md` |
+| A demo in a room or a call that must not depend on somebody clicking right: a script plays the app while you present, and the presenter can take over; also one-press sign-in buttons for demo users on this machine | `skills/live-demo-autopilot.md` |
 | A guide, screenshots, a film or a quick start is about to go to somebody outside the project — it has to work without your folder and give nothing away | `skills/share-demo-package.md` |
 
 **Diagnose — something is broken and it may be the tooling**
@@ -663,14 +663,14 @@ routing blocks of `CLAUDE.local.md`. Company conventions stay in your own reposi
 | Task | Skill to load |
 |---|---|
 | An e2e rung reports a UI defect (widget never appeared, click did nothing, screen contradicts the data, fixture count wrong) — check the locator before blaming the app: :visible, click order, poll, derived fixtures | `skills/e2e-locators-that-lie.md` |
-| Any refused, denied or blocked command — BEFORE rewriting a permission rule and before telling the user a tool is blocked. A rule matches the START of the command line, so an allowlisted tool prefixed with cd matches nothing | `skills/agent-permission-friction.md` |
+| Any refused, denied or blocked command, or a permission prompt on every call — BEFORE rewriting a permission rule and before telling the user a tool is blocked. A rule matches the START of the command line, so an allowlisted tool prefixed with cd matches nothing | `skills/agent-permission-friction.md` |
 | A page/grid/list/combobox renders or shows empty ('0 to 0 of 0', blank cells, zero rows, zero options) during UI review or an e2e run — before assuming a single cause (seed, access rule, datasource, binding) | `skills/empty-widget-triage.md` |
 | Check and build are green and the running app is wrong, or you are about to call something verified on a green check — which step catches it first | `skills/learned-detection-gaps.md` |
 | A rule here costs you a detour ("not supported, do it another way") and its version stamp is older than your CLI or missing: probe it first, then correct the rule in place | `skills/retesting-learned-rules.md` |
 | You are about to write "this is a CLI bug" or to change the CLI version, or a probe could damage the model: two copies, one difference | `skills/sandbox-ab-tool-defect-probe.md` |
 | gate-check.sh reports a Stage 0 file not found that plainly exists — ANALYSIS_BASE falls back to project root until Stage 1; move the file, do not debug the script | `skills/gate-check-file-locations.md` |
 | A Mendix CLI write, check or build returns a code the gotchas and idioms do not explain (CE0548, CE0582, CE5601, CE0148, CE2729, CE7710, CE7801, CE7811, CE7812, CE7813, CE6686, MML2002, MML5009), or a running app misbehaves: handler 404, zombie or orphan sessions, trial shutdown, Basic-auth 401/403 after wrong passwords or in parallel, one app signing another out | `skills/mendixcli-traps.md` |
-| Any time an exit code, a tool's output or a subagent's report is about to become a stated finding, and before you believe "0 findings" — verify before you conclude | `skills/tool-output-is-not-ground-truth.md` |
+| Any time an exit code, a tool's output or a subagent's report is about to become a stated finding, and before you believe a clean result (a check or lint with 0 findings, "all tests passed") — verify before you conclude | `skills/tool-output-is-not-ground-truth.md` |
 | "The toolkit is slow", "can this be faster on my machine", or a request to update the toolkit and run doctor — measure, one fix, measure again | `skills/speed-setup.md` |
 | bin/doctor.sh prints FAIL or WARN and you are about to fix it, wave it away or ask a colleague — is the machine wrong, the check, or does it not matter here | `skills/doctor-triage.md` |
 | The Mendix CLI, or a guide, gate or script of this toolkit, turns out to be wrong and its maker should know — log it, prove it, draft it; a person sends | `skills/upstream-feedback.md` |
@@ -681,8 +681,8 @@ routing blocks of `CLAUDE.local.md`. Company conventions stay in your own reposi
 |---|---|
 | Arguing with a false-green register row or a §4a/§5 rule in testing-shape.md, or wanting its worked example: the full incident behind each TS-n tag (logout helper, 403 sign-out, clipped chat panel, Docker localhost, the landing-guard code) | `skills/testing-shape-detail.md` |
 | A journey step fails oddly (combobox commits a neighbour, CSS.escape, DEMO_SPEED, admin-API curl), or arguing with a JP-n incident in journey-proof.md: the measured traps table and the full field cases behind the suite-setup and green-suite rules | `skills/journey-proof-detail.md` |
-| An MXP or MXS code needs its reason, or you want the official Mendix page behind a choice, or are about to state a Mendix best practice from memory | `skills/mendix-best-practices-index.md` |
-| An app made for one customer will be shown to others, or used in a public film or repository — nothing in it may lead back to that customer | `skills/anonymize-client-app-for-demo.md` |
+| Asked for a Mendix best practice or what Mendix recommends (performance, security), or about to state one from memory, or an MXP or MXS code needs its reason | `skills/mendix-best-practices-index.md` |
+| An app made for one customer (client) will be shown to others, at a conference or without their logo or data, or used in a public film or repository — nothing in it may lead back to that customer | `skills/anonymize-client-app-for-demo.md` |
 | Stories or epics have to be read from or put on the Mendix Epics board, or kept in step with the build plan | `skills/mendix-epics-api.md` |
 | Testing this toolkit itself: does its text carry a first-time reader through a real source — driver, persona, grader, friction log | `skills/field-run.md` |
 <!-- ROUTING:END -->

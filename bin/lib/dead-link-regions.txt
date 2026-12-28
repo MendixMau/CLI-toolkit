@@ -5,6 +5,7 @@ bin/app-report.sh end
 bin/doctor.sh 9
 bin/gate-check.sh 1
 bin/lib/install-lint-rules.sh end
+bin/lib/parity.tsv end
 bin/lib/sec014-notice.sh end
 bin/sync-project.sh 2
 project-bin/_common.sh 1

@@ -61,6 +61,7 @@ Afterwards: `bin/file-bugs.sh --project <project> --sent <id> --url <address of 
 
 - Look at the tracker, not at your note: a note that says "open" is as old as the day it was written.
 - Closed as repaired: run your repeat on the new version **before** you take the way around out. A closed report is what the maintainer believes; the repeat is what you know.
+- Tried something that did not work, or a fault that did not repeat: write that down too, labelled as such, with the version. It saves the next person the same try.
 - You were wrong: say so at the top of the report, with the date. Do not rewrite the text below it.
 - For this toolkit a change is better than a report when there is one obvious repair: one subject per change. For a guide that did not stop you, propose the check that would have, not another paragraph.
 

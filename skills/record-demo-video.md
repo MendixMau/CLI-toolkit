@@ -60,6 +60,9 @@ Status: the rules come from field films on an earlier toolkit (2026-09 and 2026-
 Pull each frame (`ffmpeg -ss <t> -i film.mp4 -frames:v 1 f.png`) and look at it. *Failure: a contact sheet had passed a film in which five lines were wrong: a count
 that differed by one, a wrong role, "answered" beside a card that said "not answered yet".*
 
+**Still picture.** `ffmpeg -i film.mp4 -vf freezedetect=n=-60dB:d=1.5 -map 0:v -f null - 2>&1 | grep freeze` names each stretch where nothing moves (the
+answer comes on stderr). Cut a stretch without a voice or a caption down to about 1.5 seconds.
+
 **Quiet time.** Seconds with a voice or a caption, divided by the length: aim for 55 to 65%, cut above 70%.
 
 **Done when**

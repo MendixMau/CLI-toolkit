@@ -62,6 +62,10 @@ So:
 - Give created rows a value of their own per run, or start the test with a retrieve and a delete of its own leftovers. Never
   assert "exactly 1" on a key the previous run also wrote.
 - Point a test that really calls out at a mock (`e2e-harness-base.md`, unhappy-path parts), never at a real system.
+- An autonumber cannot be set when the test creates the object (CE0852). List a flow that depends on its value, such as a limit on
+  the number, as skipped with that reason. (Earlier field builds; not tried again on this route, like the next line.)
+- A start-up flow that calls a service nobody answers keeps the app from starting, so no test runs. Put the service's address on
+  the mock, or a timeout on the call, before you blame the test.
 - List the effects from step 1 that no rollback undoes, in the test's documentation.
 
 **Stale variable.** After a called flow changes an object, a value copied into a variable before the call is still the old
