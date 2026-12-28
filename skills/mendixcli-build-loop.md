@@ -239,7 +239,7 @@ the LOOK is written (`module-review.md`), never a number alone. The full table w
 - Stage 6: `testing-shape.md`, `journey-proof.md`, the PROOF rows of `mendixcli-app-rules.md`
   (race script, both parties, offline reload, calendar months and feeds, backend down, acting user from the session),
   the final LOOK (`module-review.md`), with the test-agent and review-agent above. Gate: `bin/gate-check.sh <root> 6`.
-  There is no DB assertion instrument on the built-in database: the data rung reads back in the UI as a second role.
+  The data rung reads the stored row: `(app-query …)` (`e2e-harness-base.md`), or the UI as a second role.
   Once before Stage 6 closes, run the journeys after a start on an EMPTY database (a fresh clone, or `(stop-app!)`
   then `(start-app! 'fresh-data)`, ignored while the app runs; 11.16: a bare `(start-app!)`, which on 0.0.11 and 0.9 keeps the data): a fresh-clone run found an after-startup flow
   that failed there ("The password cannot be empty", exit 101) which every start on the build's own data had hidden.

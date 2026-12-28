@@ -59,8 +59,9 @@ a skill that still names one: follow its method, use the translation above.
   The upstream texts keep the MDL listings.
 - mxcli runners: bin/exec-approval.sh, project-bin/exec.sh, context-pack.sh (cut, no successor),
   verify-module.sh, app-facts.sh, conformance-check.sh, graph-sweep.sh, test-stack-up.sh, lint-gate.sh,
-  constants-audit.sh (now `bin/mendix-constants.sh list`), coherence-cadence.sh, build-plan-status.sh, lint-that-actually-runs, unit-test,
-  harness-architecture, learned-db-assertions, bin/run-hub.sh, preview-over-hub-tunnel (its
+  constants-audit.sh (now `bin/mendix-constants.sh list`), coherence-cadence.sh, build-plan-status.sh, lint-that-actually-runs, unit-test
+  (now `skills/unit-test.md`, for testflows), harness-architecture, learned-db-assertions (now "DB assertions" in
+  `skills/e2e-harness-base.md`), bin/run-hub.sh, preview-over-hub-tunnel (its
   lessons are in skills/deploy-to-sandbox.md).
 - Defect ledger: bug-logs/mxcli-bugs.md, bin/bug-lookup.sh, bin/file-bugs.sh. Mendix CLI defects go to
   `docs/progress/FINDINGS.md` and a gotchas line.

@@ -10,9 +10,9 @@ and the guard for each. Job 2 is why this skill exists; if you shorten it, do no
 | Need | Read |
 |---|---|
 | Playwright harness setup, widget discovery, suite structure | `e2e-harness-base.md` (shared toolkit) |
-| DB/OQL assertion mechanics | `upstream/skills/learned-db-assertions.md` (shared toolkit) |
+| DB/OQL assertion mechanics | `e2e-harness-base.md` § "DB assertions" |
 | The run → fix → re-run loop shape | `qa-loop-goal-pattern.md` (shared toolkit) |
-| What is worth a unit test, and how one can be green while broken | `testing-shape-detail.md` TS-15 |
+| What is worth a unit test, and how one can be green while broken | `unit-test.md`; incidents: `testing-shape-detail.md` TS-15 |
 | Unit-test syntax and the runner | Native testflows (Mendix 11.18+), run by `bin/warm-app.sh test <Module>` on the warm app, or `bin/mendix-gate.sh test <Module>` with no app up: form and exit codes in `mendixcli-gotchas.md`. |
 | Non-pipeline app, à-la-carte assurance | No route in this fork: `query-the-model.md`, then `module-review.md` |
 | Why a green UI report can still be lying | **§4a below** — merged in, no longer a separate file |
@@ -239,7 +239,7 @@ A `TS-n` tag names the section of `testing-shape-detail.md` that holds that row'
 | **UI** | A journey step that verifies a write by **reloading and re-querying** checks persistence and is blind to the button's own response: "committed and navigated" and "committed and the screen sat there" both pass (2026-09-01; TS-6) | Pair every commit-and-return assertion with a **same-page, no-reload** check that something changed — the URL, a confirmation message, or the object now appearing in a data source that did not require a reload to show it. See `ui-preflight-pages.md` Step 4 → "Response after a write". |
 | **UI** | `page.goto` recovery silently repairs state carry-over between specs | Recovery must **fail** the spec, not repair it |
 | **UI** | Two windows on one account strip the nav menu mid-run | One session per account. Mechanics in `e2e-harness-base.md`. |
-| **UI** | **A logout helper that reports success without ending the session** turns a licence cap into a phantom product failure: closing the browser, clearing cookies and `POST /xas/ {action:'logout'}` (HTTP 200) all leave the session alive, and every persona switch orphans one more (2026-09-12; TS-7) | Call `mx.logout()` — the client's own call — and **return the verified outcome, not a status code**: a login form back on screen. Log out before every persona switch, not only at the end of the run. Prove it with the one check that cannot be faked: no Mendix CLI equivalent for counting `System.Session` rows (no SQL channel), so run the whole suite twice in a row without restarting the app and check `(app-log 'error)` for the session-cap line. Zero leaked sessions is the bar; a suite you cannot run twice without restarting the runtime is leaking. |
+| **UI** | **A logout helper that reports success without ending the session** turns a licence cap into a phantom product failure: closing the browser, clearing cookies and `POST /xas/ {action:'logout'}` (HTTP 200) all leave the session alive, and every persona switch orphans one more (2026-09-12; TS-7) | Call `mx.logout()` — the client's own call — and **return the verified outcome, not a status code**: a login form back on screen. Log out before every persona switch, not only at the end of the run. Prove it with the one check that cannot be faked: count `(app-query "SELECT count(*) AS n FROM System.Session")` before and after, or run the suite twice without restarting the app. Zero leaked sessions is the bar; a suite you cannot run twice without restarting the runtime is leaking. |
 | **UI** | A login helper **silently falls back to an admin account** (a guard against lockout) — a role-scoped test then proves nothing, and neither the run nor the report looks any different (2026-08-05) | Any spec whose result depends on *who* is logged in must **assert the actual identity**, not merely that login succeeded |
 | **UI** | A helper **no-ops without erroring** when its expected page is absent, so the spec runs to completion against the wrong page (2026-08-05, a mobile scanning spec) | Helpers must **throw** when a precondition is missing, never return quietly. Dump live page state rather than trusting the assertion's own label. |
 | **UI** | A full `page.goto(baseUrl)` **silently logs the session out** once security is above `Off`. Suites that log in once and then "reset navigation" with a goto bounce to `/login.html` and every downstream assertion breaks for the wrong reason (2026-08-15, after raising `Off` → `Prototype`) | Fix at the helper, not the call site: the shared navigate-home helper detects the login form (`#usernameInput`) and **re-authenticates every time**. Never trust a cookie across `page.goto`. Unconfirmed: this bounce may have been the 403 one in the next row, misread (the record does not say whether the URL carried `messageCode=403`). |
@@ -400,8 +400,8 @@ A data-keeping `start-app!` after every gate build; never probe across one.
 
 **One more gotcha that will otherwise be diagnosed as a feature bug:**
 
-- **No SQL or OQL channel on Mendix CLI.** No Mendix CLI equivalent for the admin/OQL route: the Data rung reads
-  the row back in the UI as a second role, or through an AcceptanceSeed module flow. Measure, do not infer.
+- **A green screen is not a stored row.** The Data rung reads it with `(app-query …)` (`e2e-harness-base.md`), or in
+  the UI as a second role. Measure, do not infer.
 
 **Unit tests.** Where Unit is on, `bin/warm-app.sh test <Module>` re-runs that module's testflows (PASS needs
 passed >= 1). The lane for a re-run is what the merged branch changed (UI-only vs logic, §3); logic changes are

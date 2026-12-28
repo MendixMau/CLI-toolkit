@@ -1,0 +1,1 @@
+(read (dry-run) (revisions 15 15) (value (() ((Desk.Booking ((("RequestId" "") ("OpenedOn" "") ("Reference" "B-7") ("desk$booking.ID" "18577348462941888") ("Status" "Sent")))) (Desk.Customer ()) (Desk.ConfirmationOfLateDeliveryRegisteredByExternalCarrierEmployee ()) (Desk.Visit ())))))

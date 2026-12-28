@@ -108,7 +108,7 @@ Form for every activity: load server skill `mendix-microflows`; for the REST cal
   source microflows take the row's id.
 - Build the page per `mendix-pages` and read it back with `(page-view 'Mod.Route_List)`.
 
----
+A complete example in Mendix CLI forms, with the error path and the page: `rest-call-example.md`.
 
 ## 2. Prove it before the page exists: the 60-second runtime test
 
@@ -130,6 +130,8 @@ as the regression test; a throwaway test microflow does not ship.
 2. `(entity-view 'Mod.SearchResponse)` and the mapping's view: both branches present.
 3. `curl -s "$URL" | python3 -m json.tool | head`: the payload still has the shape you modelled.
 4. The §2 test returns 202.
+5. The page, signed in as the role that uses it: every object between the filter and the rows needs a read right, also one no
+   widget shows. *Failure (2026-12-28):* the total read 2 above an empty list, with the §2 test green and no diagnostic.
 
 Then in the running app read `[1]` to `[4]` with `(app-log 'error)` and the info lines. Decision tree: `[2]`
 zero → call failed; `[2]` large, `[3]` EMPTY → **range flag** (then a dead structure); `[3]` fine, `[4]` zero →

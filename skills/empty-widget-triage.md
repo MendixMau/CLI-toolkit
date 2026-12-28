@@ -31,8 +31,8 @@ first — and report which one(s) actually reproduced the emptiness, not which o
 
 ### 1. Data check — is there anything to show?
 
-No Mendix CLI equivalent for an OQL row count: count the rows in the running app (an unfiltered list page of the
-entity, as Administrator), or load server skill `mendix-project` and ask it for the data route. Do not guess one.
+Count the stored rows, through `read`: `(app-query "SELECT count(*) AS n FROM M.E")` (`e2e-harness-base.md` § DB
+assertions). An app the MCP server did not start: an unfiltered list page of the entity, as Administrator.
 
 Zero rows → data problem, stop here. This is the cheapest check and rules out the other two
 instantly. Don't skip it because "the grid looked structurally fine" — a well-built grid with an

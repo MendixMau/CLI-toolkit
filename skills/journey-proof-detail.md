@@ -64,5 +64,5 @@ and the runner exits 124. `--rerun-failed` picks all of them up. Why: one hung j
 | Two windows, one account | menu entries disappear mid-run, read as "role restriction" | One account per window; a menu that *loses* entries mid-run is never a role restriction |
 | `DEMO_SPEED` raised | four real-looking failures | It divides hand-tuned pauses too |
 | Seeds return nothing | whole journey INVALID | Usually a race: runner fired while the runtime was still warming. **INVALID, not FAIL** |
-| A seed precondition that can silently match nothing | journey INVALID | A failed precondition must give INVALID, never a feature FAIL. No OQL channel on Mendix CLI: check the precondition in the UI first |
+| A seed precondition that can silently match nothing | journey INVALID | A failed precondition must give INVALID, never a feature FAIL. Check it first with `(app-query …)`: `()` = no such row |
 | Raw `curl` to the admin API | "Authentication failed" | Do not conclude an outage from your own broken client. No Mendix CLI equivalent for the admin API; use `(app-log 'error)` and a UI probe |

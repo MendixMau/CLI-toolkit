@@ -277,11 +277,11 @@ the BRD names = P1. Evidence: one shot per step, `works-<nn>-<role>-<step>.png`.
 | Upstream Stage 6 instrument | Mendix CLI equivalent | Ran in this build = |
 |---|---|---|
 | upstream/project-tests/e2e/journey-runner.js rungs 1, 4, 5 + upstream/project-tests/e2e/named-controls.js | `tests/lib.js` `step()` journeys per TEST-PLAN id, named positive control | newest run per id all PASS; control went red |
-| DB assertions (OQL, rung 2) | read back in the UI as a second role | a step that reads the row as another role |
+| DB assertions (OQL, rung 2) | `(app-query …)` on the running app, or the UI as a second role | the query and its answer, or a step that reads the row as another role |
 | OTel trace (rung 3) | none on this route | `NOT AVAILABLE` (state it) |
 | `unhappy-path-testing.md` cases | fault-class rows of TEST-PLAN.md, lib.js | their ids in results, re-run (check 5) |
-| upstream/project-tests/e2e/exactly-once.js | app-rules race script (two sessions) | race test id in results |
-| upstream/project-tests/e2e/link-proxy.js (backend down/slow) | backend stopped on purpose | backend-down test id in results |
+| bin/exactly-once.js | app-rules race script (two sessions) | race test id in results |
+| bin/link-proxy.js (backend down/slow) | backend stopped on purpose | backend-down test id in results |
 | upstream/project-tests/e2e/monkey.js | monkey rules ported to a lib.js script, on demand | `N/A: on demand`, or the script and its run output |
 | upstream/project-tests/e2e/page-audit.js | none: the LOOK | `NOT AVAILABLE`; LOOK covers |
 | upstream/project-tests/e2e/full-app-walkthrough.js | `process-coherence-pass.md` (on demand) + this judge's aspect 3 | aspect 3 |

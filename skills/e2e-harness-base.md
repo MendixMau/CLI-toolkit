@@ -32,11 +32,9 @@ Build after completing a module build phase:
 - App running at `http://localhost:8080` — or, when this session cannot reach that host (a
   cloud container, a devcontainer, a phone), at the public URL the project's run route prints (`mendix app run`).
   Point the harness `BASE_URL` at whichever one actually answers; never assume `localhost:8080`.
-- A working data-assertion instrument. No Mendix CLI equivalent for the old M2EE admin API route or an OQL/psql
-  count: on the built-in database, assert on what the UI shows before and after the action (row count of an
-  unfiltered list page as Administrator, a detail page of the created object). Say so in the run report: a harness
-  with only a UI assertion has a weaker data rung, and must not call it more. Load server skill `mendix-project`
-  for any data route it offers.
+- A working data-assertion instrument: `(app-query "SELECT ...")` on the app the MCP server started, or `psql` on
+  PostgreSQL. See "DB assertions" below. An app started another way (a release package on the built-in database) has
+  neither: assert on what the UI shows before and after, and say in the report that the data rung is weaker.
 - Test user credentials known (e.g. `demo.user / Demo12345`)
 
 ---
@@ -98,8 +96,7 @@ const BASE_URL  = process.env.APP_URL  || 'http://localhost:8080';
 const TEST_USER = process.env.TEST_USER || 'demo.user';
 const TEST_PASS = process.env.TEST_PASS || 'Demo12345';
 
-// DB assertion config: see Prerequisites (UI before and after, no OQL or psql route).
-// Do not hand-roll dbQuery() from this file alone.
+// Stored rows: dbSnapshot() / dbDiff() below.
 
 // ── Login ─────────────────────────────────────────────────────────────────────
 async function login(page) {
@@ -132,9 +129,10 @@ async function navigateToOverview(page) {
 }
 
 // ── DB assertions ─────────────────────────────────────────────────────────────
-// dbQuery() is NOT defined here. On Mendix CLI there is no OQL or psql route in this kit: assert
-// through the UI before and after the action (see Prerequisites). A harness with no data
-// instrument has no data rung at all: say so in the run report, don't silently ship UI-only and call it "e2e".
+// { rows: { "Mod.Entity": Map(id -> { attribute: value }) }, modules }, read through the app the MCP server runs, for the
+// modules it names only (those with a planned page, or named in a BRD). { why } instead: that check is INVALID, never a
+// pass; one such reason is that the server runs another app than BASE.
+const { dbSnapshot, dbDiff } = require('../bin/integrity-lib.js');   // needs docs/integrity/plan.json (bin/integrity-plan.sh)
 
 // ── Reporting ─────────────────────────────────────────────────────────────────
 function makeReporter(suiteName) {
@@ -156,7 +154,7 @@ function makeReporter(suiteName) {
   return { pass, fail, summary };
 }
 
-module.exports = { chromium, login, dismissModal, navigateToOverview, /* dbQuery, see Prerequisites */ makeReporter, BASE_URL };
+module.exports = { chromium, login, dismissModal, navigateToOverview, dbSnapshot, dbDiff, makeReporter, BASE_URL };
 ```
 
 ---
@@ -167,7 +165,7 @@ Build suites in this order. Each is a separate `.js` file.
 
 | Suite | File | What it tests |
 |-------|------|--------------|
-| DB smoke | `e2e-db-smoke.js` | PostgreSQL direct — seed data present, table structure correct. Self-heals: on a missing/short table it now runs the project's seed bootstrap and re-checks once, rather than just failing (see "Seed-data bootstrap" below). |
+| DB smoke | `e2e-db-smoke.js` | `(app-query ...)`, or PostgreSQL direct — seed data present, table structure correct. Self-heals: on a missing/short table it now runs the project's seed bootstrap and re-checks once, rather than just failing (see "Seed-data bootstrap" below). |
 | Empty submit | `e2e-01-empty-submit.js` | All mandatory validation guards fire on empty form submit |
 | Partial fill | `e2e-02-partial-fill.js` | Partial fill (30-50%) — correct errors, no crash |
 | Happy path | `e2e-03-happy-path.js` | Full golden path — fill all fields, save, verify DB record |
@@ -195,7 +193,7 @@ The fix, a project-repo artifact (this skill only documents the pattern):
 2. **One canonical, ordered seed microflow** (`ACT_SeedData_Run`, set as the after-startup microflow, built with
    `apply` and checked with `(microflow-view)`), calling per-module seed microflows in dependency order (a seed
    that looks up another module's rows by natural key must run after the one that seeds those rows).
-   No Mendix CLI equivalent for the SQL runner (`psql`, `run-all-seeds.sh`, `docker exec` fallback): skip it.
+   Not back: the old SQL seed runner (`run-all-seeds.sh`, the `docker exec` fallback). Seed through the microflow.
 
 The smoke check then asks the UI for the expected minimum row counts of the seed-bearing lists (the count the seed
 inserts on a clean run, not the live count, which grows as journeys exercise the app); if short, restart the app
@@ -375,8 +373,77 @@ Write a gap report in `tests/results/YYYY-MM-DD-gap-report.md`:
 - **3.5s wait after login** — less and the modal check may race; more is safe
 - **Never use `/p/` deep-links after login** — Mendix invalidates the context; navigate via clicks
 - **Session limit** — one browser session at a time; a Studio Pro session would count too, if one is open
-- **DB assertions** — see Prerequisites: UI before and after, since there is no OQL or psql route here
+- **No demo password works** — before you call it a login or licence fault: does the app replace the login? An app whose
+  `javasource/` registers its own login handler at startup checks passwords against another service and refuses every
+  local demo user. `grep -rln LoginAction app/javasource javasource 2>/dev/null` before the first
+  journey (a blank app has no hit; NOT RUN on an app that has one), and report "local login needs a patch". *Failure:* a test agent reported a broken single sign-on module.
+
+## DB assertions: the row, not the screen
+
+A green screen says the page shows it. The row says it was stored. Tried 2026-12-28 on 0.9.0-beta, both databases.
+
+**Through the app** (built-in database or PostgreSQL, app started by the MCP server; `read` changes nothing):
+
+    (app-query "SELECT Status, RequestId FROM Desk.Booking WHERE Reference = 'B-7'")
+    (app-query "SELECT Status, count(*) AS n FROM Desk.Booking GROUP BY Status")
+    (app-query "SELECT Reference FROM Desk.Booking" '(user vic))     ; what this user may read: an access check
+    (app-query "//Desk.Booking[Status='Sent']" 'xpath)               ; with the associations
+
+From a shell: `python3 bin/mcp-call.py read '(app-query "...")'`. An empty answer is `()`. `User vic not found` means no
+such user in this database: demo users are made on a full start, a reload does not add them.
+`(execute-app-oql! "UPDATE Desk.Booking SET Status = 'Expired' WHERE Reference = 'B-7'")` through `apply` sets one state
+by hand; it fires no event handler and no validation. Local test database only.
+
+**With `psql`** (a run configuration on PostgreSQL, `mendixcli-gotchas.md`):
+
+| In the model | In the database |
+|---|---|
+| `Desk.Booking` | `"desk$booking"`: module, `$`, entity, lower case, always in double quotes |
+| attribute `RequestId` | `requestid` |
+| association `Booking_Customer` | a table of its own, `"desk$booking_customer"`, columns `"desk$bookingid"` and `"desk$customerid"` |
+| `Desk.ConfirmationOfLateDeliveryRegisteredByExternalCarrierEmployee` | `"desk$confirmationoflatedeliveryregisteredbyexternalcarrieremplo"`: cut at 63 characters |
+
+Look a name up, do not build it: `select entity_name, table_name from "mendixsystem$entity"`, and
+`"mendixsystem$association"` for links. *Failure this prevents:* a query on the full long name says "relation does not
+exist", and the check is reported as missing data.
+
+Assert the row **and** what the user sees. *Failure:* a booking flow showed "Sent after a retry", and the receiver held the
+booking twice. The screen, the own row and the other system's rows are three checks.
 
 ## Unhappy-path parts: link proxy and exactly-once check
 
-The toolkit's `upstream/project-tests/e2e/link-proxy.js` (from the e2e engine, cut in lean-2; copy it from upstream or a project scaffolded before) is a dependency-free fault proxy to put between two apps (or a client and an app): latency, bandwidth, random loss, `down`, `request-lost`, `reply-lost` (the target processed it, the sender cannot know) and `refuse` with a status (a mode without a count applies to every request until set back to `normal`). Start it with `node upstream/project-tests/e2e/link-proxy.js --link hub:4042:4041 --control 4900`, drive it from a test with `client(4900, 'hub')`. `upstream/project-tests/e2e/exactly-once.js` takes the ids the receiver recorded and the ids the sender submitted and reports missing, duplicated and unexpected ones. `node upstream/project-tests/e2e/link-proxy.selftest.js` proves both without any app. Point the app under test at the proxy port through a constant or env var, and restore it afterwards.
+For a flow that calls another system, "it works" is one of four cases. `bin/link-proxy.js` stands between the app and the
+service and breaks the line on purpose; `bin/exactly-once.js` compares the ids that were sent with the ids that arrived.
+No dependencies, no Mendix parts.
+
+1. `node bin/link-proxy.js --link api:4711:4710 --control 4900` (listen on 4711, pass on to the service on 4710).
+2. Point the app at port 4711: the address constant in the local configuration. Put it back afterwards.
+3. In the journey:
+
+```js
+const { client } = require('../bin/link-proxy.js');
+const { assertExactlyOnce } = require('../bin/exactly-once.js');
+const assert = require('node:assert');
+const api = client(4900, 'api');          // a wrong link or mode name throws
+await api.clearLog();
+await api.mode('reply-lost', 1);          // the next request arrives, its answer does not
+await page.locator('.mx-name-sendButton').click();
+// wait for the app's answer; sent = the ids in the app's own rows, arrived = the ids the service recorded
+assert((await api.log()).some(r => r.outcome === 'reply-lost'), 'INVALID: no request met the fault');
+const once = assertExactlyOnce(arrived, sent);
+assert(once.ok, once.message);
+```
+
+| Mode | What happens | The app should |
+|---|---|---|
+| `refuse` | the service answers 503 | say so, keep the work, let the user try again |
+| `down` | no connection | the same, within the timeout |
+| `request-lost` | the request never arrives | a retry is safe |
+| `reply-lost` | the service did it, the app cannot know | a retry must not do it twice |
+
+`mode(name, n)` breaks the next n requests; without n every request until `mode('normal')`. `profile({rttMs, upKbps,
+downKbps, lossPct})` makes the line slow. *Failure (2026-12-28, one retry in the flow):* after `reply-lost` the page said
+"Sent after a retry" and the service had the booking twice: `missing 0, duplicated 1`. A test that only prints that message stays green, and so does
+one whose request never went through the proxy. The fix is on the receiving side: it
+refuses a request id it has seen. Done: all four modes tried on each flow that writes to another system, and
+`exactly once: N of N`.

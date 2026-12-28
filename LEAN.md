@@ -100,3 +100,12 @@ Cut as "MDL skills", but the lessons are about Mendix. Rewritten short for the M
 - **Stays out:** what wrote those two files (the old normalizer and renderer), the design fidelity score, the lint engine with its rule files, ledgers and vendor list, the platform's report commands and their score.
 - **Kept, the owner's choice:** `report-schema.md` describes a file this route no longer writes. Its verdict words and page rules are still used, so it stays with a note at the top.
 - **Not solved:** nothing checks libraries for known holes. The judge must write `NOT RUN`, never "clean".
+
+## Restored 2026-12-28: test knowledge and test helpers
+
+- **Back, rewritten for Mendix CLI and tried in a running app:** `skills/unit-test.md` (which flow deserves a testflow, break it once, what a test leaves behind), database assertions in `e2e-harness-base.md` (from `learned-db-assertions`), one complete REST example (`skills/rest-call-example.md`), and two one-liners: an app that replaces the login refuses every demo password, and a widget gets a real name before a journey clicks it.
+- **Back as they were (no mxcli in them):** `link-proxy.js` and `exactly-once.js` with their self-test, now installed in a project's `bin/`, and `templates/state-fixture.template.sh`. Stricter than before after an independent review: a mistyped fault or link name is an error, a delivery without an id fails, and the state fixture proves it can save the old value before it changes the row.
+- **New:** the integrity pack opens every page once per role and fails it when data changed. A page not opened, or opened without the rows being readable, keeps the result at INCOMPLETE, and so does a first read of the rows that fails, unless `INTEGRITY_DB=off` was chosen: then the gate line names the weaker measurement.
+- **Corrected, because not true here:** "no SQL or OQL channel on Mendix CLI" stood in seven guides. `(app-query …)` reads any stored row of the running app, as any user, on both databases.
+- **Already there, not added again:** a mapping test as a testflow, and one expected outcome per check.
+- **Stays out:** the old e2e engine, the lint engine, `.test.mdl` files, the `@expect`/`@verify`/`@cleanup` lines and the runner's bugs (the form does not exist here), the admin-API route for queries (`app-query` replaces it), the `docker exec` SQL seeds (seed through a microflow), and the unit runner's scratch copies (`bin/warm-app.sh test` needs none).
