@@ -17,8 +17,10 @@
 #   1 warm     bin/warm-app.sh up: (start-app!) only when the saved model moved — 0 s fresh, ~7 s reload, ~20 s restart
 #   2 pages    bin/model-impact.py inventory (and `git` for --changed): ~1-3 s, no Mendix CLI
 #   3 capture  bin/look-capture.js: N parallel contexts, signed in once per role, ready-waits, dom-check in the visit
+#              and, for a module or --all, axe-core once per page and role (not installed: UNMEASURED)
 #   4 tiles    bin/look-tiles.js: wireframe | built at 1280 / 390 / 900, <=1568 px per image
-#   5 packet   bin/fast-look-packet.py packet: PACKET.md (brief, severity scale, flags by check and page), VERDICTS.md
+#   5 packet   bin/fast-look-packet.py packet: PACKET.md (brief, severity scale, flags by check and page), VERDICTS.md and
+#              the page checks: accessibility, page title and H1, demo data. Printed at the end, never a refusal
 # Then ONE reviewer per module, in parallel, that did not build the pages, reads PACKET.md and fills VERDICTS.md;
 # the lead runs `bin/fast-look.sh report <Module>`. The final LOOK (Stage 6, whole app) stays a full independent
 # review (module-review.md "The final LOOK"): fast-look can feed it shots, it does not replace it.
@@ -130,7 +132,7 @@ PY
 # 3 capture + dom-check
 t=$(ms)
 node "$here/look-capture.js" --root "$root" --inventory "$run/inventory.json" --pages "$pages" --out "$run" \
-  --widths "$widths" --n "$n" ${roles:+--roles "$roles"} $keep > "$run/capture.log" 2>&1; crc=$?
+  --widths "$widths" --n "$n" $([ "$target" = --changed ] && echo --no-axe) ${roles:+--roles "$roles"} $keep > "$run/capture.log" 2>&1; crc=$?
 [ $crc -le 1 ] || { cat "$run/capture.log" >&2; exit 1; }
 step capture "$t"
 
@@ -155,7 +157,7 @@ try:
   d=json.loads(sys.stdin.read()); print("%d visits, %d pages, %d timeouts, %d failed, no recipe: %d" % (d["visits"], d["pages"], d["timeouts"], d["fails"], len(d["norecipe"])))
 except Exception: print("capture summary unreadable")')"
 echo "fast-look: $(printf '%s · ' "${TIMES[@]}")total $(( $(ms) - T0 )) ms$load"
-for m in $mods; do echo "fast-look: $m — $(cat "$run/$m.packet.json")"; echo "  packet: ${run#"$root"/}/$m/PACKET.md"; done
+for m in $mods; do echo "fast-look: $m — $(cat "$run/$m.packet.json")"; echo "  packet: ${run#"$root"/}/$m/PACKET.md"; sed 's/^/  /' "$run/$m/page-checks.txt"; done
 echo "fast-look: next — one reviewer per module (did not build it) reads PACKET.md and fills VERDICTS.md; then: bin/fast-look.sh report <Module>"
 [ $crc -eq 0 ] || { echo "fast-look: some visits failed (see results.jsonl 'fail')" >&2; exit 1; }
 exit 0

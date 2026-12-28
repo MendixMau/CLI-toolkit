@@ -7,6 +7,7 @@
 #        bin/register.sh confirm <project> (<line-id> | <pattern> | --all) --by <person>
 #            [--stage <S>] [--hand] [--dry-run]
 #        bin/register.sh list <project> [--assumed] [--hand] [--stage <S>]
+#        --stage 3-home / 3-direction: a design choice of Stage 3 that is not its sign-off
 #
 # add      appends one row to the Decisions table (| Stage | Decision | Status | Notes |):
 #            | 3 | ✋ Module boundaries: … | ASSUMED | consentBy: auto-mode, consentAt: <now>; rejected: <alt>. Cost if wrong: <cost> |
@@ -61,11 +62,11 @@ TOOLKIT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # shellcheck source=lib/decision-register.sh
 . "$TOOLKIT_DIR/bin/lib/decision-register.sh"
 
-usage() { sed -n '3,9p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2; }
+usage() { sed -n '3,10p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2; }
 die2() { echo "register: $1" >&2; exit 2; }
 
 CMD="${1:-}"; [ $# -gt 0 ] && shift
-case "$CMD" in add|confirm|list) ;; -h|--help) sed -n '2,57p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;; *) usage ;; esac
+case "$CMD" in add|confirm|list) ;; -h|--help) sed -n '2,58p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;; *) usage ;; esac
 
 PROJECT=""; SEL=""; STAGE=""; DECISION=""; STATUS=""; BY=""; REJECTED=""; COST=""; NOTE=""
 HAND=0; DRY=0; ALL=0; ONLY_ASSUMED=0
@@ -83,7 +84,7 @@ while [ $# -gt 0 ]; do
     --hand)      HAND=1; shift ;;
     --all)       ALL=1; shift ;;
     --dry-run)   DRY=1; shift ;;
-    -h|--help)   sed -n '2,57p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help)   sed -n '2,58p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     -*)          die2 "unknown option '$1' (see bin/register.sh --help)" ;;
     *)           if [ -z "$PROJECT" ]; then PROJECT="$1"
                  elif [ "$CMD" = confirm ] && [ -z "$SEL" ]; then SEL="$1"
@@ -98,7 +99,7 @@ PROJECT="$(cd "$PROJECT" && pwd)"
 
 case "$STAGE" in
   "") ;; p|P) STAGE=P ;; [Ss]tage\ *) STAGE="${STAGE#[Ss]tage }" ;; esac
-case "$STAGE" in ""|P|0|1|2|3|4|5|6|7) ;; *) die2 "--stage '$STAGE': one of P 0 1 2 3 4 5 6 7" ;; esac
+case "$STAGE" in ""|P|0|1|2|3|3-home|3-direction|4|5|6|7) ;; *) die2 "--stage '$STAGE': one of P 0 1 2 3 4 5 6 7, or 3-home / 3-direction" ;; esac
 
 for v in "$DECISION" "$BY" "$REJECTED" "$COST" "$NOTE"; do
   case "$v" in *"|"*) die2 "a value contains '|', which would split the table row: $v" ;; esac
@@ -182,6 +183,7 @@ rows() {
       }
       if ($2 ~ /^[ \t:]*-+[ \t:-]*$/) next
       s = trim($2); sub(/^[Ss]tage[ \t]*/, "", s)
+      c = tolower($2); gsub(/[`* \t]|stage/, "", c); if (c ~ /^3-(home|direction)$/) s = c   # as gate-check.sh auto_hand_pending
       k = sc
       if (!k) { k = 4; for (i = 3; i < NF; i++) { v = toupper(trim($i)); if (v ~ /^(ASSUMED|CONFIRMED)([ \t]|$)/) { k = i; break } } }
       row = tolower($0); gsub(/[`*]/, "", row)
@@ -196,7 +198,7 @@ rows() {
 # write_file <tmp> — replace the register atomically (same directory, so mv is a rename).
 write_file() { mv "$1" "$REGISTER" || die2 "could not write $REGISTER"; }
 
-is_hand_stage() { case "$1" in 0|3|4|7) return 0 ;; esac; return 1; }
+is_hand_stage() { case "$1" in 0|3|3-home|3-direction|4|7) return 0 ;; esac; return 1; }
 
 # ── list ───────────────────────────────────────────────────────────────────────────────────
 if [ "$CMD" = list ]; then

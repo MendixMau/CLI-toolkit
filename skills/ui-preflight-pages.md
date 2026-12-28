@@ -224,7 +224,8 @@ of ten**.
 1. Dry run: send the page forms through MCP `read` first; fix every error, run again.
 2. `apply`, then `(save!)`, then `bin/mendix-gate.sh check` (0 errors).
 3. Read the page back with `(page-view 'M.P)` and compare the page column, the layout and
-   one H1 title against the wireframe by hand.
+   one H1 title against the wireframe by hand. After the build, `bin/fast-look.sh` names the pages whose title or
+   H1 is missing, doubled or shared.
 
 No script does this comparison on Mendix CLI: point 3 is the check. A shell mismatch (layout or page column
 wrong) is repaired by re-pointing the page's layout with the `mendix-pages` forms; load the

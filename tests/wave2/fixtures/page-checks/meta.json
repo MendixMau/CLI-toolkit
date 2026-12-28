@@ -1,0 +1,29 @@
+{
+ "commit": "f237f113f",
+ "dirty": false,
+ "widths": [
+  1280,
+  900,
+  390
+ ],
+ "roles": [
+  "lead",
+  "legal",
+  "auditor",
+  "admin"
+ ],
+ "pages": [
+  "FoodSafety.Checklist_Overview",
+  "FoodSafety.Conflict_Overview",
+  "FoodSafety.ContactLink_Overview",
+  "FoodSafety.Dashboard",
+  "FoodSafety.Holiday_New",
+  "FoodSafety.Holiday_Overview",
+  "FoodSafety.LabLog_Overview",
+  "FoodSafety.Penalty_Edit",
+  "FoodSafety.Start"
+ ],
+ "changed": false,
+ "target": "FoodSafety",
+ "at": "2026-12-28T08:10:58"
+}

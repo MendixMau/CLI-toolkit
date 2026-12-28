@@ -27,7 +27,8 @@
 #                                   1.40 or newer; returns 1 when none resolves or it is older. MXTK_NODE names
 #                                   the node binary (default: node on PATH).
 #   mxtk_tests_package_ensure <dir>      write <dir>/tests/package.json when absent AND no usable Playwright
-#                                   resolves: playwright as a pinned devDependency. Returns 0 written, 1 present,
+#                                   resolves: playwright and axe-core (fast-look's accessibility check)
+#                                   as pinned devDependencies. Returns 0 written, 1 present,
 #                                   2 not needed (a preinstalled Playwright is used; its version is in
 #                                   MXTK_PLAYWRIGHT_FOUND). Field round 4: a cloud container preinstalls
 #                                   Playwright with browsers for ITS version under PLAYWRIGHT_BROWSERS_PATH; an
@@ -42,6 +43,7 @@
 # /.claude/loop/ (upstream #941): machine-local ledgers (look, gate cache, verify); gate-check.sh and ci-gates.sh call it git-ignored.
 MXTK_MENDIX_GITIGNORE=".mendix-serve/ .mendix-port node_modules/ test-results/ deployment/ .mendix-cache/ theme-cache/ vendorlib/ *.mpr.lock *.mpr.bak **/javasource/*/proxies/ docs/integrity/capture.jsonl /.claude/loop/"
 MXTK_PLAYWRIGHT_VERSION="1.63.0"
+MXTK_AXE_VERSION="4.14.1"
 MXTK_PLAYWRIGHT_FOUND=""
 
 mxtk_gitignore_blanket() {
@@ -147,6 +149,6 @@ mxtk_tests_package_ensure() {
   if MXTK_PLAYWRIGHT_FOUND="$(mxtk_playwright_found "$d")"; then return 2; fi
   mkdir -p "$d/tests" || return 1
   name="$(basename "$d" | tr 'A-Z' 'a-z' | tr -c 'a-z0-9\n' '-' | sed 's/^-*//; s/-*$//')"
-  printf '{\n  "name": "%s-tests",\n  "private": true,\n  "description": "Journeys (tests/lib.js) and the e2e engine (tests/e2e/). Install: npm install && npx playwright install chromium",\n  "devDependencies": {\n    "playwright": "%s"\n  }\n}\n' \
-    "${name:-app}" "$MXTK_PLAYWRIGHT_VERSION" > "$d/tests/package.json"
+  printf '{\n  "name": "%s-tests",\n  "private": true,\n  "description": "Journeys (tests/lib.js) and the e2e engine (tests/e2e/). Install: npm install && npx playwright install chromium",\n  "devDependencies": {\n    "axe-core": "%s",\n    "playwright": "%s"\n  }\n}\n' \
+    "${name:-app}" "$MXTK_AXE_VERSION" "$MXTK_PLAYWRIGHT_VERSION" > "$d/tests/package.json"
 }

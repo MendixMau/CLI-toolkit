@@ -73,6 +73,9 @@ that no route is left dead.
   DEMO_PW-first login) went with the e2e engine (lean-2): review-agent judges 4c-4e unaided, and `project-bin/*.js`
   read `$DEMO_PW` only.
 
+- **Back since 2026-12-28, without the e2e engine:** design-audit's axe run and check-page-shell's H1 check, plus page title and
+  demo data, as the page checks of `bin/fast-look.sh` (`skills/fast-look.md` "Page checks"). They report and never block.
+
 ## Assumptions (ASSUMED, nobody to ask)
 
 - The normal app start is MCP `(start-app!)` on CLI 0.0.11 and 0.9 (it keeps the data; 0.0.11 refuses `'keep-data`, MML2002) or

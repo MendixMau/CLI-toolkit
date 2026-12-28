@@ -3,7 +3,7 @@
 //
 //   BASE=http://localhost:<port> DEMO_PW=... node bin/look-capture.js --inventory <inventory.json> --pages <Q1,Q2|@file>
 //        --out <dir> [--root .] [--widths 1280,900,390] [--n 6] [--roles admin,staff] [--recipes tests/look-recipes.json]
-//        [--state .mendix-serve/fast-look] [--keep-sessions]
+//        [--state .mendix-serve/fast-look] [--keep-sessions] [--no-axe]
 //
 // The page list is the model's (bin/model-impact.py inventory), never a list kept here. A page is reached by:
 //   1. its recipe in tests/look-recipes.json (project-owned), else
@@ -22,6 +22,8 @@
 // Ready signal, no fixed sleeps: no request in flight for 150 ms, no Mendix progress or grid loader, DOM quiet 100 ms,
 // then a chart-idle wait (Plotly re-lays out after a resize: E2's labelOverlap flaked in 5 of 9 runs without it).
 // Field run (speed experiment E2, 4 CPUs): N=6-8 is the knee — 11 s for one module (96 visits), 52 s for the app (392).
+// Accessibility: axe-core (from the project's tests/ or .mendix-serve/, or AXE_PATH) runs once per page and role, at the first width, and
+// lands in the row as `axe`; not installed or --no-axe = `axe.why`, which the packet prints as UNMEASURED.
 // Opening "New" pages creates draft objects: shoot a runtime whose data you can throw away (skills/fast-look.md).
 // Out: <out>/results.jsonl (one line per page x role x width), <out>/shots/<role>/<Module>/<Page>-<w>.png,
 // <out>/timing.json. Exit 0 · 1 a visit failed (not refused) · 2 bad input / no Playwright / sign-in failed.
@@ -52,6 +54,7 @@ let chromium;
 try { ({ chromium } = require(process.env.PLAYWRIGHT_PATH || 'playwright')); }
 catch { try { ({ chromium } = require(require.resolve('playwright', { paths: [path.join(ROOT, 'tests'), ROOT] }))); } catch { die('no Playwright (npm i -D playwright in tests/, or PLAYWRIGHT_PATH)'); } }
 fs.mkdirSync(OUT, { recursive: true }); fs.mkdirSync(STATE, { recursive: true, mode: 0o700 });
+const AXE = opt('no-axe') ? { why: 'left out of this run (--changed)' } : DC.axeSource(ROOT);
 const PAGES = Object.fromEntries(inv.pages.map(p => [p.qname, p]));
 
 // ---------- ready signal ----------
@@ -163,7 +166,7 @@ async function signIn(browser, role) {
     for (const role of ok) units.push({ q, pg, role, steps });
   }
   units.sort((a, b) => b.steps.length - a.steps.length);   // longest first: better packing
-  const okDate = REC.dateFormat || null; let qi = 0, visits = 0, timeouts = 0, fails = 0;
+  const okDate = REC.dateFormat || null; let qi = 0, axeMs = 0, visits = 0, timeouts = 0, fails = 0;
   const t2 = Date.now();
   async function worker(id) {
     const ctxs = {};
@@ -173,7 +176,7 @@ async function signIn(browser, role) {
       return ctxs[role];
     };
     while (qi < units.length) {
-      const u = units[qi++]; const p = await pageFor(u.role); let esc = false;   // Escape is tried once per page and role
+      const u = units[qi++]; const p = await pageFor(u.role); let esc = false, axed = false;   // axe and Escape are tried once per page and role
       for (const w of WIDTHS) {
         const vh = w < 768 ? 844 : 900; await p.setViewportSize({ width: w, height: vh });
         const rec = { page: u.q, module: u.pg.module, role: u.role, w, popup: u.pg.popup, worker: id }; const ts = Date.now(); DC.begin(p);
@@ -181,6 +184,7 @@ async function signIn(browser, role) {
           for (const s of u.steps) await run(p, s);
           if (u.pg.popup) await p.locator('.modal-dialog').last().waitFor({ state: 'visible', timeout: 10000 });
           const rd = await ready(p, 4000); if (rd < 0) { rec.readyTimeout = 1; timeouts++; }
+          const wrong = await p.evaluate(DC.elsewhere, (u.steps[u.steps.length - 1] || {}).go !== undefined); if (wrong) rec.wrongPage = wrong;   // shot all the same: the reviewer sees it
           const tA = Date.now(); let grown = false;
           if (!u.pg.popup) {   // Atlas scrolls inside .region-content: grow the viewport by the hidden part, then check what is shot
             const extra = await p.evaluate(() => Math.max(0, ...[...document.querySelectorAll('.region-content, .mx-scrollcontainer-center, .mx-scrollcontainer-wrapper')].map(e => e.scrollHeight - e.clientHeight)));
@@ -192,8 +196,9 @@ async function signIn(browser, role) {
           await p.screenshot({ path: f, fullPage: !u.pg.popup && !grown });
           if (grown) await p.setViewportSize({ width: w, height: vh });
           if (w >= 768 && !esc && !u.pg.popup) { esc = true; const m = await DC.escapeNav(p, w); if (m) rec.check.flags.escapeNav = [m]; }
+          const tX = Date.now(); if (!axed) { axed = true; rec.axe = await DC.axe(p, AXE); }
           rec.file = path.relative(OUT, f).split(path.sep).join('/');
-          rec.t = { nav: tA - ts, grow: tG - tA, check: tC - tG, shot: Date.now() - tC }; rec.ok = 1;
+          rec.t = { nav: tA - ts, grow: tG - tA, check: tC - tG, shot: tX - tC, axe: Date.now() - tX }; axeMs += rec.t.axe; rec.ok = 1;
         } catch (e) { const m = String(e.message).split('\n')[0].slice(0, 160); if (m.startsWith('REFUSED')) rec.refused = m; else { rec.fail = m; fails++; } }
         rec.ms = Date.now() - ts; visits++; log.write(JSON.stringify(rec) + '\n');
         if (rec.refused || rec.fail) break;   // the other widths would fail the same way
@@ -221,7 +226,7 @@ async function signIn(browser, role) {
   await browser.close(); await new Promise(r => log.end(r));
   let load = ''; try { load = fs.readFileSync('/proc/loadavg', 'utf8').split(' ').slice(0, 3).join(' '); } catch { /* not Linux */ }
   const summary = { n: N, widths: WIDTHS, roles, rolesSkipped: skipped, pages: want.length, units: units.length, visits, timeouts, fails,
-    norecipe, noRole, unknown, logins: Object.fromEntries(Object.entries(sess).map(([k, v]) => [k, v.how])),
+    axe: AXE.version || AXE.why, axeMs, norecipe, noRole, unknown, logins: Object.fromEntries(Object.entries(sess).map(([k, v]) => [k, v.how])),
     signedOut, launchMs: tLaunch, loginMs: tLogin, captureMs: tCapture, totalMs: Date.now() - T0, loadavg: load, at: new Date().toISOString() };
   fs.writeFileSync(path.join(OUT, 'timing.json'), JSON.stringify(summary, null, 1) + '\n'); console.log(JSON.stringify(summary));
   process.exit(fails ? 1 : 0);

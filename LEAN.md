@@ -75,3 +75,8 @@ Cut as "MDL skills", but the lessons are about Mendix. Rewritten short for the M
 - **Taken in, not as files:** what is not mxcli in `preview-over-hub-tunnel.md` (proxy, proof of the new build, a real call) is in `deploy-to-sandbox.md`; in `mpr-corruption-and-sp-load-errors.md` (a commit can carry half a model) in `teamserver-alignment.md`.
 - **Stays out, because it is mxcli:** storage hash repair and script replay after a merge, the hub tunnel itself.
 - **Open:** tiles on the sign-in page that sign in as a demo user. The owner has not decided.
+
+## Restored 2026-12-28: page checks at module close
+- **Accessibility (axe), page title and H1, demo data**: the parts of `design-audit` and `check-page-shell` that need only the running app. They run inside `bin/fast-look.sh`, which already visits every page per role, so there is no second runner, no new obligation and nothing that blocks. Without axe-core the result is UNMEASURED.
+- **Was on main already, not built twice:** fields without a label and lists without an empty text (`look-dom-check.js`), and lists that are empty for one role on a fresh start (`demo-coverage.js`).
+- **Left out:** design-audit's class and design-token audit and the rest of check-page-shell (layout and page column): they read the model through mxcli. Landmarks: no axe rule for them is in WCAG A or AA.

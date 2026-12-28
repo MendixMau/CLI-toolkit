@@ -28,7 +28,7 @@ Build after completing a module build phase:
   install, a container image): **do not** `npm i -D playwright` — a project-local copy shadows it
   with a version whose browser is not downloaded, and every browser instrument then fails with
   `Executable doesn't exist`. Otherwise: `npm init -y && npm i -D playwright && npx playwright install chromium`.
-- axe-core (`npm i -D axe-core`) when a spec checks accessibility.
+- axe-core (`npm i -D axe-core`) when a spec checks accessibility; `bin/fast-look.sh` uses it too.
 - App running at `http://localhost:8080` — or, when this session cannot reach that host (a
   cloud container, a devcontainer, a phone), at the public URL the project's run route prints (`mendix app run`).
   Point the harness `BASE_URL` at whichever one actually answers; never assume `localhost:8080`.
