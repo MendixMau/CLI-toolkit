@@ -73,6 +73,7 @@ This table is your whole list. The baseline table in the project's CLAUDE.local.
 | `skills/workflow-structure-rules.md` | Designing or reviewing a Workflow's SHAPE before or after it is written |
 | `skills/learned-constants-and-secrets.md` | Adding a constant, installing a marketplace module, deploying to a new environment, or needing a Mendix PAT |
 | `skills/existing-app-change.md` | The user wants to add to, alter or restructure a Mendix app that already exists (Entry mode: Change an existing app), or a change request arrives for one |
+| `skills/module-dependencies.md` | Which module depends on which in an existing Mendix app, a tangle or a wrong layer, or how far a change to one module reaches: after bin/app-map.sh, before the scope or a finding is written |
 | `skills/query-the-model.md` | Any question before asking the user or writing anything |
 | `skills/mendix-service-seam.md` | Wiring a service seam between two Mendix apps |
 | `skills/multi-app-system.md` | A second Mendix app joins the project, or sessions build two or more apps of one system: before the next app's first script, where each app, the contracts and the shared decisions live, and one sign-in for all apps |

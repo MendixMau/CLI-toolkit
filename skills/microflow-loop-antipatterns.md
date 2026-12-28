@@ -6,7 +6,7 @@ microflow that iterates, or diagnosing a runtime that is slow or dies under load
 **Applies to:** Mendix CLI 11.16.
 **Inputs:** per microflow, `(loop-pitfalls 'M.MF)` and `(microflow-view 'M.MF)` through MCP `read`;
 `(complex-microflows 'M 25 10)` to pick the microflows worth opening first. The view output is the evidence;
-every finding cites the microflow and the activity. No Mendix CLI equivalent for upstream's app-facts script and its
+every finding cites the microflow and the activity. `bin/app-map.sh` counts microflows, not loops. No Mendix CLI equivalent for upstream's app-facts script and its
 `loops.json`: keep the list of microflows you checked in the section itself.
 
 **Origin.** The pattern names come from a production support case on a large Mendix runtime
@@ -166,6 +166,6 @@ Keep the reading honest:
 
 ## Related
 
-`upstream/skills/app-analysis.md` (owner), `upstream/skills/module-dependency-review.md`,
+`upstream/skills/app-analysis.md` (owner), `module-dependencies.md` (which modules hang together),
 `existing-app-change.md` (a slice that touches a listed microflow inherits its
 finding), `skills/microflow-preflight.md` (the pre-write check for loop bodies).

@@ -63,7 +63,11 @@ PROJECT="$(cd "$PROJECT" 2>/dev/null && pwd)" || { echo "app-report: no such dir
 [ -n "$OUT" ]     || OUT="$PROJECT/analysis/app-report.html"
 
 if [ ! -f "$FACTS/manifest.json" ]; then
-  echo "app-report: no facts at $FACTS/manifest.json — the script that makes them, bin/app-facts.sh, is not in this toolkit; read the model with the views in skills/mendixcli-existing-app.md" >&2  # (cut in this fork)
+  echo "app-report: no facts at $FACTS/manifest.json — the script that makes them, bin/app-facts.sh, is not in this toolkit. For a map of the app: bin/app-map.sh" >&2  # (cut in this fork)
+  exit 2
+fi
+if grep -q '"schema": "app-map/' "$FACTS/manifest.json"; then
+  echo "app-report: these facts are the map of bin/app-map.sh, whose page is analysis/app-map.html. This report also needs the loop, security and lint facts, which nothing in this toolkit collects" >&2
   exit 2
 fi
 

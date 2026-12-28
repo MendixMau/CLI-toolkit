@@ -544,6 +544,7 @@ routing blocks of `CLAUDE.local.md`. Company conventions stay in your own reposi
 | Deciding how many modules an app gets, before the blueprint or the first new module: candidates from the business capabilities, five criteria, over- and under-split signals, one module plus folders as fallback | `skills/modularize-domain.md` |
 | Diagramming target architecture — module defs, wiring, fit-gap, marketplace, security, NFRs, integrations | `skills/architecture-blueprint.md` |
 | Writing a fit-gap row, or about to hand-build an LLM call, AI agent, embeddings, SSO, Kafka/events, PDF, Excel import/export, encryption, chart or e-mail capability: which Marketplace component covers it and when Build is acceptable | `skills/marketplace-catalogue.md` |
+| Which module depends on which in an existing Mendix app, a tangle or a wrong layer, or how far a change to one module reaches: after bin/app-map.sh, before the scope or a finding is written | `skills/module-dependencies.md` |
 
 **Design — how it looks, before any MDL**
 

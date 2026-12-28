@@ -65,7 +65,7 @@ Cut as "MDL skills", but the lessons are about Mendix. Rewritten short for the M
 ## Restored 2026-12-27: change an existing app, and change review
 - **Three guides**, from upstream, with every model read, gate and proof in Mendix CLI form: `existing-app-change.md`, `existing-app-assurance.md`, `change-review.md`. All on demand.
 - **The entry mode**: intake Q1, `kickoff.sh --mode change`, both runbooks. This mode does not owe the marks that read the whole of a new app (walking skeleton, design-reaches-app, workflow count, the look at the sign-in page). A hand-written `architecture/app-dossier.md` counts as the map.
-- **Not back yet:** the scripts that draw the map (`app-facts.sh`) and make the review pack (`review-branch.sh`): both read the model through mxcli. The guides give the forms and commands to do it by hand.
+- **Not back yet:** the script that makes the review pack (`review-branch.sh`): it reads the model through mxcli. The guide gives the commands to do it by hand. The map is back since 2026-12-28, see "app map" below.
 - **Dropped from the texts:** `mxcli brain plan` (the coverage ledger does it), the BSON patch route, the full MDL diff (`mendix legacy diff` does it), the Marketplace diff (no CLI equivalent known).
 
 ## Restored 2026-12-28: delivery
@@ -135,5 +135,11 @@ Cut as "MDL skills", but the lessons are about Mendix. Rewritten short for the M
 - **One toolkit project per app beside a system folder**, in place of "not supported". One verdict per project root still holds, and there is no gate for the system.
 - **Corrected, because not true here:** "modules of your own carry no version" (they do, and the package keeps it), and "the sign-in check must live in the microflow" (the published service has its own).
 - **Not back:** `contract-check --impact`, and joining OData services and business events (they are counted, not compared). The one company-brain use is now the system folder.
-- **Stay out, because they are mxcli:** the test runner's fixed ports, the lock per project, the injected test module, the BUG numbers as rules (they stay in the register as history). `decompose-app` and `company-brain` were not reviewed here.
+- **Stay out, because they are mxcli:** the test runner's fixed ports, the lock per project, the injected test module, the BUG numbers as rules (they stay in the register as history). `decompose-app` (splitting one app into several) is still to do, and `company-brain` was not reviewed here.
 - **Not shown on the Mendix CLI yet**, and marked so in the guides: pages of results, `since`, correlation ids, single sign-on across apps, tokens between apps, a stand-in server, data changes that run once.
+
+## Restored 2026-12-28: app map
+- **`bin/app-map.sh`**, written new for the Mendix CLI, in place of `app-facts.sh`: per module the entities, flows and pages, which module depends on which and how, tangles, and what could not be read. It feeds `bin/app-layer-map.sh`, which had no producer here, and the freshness line of `bin/status.sh` is back.
+- **One guide**, on demand: `module-dependencies`, from `module-dependency-review` and `layering-review`. Kept: the kinds, the thresholds, the three questions, the verdicts, what is not a finding, what the map cannot see. Dropped: the finding ids and the SQL on mxcli's catalog (the CLI has a form for each).
+- **Better than the old one:** it finds a module that is named only in an expression or XPath, and it says so when a part was not read.
+- **Not back yet:** the loop, security and lint facts of the old map, so `bin/app-report.sh` and `app-analysis` still have no producer; `decompose-app` with its cut score; `review-branch.sh`.

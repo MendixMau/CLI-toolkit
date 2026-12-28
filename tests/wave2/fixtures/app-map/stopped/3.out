@@ -1,0 +1,4 @@
+
+error MML3001  <stdin>:7:49: the run used all its fuel, 40,000 steps
+               (define (name-of m) (string->symbol (property m 'name)))
+                                                               ^

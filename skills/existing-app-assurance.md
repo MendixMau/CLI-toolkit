@@ -22,7 +22,7 @@ then has it already. Add to it:
 
 | Question | Tool |
 |---|---|
-| Is it well structured? | `(architecture-view)`, `(module-cycles)`, `(review-modules)`; `modularize-domain.md` as the standard, to check a boundary, not to redraw it |
+| Is it well structured? | `bin/app-map.sh`, read with `module-dependencies.md`; `(architecture-view)`; `modularize-domain.md` as the standard, to check a boundary, not to redraw it |
 | Does it break best practices? | `bin/mendix-gate.sh lint <Module>...`: count per code, every finding in `docs/progress/lint-<Module>.txt` |
 | Loops that commit or retrieve, missing indexes? | `bin/mendix-gate.sh model-checks`; `microflow-loop-antipatterns.md` for what to do with one |
 | Is it secure? | `(security-view)`, `(access-view 'M)`, `(posture-view)`, read against section S of `review-checklists.md` and `security-is-not-a-later-script.md` |

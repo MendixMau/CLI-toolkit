@@ -2,7 +2,7 @@
 # app-layer-map.sh: render the layer map of an existing app: analysis/app-layer-map.html
 #
 # WHAT THIS IS. A second reading surface over the same facts bin/app-report.sh reads
-# (analysis/app-facts/dependencies.json, optionally inventory.json and manifest.json). It answers
+# (analysis/app-facts/dependencies.json, made by bin/app-map.sh; optionally inventory.json and manifest.json). It answers
 # one question the dossier's dependency section states but cannot show: **if these modules were
 # meant to be layered, what order would they stack in, and which edges break it?**
 #
@@ -16,7 +16,7 @@
 # WHAT THIS IS NOT. Not a gate, not a judge, and not an untangling plan. Per skills-over-scripts.md
 # this file does arithmetic and layout only. The order is a heuristic (greedy feedback-arc
 # ordering plus a sifting pass), not the architecture; the cut ladder is a measurement of what
-# removing a module's upward edges would do, not advice to remove them. skills/layering-review.md
+# removing a module's upward edges would do, not advice to remove them. skills/module-dependencies.md
 # holds every judgement, every threshold and the disposition rules.
 #
 # WHAT IT COMPUTES, all from dependencies.json and all deterministic:
@@ -65,7 +65,7 @@ PROJECT="$(cd "$PROJECT" 2>/dev/null && pwd)" || { echo "app-layer-map: no such 
 [ -n "$OUT" ]   || OUT="$PROJECT/analysis/app-layer-map.html"
 
 if [ ! -f "$FACTS/dependencies.json" ]; then
-  echo "app-layer-map: no $FACTS/dependencies.json. The script that makes it, bin/app-facts.sh, is not in this toolkit; see skills/mendixcli-existing-app.md" >&2  # (cut in this fork)
+  echo "app-layer-map: no $FACTS/dependencies.json. bin/app-map.sh makes it (and then this page)" >&2
   exit 2
 fi
 
@@ -95,6 +95,10 @@ man = load("manifest.json") or {}
 gaps = []
 if not inv:  gaps.append("inventory.json is missing or unreadable, so the module size column is blank")
 if not man:  gaps.append("manifest.json is missing or unreadable, so the page cannot say when the facts were collected or which sections faulted")
+for x in dep.get("not_read") or []:
+    gaps.append("the %s of %s could not be read (%s), so edges can be missing here" % (x.get("part"), x.get("module"), x.get("why")))
+for x in dep.get("checks") or []:
+    gaps.append("two ways of counting disagree: %s" % x)
 
 # ---- the own-module graph -------------------------------------------------------------------
 edges_raw = dep.get("edges") or []
@@ -177,7 +181,7 @@ if claimed is not None and int(claimed) != largest:
 # Greedy feedback-arc ordering (Eades, Lin and Smyth), then a sifting pass that moves one module
 # at a time to its best position. Both are heuristics. They are deterministic given the same
 # facts, which is what a document that gets refreshed needs; they are not an optimum, which is
-# why skills/layering-review.md tells you to read the cut list, not the row numbers.
+# why skills/module-dependencies.md tells you to read the cut list, not the row numbers.
 def greedy_order(nodes, edges):
     out_w = collections.defaultdict(int); in_w = collections.defaultdict(int)
     adj_o = collections.defaultdict(list); adj_i = collections.defaultdict(list)
@@ -286,7 +290,7 @@ for m, n in sorted(back_src.items(), key=lambda kv: (-kv[1], -back_src_w[kv[0]],
 summary = {
     "generated": datetime.datetime.now().strftime("%Y-%m-%d %H:%M"),
     "facts_generated": man.get("generated"),
-    "mpr": man.get("mpr"), "mxcli": man.get("mxcli"),
+    "mpr": man.get("mpr"), "mxcli": man.get("cli") or man.get("mxcli"),
     "own_modules": len(own), "own_edges": len(E), "own_edge_weight": total_w,
     "self_loops_ignored": selfloops,
     "tangles": len(tangles), "largest_tangle": largest,
@@ -451,9 +455,9 @@ code{background:#23262d}}
 
 p = []
 p.append('<header><h1>Layer map: %s</h1><p class="sub">%s%s · facts %s · rendered %s · '
-         'the judgement for this page is skills/layering-review.md</p></header>' % (
+         'the judgement for this page is skills/module-dependencies.md</p></header>' % (
     E_(app_name), E_(man.get("mpr") or "mpr not named"),
-    (" · " + E_(man.get("mxcli"))) if man.get("mxcli") else "",
+    (" · " + E_(summary["mxcli"])) if summary["mxcli"] else "",
     E_(man.get("generated") or "collection date unknown"), E_(summary["generated"])))
 
 if mismatch:
@@ -520,7 +524,7 @@ if ladder:
              '<b>Cumulative</b> sets aside this row and every row above it. Reading down the table is '
              'reading an untangling backlog in the order that shrinks the tangle fastest, which is not '
              'necessarily the order that is cheapest to build: weight and ref kinds decide that, and '
-             'upstream/skills/layering-review.md decides which one this project wants.</p>')
+             'skills/module-dependencies.md decides which one this project wants.</p>')
     p.append(table(["module", "upward edges", "refs", "tangle if only this is cut",
                     "cumulative largest", "cumulative tangles"],
                    [[r["module"], r["edges"], r["weight"], r["largest_tangle_if_only_this"],

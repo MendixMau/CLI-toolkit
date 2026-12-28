@@ -55,7 +55,7 @@ that no route is left dead.
 - **Studio Pro and local DB:** mpr-corruption-and-sp-load-errors, restart-sp-reopen-and-hang-detection,
   scriptable-sp-verification, learned-local-db-confusion, preview-over-hub-tunnel. (Since 2026-12-28 the lessons of the first and
   the last that are not mxcli are in skills/teamserver-alignment.md and skills/deploy-to-sandbox.md. See `LEAN.md`.)
-- **project-bin (mxcli runners and their users):** exec.sh, context-pack, verify-module/model, app-facts, (cut in this fork)
+- **project-bin (mxcli runners and their users):** exec.sh, context-pack, verify-module/model, app-facts (its map is now `bin/app-map.sh`), (cut in this fork)
   conformance-check, graph-sweep, test-stack-up, lint-gate/trend, describe-baseline, test-scratch, app-restart,
   restart/save-sp, check-sp-health, page-scope, page-fidelity, check-page-shell, constants-audit, snapshot/restore-mpr,
   reload, coherence-cadence, build-plan-status, affected-tests, metrics-ledger/trend, script-owners, model-scope,
