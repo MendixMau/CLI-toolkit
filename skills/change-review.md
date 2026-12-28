@@ -21,7 +21,16 @@ A **fresh, read-only** agent that did not build the change (`agents/review-agent
 
 ## The pack: both sides, in about ten seconds
 
-No script makes it yet. `<base>` is the commit before the change, `App.mpr` the app; the CLI must not hold either copy open.
+**`bin/review-branch.sh --base <base> --out docs/review/<CR>-<head>`** makes the first three parts and says in words what changed in
+the model (`model-changes.md`): whose access and to what, data that will be lost, settings, flows, pages, renames, edits in a
+Marketplace module, and the files beside the model. It compares the last commit both sides share with the branch, committed work only. Exit 3: the end
+of the report names what was **not** compared, so read those documents yourself; exit 2: no report, which is not "no changes".
+It stands on `mendix legacy diff`, whose own list has no name for an added or removed document, does not say whose access rule changed,
+and prints passwords in clear, so do not commit the raw JSON. *Field run (2026-12-28): two apps of 16 and 14 modules, up to 22 changed
+documents on a branch: each one that differed on disk was in the report.*
+
+It does not make the last two parts, who uses a changed document and the full access view. Those, and everything when the script
+cannot run, by hand. `<base>` is the commit before the change, `App.mpr` the app; the CLI must not hold either copy open.
 `D` is the folder that holds it: `app`, or `.` when the `.mpr` is at the repo root.
 
 ```bash

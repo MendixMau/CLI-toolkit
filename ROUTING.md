@@ -110,6 +110,7 @@ picks the row up. That is the whole procedure — there is no second list to rem
 | Diagramming target architecture — module defs, wiring, fit-gap, marketplace, security, NFRs, integrations | `skills/architecture-blueprint.md` | architect | 3 | ondemand |
 | Writing a fit-gap row, or about to hand-build an LLM call, AI agent, embeddings, SSO, Kafka/events, PDF, Excel import/export, encryption, chart or e-mail capability: which Marketplace component covers it and when Build is acceptable | `skills/marketplace-catalogue.md` | architect,build | 3,5 | ondemand |
 | Which module depends on which in an existing Mendix app, a tangle or a wrong layer, or how far a change to one module reaches: after bin/app-map.sh, before the scope or a finding is written | `skills/module-dependencies.md` | lead,architect,review | 0,3,6 | ondemand |
+| Someone wants to split a running Mendix app into two or more, or to take a module out into an app of its own: before a module is exported or a second app is created, also when the answer may be not to split | `skills/decompose-app.md` | lead,architect | 0,3 | ondemand |
 
 #### Design — how it looks, before any MDL
 
