@@ -258,7 +258,7 @@ Only (1)'s rendering is tool-specific:
 
 | Harness | How the batch is rendered |
 |---|---|
-| Claude Code, main session | `AskUserQuestion` — clickable options, structured answers; up to 4 questions per call, the tool adds "Other" itself. Also paste the batch as chat text so it survives compaction. |
+| Claude Code, main session | `AskUserQuestion` — clickable options, structured answers; up to 3 questions per call (rule 2), the tool adds "Other" itself. Also paste the batch as chat text so it survives compaction. |
 | Claude Code subagent (any harness's subagent) | Cannot ask. Ends its report with question blocks (below); the main session renders them. |
 | Codex CLI | `request_user_input`, offered in Plan mode only; in Default mode, numbered markdown. |
 | Gemini CLI, Copilot CLI, Copilot in VS Code, OpenCode, Kilo Code, Cline | The picker: `ask_user`, `ask_user`, `askQuestions`, `question`, `question`, `ask_question`. Not in your tool list: numbered markdown. |
@@ -283,7 +283,7 @@ itself, never answers its own question, and ends its report with one block per q
 ```question
 Q: Mandatory fields — hardcode per station, or a configurable rule engine?
 header: Mand. fields
-context: Clerks at each station must fill in certain fields before an order moves on. The old rule for which fields is not in the files we got.
+context: Clerks at each station must fill in certain fields before an order moves on. The old rule for which fields is not in the files we got, and the entry screen is built next. If you don't answer, we build the fields we saw at each station.
 - Hardcode (Recommended): the fields observed per station; a rule change later is a code change
 - Rule engine: admin-editable table; matches legacy intent, about a module of work
 - Something else: tell me
@@ -294,7 +294,8 @@ evidence: triage.md §4 — PflichtfelderPrüfen is missing from the corpus
 `context` is rule 2's two or three sentences; `header` is at most 12 characters; 2–4 options, each `label: consequence`, recommended first and
 marked `(Recommended)` — except a `user-only` question, which carries none (rule 2) and gets its
 own block after the batch. The last line is always `Something else`. Nothing follows the last
-block. A batch from `bin/open-questions.sh` still goes in verbatim, above the blocks.
+block. The output of `bin/open-questions.sh` is your worklist, never pasted:
+take up to three from it, keep each `I ASSUMED` position as the recommended option, say how many wait.
 
 **The interview mode still applies** (`bin/interview-mode.sh`, table above): under `auto` the
 subagent asks nothing — it records each position `ASSUMED` with `consentBy: auto-mode` per "What
@@ -307,7 +308,7 @@ them clickable (field, 2026-11).
 
 **The main session, on any report carrying `question` blocks:** render them before doing anything
 else. A question a helper returns in prose (an older filled-in stub) is rendered the same way — build
-the options from the prose — never relayed as prose. On Claude Code, where the tool is offered (headless `claude -p` has none — numbered markdown there): one `AskUserQuestion` call with up to 3 blocks (question = the context, then Q; label = text before the
+the options from the prose — never relayed as prose; a block with no `context:` line (an older stub) gets one from its evidence first. On Claude Code, where the tool is offered (headless `claude -p` has none — numbered markdown there): one `AskUserQuestion` call with up to 3 blocks (question = the context, then Q; label = text before the
 colon, description = after it; leave out the `Something else` line, the tool adds "Other"; cut a header over 12 characters); more
 than 3, the rest follow after the answers. Codex in Plan/Pair mode: `request_user_input`
 (3 per call). Cursor in Plan Mode: its picker. Everywhere else: numbered markdown. Paste the

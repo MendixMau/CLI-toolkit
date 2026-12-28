@@ -27,7 +27,7 @@ follow-up. Grill mode fires whenever asked, keeps going, and follows up on what 
 2. **Generate one batch of up to three sharp, specific questions, each with its context.** Same rendering rule as everywhere
    else in this toolkit — see `skills/interview-protocol.md` §3: `AskUserQuestion` on Claude
    Code; plain numbered markdown with a "something else" option on any other harness. Every
-   question carries two named options plus your recommendation, same as a checkpoint question.
+   question carries its context, two named options and your recommendation, same as a checkpoint question.
    **Then end the turn and wait.** This is non-negotiable — the same rule every checkpoint
    already follows.
 3. **Record every answer immediately**, one row per question, in the project's existing

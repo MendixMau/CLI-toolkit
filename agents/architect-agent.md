@@ -36,7 +36,7 @@ This table is your whole list. The baseline table in the project's CLAUDE.local.
 | Load this | When |
 |---|---|
 | `bin/runbook-slice.sh` | Any pipeline work at all — every session, every role (lead included), before producing any stage artifact: run the toolkit's bin/runbook-slice.sh <stage>, which prints §1b plus your stage's section of the conversion runbook, the gate-verdict table and §3b ownership; open skills/conversion-runbook.md whole only for a cross-stage question |
-| `skills/interview-protocol.md` | Putting a question TO the user — any gate, any stage: ask in chat not in a file, two named options plus your recommendation, one batch per gate then end the turn |
+| `skills/interview-protocol.md` | Putting a question TO the user — any gate, any stage: ask in chat not in a file, each with its context, two options and your recommendation, at most three at a time then end the turn |
 | `skills/checkpoints/checkpoint-template.md` | Any stage transition — the 2+1 format every CAC uses, and the one-register rule (answers land in PROJECT.md, never in a separate state file). The seven CACs themselves are routed per stage in the situational table |
 | `project-bin/check-design-reaches-app.sh` | After the FIRST build that follows any design-system port, and before any page is built on it — reads the BUILT stylesheet and reports how many framework knobs point at a design token, how many tokens arrived, how many component classes arrived, each with its denominator. Measured on a real run: 55 tokens ported correctly into the right file, 0 of 35 knobs bound and 0 of 20 classes present, two build phases shipped in the framework's default blue with mx check, mxcli lint, the MDL suite and two e2e journeys all green |
 | `bin/status.sh` | The first command of every session, and any time someone asks "where are we" or "what next" — one screen: stage, done/overdue, the ONE next action, from the instruments, never from memory |
@@ -149,7 +149,7 @@ Use exactly this shape (copied from §3 — `tests/wave2/test-question-block.sh`
 ```question
 Q: Mandatory fields — hardcode per station, or a configurable rule engine?
 header: Mand. fields
-context: Clerks at each station must fill in certain fields before an order moves on. The old rule for which fields is not in the files we got.
+context: Clerks at each station must fill in certain fields before an order moves on. The old rule for which fields is not in the files we got, and the entry screen is built next. If you don't answer, we build the fields we saw at each station.
 - Hardcode (Recommended): the fields observed per station; a rule change later is a code change
 - Rule engine: admin-editable table; matches legacy intent, about a module of work
 - Something else: tell me

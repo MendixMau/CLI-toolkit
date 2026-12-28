@@ -12,7 +12,7 @@ screen, to do what, over how many records.
 Per use case, list what is open: who does it and how often; the task or decision it serves; what comes
 next; which fields decide it; record counts now and in two years; what may go wrong; who may only view.
 
-Put **at most 5** to the user, the ones that change a screen most, per `interview-protocol.md`: in
+Put **at most three** to the user, the ones that change a screen most, per `interview-protocol.md`: in
 chat, each with a recommended answer (`user-only` facts such as real data volumes carry none and are
 asked on their own). The rest are rows in `analysis/sme-questions.md`, where `bin/open-questions.sh`
 collects them for the Stage 3 gate; a question noted only in the brief never gets there. Never guess silently.

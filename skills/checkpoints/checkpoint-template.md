@@ -167,6 +167,9 @@ Present in this order:
 ---
 ```
 
+More than three questions in total, the Offer included: the predefined ones first, the rest after the answers
+(`interview-protocol.md` rule 2).
+
 Then **end the turn.** The block above is the last thing in the message, on every harness.
 
 ---
