@@ -55,6 +55,8 @@ Before hand-over: the security check of step 9.
 
 ## Done when
 
+`bin/gate-check.sh <project>` ends with `Hand-over (small-app mode):`. While it says `PENDING`, the build is not finished: do what it names (it reads the judge report and the must-haves mark, nothing else on this list). An app change after the judge needs a line in `PROJECT.md`: `judge J-01 (<judged commit>): fixed in <commit>, proof <journey step>`, or for a hand-over step `judge hand-over (<judged commit>): <commit> demo users removed`. *Failure: two builds were called done on green checks; neither had been judged.*
+
 - The approval stop is answered and recorded in `PROJECT.md`; `docs/light-plan.md` has N of N requirements planned.
 - Checklist (`skills/must-haves.md`): 13 of 13 ticked or listed under NOT DONE with a reason, per module.
 - Journey: 2 of 2 runs pass (warm, then cold after one restart), output pasted, not summarised; every session it opens logs out; one deliberately broken control run fails at the changed step; every negative and cross-user step of step 8 present or listed unreachable; fault classes: 7 of 7 cases run, or `NOT APPLICABLE: <reason>`.

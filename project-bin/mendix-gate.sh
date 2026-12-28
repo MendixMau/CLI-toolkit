@@ -278,6 +278,19 @@ print('release strip: production-clean (DTAPMode P, no dev constant overrides, n
 PYEOF
 }
 
+# handover_note: small-app mode (`Build type: poc`): one line when the hand-over still owes its independent judge or its
+# must-haves mark (skills/poc-build.md step 9; bin/judge-state.py). Printed after check and build once docs/trace.md, the last
+# hand-over document, exists, and after every release build. Why here: two builds were called done on a green check,
+# without the judge, and one of them never ran gate-check. A note: the gate's exit code and GATE-LOG stay as they are.
+handover_note() {
+  grep -qiE '(build type|entry mode)[^a-z]*poc' "$root/PROJECT.md" 2>/dev/null && [ -f "$root/bin/judge-state.py" ] || return 0
+  _hp=$(find_py) || return 0
+  _hr=$root; command -v cygpath >/dev/null 2>&1 && _hr=$(cygpath -m "$root")  # portability-ok: Git Bash only, probed
+  _hl=$("$_hp" -I "$_hr/bin/judge-state.py" handover "$_hr" 2>/dev/null | tr -d '\r')
+  case "$_hl" in "PENDING|"*) _hl=${_hl#*|}; echo "HAND-OVER NOT DONE (small-app mode): do not say finished yet. ${_hl#*|}. (You are the judge, in your own copy? Then this line is for the lead: go on with your round.)" ;; esac
+}
+if [ "${1:-}" = handover ]; then handover_note; exit 0; fi
+
 # `release-strip <app.zip|dir>`: the strip alone (a package made by hand; tests/wave2/test-release-strip.sh). No CLI needed.
 if [ "${1:-}" = release-strip ]; then [ -n "${2:-}" ] || { echo "usage: $0 release-strip <app.zip|unzipped package dir> [<dev-admin-pw file>]" >&2; exit 2; }; release_strip "$2" ${3:+"$3"}; exit $?; fi
 . "$(dirname "$0")/mendix-bin.sh"; resolve_mendix_bin || true
@@ -736,11 +749,11 @@ do_layout() {
 }
 
 case "$what" in
-  check) do_check ;;
-  build) do_build ;;
+  check|build|all) if [ "$what" = all ]; then do_check && do_build; else "do_$what"; fi; grc=$?
+    case "$what:$row" in build:*release|all:*release) handover_note ;; *) [ ! -f "$root/docs/trace.md" ] || handover_note ;; esac
+    exit $grc ;;
   test) do_test ;;
   upgrade) do_upgrade ;;
-  all) do_check || exit $?; do_build ;;
   layout) do_layout ;;
   lint) do_lint ;;
   model-checks) do_model_checks ;;
