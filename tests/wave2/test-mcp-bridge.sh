@@ -34,6 +34,11 @@ def answer(m, where):
     if m["method"] == "initialize":
         r = {"protocolVersion": "2025-06-18", "capabilities": {"tools": {}}, "serverInfo": {"name": "mendix", "version": "0.9.0-beta"}}
     elif m["method"] == "tools/list": r = TOOLS
+    elif FX and jobs.pop(m["params"]["arguments"].get("agent", ""), None):
+        r = {"content": [{"type": "text", "text": open(FX + "/check-slow-finished.txt").read().strip()}]}
+    elif FX and m["params"]["arguments"]["script"] == "(check-build!)":
+        jobs[m["params"]["arguments"].get("agent", "")] = True
+        r = {"content": [{"type": "text", "text": open(FX + "/check-slow.txt").read().strip()}]}
     elif m["params"]["arguments"]["script"] == "(apps)" and os.environ.get("STUB_PATH"):  # the line of 0.9.0-beta, captured 2026-12-28
         mpr = os.environ["STUB_PATH"] if os.environ["STUB_PATH"] != "served" else sys.argv[sys.argv.index("--http") - 1]
         r = {"content": [{"type": "text", "text": '(read (dry-run) (revisions 0 0) (value ((app Kit (current) (path "%s") (workspace default) (engine "11.18") (version "11.18.0") (branch main) (unsaved #f)))))' % mpr.replace("\\", "\\\\")}]}
@@ -45,6 +50,8 @@ if "--http" not in sys.argv:
         if "id" in m: print(answer(m, "appless"), flush=True)
     sys.exit()
 seat = []
+jobs = {}  # per agent, as the real server: a call past its limit goes on, and that agent's next call gets the result
+FX = os.environ.get("STUB_FX", "")
 class H(http.server.BaseHTTPRequestHandler):
     def log_message(self, *a): pass
     def out(self, code, body="", sid=None):
@@ -217,6 +224,13 @@ inh MENDIX_PROJECT="$WORK/p/Kit.mpr" "$PY" "$j/bin/mcp-call.py" read "(x)"; [ "$
 mv "$j/Kit.mpr" "$j/Kit.away"; inh "$PY" "$j/bin/mcp-call.py" read "(x)"; [ "$rc" = 0 ] && ok "no model in the copy: nothing to compare, it goes" || bad "no model (rc $rc)" "$out"; mv "$j/Kit.away" "$j/Kit.mpr"
 serve stop >/dev/null; STUB_PATH="/elsewhere/Kit.mpr" serve start >/dev/null
 inh "$PY" "$j/bin/mcp-call.py" read "(x)"; [ "$rc" = 0 ] && case "$out" in *"warning: "*"/elsewhere/Kit.mpr"*"app ran (x)"*) true ;; *) false ;; esac && ok "a path this machine does not have: a warning, it goes" || bad "unknown path (rc $rc)" "$out"
+serve stop >/dev/null
+# a build check past its time limit: the next call must bring its result, not lose it to the guard's own question
+STUB_PATH=served STUB_FX="$HERE/fixtures/warm-testflows" serve start >/dev/null
+inh "$PY" "$WORK/p/bin/mcp-call.py" apply "(check-build!)"; case "$out" in *"(in-progress"*) ok "a long job answers in-progress" ;; *) bad "long job (rc $rc)" "$out" ;; esac
+inh "$PY" "$WORK/p/bin/mcp-call.py" read "(app-status)"; case "$out" in "(job-finished "*"build-checked (passed #t)"*) ok "the next call returns the job's result" ;; *) bad "job-finished lost (rc $rc)" "$out" ;; esac
+out="$( { call 1 apply "(check-build!)"; call 2 read "(app-status)"; } | bridge)"
+is 1 "(in-progress" "through the bridge: in-progress"; is 2 "(job-finished " "and the next call returns the job's result there too"
 serve stop >/dev/null
 
 echo "test-mcp-bridge: $P passed, $F failed"

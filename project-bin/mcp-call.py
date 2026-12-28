@@ -28,7 +28,9 @@ THE RIGHT MODEL. Every read and apply, here and through stdio, first asks the se
 When this project's is not among them the call is refused: a judge in its own copy that inherits MENDIX_MCP_URL (or a copied
 .mendix-port) reached the lead's server and read the lead's live model as the release commit. No path in the answer (an older
 CLI), or no .mpr here: nothing to compare, the call goes. A path that does not exist on this machine: a warning, it goes.
-MENDIX_MCP_ANY_APP=1 reads another project's server on purpose.
+MENDIX_MCP_ANY_APP=1 goes on purpose: set it for a helper in its own worktree that must work on the lead's live model.
+The question goes under its own `agent` name: a call that outlives its time limit goes on in the server, and the same agent's
+next call gets its `(job-finished ...)`; asked without a name, this question took that answer and threw it away.
 Env: MENDIX_MCP_URL, MENDIX_MCP_TOKEN. Unset, they resolve as bin/mendix-serve.sh does: port from
 MENDIX_MCP_PORT, else <project>/.mendix-port; token from ~/.mendix-mcp/<project dir name>.token. <project> is
 the folder above this script. No `eval "$(bin/mendix-serve.sh env)"` needed (field round 4, #30).
@@ -171,7 +173,7 @@ def other_project(sid):
         return ""
     try:
         msg = parse(post({"jsonrpc": "2.0", "id": "which-app", "method": "tools/call",
-                          "params": {"name": "read", "arguments": {"script": "(apps)"}}}, sid)[1]) or {}
+                          "params": {"name": "read", "arguments": {"script": "(apps)", "agent": "which-app"}}}, sid)[1]) or {}
     except CallError as e:
         if e.code > 0:  # it answered, but not this question
             return ""

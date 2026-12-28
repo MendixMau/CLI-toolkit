@@ -191,7 +191,7 @@ finding closes: `poc-build.md` step 9.
 - Model reads: in your copy `unset MENDIX_MCP_URL MENDIX_MCP_TOKEN; export MENDIX_MCP_PORT=<free port>`,
   `bin/mendix-serve.sh start` (it must say `listening`, not `deferring`), then `python3 bin/mcp-call.py read '<forms>'` (one
   call, closes its session). Never the `mcp__mendix__read` tool: that and an inherited URL read the lead's live model, not your
-  commit. `mcp-call.py` refuses a server that has another project's model open; the tool cannot see it. Load `(skill 'mendix-review)` once. Forms: `skills/mendixcli-idioms.md`; never a form ending
+  commit. `mcp-call.py` refuses a server that has another project's model open; the tool cannot see that you work in another copy. Load `(skill 'mendix-review)` once. Forms: `skills/mendixcli-idioms.md`; never a form ending
   in `!`. No server possible: say `NOT RUN: model reads` and grade architecture from the scripts at most fair.
 - Make `docs/judge/{shots,video}` and `docs/judge/evidence.log` in the copy. The package cannot be built or started:
   stop and report `NOT DEMO-READY (unmeasured): no own runtime`, never fall back to a shared one.
