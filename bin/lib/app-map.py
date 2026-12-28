@@ -130,6 +130,8 @@ def collect(cli):
     if not rows or rows[0][0] != "app":
         die("the CLI could not read this model: %s" % (why or "no answer it could be recognised by"))
     _, version, mods, ours, market = rows[0]
+    if not mods:  # every app has System
+        die("the CLI listed no modules at all, and every app has some")
     got, failed, stuck = {(r[0], r[1]): r[2:] for r in rows[1:]}, {}, 0
     want = [(p, m) for p in ("inventory", "edges") for m in mods] + [(p, m) for p in ("kinds", "used-by", "unused") for m in ours] + [("cycles", "all")]
     while True:
@@ -269,10 +271,10 @@ def facts(answer, not_ours, added):
             edges.append({"from": a, "to": b, "edges": n, "kinds": sorts})
     for b in ours:
         used = pairs(got[("used-by", b)][0]) if ("used-by", b) in got else {}
-        for a in mods if ("used-by", b) in got else []:  # (usages) sees the stored references and more
+        for a in mods if ("used-by", b) in got else []:  # (usages) counts elements: one path step is two references and one use
             n = inside.get(b, 0) if a == b else stored.get((a, b), 0)
-            if used.get(a, 0) < n:
-                checks.append("%s -> %s: %d references, but %d uses" % (a, b, n, used.get(a, 0)))
+            if n and not used.get(a):
+                checks.append("%s -> %s: %d references, but 0 uses" % (a, b, n))
         for a, n in used.items():
             if a in ours and a != b and (a, b) not in stored:
                 edges.append({"from": a, "to": b, "edges": n, "kinds": {"expression" if ("edges", a) in got else "not told apart": n}})

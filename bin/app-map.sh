@@ -40,6 +40,7 @@
 # three modules in a row that give nothing, the rest of that part is not tried and the map says so.
 # The whole reading stops asking after 30 minutes (MXTK_APPMAP_MINUTES): what is left is then "not read".
 # An answer in a form this script does not know is exit 2; one that contradicts itself is a failed check, exit 3.
+# It cannot notice a counted type that the CLI renamed to something unrelated (`Page` to `Screen`): run the count again after a CLI upgrade.
 # Exit: 0 the whole map · 3 the map is written and says which parts could not be read · 2 no map (no model, no CLI, no answer)
 #
 # Field runs (2026-12-28, CLI 0.9.0-beta, Mendix 11.18): an inspection app (16 modules, 8 own) and a weblog app (14 modules,

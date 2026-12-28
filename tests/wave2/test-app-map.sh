@@ -103,6 +103,9 @@ form "Microflow under a longer name" 's/(Microflow \. /(MicroflowDocument . /' 3
 form "Microflow under its full name" 's/(Microflow \. /(Microflows$Microflow . /' 3 "type this script does not know (Microflows\$Microflow)"
 form "no kinds" 's/^(row kinds Orders .*/(row kinds Orders ())/' 3 "Orders -> Shared: 210 references, but 0 when listed one by one"
 form "no uses" 's/^(row used-by Customers .*/(row used-by Customers ())/' 3 "Orders -> Customers: 48 references, but 0 uses"
+# one step of a page path is two references and one use: fewer uses than references is no fault
+form "fewer uses than references" '/^(row used-by Customers /s/(Orders \. 72)/(Orders . 40)/' 0 "map:"
+form "no modules" 's/^(row app .*/(row app "11.18.0" () () ())/' 2 "listed no modules"
 # no map at all: the pages of the map before stay as they were, and none is offered as the answer
 run old "$F/tangle"; before="$(cat "$W"/old/analysis/*.* "$W"/old/analysis/app-facts/* | cksum)"
 form "a field that is gone" 's/(entities [0-9]*) //' 2 "in a form this script does not know (KeyError"
