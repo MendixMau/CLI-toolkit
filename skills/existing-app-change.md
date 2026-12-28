@@ -49,19 +49,21 @@ At kickoff most people know the change vaguely or not at all, and a scope named 
 may say `Unverified — how to verify: named when the change request arrives (Stage 0b)`.
 
 **Stage 0a: the map. Do not ask, run it.** It only reads and takes seconds (0.9.0-beta, 39 entities, 38 pages, 144
-microflows: 11 s for the first call, about 0.1 s for each later one). Through `mcp__mendix__read`, or `python3 bin/mcp-call.py read '<form>'`:
+microflows: 11 s for the first call, about 0.1 s for each later one). **Start with `bin/app-map.sh <project>`** (no server needed): modules with
+their counts, who depends on whom, tangles, and what it could not read, in `analysis/app-map.html`. Exit 3 means a part is missing: name it.
+The rest through `mcp__mendix__read`, or `python3 bin/mcp-call.py read '<form>'`:
 
 | Question | Form |
 |---|---|
 | Can it be written, and by which engine? | `(storage)` then `(save-plan)` |
-| What is in it, and what stands out? | `(modules)`, `(review-modules)`, then `(review-view 'M)` per own module |
-| How do the modules hang together? | `(architecture-view)`, `(module-edges '(M N))`, `(module-cycles)` |
+| What is in it, and what stands out? | the map; then `(review-view 'M)` per own module |
+| How do the modules hang together? | the map, read with `module-dependencies.md`; `(architecture-view)` |
 | Who may do what, and from where? | `(security-view)`, `(access-view 'M)`, `(navigation-view)`, `(posture-view)` |
 | What does the CLI already complain about? | `mkdir -p docs/baseline`, then `mendix app check <mpr> --best-practice --info -w --write-baseline docs/baseline/check.txt` **Exit 1 = findings: read the `N errors` in its summary line. Write each error in the map first; the baseline hides them, and the next `--baseline` run says "No errors" (seen with 2).** Exit 3, 4 or 9 (no folder) is a real failure |
 
-Write it by hand into `architecture/app-dossier.md`: version, modules with their entity, page and microflow counts, edges and
-cycles, roles, published and consumed services, scheduled events, the top findings each with the form that showed it. No script
-renders this page yet, and the gate reads it as a map only when it holds a count ("38 pages", or a number in a table). Compare the counts with what the user said: "about twenty modules" against 6 is a talk for now, not for Stage 4.
+Write what it means into `architecture/app-dossier.md`: version, modules with their entity, page and microflow counts (copy them from
+the map), dependencies and tangles, roles, published and consumed services, scheduled events, the top findings each with the form that showed it. No script
+writes this page, and the gate reads it as a map only when it holds a count ("38 pages", or a number in a table). Compare the counts with what the user said: "about twenty modules" against 6 is a talk for now, not for Stage 4.
 
 **Then ask what to do with the top findings:** fix as part of this work, log for later, or accept with a reason. Record it in
 `PROJECT.md`. A cycle through most of the app's modules, or a commit in a loop inside its main flow, is in nobody's request and

@@ -1,0 +1,4 @@
+
+error MML3001  <stdin>:6:68: the run used all its fuel, 40,000 steps
+                   (if (null? l) (table->alist t) (loop (cdr l) (table-set t (car l) (+ 1 (table-ref t (car l) 0)))))))
+                                                                                  ^

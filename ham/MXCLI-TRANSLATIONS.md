@@ -58,7 +58,7 @@ a skill that still names one: follow its method, use the translation above.
   learned-detection-gaps, and learned-workflow-patterns as learned-workflow-runtime (2026-12-28).
   The upstream texts keep the MDL listings.
 - mxcli runners: bin/exec-approval.sh, project-bin/exec.sh, context-pack.sh (cut, no successor),
-  verify-module.sh, app-facts.sh, conformance-check.sh, graph-sweep.sh, test-stack-up.sh, lint-gate.sh,
+  verify-module.sh, app-facts.sh (now `bin/app-map.sh`), conformance-check.sh, graph-sweep.sh, test-stack-up.sh, lint-gate.sh,
   constants-audit.sh (now `bin/mendix-constants.sh list`), coherence-cadence.sh, build-plan-status.sh, lint-that-actually-runs, unit-test
   (now `skills/unit-test.md`, for testflows), harness-architecture, learned-db-assertions (now "DB assertions" in
   `skills/e2e-harness-base.md`), bin/run-hub.sh, preview-over-hub-tunnel (its

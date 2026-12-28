@@ -144,41 +144,61 @@ def part(d, key, want, name, default):
     return v
 
 
-def resolve(v, root, name, far, seen=()):
-    """the document with its own $ref parts filled in; a $ref to another file stays, and is reported"""
+def follow(v, root, name):
+    """the part a $ref of this file names, one step after another; anything else, and a $ref to another file, as it is"""
+    seen = set()
+    while isinstance(v, dict) and isinstance(v.get("$ref"), str) and v["$ref"].startswith("#/") and v["$ref"] not in seen:
+        seen.add(v["$ref"])
+        at = root
+        for k in v["$ref"][2:].split("/"):
+            k = k.replace("~1", "/").replace("~0", "~")
+            if not isinstance(at, dict) or k not in at:
+                die("%s: %s leads nowhere" % (name, v["$ref"]))
+            at = at[k]
+        v = at
+    return v
+
+
+def scan(v, root, name, far):
+    """every $ref of the file, each looked at once: one that leads nowhere stops, one to another file is reported"""
     if isinstance(v, list):
-        return [resolve(x, root, name, far, seen) for x in v]
+        for x in v:
+            scan(x, root, name, far)
+    elif isinstance(v, dict):
+        ref = v.get("$ref")
+        if isinstance(ref, str):
+            far.add(ref) if not ref.startswith("#/") else follow(v, root, name)
+        else:
+            for x in v.values():
+                scan(x, root, name, far)
+
+
+def filled(v, root, name, seen=()):
+    """an example with its $ref parts filled in. Only for examples: schemas refer to each other, and filling those in
+    grows with every way through them; body_diff follows them one at a time"""
+    if isinstance(v, list):
+        return [filled(x, root, name, seen) for x in v]
     if not isinstance(v, dict):
         return v
     ref = v.get("$ref")
-    if not isinstance(ref, str):
-        return {k: resolve(x, root, name, far, seen) for k, x in v.items()}
-    if not ref.startswith("#/"):
-        far.add(ref)
-        return v
-    if ref in seen:
-        return v
-    at = root
-    for k in ref[2:].split("/"):
-        k = k.replace("~1", "/").replace("~0", "~")
-        if not isinstance(at, dict) or k not in at:
-            die("%s: %s leads nowhere" % (name, ref))
-        at = at[k]
-    return resolve(at, root, name, far, seen + (ref,))
+    if isinstance(ref, str):
+        return v if ref in seen or not ref.startswith("#/") else filled(follow(v, root, name), root, name, seen + (ref,))
+    return {k: filled(x, root, name, seen) for k, x in v.items()}
 
 
-def answers(o, name):
+def answers(o, root, name):
     """-> the 200 application/json example, the answers this check cannot compare (empty when there is nothing to compare)"""
     example, blind = None, []
     named = part(o, "responses", dict, name, {})
     good = {k: v for k, v in named.items() if k[:1] == "2"} or {k: v for k, v in named.items() if k == "default"}
     for code, resp in sorted(good.items()):
+        resp = follow(resp, root, name)
         if not isinstance(resp, dict):
             die("%s: response %s must be an object" % (name, code))
         content = part(resp, "content", dict, name, {})
-        media = content.get("application/json")
+        media = follow(content.get("application/json"), root, name)
         if code == "200" and isinstance(media, dict) and media.get("example") is not None:
-            example = media["example"]
+            example = filled(media["example"], root, name)
         elif content or code not in ("204", "205"):
             blind.append(code)
     return example, blind if good else ["none named"]
@@ -192,30 +212,30 @@ def parse_contract(text, name):
     if not isinstance(d, dict):
         die("%s: an OpenAPI file is a JSON object, this is %s" % (name, "a list" if isinstance(d, list) else "one value"))
     far = set()
-    d = resolve(d, d, name, far)
+    scan(d, d, name, far)
     info = part(d, "info", dict, name, {})
     servers = part(d, "servers", list, name, []) or [{}]
     readers = part(info, "x-consumers", list, name, [])
     if not all(isinstance(x, str) for x in readers) or not isinstance(servers[0], dict):
         die("%s: x-consumers is a list of app names, servers a list of objects" % name)
     c = {"name": name, "version": str(info.get("version", "")), "publisher": part(info, "x-publisher", str, name, ""),
-         "consumers": readers, "said": "x-consumers" in info, "ops": {}, "far": sorted(far),
+         "consumers": readers, "said": "x-consumers" in info, "ops": {}, "far": sorted(far), "root": d,
          "location": re.sub(r"^https?://[^/]+", "", part(servers[0], "url", str, name, "")).strip("/")}
     paths = part(d, "paths", dict, name, {})
     for path in paths:
-        item = part(paths, path, dict, name, {})
+        item = follow(part(paths, path, dict, name, {}), d, name)
         for m in item:
             if m not in METHODS:
                 continue
             o = part(item, m, dict, name, {})
-            params = part(item, "parameters", list, name, []) + part(o, "parameters", list, name, [])
+            params = [follow(p, d, name) for p in part(item, "parameters", list, name, []) + part(o, "parameters", list, name, [])]
             if not all(isinstance(p, dict) for p in params):
                 die("%s: a parameter of %s %s is not an object" % (name, m, path))
-            example, blind = answers(o, name)
+            example, blind = answers(o, d, name)
             c["ops"][(m, template(path))] = {
                 "id": part(o, "operationId", str, name, "") or "%s %s" % (m, path), "path": path,
                 "structure": part(o, "x-json-structure", str, name, ""), "example": example, "blind": blind,
-                "body": part(o, "requestBody", dict, name, {}) if "requestBody" in o else None,
+                "body": follow(part(o, "requestBody", dict, name, {}), d, name) if "requestBody" in o else None,
                 "required": sorted(p.get("name", "") for p in params if p.get("required") and p.get("in") != "path")}
     return c
 
@@ -474,7 +494,7 @@ def baseline_rows(d, contracts, rev):
             elif w["body"] is None:
                 gone, more = (["request body removed"], []) if o["body"] is not None else ([], [])
             else:
-                gone, more = body_diff(o["body"], w["body"])
+                gone, more = body_diff(o["body"], w["body"], (old["root"], new["root"], f))
             brk += ["%s: %s" % (o["id"], x) for x in gone]
             rows += [("ADDITIVE", "%s %s: %s" % (f, o["id"], x)) for x in more]
         rows += [("ADDITIVE", "%s: %s %s added" % (f, k[0], o["path"])) for k, o in new["ops"].items() if k not in old["ops"]]
@@ -510,29 +530,54 @@ def older(a, b):
 PROSE = ("description", "summary", "title", "externalDocs")
 
 
-def body_diff(old, new, at="request body"):
-    """-> what breaks a sender, what is only added"""
+def body_diff(old, new, files, at="request body", seen=None, neg=False):
+    """-> what breaks a sender, what is only added. files: the two whole documents, for the $ref parts, and the file name.
+    A pair of parts is compared once: schemas that refer to each other have no end, so a change in a shared part is
+    named at the first place it is used. neg: inside a `not`, where allowing more forbids more; seen keeps the two apart"""
+    seen = set() if seen is None else seen
+    old, new = follow(old, files[0], files[2]), follow(new, files[1], files[2])
     brk, add = [], []
     if not (isinstance(old, dict) and isinstance(new, dict)):
         return ([], []) if old == new else (["%s changed" % at], [])
+    if (id(old), id(new), neg) in seen:
+        return [], []
+    seen.add((id(old), id(new), neg))
+
+    def deeper(a, b, where):
+        x, y = body_diff(a, b, files, where, seen, neg)
+        brk.extend(x)
+        add.extend(y)
+
     for k in sorted((set(old) | set(new)) - set(PROSE)):
         a, b = old.get(k), new.get(k)
-        if a == b:
+        if k in ("example", "examples"):
+            a, b = filled(a, files[0], files[2]), filled(b, files[1], files[2])
+        if a == b and (k in ("example", "examples") or not isinstance(a, (dict, list))):  # the same $ref can lead to another text
             continue
-        if k == "required" and not isinstance(a, list) and not isinstance(b, list):
+        if k == "not" and isinstance(a, dict) and isinstance(b, dict):
+            if any(body_diff(a, b, files, at, seen, True)):
+                brk.append("%s: the part under `not` changed" % at)
+        elif k == "required" and not isinstance(a, list) and not isinstance(b, list):
             (brk if b else add).append("%s became %s" % (at, "required" if b else "optional"))
+        elif k == "nullable" and all(x in (None, True, False) for x in (a, b)):
+            if bool(a) != bool(b):
+                (add if b else brk).append("%s %s" % (at, "may now be null" if b else "may no longer be null"))
+        elif k == "type" and a and b and all(isinstance(x, (str, list)) for x in (a, b)):  # 3.1: ["string", "null"]
+            a, b = [[x] if isinstance(x, str) else x for x in (a, b)]
+            brk += ["%s: type %s no longer allowed" % (at, x) for x in a if x not in b]
+            add += ["%s: type %s added" % (at, x) for x in b if x not in a]
         elif k == "required" and isinstance(a or [], list) and isinstance(b or [], list):
             brk += ["%s: %s became required" % (at, x) for x in b or [] if x not in (a or [])]
             add += ["%s: %s became optional" % (at, x) for x in a or [] if x not in (b or [])]
-        elif k == "properties" and isinstance(a or {}, dict) and isinstance(b or {}, dict):
+        elif (k == "properties" and isinstance(a or {}, dict) and isinstance(b or {}, dict)) or (
+                k == "content" and isinstance(a, dict) and isinstance(b, dict)):
             for f in sorted(set(a or {}) | set(b or {})):
                 if f not in (b or {}):
                     brk.append("%s: %s removed" % (at, f))
                 elif f not in (a or {}):
                     add.append("%s: %s added" % (at, f))
                 else:
-                    x, y = body_diff(a[f], b[f], "%s: %s" % (at, f))
-                    brk, add = brk + x, add + y
+                    deeper(a[f], b[f], at if k == "content" and f == "application/json" else "%s: %s" % (at, f))
         elif k == "enum" and isinstance(a, list) and isinstance(b, list):
             brk += ["%s: value %s no longer allowed" % (at, x) for x in a if x not in b]
             add += ["%s: value %s added" % (at, x) for x in b if x not in a]
@@ -543,9 +588,11 @@ def body_diff(old, new, at="request body"):
             brk += ["%s: %s removed" % (at, m) for m in miss] + ["%s: %s" % (at, x.replace("contract says", "was")) for x in diff]
             add += ["%s: %s added" % (at, x) for x in extra]
         elif isinstance(a, dict) and isinstance(b, dict):
-            x, y = body_diff(a, b, at if k in ("content", "application/json", "schema") else "%s: %s" % (at, k))
-            brk, add = brk + x, add + y
-        else:
+            deeper(a, b, at if k == "schema" else "%s: %s" % (at, k))
+        elif isinstance(a, list) and isinstance(b, list) and len(a) == len(b) and all(isinstance(x, dict) for x in a + b):  # allOf, oneOf
+            for n, (x, y) in enumerate(zip(a, b), 1):
+                deeper(x, y, "%s: %s %d" % (at, k, n))
+        elif a != b:
             brk.append("%s: %s changed" % (at, k))
     return brk, add
 
@@ -711,4 +758,5 @@ def main():
         die("a file or an answer has a form this check does not know (%s: %s)" % (type(e).__name__, e))
 
 
-sys.exit(main())
+if __name__ == "__main__":  # app-map.py reads its Scheme answers with sexpr()
+    sys.exit(main())

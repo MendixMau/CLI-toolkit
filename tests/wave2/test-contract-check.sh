@@ -79,6 +79,32 @@ want "a request body is not compared with the apps" 3 ok "NOT CHECKED orders-v1.
 edit orders-v1.openapi.json "$BODY; sc['properties']['note'] = {'type': 'string'}"; want "optional field in the body" 3 ok "ADDITIVE    orders-v1.openapi.json getOrder: request body: note added"
 edit orders-v1.openapi.json "$BODY; sc['required'].append('kind')"; want "a body field became required" 1 ok "request body: kind became required"
 edit orders-v1.openapi.json "$BODY; sc['properties']['kind']['enum'].pop()"; want "a body value taken out" 1 ok "value y no longer allowed"
+edit orders-v1.openapi.json "$BODY; sc['properties']['a']['nullable'] = True"; want "a body field that may now be null" 3 ok "ADDITIVE    orders-v1.openapi.json getOrder: request body: a may now be null"
+edit orders-v1.openapi.json "$BODY; sc['properties']['a']['type'] = ['string', 'null']"; want "the same in OpenAPI 3.1" 3 ok "ADDITIVE    orders-v1.openapi.json getOrder: request body: a: type null added"
+edit orders-v1.openapi.json "$BODY; sc['properties']['a']['type'] = 'integer'"; want "another type in the body" 1 ok "request body: a: type string no longer allowed"
+edit orders-v1.openapi.json "$BODY; op['requestBody']['content']['application/xml'] = {'schema': {'type': 'object'}}"; want "a second media type for the body" 3 ok "ADDITIVE    orders-v1.openapi.json getOrder: request body: application/xml added"
+commit; edit orders-v1.openapi.json "$BODY"; want "a media type taken away" 1 ok "VIOLATION   orders-v1.openapi.json getOrder: request body: application/xml removed"
+fresh; edit orders-v1.openapi.json "$BODY; sc['properties']['a']['nullable'] = True"; commit; edit orders-v1.openapi.json "$BODY"; want "null taken away" 1 ok "request body: a may no longer be null"
+# allowing more under `not` forbids more: any difference there breaks
+NOT="$BODY; sc['properties']['a']['not'] = {'type': ['integer']}"
+fresh; edit orders-v1.openapi.json "$NOT"; commit; want "the same not" 3 ok "compared with HEAD"
+edit orders-v1.openapi.json "$NOT; sc['properties']['a']['not']['type'] = ['integer', 'null']"; want "a wider type under not" 1 ok "VIOLATION   orders-v1.openapi.json getOrder: request body: a: the part under \`not\` changed"
+edit orders-v1.openapi.json "$NOT; sc['properties']['a']['not'] = {'type': []}"; want "a narrower type under not" 1 ok "the part under \`not\` changed"
+# fourteen schemas that all refer to each other: following every way through them never ends. The body uses them; a change
+# far in is still found, and so is a change behind an unchanged \$ref
+RING="$BODY; N = range(14); d['components'] = {'schemas': {'S%d' % i: {'type': 'object', 'properties': dict([('p%d' % j, {'\$ref': '#/components/schemas/S%d' % j}) for j in N] + [('v', {'type': 'string'})])} for i in N}}; sc['properties']['s'] = {'\$ref': '#/components/schemas/S0'}"
+fresh; edit orders-v1.openapi.json "$RING"; commit
+n=$((n+1)); MXTK_CONTRACT_REPLAY="$F/ok" bash "$T" check --registry "$W/sys/system.tsv" > "$W/ring" 2>&1 & RP=$!
+i=0; while kill -0 $RP 2>/dev/null && [ $i -lt 100 ]; do i=$((i+1)); sleep 0.2; done
+if kill -0 $RP 2>/dev/null; then pkill -P $RP 2>/dev/null; kill $RP; bad=$((bad+1)); echo "FAIL schemas in a ring: not done after 20 s"; RING=
+else wait $RP; got=$?; if [ $got = 3 ] && ! grep -q VIOLATION "$W/ring"; then echo "ok   schemas in a ring"; else bad=$((bad+1)); echo "FAIL schemas in a ring: exit $got"; cat "$W/ring"; fi; fi
+if [ -n "$RING" ]; then
+edit orders-v1.openapi.json "$RING; d['components']['schemas']['S13']['properties']['v']['type'] = 'integer'"; want "a change deep in the ring" 1 ok "v: type string no longer allowed"
+fi
+fresh; edit orders-v1.openapi.json "$BODY; d['components'] = {'schemas': {'S': {'type': 'string'}, 'T': {'type': 'integer'}}}; sc['properties'].update(x={'type': 'string'}, y={'type': 'string'})"; commit
+edit orders-v1.openapi.json "sc = op['requestBody']['content']['application/json']['schema']['properties']; sc['x'] = {'\$ref': '#/components/schemas/S'}; sc['y'] = {'\$ref': '#/components/schemas/T'}"
+want "a plain field replaced by a ref to another type" 1 ok "request body: y: type string no longer allowed"
+fresh; edit orders-v1.openapi.json 'd["components"] = {"schemas": {"X": {"$ref": "#/components/schemas/Gone"}}}'; want "a ref that leads nowhere, in a part nothing uses" 2 ok "leads nowhere"
 fresh; commit; edit orders-v1.openapi.json "$BODY"; want "a new required body" 1 ok "VIOLATION   orders-v1.openapi.json getOrder: request body became required"
 fresh; commit; edit orders-v1.openapi.json 'd["components"] = {"parameters": {"P": {"name": "site", "in": "query", "required": True}}}; op["parameters"].append({"$ref": "#/components/parameters/P"})'
 want "a required parameter behind a ref" 1 ok "parameter site became required"

@@ -131,7 +131,7 @@ demo-script	5	docs/demo-script.md|docs/demo/script.md	The narrated walk-through 
 
 # N/A on the Mendix CLI route — rows removed because their producer was cut (issue #3). Re-add a row only with a
 # producer that exists; tests/wave2/test-cited-producers-exist.sh enforces it.
-#   app-report: producer app-facts.sh and skills/app-analysis.md are not in this toolkit; the map is architecture/app-dossier.md, by hand (skills/existing-app-change.md)
+#   app-report: producer app-facts.sh and skills/app-analysis.md are not in this toolkit; the map is bin/app-map.sh, what it means goes in architecture/app-dossier.md (skills/existing-app-change.md)
 #   build-plan-json: derived by the cut plan-status script; nothing read it
 #   page-scope: producer page-scope.sh is cut; the LOOK instruments run --static-only
 #   lint-last: producer lint-gate.sh and exec.sh are cut; gates log to docs/progress/GATE-LOG.tsv
