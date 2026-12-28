@@ -25,8 +25,8 @@ You test {{PROJECT}} in the running app. The lead started it and gives you the U
   section. By task: journeys → `skills/journey-proof.md`, `skills/testing-shape.md`; the fault-class rows of the
   test plan → `skills/unhappy-path-testing.md`; on demand, only when the brief asks: wiring sweep →
   `skills/wiring-sweep.md`, integrity pack → `skills/data-integrity-pack.md` (journeys with `INTEGRITY_CAPTURE=1`, then `node bin/integrity-lib.js run`); a locator that passes on the
-  wrong node → `skills/e2e-locators-that-lie.md`. The data rung is read back in the UI as a second role (no DB access on the
-  built-in database): say so in the report.
+  wrong node → `skills/e2e-locators-that-lie.md`. The data rung: read the stored row with
+  `(app-query "SELECT ...")` through `mcp__mendix__read` (works on the built-in database too; `skills/e2e-harness-base.md`, "DB assertions").
 - Run journeys in the FOREGROUND and report: scenarios run of scenarios that exist, each PASS/FAIL with the step,
   screenshots in `tests/shots/`, and what you did not test. A spec you cannot pass is a finding, never a weaker spec.
 - Each assertion names one expected outcome; a state the user must reach on screen is reached there by the journey that

@@ -278,6 +278,11 @@ page type, four states, data volume, sample data). **Done when** it reads "N of 
 use cases traced". *Failure: "system displays all records" drawn as `Item 1 / Item 2`, three equal
 buttons, no empty state.*
 
+**Can it be built?** Before a wireframe promises an unusual control or a number inside a list, name the Mendix control that
+draws it (`mendixcli-idioms.md`, or one trial page in a copy of the app). Not found: draw the nearest one that exists and say so.
+*Failure: a field that validates while typing and a count badge in a list were approved in the wireframe, and the builder
+found out at the page.*
+
 ---
 
 ## Step 3: Build Wireframes FROM the Design System

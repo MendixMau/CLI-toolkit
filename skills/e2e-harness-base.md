@@ -372,6 +372,9 @@ Write a gap report in `tests/results/YYYY-MM-DD-gap-report.md`:
 - **Post-login modal** — Mendix shows a "Welcome" or consent modal after login; always dismiss it
 - **3.5s wait after login** — less and the modal check may race; more is safe
 - **Never use `/p/` deep-links after login** — Mendix invalidates the context; navigate via clicks
+- **A first click straight after typing that does nothing is a finding about the app** — the field's own update on leaving it
+  can swallow the click, and a user hits it too (earlier field builds; not tried again on 0.9.0-beta). Press Tab first in the
+  other steps, and keep the one step without Tab that `journey-proof.md` point 6 asks for
 - **Session limit** — one browser session at a time; a Studio Pro session would count too, if one is open
 - **No demo password works** — before you call it a login or licence fault: does the app replace the login? An app whose
   `javasource/` registers its own login handler at startup checks passwords against another service and refuses every

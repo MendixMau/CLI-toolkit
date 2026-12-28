@@ -116,6 +116,12 @@ parameter, not from a bare name.
   a widget is renamed.
 - **No grid or flex class** on the container around a data grid; it breaks the grid's own layout.
 - **No list view in a grid cell.** Every cell then shows its own "Load more" and "No items". Put the list on a detail page.
+- **No count over an association in a list or gallery template.** A client expression has no `count()`. Store the number on
+  the row and let ONE flow recount it (never plus one), or use a view entity. Not tried again on this route.
+- **A button only one role sees:** grant `execute` on its microflow to that role; the page then leaves the button out for
+  the others. A sentence that names the button stays visible: reword it. Check it as each role, never as administrator, on a
+  record where the granted role does see the button; otherwise the record's state hid it. *Failure: "no Reopen button"
+  passed on a closed record.* (Earlier field builds; not tried again on this route.)
 - **Nesting:** at most two data widgets inside each other. The third asks the database once per row of the second.
 - **Widths.** *Auto-fit* only for icon and button columns: text columns shrank to 32 px. Text columns fill the rest.
 - **Phone.** Shrink only text that may be cut. Numbers, dates and status labels keep their full width; the grid scrolls

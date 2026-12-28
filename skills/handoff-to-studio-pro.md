@@ -77,6 +77,8 @@ not in git, but Studio Pro packs what is in the theme folder, so a publish or an
 `bash <toolkit>/bin/doctor.sh <project>` names what is missing before anybody blames the app. Studio Pro has to be **the exact version**
 of the model: a newer one offers to convert, which nobody on an older one can undo; an older one refuses. Studio Pro has to have a
 private value for each constant that the list shows as "this machine only".
+Studio Pro that crashes while opening, with Git in the stack trace, is a known fault of Studio Pro (seen on 11.12.1), not a broken model:
+open a copy of the folder without `.git` to tell the two apart (that check is not tried here).
 
 ## 3. Demo data is a button, not a start-up event
 

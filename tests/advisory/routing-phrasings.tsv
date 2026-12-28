@@ -1,0 +1,127 @@
+# routing-phrasings.tsv -- labelled phrasings for `authoring-audit.py routing` (CLAUDE.md rule 8).
+# TAB-separated: phrasing, expected path, acceptable alternates (comma list or -), must_hit (must_hit|-).
+# Taken over from upstream on 2026-12-28: labels of guides that moved were pointed at the new guide, questions about cut mxcli scripts left out.
+# A must_hit row makes `routing --strict` exit 1 when it misses the top 3. None are must_hit yet.
+# Paths are column 2 of bin/lib/skill-routing.tsv. Phrasings are how users and agents actually ask.
+page shows 0 to 0 of 0	skills/empty-widget-triage.md	skills/fixture-seeding.md	-
+should this be a script or a skill	skills/skills-over-scripts.md	-	-
+team server push blocked	skills/teamserver-alignment.md	skills/platform-link.md	-
+I changed the button colour in the scss and nothing happened	skills/learned-css-that-never-applied.md	-	-
+focus outline shows up on every page load, how do I get rid of it	skills/learned-css-that-never-applied.md	-	-
+we ported the design system but the app still looks default grey	skills/learned-css-that-never-applied.md	project-bin/check-design-reaches-app.sh	-
+I'm about to write a bash checker that flags pages without an H1	skills/skills-over-scripts.md	-	-
+can I just add another regex rule to gate-check for this	skills/skills-over-scripts.md	-	-
+is the Orders module done? give it a once-over before we close it	skills/module-review.md	-	-
+do a final look at every page in the module, not just the ones the tests hit	skills/module-review.md	-	-
+just built the customer overview page, grab a screenshot and see if it looks right	skills/ui-loop.md	-	-
+the page looks off after my last script	skills/ui-loop.md	-	-
+git push to teamserver rejected, which remote is the real one	skills/teamserver-alignment.md	-	-
+colleague wants to open it in studio pro from team server, how do we keep both in sync	skills/teamserver-alignment.md	project-bin/ts-sync.sh,skills/platform-link.md	-
+ready to push the model up to team server for the first time	skills/teamserver-alignment.md	skills/platform-link.md	-
+review the module, did we actually match the wireframes	skills/module-review.md	-	-
+Studio Pro won't open the mpr anymore, says it's corrupt	skills/teamserver-alignment.md	-	-
+write me a microflow that loops over orders and commits each one	skills/microflow-preflight.md	skills/learned-microflow-patterns.md	-
+grid shows blank cells even though the database has data	skills/empty-widget-triage.md	-	-
+playwright says the button never appeared but I can see it on screen	skills/e2e-locators-that-lie.md	-	-
+need demo data so the pages aren't empty for the test run	skills/fixture-seeding.md	-	-
+where are we and what's next	bin/status.sh	-	-
+the user just said the form also needs a phone field	skills/change-intake.md	-	-
+lint came back clean with zero findings, feels suspicious	skills/tool-output-is-not-ground-truth.md	-	-
+datagrid 2 or the old datagrid for the overview page	skills/learned-page-patterns.md	-	-
+popup opens a second copy of itself when validation fails	skills/learned-popup-navigation.md	-	-
+works on my laptop, the customer tests on the cloud node tomorrow	skills/deploy-to-sandbox.md	-	-
+where should the API key for the payment provider live	skills/learned-constants-and-secrets.md	-	-
+permission denied on my npx command even though it's allowlisted	skills/agent-permission-friction.md	-	-
+should this be one module or split into two	skills/modularize-domain.md	-	-
+we only have a Word spec and some Excel sheets, no code	skills/kb-generation.md	skills/document-discovery.md	-
+need an approval user task with an escalation timer	skills/learned-workflow-runtime.md	skills/workflow-structure-rules.md	-
+call the vendor's REST API for the first time	skills/rest-integration-first-time-right.md	-	-
+app runs in a container, stakeholder needs a public link	skills/deploy-to-sandbox.md	-	-
+doctor.sh shows red on mxbuild	skills/doctor-triage.md	-	-
+the test wrote a row but my DB query shows nothing	skills/e2e-harness-base.md	-	-
+the tests are green but would they even catch a break	skills/journey-proof.md	skills/testing-shape.md,skills/learned-detection-gaps.md	-
+add a chat assistant panel to the dashboard	skills/mendix-agent-ui.md	-	-
+should I report this to Mendix or open a toolkit PR	skills/upstream-feedback.md	-	-
+sidebar collapses but the menu labels get cut off	skills/learned-sidebar-collapse-icons.md	-	-
+how much space between sections on a page	skills/design-spacing.md	-	-
+client app, we want to show it at a conference without their logo or data	skills/anonymize-client-app-for-demo.md	-	-
+the subagent says all tests passed	skills/tool-output-is-not-ground-truth.md	-	-
+about to go live and move the old data over, what's left to decide	skills/checkpoints/checkpoint-cutover.md	-	-
+save button on the popup commits but the user never sees anything happen	skills/learned-popup-feedback-pattern.md	-	-
+the learned rule says work around this but maybe the new CLI version fixed it	skills/retesting-learned-rules.md	-	-
+the existing app has no docs and I need to add a feature to it	skills/existing-app-change.md	-	-
+send the guide and screenshots to the customer	skills/share-demo-package.md	-	-
+half the buttons on the page do nothing when clicked	skills/wiring-sweep.md	-	-
+how do I hand the built model to someone who uses Studio Pro	skills/handoff-to-studio-pro.md	-	-
+the order count on the dashboard comes from the wrong place, the page shows the first record not mine	skills/interaction-model.md	-	-
+update the toolkit, run doctor and check whether it can be faster on my machine	skills/speed-setup.md	-	-
+werk de toolkit bij in dit project, draai doctor en controleer of het sneller kan op mijn machine	skills/speed-setup.md	-	-
+we now have three Mendix apps calling each other, who owns which contract	skills/multi-app-system.md	skills/rest-between-mendix-apps.md	-
+set up SSO across all our apps with one identity provider and group role mapping	skills/multi-app-system.md	-	-
+rolling out a new version of the shared module to every app that uses it	skills/multi-app-release.md	-	-
+in what order do we deploy the publisher and consumers when the API gets a v2	skills/multi-app-release.md	skills/mendix-service-seam.md,skills/rest-between-mendix-apps.md	-
+# Symptom phrasings from upstream issues and field reports (retrieval experiment, 2026-11-20).
+monkey reports HTTP 551 with a datavalidation body as a crash	skills/monkey-test.md	skills/finding-disposition.md	-
+this was a greenfield project, after sync-project the register says requirements-driven — which stage are we in now	skills/conversion-runbook.md	bin/status.sh	-
+Team Server going live: which copy of the project do we deploy from	skills/platform-link.md	skills/teamserver-alignment.md,skills/deploy-to-sandbox.md	-
+status says the agent editor .mxmodule is missing from the model	skills/mendix-agents.md	skills/mendix-agent-setup.md	-
+I get a permission prompt on every single project-bin script call	skills/agent-permission-friction.md	-	-
+Marketplace has no widget that fits, should we build our own pluggable widget	skills/marketplace-catalogue.md	-	-
+file-bugs.sh mangled my issue text, it replaced the hyphens and spaces	skills/upstream-feedback.md	-	-
+the journey runner can't match a row in a Mendix 11 list view	skills/journey-examples.md	skills/journey-proof.md,skills/e2e-locators-that-lie.md	-
+we're in auto interview mode, how do I write down an assumed intake answer	skills/interview-protocol.md	-	-
+PROJECT.md says current stage 4 but the gate for 5 already passed	bin/status.sh	skills/conversion-runbook.md	-
+customer wants something clickable to show on Friday	skills/poc-build.md	-	-
+Data Grid 2 column with a widget inside fails CE0463	skills/learned-page-patterns.md	-	-
+doctor warns the cached MxBuild version differs from the project's	skills/doctor-triage.md	-	-
+audit this existing app for security holes and regression-test it, we don't want the whole pipeline	skills/existing-app-assurance.md	-	-
+I want to move the Billing module out into its own app	skills/modularize-domain.md	skills/multi-app-system.md,skills/decompose-app.md	-
+project's over, write the learnings back to the toolkit	skills/close-the-loop.md	skills/upstream-feedback.md	-
+we keep three apps in one repo under apps/{App}/{App}.mpr	skills/multi-app-system.md	-	-
+marketplace-check.sh aborts silently on macOS bash 3.2	skills/upstream-feedback.md	skills/doctor-triage.md	-
+the gate says READY but I'm not sure the tests would catch anything	skills/journey-proof.md	skills/testing-shape.md,skills/learned-detection-gaps.md,skills/tool-output-is-not-ground-truth.md	-
+can we do parallel implementation of multiple stories at once	skills/dispatching.md	-	-
+two sessions building different features of the same app at the same time	skills/dispatching.md	-	-
+one cloud session per branch and merge the model afterwards	skills/mendixcli-existing-app.md	-	-
+how do I merge two branches that both changed App.mpr	skills/mendixcli-existing-app.md	skills/teamserver-alignment.md	-
+# Guides restored or rewritten for the Mendix CLI, 2026-12-28. Written from the guide names alone, before reading their trigger text.
+the business people do not agree on the scope, interview me hard about the plan	skills/grill-mode.md	skills/interview-protocol.md	-
+it is a tiny app, do we really need all these stages	skills/small-project-tier.md	skills/poc-build.md	-
+which folder does this microflow go in	skills/module-folder-convention.md	-	-
+I am about to build a new edit page	skills/ui-preflight-pages.md	skills/learned-page-patterns.md,skills/oneshot-page-structure-patterns.md	-
+the page takes forever because the flow retrieves inside a loop	skills/microflow-loop-antipatterns.md	skills/microflow-preflight.md,skills/learned-microflow-patterns.md	-
+turn these requirements into a BRD	skills/brd-generation.md	skills/kb-generation.md	-
+is this BRD complete and correct	skills/brd-validation.md	skills/brd-generation.md	-
+draw the architecture and decide what we buy from the marketplace	skills/architecture-blueprint.md	skills/marketplace-catalogue.md	-
+make the wireframes and the brand colours	skills/design-artifacts.md	-	-
+show the business process as a swimlane people can click through	skills/process-map.md	-	-
+make the ordered build plan from the BRDs	skills/brd-to-build-plan.md	-	-
+which requirements are not built yet	skills/coverage-ledger.md	bin/coverage-check.sh	-
+the app must be in Dutch and English	skills/learned-multilingual-app.md	-	-
+write a unit test for this price calculation microflow	skills/unit-test.md	-	-
+can a double click create the order twice	skills/data-integrity-pack.md	skills/unhappy-path-testing.md	-
+run the browser tests side by side so they finish sooner	skills/parallel-journeys.md	-	-
+have an independent agent judge the finished app	skills/build-judge.md	-	-
+the deadline timer on my workflow task never fires	skills/learned-workflow-runtime.md	skills/workflow-structure-rules.md	-
+the task page of the workflow opens empty	skills/learned-workflow-runtime.md	skills/empty-widget-triage.md	-
+is this a bug in the tool or in my model	skills/sandbox-ab-tool-defect-probe.md	skills/upstream-feedback.md	-
+show me a complete REST call that handles errors and timeouts	skills/rest-call-example.md	skills/rest-integration-first-time-right.md	-
+can I trust this test report	skills/test-result-audit.md	skills/tool-output-is-not-ground-truth.md	-
+what should the very first script of the app build	skills/walking-skeleton.md	-	-
+which modules depend on each other, are there cycles	skills/module-dependencies.md	-	-
+review what changed on this branch before we merge it	skills/change-review.md	-	-
+two branches changed the same page, merge conflict in the model	skills/mendixcli-existing-app.md	skills/teamserver-alignment.md	-
+will it hold with 200 users at once	skills/load-test.md	-	-
+what does Mendix itself recommend for performance	skills/mendix-best-practices-index.md	-	-
+we have a legacy OutSystems app to move to Mendix	skills/migrate-outsystems.md	skills/migration-pipeline.md,skills/source-os11.md,skills/assess-migration.md	-
+how big is this migration, can we estimate it	skills/assess-migration.md	skills/source-triage.md	-
+the old system is React with a Node backend	skills/source-node-express-react.md	-	-
+the source is COBOL, there is no extractor for it	skills/extractor-quality-loop.md	skills/migrate-general.md	-
+the spec is a pile of screenshots and scans	skills/image-transcription.md	-	-
+make a video of the app for the steering committee	skills/record-demo-video.md	skills/demo-recording-polish.md	-
+let the app click through itself while I present	skills/live-demo-autopilot.md	-	-
+put our user stories on the Epics board	skills/mendix-epics-api.md	-	-
+run the build in a codespace instead of on my laptop	skills/cloud-dev-environment.md	-	-
+two of our apps must agree on one API contract, show me a worked example	skills/multi-app-example.md	skills/rest-between-mendix-apps.md	-
+the agent keeps saying it is faster but did anyone measure it	skills/measured-claims.md	-	-
+set up the harness in a new empty project	skills/bootstrap-project.md	-	-

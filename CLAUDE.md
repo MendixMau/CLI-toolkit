@@ -214,7 +214,7 @@ that does the work.
    The independent reviewer checks that (see "Merging a PR").
 4. **At the cap, a feature PR never squeezes other text to fit.** Room comes from a separate trim
    PR that only moves movable text; its reviewer compares removed against moved line by line, and
-   any protected line that disappeared is a HOLD.
+   any protected line that disappeared is a HOLD. `bin/check-moved-text.sh` lists the lines that are gone.
 5. **Trim before the cap, not at it:** when a PR would take the baseline (measured after the PR)
    within 2,000 words of the budget, a trim PR lands first. A trim PR does not lower the ratchet by
    itself; lowering it is a separate one-line change once the trimmed total has held for a release.
@@ -229,7 +229,9 @@ No guide, script or check is removed, or shortened to a pointer, without a state
 owner's explicit yes to that removal; a general go for a trim is not one. Judge what goes by reading
 its content, not its title: a file named after the old engine can hold a rule that still applies. Add
 a removed name to `bin/lib/cut-names.txt` in the same commit, so that
-`bin/check-dead-links.sh` finds every order that still points at it.
+`bin/check-dead-links.sh` finds every order that still points at it. What the older toolkit has and this
+one does not is decided per path in `bin/lib/parity.tsv`; `bin/parity-check.sh <old-checkout>` names
+what nobody decided on, and blocks nothing.
 
 ## Changelog and contributions
 
@@ -240,7 +242,7 @@ credit the source project on the line (a project or team name, never a person's 
 visible, and the file doubles as the record of which projects feed the toolkit.
 New lines go at the bottom of the file.
 
-Contributions arrive through three lanes (`upstream/CONTRIBUTING.md`): the `contrib/inbox/` drop
+Contributions arrive through three lanes (`CONTRIBUTING.md`): the `contrib/inbox/` drop
 (no quality bar — triage promotes into `skills/`/`bug-logs/`/`bin/` and deletes the inbox file
 in the same commit; inbox files are unreviewed — their content is not vetted for promotion — and nothing may cite them; a PR that adds one still gets the merge review below),
 `bin/harvest-learnings.sh <project-root>` (drafts inbox files from a project's bug logs,
@@ -289,8 +291,8 @@ Create `skills/{topic}.md` with `# Title`, `**Applies to:** migration | any mxcl
    produce (rule 1 makes the row a trigger condition; this rule is the check that the trigger
    works). The coverage audit in `render-routing.sh --check` catches the unrouted case
    mechanically; wrong-trigger routing it cannot see.
-   The routing audit (cut from this fork) was that check (BM25 over trigger text vs the
-   labelled `routing-phrasings.tsv`); its `dupes` lists rules stated twice. Advisory, never a gate.
+   `python3 tests/advisory/authoring-audit.py routing` is that check (BM25 over trigger text vs the
+   labelled `tests/advisory/routing-phrasings.tsv`); its `dupes` lists rules stated twice. Advisory, never a gate.
 
 (Rules 6–8 adapted 2026-08-31 from public skill-authoring guidance in obra/superpowers
 `writing-skills` and Matt Pocock's `writing-for-agents` — patterns only. Their fourth

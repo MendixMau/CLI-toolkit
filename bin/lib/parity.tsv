@@ -1,0 +1,564 @@
+# parity.tsv: one decision for every file of the old toolkit that is not here under the same path. Read by bin/parity-check.sh.
+# check-dead-links: off (every row names an old path on purpose; bin/parity-check.sh checks column 3 itself)
+# path or glob <TAB> state <TAB> where it is now, or - <TAB> why. The first row that matches a path decides. * stays inside a folder, ** crosses folders.
+#   here            its content is here, in the file of column 3
+#   out-mxcli       only about mxcli or MDL
+#   out-other       not mxcli, and still left out, for the reason given
+#   partly          a part is here, in the file of column 3; column 4 names the missing part and its rank
+#   optional        on demand, when somebody asks
+#   owner           waits for a decision of the owner
+#   in-progress     another branch is building it
+#   missing-high | missing-medium | missing-low   should come back
+#                   (such a row may also name a file that is here but lost a part)
+#   shorter         same path, more than 40% fewer words here: why that is right
+# A row whose missing part is known is `partly`, never `here`.
+# A file the old toolkit added after the commit below counts as undecided until it has a row with its own path or the commit is moved up.
+# upstream: 6d62513ec97ab246e2ef35eebb56f21eb4628ca7
+CHANGELOG.md	here	CHANGELOG-HAM.md	this repo keeps its own changelog; the old one stays with the old toolkit
+agents/mdl-agent.md	here	agents/build-agent.md	the builder writes Scheme rows instead of MDL
+bin/brd-to-brain.sh	out-mxcli	-	feeds mxcli's own brain command
+bin/bug-lookup.sh	here	skills/mendixcli-gotchas.md	looked up mxcli bug numbers; Mendix CLI errors are in the gotchas
+bin/check-no-private-citations.sh	owner	-	company brain: checks that the public text cites no private tier
+bin/check-pr-discipline.sh	missing-medium	-	the PR template says the changelog line is CI-checked; no check does that
+bin/context-audit.sh	out-other	-	reads agent transcripts to explain context use; unused in 7 of 7 field builds
+bin/cut-ledger.sh	out-other	-	dropped with its reason in LEAN.md: the CLI's CE7710 list and cut-score.sh show each broken reference
+bin/lib/cut-ledger.py	out-other	-	dropped with its reason in LEAN.md: the CLI's CE7710 list and cut-score.sh show each broken reference
+bin/cut-release.sh	missing-low	-	turns the changelog into a dated tag; releases are made by hand here
+bin/exec-approval.sh	out-mxcli	-	decides whether an mxcli exec asks first; permissions are in bin/install-claude-permissions.sh
+bin/init-agents.sh	here	bin/init-project.sh	installs and fills the agent files
+bin/init-company-brain.sh	owner	-	company brain
+bin/wire-company-brain.sh	owner	-	company brain
+bin/install-claude-hooks.sh	out-other	-	context hooks; used in 0 of 7 field builds
+bin/install-tests.sh	here	bin/init-project.sh	copied the old test engine; init installs tests/lib.js
+bin/lib/mdl-*	out-mxcli	-	rules about MDL statements
+bin/mdl-*	out-mxcli	-	prints or scans for rules about MDL statements
+bin/lib/repo-setup.sh	partly	skills/platform-link.md	the guide has the Team Server and GitHub steps. Missing: the question at init, so an app can be built for days without a remote (low)
+bin/lib/upstream-watch.py	out-mxcli	-	watches mxcli releases
+bin/upstream-watch.sh	out-mxcli	-	watches mxcli releases
+docs/upstream-watch.tsv	out-mxcli	-	watches mxcli releases
+.github/workflows/mxcli-upstream-watch.yml	out-mxcli	-	watches mxcli releases
+.github/workflows/windows-timing.yml	partly	.github/workflows/cross-platform-smoke.yml	the Windows run in CI. Missing: the time of each script on Windows (low)
+bin/lib/wiring-item3.sh	here	bin/wire-agents.sh	one line of text for that script
+bin/ready.sh	here	skills/mendixcli-build-loop.md	wrote the READY line from the old engine's reports; the Stage 6 gate decides now and refuses a hand-written line
+bin/run-hub.sh	here	skills/deploy-to-sandbox.md	the hub tunnel is mxcli; the proxy lessons are in the guide
+bin/split-claude-md.sh	out-mxcli	-	moves mxcli's own text out of CLAUDE.md
+bin/sync-labels.sh	missing-low	-	.github/labels.yml says this script applies it
+bin/token-burn.sh	here	bin/meter.sh	tokens and time per project
+bin/uc-coverage.sh	missing-medium	-	names BRD use cases that no journey reaches; read the old engine's report, so it needs a rewrite over tests/results.jsonl
+brain-kit/**	owner	-	company brain
+templates/company-brain/**	owner	-	company brain
+skills/company-brain.md	owner	-	company brain
+skills/build-company-brain.md	owner	-	company brain
+evals/scenarios/company-brain-design-module/**	owner	-	company brain
+claude-hooks/bin/checkpoint.sh	out-other	-	writes the note the context hooks accept; those hooks are out
+claude-hooks/bin/close-task.sh	out-other	-	ledger of owed writes; used in 0 of 7 field builds
+claude-hooks/hooks/context-ceiling.sh	out-other	-	context hook, nothing in it is mxcli; used in 0 of 7 field builds
+claude-hooks/hooks/context-watch.sh	out-other	-	context hook, nothing in it is mxcli; used in 0 of 7 field builds
+claude-hooks/hooks/precompact-guard.sh	out-other	-	context hook, nothing in it is mxcli; used in 0 of 7 field builds
+claude-hooks/hooks/shrink-image-read.sh	owner	-	makes a large screenshot smaller before it is read; not mxcli, used in 0 of 7 field builds; the unused count is from a trim before the rule that only mxcli text stays out
+claude-hooks/hooks/interview-gate.sh	owner	-	holds a session that has not asked its gate questions; not mxcli, used in 0 of 7 field builds; the unused count is from a trim before the rule that only mxcli text stays out
+claude-hooks/hooks/work-boundary.sh	owner	-	keeps a session inside its files; used in 0 of 7 field builds, project-bin/stage-guard.sh stops the shared-index fault; the unused count is from a trim before the rule that only mxcli text stays out
+claude-hooks/routing-example.md	out-other	-	example table for those hooks
+commands/mobile-*	out-mxcli	-	prompts around mxcli run and its hub
+commands/toolkit-init.md	missing-low	-	a slash command that starts the pipeline; README has the same steps
+contrib/inbox/2026-11-25-native-template-emulator.md	missing-low	-	running a native mobile app in an emulator; nothing here covers it, and the entry was never reviewed
+contrib/inbox/2026-10-02-shell-defects-no-early-render-gate.md	here	skills/walking-skeleton.md	the first page beside its rendered wireframe
+contrib/inbox/2026-11-04-wf-empty-outcomes-and-subworkflow-field-report.md	here	skills/workflow-structure-rules.md	empty outcomes and sub-workflows; the lint gap in it is mxcli
+contrib/inbox/2026-08-31-harvested-instrument-defects.md	out-other	-	two open faults in scripts of the old test engine, which is not here
+contrib/inbox/2026-08-31-render-dont-copy-agent-distribution.md	missing-low	-	a design never built: render the agent files from one source and never overwrite a filled one; bin/sync-project.sh keeps a changed file by comparison
+contrib/inbox/2026-09-02-judged-review-trigger.md	here	skills/full-harness-audit.md	a review without its count is UNREVIEWED
+contrib/inbox/2026-09-02-ui-measurement-run.md	partly	skills/module-review.md	find the real scroll container, count pages apart from captures. Missing: releasing the height clamp for a full capture and the plan file per persona (low)
+contrib/inbox/2026-09-14-field-project-c-promotions.md	partly	skills/architecture-blueprint.md	where each entity's data comes from (6d) and the build order. Missing: one list of Marketplace modules with versions as a file the build reads (low)
+contrib/inbox/2026-09-18-prerequisites-gate-for-big-tasks.md	here	skills/full-harness-audit.md	the card before a big task
+contrib/inbox/2026-09-25-approval-ui-patterns.md	missing-low	-	three approval screens; wireframes only, never built, so no evidence yet
+contrib/inbox/2026-09-27-story-contract-gate-gap.md	here	skills/iterative-build-loop.md	a rule of the story that quietly became a habit
+contrib/inbox/2026-09-29-ui-loop-efficiency.md	here	skills/learned-page-patterns.md	section 9, a round of page fixes
+docs/RELEASE-PROCESS.md	missing-medium	-	nine places here point at its rules on PR size, impact table and test tiers
+docs/architecture-views-design-note.md	here	bin/app-layer-map.sh	the design note of the layer map, which is here
+docs/existing-app-mode-design.md	here	skills/existing-app-change.md	the design note of the guide
+docs/pipeline-walks.html	out-other	-	a drawn walk through the mxcli pipeline
+docs/releases/**	out-other	-	release notes of the old toolkit
+docs/toolkit-roadmap.md	here	ROADMAP.md	this repo has its own
+docs/upgrade-toolkit.md	missing-low	-	a pointer to another repo; check first that it serves the Mendix CLI
+docs/where-you-run-this.svg	out-other	-	picture of the old onboarding page
+docs/windows-test-run.md	here	ham/CI-CROSS-PLATFORM.md	a Windows run by hand; CI does it
+toolkit-guide.html	here	docs/TRY-HAM.md	first-run page
+examples/README.md	missing-medium	-	worked examples: BRD, journeys, design system
+examples/brd/**	missing-medium	-	the worked BRD that skills/journey-examples.md explains is not here to open
+examples/journeys/**	missing-medium	-	three worked journeys; JSON form, journeys here are JavaScript
+examples/validate-journeys.js	missing-medium	-	journey-examples.md names it seven times
+examples/port-the-harness.prompt.md	out-mxcli	-	prompt that ports the mxcli harness
+examples/stylegallery/mdlsource/**	out-mxcli	-	gallery pages as MDL; bin/ui-kit.sh makes them here
+examples/stylegallery/**	missing-medium	-	a finished design system page (html, css, readme) to look at; trial pages here lacked form, table and empty state
+pipelines/outsystems/pipeline/generators/**	out-mxcli	-	every mapper and translator feeds one MDL writer, also the files without the word in them
+pipelines/mendix-mpr/**	partly	skills/mendixcli-existing-app.md	all of it reads or writes through mxcli; moving a module is in the guide. Missing: a tool that carries a whole app over (low)
+skills/rehost-app.md	partly	skills/mendixcli-existing-app.md	moving a module is in the guide. Missing: moving a whole app (low)
+process/rest-between-mendix-apps-register-2026-10.md	here	skills/rest-between-mendix-apps-register.md	moved
+process/workflow-probe-plan-2026-09-03.md	here	skills/workflow-structure-rules.md	probed again here, section 11
+process/baseline-incident-history.md	missing-medium	-	the evidence behind the always-loaded rules; 26 places point at it and it cannot be opened here
+process/post-mortem-inverted-evidence-2026-09-02.md	missing-low	-	evidence, two places point at it
+process/preflight-skill-baseline-2026-08-31.md	missing-low	-	evidence, two places point at it
+process/token-path-ab-2026-09-09.md	missing-low	-	evidence, three places point at it
+process/roadmap.md	here	ROADMAP.md	this repo has its own
+process/lint-backlog.md	missing-low	-	candidate rules for a lint engine; this route has no engine of its own, so it is a list of what nothing checks
+process/quality-sources-review-2026-10-08.md	here	skills/mendix-best-practices-index.md	the public quality sources, checked again
+process/attended-unattended-exec-permission-2026-09-15.md	out-other	-	a proposal around mxcli exec
+process/context-cost-research-2026-09-30.md	missing-low	-	evidence, one place points at it; a measurement of the old always-loaded set
+process/first-build-page-fidelity-2026-08-27.md	out-other	-	a measurement on MDL pages; its lesson is ui-preflight-pages.md
+process/improvement-plan-e2e-reporting.md	missing-low	-	evidence, three places point at it; a plan for the old test engine
+process/kiro-*	out-other	-	three pages about working in another editor
+process/process-learnings.md	out-other	-	lessons of one migration; the general ones went into the guides at that time
+process/prototypes/**	out-other	-	two trial scripts over MDL
+process/skill-freshness-2026-09-17.md	out-other	-	a measurement of four old guide texts
+process/skill-promotion-plan-2026-08-20.md	out-other	-	a finished work list
+process/stage-0-4-efficiency-proposal-2026-09-18.md	out-other	-	a proposal, partly built in the guides of stages P to 4
+process/toolkit-worklog.md	out-other	-	a worklog
+project-bin/app-facts.sh	partly	bin/app-map.sh	modules, entities, flows, pages, unused documents. Missing: the loop, security and lint facts in one file (low); (loop-pitfalls) and (review-view) print them per module
+project-bin/build-plan-status.sh	here	project-bin/progress-report.py	status per row and module
+project-bin/check-page-shell.sh	partly	project-bin/look-dom-check.js	title and H1 on the running page. Missing: the same before the app runs, and the back button and breadcrumb (low)
+project-bin/constants-audit.sh	here	project-bin/mendix-constants.sh	its list command
+project-bin/affected-tests.sh	missing-low	-	nothing here names the tests a change owes; project-bin/model-impact.py names the pages to look at
+project-bin/licence-budget.py	here	project-bin/journeys-run.js	keeps under the six sessions of a trial licence
+project-bin/persona-preflight.sh	missing-low	-	before a journey run, does every sign-in name exist; the rule is a line in journey-proof.md
+project-bin/phase-timing.sh	here	bin/meter.sh	where build time went
+project-bin/project-facts.sh	here	skills/dispatching.md	the brief carries the facts
+project-bin/short-brief.sh	here	skills/module-brief.md	the brief is short itself
+project-bin/security-check.sh	owner	-	access snapshot, batch 10
+templates/ci/toolkit-gates.yml	owner	-	CI gate, batch 10
+project-bin/theme-check.sh	optional	-	batch 17
+project-bin/rollback-*	partly	skills/unit-test.md	what a test leaves behind, as a list to check by hand. Missing: the scan of the flows a test calls (low)
+project-bin/check-sp-health.sh	out-other	-	Studio Pro on macOS; this route does not drive Studio Pro
+project-bin/restart-sp.sh	out-other	-	Studio Pro on macOS; this route does not drive Studio Pro
+project-bin/save-sp.sh	out-other	-	Studio Pro on macOS; this route does not drive Studio Pro
+skills/restart-sp-reopen-and-hang-detection.md	out-other	-	Studio Pro on macOS; this route does not drive Studio Pro
+skills/scriptable-sp-verification.md	out-other	-	Studio Pro on macOS; this route does not drive Studio Pro
+project-bin/fill-agent-stubs.sh	here	bin/init-project.sh	init fills the agent files
+project-bin/coherence-cadence.sh	out-other	-	counted when a coherence pass was due; that pass is on demand here (measured)
+project-bin/page-fidelity.js	partly	skills/module-review.md	the review compares page and wireframe by eye, section 4d. Missing: a number per page (low)
+project-bin/close-task.sh	out-other	-	ledger of owed writes; used in 0 of 7 field builds
+project-bin/mx-metadata-note.py	partly	skills/teamserver-alignment.md	the guide says Mendix Cloud builds no package from a commit without the note, and the way out (one small commit in Studio Pro). Missing: the script that writes it (medium)
+project-bin/fixture-manifest.sh	partly	skills/fixture-seeding.md	which data a journey needs, by hand. Missing: the list made from the journeys (low)
+project-bin/row-trailers.sh	here	project-bin/row.sh	its trailer command writes the same Row: and Claims: lines, row-close.sh uses it
+project-bin/_rows.sh	here	project-bin/row.sh	the same helpers
+project-bin/model-stamp.sh	here	project-bin/commit-guard.sh	a commit with model changes needs a passing check newer than the model, or runs one. It compares times in the gate log, not a fingerprint of the files
+project-bin/verify-model.sh	here	project-bin/commit-guard.sh	a commit with model changes needs a passing check newer than the model, or runs one. It compares times in the gate log, not a fingerprint of the files
+project-bin/install-project-hooks.sh	partly	project-bin/commit-guard.sh	the pre-commit and pre-push refusal, installed by init and sync. Missing: the note Studio Pro puts on a commit, see mx-metadata-note.py (medium)
+project-bin/snapshot-mpr.sh	here	project-bin/row.sh	a failed row puts the model back; between rows git does
+project-bin/restore-mpr.sh	here	project-bin/row.sh	a failed row puts the model back; between rows git does
+project-bin/mf-canvas-facts.py	missing-medium	-	reads a microflow's drawing from the model file: overlaps, crossing lines, captions that do not fit. Nothing here measures that; (auto-layout) through project-bin/layout-app.scm avoids most of it, not in a flow somebody drew
+project-bin/mxunit_bson.py	missing-low	-	read and write one unit of the model file, used by mf-canvas-facts.py; model-impact.py here has a reader of its own
+project-bin/mxpatch.py	missing-low	-	read and write one unit of the model file, used by mf-canvas-facts.py; model-impact.py here has a reader of its own
+project-bin/conformance-check.sh	partly	skills/coverage-ledger.md	the ledger form. Missing: running each row's acceptance command against the model again, so "built" is checked by a reader only (medium)
+project-bin/test-stack-up.sh	partly	project-bin/warm-app.sh	starts, waits, checks the model is current. Missing: proof that the app that answers on the port is this project's (low)
+project-bin/session-check.sh	partly	bin/status.sh	where the project stands. Missing: is the model on disk checked, asked at session start (low); the commit guard asks it later
+project-bin/page-scope.sh	here	project-bin/look-shots.js	the list of pages a look must cover
+project-bin/verify-module.sh	here	project-bin/journeys-run.js	journeys per module; the rest of the close is mendix-gate.sh and the Stage 5 rows of gate-check.sh
+project-bin/module-close.sh	here	project-bin/journeys-run.js	journeys per module; the rest of the close is mendix-gate.sh and the Stage 5 rows of gate-check.sh
+project-bin/review-module.sh	here	agents/review-agent.md	who gets which part of a review
+project-bin/graph-sweep.sh	here	skills/process-coherence-pass.md	what nothing uses or calls, with the model views
+project-bin/reload.sh	here	project-bin/warm-app.sh	what a restart is needed for
+project-bin/app-restart.sh	here	project-bin/warm-app.sh	what a restart is needed for
+project-bin/describe-baseline.sh	here	project-bin/model-impact.py	what a change touched
+project-bin/row-groups.sh	out-other	-	which rows may run in one exec; a row is one save here
+project-bin/script-owners.sh	out-other	-	two scripts that write one element; an MDL script replaces, a Scheme row changes in place
+project-bin/raw-exec-guard.sh	out-mxcli	-	stops an exec outside its wrapper
+project-bin/exec.sh	out-mxcli	-	runs mxcli, or repairs what an mxcli exec wrote
+project-bin/idempotence-check.sh	out-mxcli	-	runs mxcli, or repairs what an mxcli exec wrote
+project-bin/build-tree.py	out-mxcli	-	runs mxcli, or repairs what an mxcli exec wrote
+project-bin/model-scope.py	out-mxcli	-	runs mxcli, or repairs what an mxcli exec wrote
+project-bin/context-pack.sh	out-mxcli	-	runs mxcli, or repairs what an mxcli exec wrote
+project-bin/mxcli-reports.sh	out-mxcli	-	runs mxcli, or repairs what an mxcli exec wrote
+project-bin/test-scratch.sh	out-mxcli	-	runs mxcli, or repairs what an mxcli exec wrote
+project-bin/wf-add-path-terminators.py	out-mxcli	-	runs mxcli, or repairs what an mxcli exec wrote
+project-bin/wf-set-call-captions.py	out-mxcli	-	runs mxcli, or repairs what an mxcli exec wrote
+project-bin/lint-gate.sh	out-mxcli	-	counts of mxcli lint and exec over time; time and tokens are in bin/meter.sh
+project-bin/lint-trend.sh	out-mxcli	-	counts of mxcli lint and exec over time; time and tokens are in bin/meter.sh
+project-bin/metrics-ledger.sh	out-mxcli	-	counts of mxcli lint and exec over time; time and tokens are in bin/meter.sh
+project-bin/metrics-trend.sh	out-mxcli	-	counts of mxcli lint and exec over time; time and tokens are in bin/meter.sh
+project-tests/e2e/demo-coverage.js	here	project-bin/demo-coverage.js	moved
+project-tests/e2e/demo-polish*	here	project-bin/demo-polish.js	moved
+project-tests/e2e/exactly-once.js	here	project-bin/exactly-once.js	moved
+project-tests/e2e/link-proxy*	here	project-bin/link-proxy.js	moved
+project-tests/e2e/monkey.js	partly	skills/monkey-test.md	the rules, run as a lib.js script. Missing: the ready runner (low)
+project-tests/e2e/monkey.selftest.js	partly	skills/monkey-test.md	the rules, run as a lib.js script. Missing: the ready runner (low)
+project-tests/e2e/otel.js	out-other	-	no trace check on this route (docs/HAM-VS-MXCLI.md)
+project-tests/e2e/report-*	here	project-bin/test-report.js	the test report
+project-tests/e2e/fixtures/state-fixture.template.sh	here	templates/state-fixture.template.sh	moved
+project-tests/e2e/design-audit.js	partly	project-bin/look-dom-check.js	contrast, labels, headings and sizes on the running page. Missing: its positive control, one planted fault that must be found on every run (low)
+project-tests/e2e/page-audit.js	partly	project-bin/look-dom-check.js	measures on the running page. Missing: the rules on the model (structure, binding, view grants, page-name suffix, reused status badges), wireframe freshness and region coverage, a planted control per rule (low)
+project-tests/e2e/page-audit-rules.js	partly	project-bin/look-dom-check.js	measures on the running page. Missing: the rules on the model (structure, binding, view grants, page-name suffix, reused status badges), wireframe freshness and region coverage, a planted control per rule (low)
+project-tests/e2e/named-controls.js	partly	skills/journey-proof.md	the rule that each journey ships a control, and its form. Missing: a runner that breaks the journey and expects red (medium)
+project-tests/e2e/journey-runner.selftest.js	partly	skills/journey-proof.md	the rule that each journey ships a control, and its form. Missing: a runner that breaks the journey and expects red (medium)
+project-tests/e2e/journey-rung4-scope.test.js	partly	skills/journey-proof.md	the rule that each journey ships a control, and its form. Missing: a runner that breaks the journey and expects red (medium)
+project-tests/e2e/full-app-walkthrough.js	here	project-bin/journeys-run.js	a journey over several roles
+project-tests/e2e/review-report.js	here	project-bin/test-report.js	the test report
+project-tests/e2e/example.journey.json	missing-medium	-	a worked journey, with examples/journeys
+project-tests/e2e/journey-runner.js	here	project-bin/journeys-lib.js	the old journey engine; journeys-lib.js and journeys-run.js do the work
+project-tests/e2e/helpers.js	here	project-bin/journeys-lib.js	the old journey engine; journeys-lib.js and journeys-run.js do the work
+project-tests/e2e/config.js	here	project-bin/journeys-lib.js	the old journey engine; journeys-lib.js and journeys-run.js do the work
+project-tests/e2e/project.config.template.js	here	project-bin/journeys-lib.js	the old journey engine; journeys-lib.js and journeys-run.js do the work
+project-tests/e2e/settle.js	here	project-bin/journeys-lib.js	the old journey engine; journeys-lib.js and journeys-run.js do the work
+project-tests/e2e/scope-ensure.js	here	project-bin/journeys-lib.js	the old journey engine; journeys-lib.js and journeys-run.js do the work
+project-tests/e2e/parallel-budget.js	here	project-bin/journeys-lib.js	the old journey engine; journeys-lib.js and journeys-run.js do the work
+lint-rules/err001_error_swallowed.star	here	project-bin/lint-err001.star	back as advice
+lint-rules/sec014_external_role_write.star	missing-medium	-	Neither a check nor a line in a guide here: no role of an outside party with write rights on a whole entity; mendix-gate.sh lint could run it, as it runs lint-err001.star. bin/lib/sec014-notice.sh is here but speaks only where the old rule still lies
+lint-rules/README.md	out-mxcli	-	how rules reach mxcli lint
+lint-rules/STOCK-HASHES*	out-mxcli	-	fingerprints of the rules mxcli brings
+lint-rules/conv009_max_microflow_objects.star	partly	skills/microflow-preflight.md	at most 15 activities, split first over 20. Missing: the check itself; mendix-gate.sh lint could run it, as it runs lint-err001.star (low)
+lint-rules/conv010_act_microflow_content.star	missing-low	-	Neither a check nor a line in a guide here: a page flow shows and delegates, the logic sits in a SUB_ flow; mendix-gate.sh lint could run it, as it runs lint-err001.star
+lint-rules/data_change_microflows.star	missing-low	-	Neither a check nor a line in a guide here: data is changed through a flow, not by a direct save on a page; mendix-gate.sh lint could run it, as it runs lint-err001.star
+lint-rules/entity_business_key.star	partly	skills/architecture-blueprint.md	a key the business knows. Missing: the check itself; mendix-gate.sh lint could run it, as it runs lint-err001.star (low)
+lint-rules/perf001_generalization_depth.star	partly	skills/architecture-blueprint.md	depth of generalisation. Missing: the check itself; mendix-gate.sh lint could run it, as it runs lint-err001.star (low)
+lint-rules/perf004_npe_system_user_assoc.star	missing-low	-	Neither a check nor a line in a guide here: no link from a non-persistable entity to System.User or System.Session; mendix-gate.sh lint could run it, as it runs lint-err001.star
+lint-rules/perf002_nested_data_widgets.star	partly	skills/learned-page-patterns.md	at most two data widgets inside each other. Missing: the check itself; mendix-gate.sh lint could run it, as it runs lint-err001.star (low)
+lint-rules/ui001_widget_layout_traps.star	partly	skills/learned-page-patterns.md	layout traps. Missing: the check itself; mendix-gate.sh lint could run it, as it runs lint-err001.star (low)
+lint-rules/ux001_confirm_before_destructive.star	partly	skills/ui-preflight-pages.md	the rule is there, "Confirm before delete". Missing: a check on the model; mendix-gate.sh lint could run it, as it runs lint-err001.star (medium)
+lint-rules/ux002_decisions_captioned.star	partly	skills/microflow-preflight.md	a caption on every decision. Missing: the check itself; mendix-gate.sh lint could run it, as it runs lint-err001.star (low)
+lint-rules/mxtk_ux003_action_user_feedback.star	partly	skills/ui-preflight-pages.md	a button says what it did. Missing: the check itself; mendix-gate.sh lint could run it, as it runs lint-err001.star (low)
+lint-rules/txt001_build_words_in_user_text.star	partly	skills/ui-preflight-pages.md	no build words on screen. Missing: the check itself; mendix-gate.sh lint could run it, as it runs lint-err001.star (low)
+lint-rules/txt002_non_iso_date_in_user_text.star	partly	skills/ui-preflight-pages.md	one date format, day and month never swappable. Missing: the check itself; mendix-gate.sh lint could run it, as it runs lint-err001.star (low)
+lint-rules/loop001_expensive_action_in_loop.star	here	skills/microflow-preflight.md	(loop-pitfalls) finds a retrieve, commit or call in a loop
+lint-rules/mxtk_ai001_genai_without_commons.star	out-other	-	decided on 2026-12-28 (LEAN.md)
+bug-logs/mxcli-bugs.md	partly	skills/fixture-seeding.md	bugs of mxcli, and a few lessons about Mendix itself; those are lines in the topic guides now. Missing: a grid sorts an enumeration by its value names, a sort on a column that is not shown is ignored, Business Events drops a record whose ce_id is over 36 characters, and one widget warning that empties the Errors pane (low)
+bug-logs/**	out-mxcli	-	bugs of mxcli, with its version numbers
+fixtures/app-analysis/**	missing-medium	-	captured input for skills/app-analysis.md, follows it
+fixtures/import-mapping-range-repro/**	out-mxcli	-	an mxcli bug, repeated
+evals/**	optional	-	scenarios scored by paid model runs
+tests/behaviour/**	optional	-	A/B of guide text by paid model runs
+tests/ab/**	optional	-	A/B of requirements reading by paid model runs
+tests/bench/**	here	bin/check-moved-text.sh	the same question, did a trim lose a line
+tests/perf/**	partly	.github/workflows/cross-platform-smoke.yml	the Windows run. Missing: the time of each script on Windows (low)
+tests/retests/retest-obligation-newest-report.sh	missing-low	-	not mxcli: tries a repaired fault of bin/lib/obligation-check.sh again
+tests/retests/**	out-mxcli	-	tries an mxcli bug again
+tests/advisory/artifact-reads.py	out-other	-	which files agents read, from their transcripts; not mxcli, never used here
+tests/advisory/brief-overlap.py	out-other	-	text two briefs share; not mxcli, never used here
+tests/advisory/fixtures/artifact-reads/**	out-other	-	input of artifact-reads.py
+tests/lint-rules/fixtures/ai001-*	out-other	-	input for MXTK-AI001, decided on 2026-12-28 (LEAN.md)
+tests/lint-rules/test-ai001-rule.sh	out-other	-	tests MXTK-AI001, decided on 2026-12-28 (LEAN.md)
+tests/lint-rules/**	missing-low	-	runs one rule on made-up input with a small Go program, without mxcli; comes back with the rules, and err001 is already here as project-bin/lint-err001.star
+tests/test-lint-delivery.sh	out-mxcli	-	tests the script that copied rules into a project for mxcli lint
+test-assessments/README.md	out-other	-	a folder for throwaway reports
+skills/agents-examples/*.mdl	here	skills/agents-examples	the same examples in Scheme
+skills/app-analysis.md	missing-medium	-	how to write and refresh the file about an existing app: a part nobody read is a fault, decisions survive a refresh
+skills/asking-mechanics.md	here	skills/interview-protocol.md	section 3, per tool
+skills/bug-submission-checklist.md	here	skills/upstream-feedback.md	folded in
+skills/build/mdl/**	here	skills/walking-skeleton.md	one script from nothing to a working slice
+skills/build/workflow-example.mdl	here	skills/learned-workflow-runtime.md	has one complete Scheme example
+skills/css-focus-ring-and-atlas-carriers.md	here	skills/learned-css-that-never-applied.md	its two sections stand there in full
+skills/generated/**	out-mxcli	-	generated from other guides, rules per MDL statement; the Mendix facts in them are in the topic guides
+skills/harness-architecture.md	out-other	-	map of the old test engine, which is gone; its rule that a missing part is a fault is in skills/degrade-to-judgement.md
+skills/layering-review.md	here	skills/module-dependencies.md	combined
+skills/module-dependency-review.md	here	skills/module-dependencies.md	combined
+skills/learned-datagrid-customcontent-binding.md	out-mxcli	-	an MDL binding trap
+skills/learned-db-assertions.md	here	skills/e2e-harness-base.md	database assertions
+skills/learned-dg2-patterns.md	here	skills/learned-page-patterns.md	combined
+skills/learned-file-upload-widget.md	optional	-	batch 17
+skills/learned-local-db-confusion.md	here	skills/fixture-seeding.md	"Confirm which database the runtime is attached to before issuing a single insert"
+skills/learned-mdl-preflight.md	here	skills/learned-microflow-patterns.md	the rules about Mendix itself, spread over the topic guides (LEAN.md, Mendix build knowledge); the rest is MDL
+skills/learned-mdl-cannot-express.md	here	skills/design-artifacts.md	can it be built, asked before the wireframe promises it; the list rule and the one-role button are in learned-page-patterns.md; the table is MDL
+skills/learned-rules-archive.md	out-mxcli	-	rules for old mxcli versions
+skills/learned-skill-ux-audit.md	here	skills/module-review.md	section 4, the look
+skills/learned-workflow-patterns.md	here	skills/learned-workflow-runtime.md	the run-time lessons
+skills/lint-that-actually-runs.md	here	skills/tool-output-is-not-ground-truth.md	a check that sees nothing reports a clean pass
+skills/look-review-file.md	here	skills/dispatching.md	the paragraph stands there
+skills/mdl-cookbook-microflows.md	here	skills/learned-microflow-patterns.md	the patterns, without the MDL
+skills/mdl-deltas-card.md	out-mxcli	-	MDL words that changed per mxcli version
+skills/module-review-look.md	here	skills/module-review.md	sections 4d to 4f stand there
+skills/mpr-corruption-and-sp-load-errors.md	here	skills/teamserver-alignment.md	a commit can carry half a model; the repair is mxcli
+skills/mxcli-reports.md	out-mxcli	-	mxcli's own report pages; the release questions are in skills/build-judge.md
+skills/parallel-builds.md	owner	-	several builders on branches of one app; ROADMAP.md plans a trial first
+skills/preview-over-hub-tunnel.md	here	skills/deploy-to-sandbox.md	proxy, stale build, a real call
+skills/watch-restart.md	here	project-bin/warm-app.sh	what a running app picks up
+tests/wave2/test-app-summary-block.sh	missing-high	-	passes here unchanged (run 2026-12-28); it guards a script this repo ships
+tests/wave2/test-brd-report.sh	missing-high	-	passes here unchanged (run 2026-12-28); it guards a script this repo ships
+tests/wave2/test-bug02-register.sh	missing-high	-	passes here unchanged (run 2026-12-28); it guards a script this repo ships
+tests/wave2/test-bug04-subscripts.sh	missing-high	-	passes here unchanged (run 2026-12-28); it guards a script this repo ships
+tests/wave2/test-bug05.sh	missing-high	-	passes here unchanged (run 2026-12-28); it guards a script this repo ships
+tests/wave2/test-check-staged-secrets.sh	missing-high	-	passes here unchanged (run 2026-12-28); it guards a script this repo ships
+tests/wave2/test-claims-extract.sh	missing-high	-	passes here unchanged (run 2026-12-28); it guards a script this repo ships
+tests/wave2/test-coverage-check-shape.sh	missing-high	-	passes here unchanged (run 2026-12-28); it guards a script this repo ships
+tests/wave2/test-coverage-phantom-scope.sh	missing-high	-	passes here unchanged (run 2026-12-28); it guards a script this repo ships
+tests/wave2/test-coverage-preflight-ledger-dir.sh	missing-high	-	passes here unchanged (run 2026-12-28); it guards a script this repo ships
+tests/wave2/test-design-reaches-app.sh	missing-high	-	passes here unchanged (run 2026-12-28); it guards a script this repo ships
+tests/wave2/test-docs-numbering.sh	missing-high	-	passes here unchanged (run 2026-12-28); it guards a script this repo ships
+tests/wave2/test-dryrun-writes-nothing.sh	missing-high	-	passes here unchanged (run 2026-12-28); it guards a script this repo ships
+tests/wave2/test-extraction-quality-report.sh	missing-high	-	passes here unchanged (run 2026-12-28); it guards a script this repo ships
+tests/wave2/test-facts-lock.sh	missing-high	-	passes here unchanged (run 2026-12-28); it guards a script this repo ships
+tests/wave2/test-html-to-md.sh	missing-high	-	passes here unchanged (run 2026-12-28); it guards a script this repo ships
+tests/wave2/test-images-to-md.sh	missing-high	-	passes here unchanged (run 2026-12-28); it guards a script this repo ships
+tests/wave2/test-loop-gitignore.sh	missing-high	-	passes here unchanged (run 2026-12-28); it guards a script this repo ships
+tests/wave2/test-manifest-clean-checkout.sh	missing-high	-	passes here unchanged (run 2026-12-28); it guards a script this repo ships
+tests/wave2/test-mxbuild-deno-reap.sh	missing-high	-	passes here unchanged (run 2026-12-28); it guards a script this repo ships
+tests/wave2/test-progress-report-gitignore.sh	missing-high	-	passes here unchanged (run 2026-12-28); it guards a script this repo ships
+tests/wave2/test-prototype-links.sh	missing-high	-	passes here unchanged (run 2026-12-28); it guards a script this repo ships
+tests/wave2/test-question-kinds.sh	missing-high	-	passes here unchanged (run 2026-12-28); it guards a script this repo ships
+tests/wave2/test-ritual-slim.sh	missing-high	-	passes here unchanged (run 2026-12-28); it guards a script this repo ships
+tests/wave2/test-sed-tab-bracket.sh	missing-high	-	passes here unchanged (run 2026-12-28); it guards a script this repo ships
+tests/wave2/test-source-ledger.sh	missing-high	-	passes here unchanged (run 2026-12-28); it guards a script this repo ships
+tests/wave2/test-source-sufficiency.sh	missing-high	-	passes here unchanged (run 2026-12-28); it guards a script this repo ships
+tests/wave2/test-stage-p.sh	missing-high	-	passes here unchanged (run 2026-12-28); it guards a script this repo ships
+tests/wave2/test-status-lint-unversioned.sh	missing-high	-	passes here unchanged (run 2026-12-28); it guards a script this repo ships
+tests/wave2/test-triage-report.sh	missing-high	-	passes here unchanged (run 2026-12-28); it guards a script this repo ships
+tests/wave2/test-windows-msys-paths.sh	missing-high	-	passes here unchanged (run 2026-12-28); it guards a script this repo ships
+tests/wave2/test-app-layer-map.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
+tests/wave2/test-app-report.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
+tests/wave2/test-artifact-brief-section.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
+tests/wave2/test-baseline-pack.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
+tests/wave2/test-bug06-freshness.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
+tests/wave2/test-bug12-sync.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
+tests/wave2/test-change-log.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
+tests/wave2/test-check-stubs-filled.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
+tests/wave2/test-ci-gates.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
+tests/wave2/test-closeout.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
+tests/wave2/test-common-root-multiapp.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
+tests/wave2/test-common-windows.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
+tests/wave2/test-doctor-bench.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
+tests/wave2/test-doctor-docker-probe.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
+tests/wave2/test-doctor-gate-selftest.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
+tests/wave2/test-doctor-mxcli-arch.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
+tests/wave2/test-doctor-mxcli-latest.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
+tests/wave2/test-file-bugs.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
+tests/wave2/test-find-java-version.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
+tests/wave2/test-greenfield-retired.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
+tests/wave2/test-guide-reopen.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
+tests/wave2/test-harness-scan.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
+tests/wave2/test-harvest-learnings.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
+tests/wave2/test-init-autocompact.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
+tests/wave2/test-init-leakguard-nudge.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
+tests/wave2/test-install-claude-permissions.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
+tests/wave2/test-interview-mode.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
+tests/wave2/test-ledger-resolver.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
+tests/wave2/test-lint-rule-rename.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
+tests/wave2/test-look-hook-cwd.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
+tests/wave2/test-look-ledger.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
+tests/wave2/test-marketplace-install.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
+tests/wave2/test-mxbuild-setup-home.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
+tests/wave2/test-mxbuild-version-match.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
+tests/wave2/test-obligation-brief.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
+tests/wave2/test-obligation-demo-data.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
+tests/wave2/test-obligation-fidelity.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
+tests/wave2/test-obligation-quality-floor.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
+tests/wave2/test-obligation-verdicts.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
+tests/wave2/test-open-questions.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
+tests/wave2/test-pipefail-grep-q.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
+tests/wave2/test-property-sets.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
+tests/wave2/test-prototype-route.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
+tests/wave2/test-report-disposition-unfiled.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
+tests/wave2/test-runtime-complete.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
+tests/wave2/test-sec014-notice.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
+tests/wave2/test-slim-claude-md.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
+tests/wave2/test-stage-header.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
+tests/wave2/test-stage6-report-read.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
+tests/wave2/test-sync-dup-heading-exit.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
+tests/wave2/test-sync-only-bin.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
+tests/wave2/test-sync-past-stock.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
+tests/wave2/test-wire-agents-kiro.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
+tests/wave2/test-wire-agents-settings.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
+tests/wave2/test-wireframe-count.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
+tests/wave2/test-wrong-verdicts.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
+tests/wave2/test-progress-report.sh	missing-low	-	the report is here as project-bin/progress-report.py; the test calls the old script name, so it needs work
+tests/wave2/test-progress-report-pages.sh	missing-low	-	the report is here as project-bin/progress-report.py; the test calls the old script name, so it needs work
+tests/wave2/test-progress-report-polish.sh	missing-low	-	the report is here as project-bin/progress-report.py; the test calls the old script name, so it needs work
+tests/wave2/test-progress-report-field-fixes.sh	missing-low	-	the report is here as project-bin/progress-report.py; the test calls the old script name, so it needs work
+tests/wave2/test-report-clarity.sh	missing-low	-	the report is here as project-bin/progress-report.py; the test calls the old script name, so it needs work
+tests/wave2/test-build-plan-json.sh	missing-low	-	the report is here as project-bin/progress-report.py; the test calls the old script name, so it needs work
+tests/wave2/test-build-plan-status-args.sh	missing-low	-	the report is here as project-bin/progress-report.py; the test calls the old script name, so it needs work
+tests/wave2/test-progress-harness-verify.sh	missing-low	-	the report is here as project-bin/progress-report.py; the test calls the old script name, so it needs work
+tests/wave2/test-surface-column.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
+tests/wave2/test-gitignore-crlf.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
+tests/wave2/test-mode-contract.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
+tests/wave2/test-test-strategy-docs.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
+tests/wave2/test-entry-mode-plan-rule.sh	missing-low	-	its script is here, the test needs work: it fails here or takes mxcli output
+tests/wave2/test-init-repo-setup.sh	missing-low	-	comes back with its script
+tests/wave2/test-persona-preflight.sh	missing-low	-	comes back with its script
+tests/wave2/test-affected-tests.sh	missing-low	-	comes back with its script
+tests/wave2/test-rollback-scan.sh	missing-low	-	comes back with its script
+tests/wave2/test-mx-metadata-note.sh	missing-medium	-	comes back with its script
+tests/wave2/test-uc-coverage.sh	missing-medium	-	comes back with its script
+tests/wave2/test-mf-canvas-facts.sh	missing-medium	-	comes back with its script
+tests/wave2/test-mxpatch.sh	missing-low	-	comes back with its script
+tests/wave2/test-cut-ledger.sh	out-other	-	tests cut-ledger.sh, which is dropped
+tests/wave2/test-security-check.sh	owner	-	follows its script, batch 10
+tests/wave2/test-company-brain.sh	owner	-	company brain
+tests/wave2/test-theme-check.sh	optional	-	follows its script, batch 17
+tests/wave2/test-behaviour-score.sh	optional	-	scorer of tests/behaviour
+tests/wave2/test-row-trailers.sh	here	tests/wave2/test-row-trailer.sh	the same lines, written here for row.sh
+tests/wave2/test-model-stamp.sh	here	tests/wave2/test-commit-guard.sh	no commit of an unchecked model
+tests/wave2/test-bug09-13.sh	out-mxcli	-	lines about exec.sh in the build loop
+tests/wave2/test-journey-*.sh	out-other	-	tests the old journey and page engine, which journeys-lib.js replaced
+tests/wave2/test-monkey-*.sh	out-other	-	tests the old journey and page engine, which journeys-lib.js replaced
+tests/wave2/test-page-audit-*.sh	out-other	-	tests the old journey and page engine, which journeys-lib.js replaced
+tests/wave2/test-page-fidelity-mocks.sh	missing-low	-	tests page-fidelity.js, which is partly here
+tests/wave2/test-design-audit-*.sh	out-other	-	tests the old journey and page engine, which journeys-lib.js replaced
+tests/wave2/test-e2e-*.sh	out-other	-	tests the old journey and page engine, which journeys-lib.js replaced
+tests/wave2/test-error-id-capture.sh	out-other	-	tests the old journey and page engine, which journeys-lib.js replaced
+tests/wave2/test-fullpageshot-inner-scroll.sh	out-other	-	tests the old journey and page engine, which journeys-lib.js replaced
+tests/wave2/test-licence-budget.sh	out-other	-	tests the old journey and page engine, which journeys-lib.js replaced
+tests/wave2/test-login-no-form.sh	out-other	-	tests the old journey and page engine, which journeys-lib.js replaced
+tests/wave2/test-named-controls.sh	out-other	-	tests the old journey and page engine, which journeys-lib.js replaced
+tests/wave2/test-navto-missing-item.sh	out-other	-	tests the old journey and page engine, which journeys-lib.js replaced
+tests/wave2/test-oql-rows.sh	out-other	-	tests the old journey and page engine, which journeys-lib.js replaced
+tests/wave2/test-otel-capture-until.sh	out-other	-	tests the old journey and page engine, which journeys-lib.js replaced
+tests/wave2/test-parallel-budget.sh	out-other	-	tests the old journey and page engine, which journeys-lib.js replaced
+tests/wave2/test-report-normalize-two-tree.sh	out-other	-	tests the old journey and page engine, which journeys-lib.js replaced
+tests/wave2/test-report-seeds-668.sh	out-other	-	tests the old journey and page engine, which journeys-lib.js replaced
+tests/wave2/test-scope-ensure.sh	out-other	-	tests the old journey and page engine, which journeys-lib.js replaced
+tests/wave2/test-walkthrough-act-order.sh	out-other	-	tests the old journey and page engine, which journeys-lib.js replaced
+tests/wave2/test-context-audit.sh	out-other	-	tests the context hooks, or the check on them, which are out
+tests/wave2/test-close-task-checkpoint.sh	out-other	-	tests the context hooks, or the check on them, which are out
+tests/wave2/test-interview-gate.sh	out-other	-	tests the context hooks, or the check on them, which are out
+tests/wave2/test-doctor-stale-hooks.sh	out-other	-	tests the context hooks, or the check on them, which are out
+tests/wave2/test-look-ledger-hook-repair.sh	out-other	-	the hook is retired here; test-look-hook-retired.sh guards that
+tests/wave2/test-fill-agent-stubs.sh	out-other	-	tests a script another one replaced here
+tests/wave2/test-phase-timing.sh	out-other	-	tests a script another one replaced here
+tests/wave2/test-project-facts.sh	out-other	-	tests a script another one replaced here
+tests/wave2/test-short-brief.sh	out-other	-	tests a script another one replaced here
+tests/wave2/test-token-burn.sh	out-other	-	tests a script another one replaced here
+tests/wave2/test-ready.sh	out-other	-	tests a script another one replaced here
+tests/wave2/test-restore-mpr-arg.sh	out-other	-	tests the snapshot scripts; git and row.sh do that here
+tests/wave2/test-snapshot-gitignore.sh	out-other	-	tests the snapshot scripts; git and row.sh do that here
+tests/wave2/bench-app-sweep.sh	out-mxcli	-	times mxcli over an app
+tests/wave2/bench-mdl-scan.sh	out-mxcli	-	times the MDL scan
+tests/wave2/test-app-facts-*.sh	out-mxcli	-	tests a script that runs mxcli or reads MDL
+tests/wave2/test-app-readiness.sh	out-mxcli	-	tests a script that runs mxcli or reads MDL
+tests/wave2/test-app-restart.sh	out-mxcli	-	tests a script that runs mxcli or reads MDL
+tests/wave2/test-baseline-loosen-lock.sh	out-mxcli	-	tests a script that runs mxcli or reads MDL
+tests/wave2/test-bug-lookup.sh	out-mxcli	-	tests a script that runs mxcli or reads MDL
+tests/wave2/test-bug07-08.sh	out-mxcli	-	tests a script that runs mxcli or reads MDL
+tests/wave2/test-build-tree.sh	out-mxcli	-	tests a script that runs mxcli or reads MDL
+tests/wave2/test-buildlog-guard-name.sh	out-mxcli	-	tests a script that runs mxcli or reads MDL
+tests/wave2/test-catalog-edge-guard.sh	out-mxcli	-	tests a script that runs mxcli or reads MDL
+tests/wave2/test-conformance-*.sh	out-mxcli	-	tests a script that runs mxcli or reads MDL
+tests/wave2/test-context-pack.sh	out-mxcli	-	tests a script that runs mxcli or reads MDL
+tests/wave2/test-describe-baseline.sh	out-mxcli	-	tests a script that runs mxcli or reads MDL
+tests/wave2/test-exec-*.sh	out-mxcli	-	tests a script that runs mxcli or reads MDL
+tests/wave2/test-idempotence-check.sh	out-mxcli	-	tests a script that runs mxcli or reads MDL
+tests/wave2/test-lint-*.sh	out-mxcli	-	tests a script that runs mxcli or reads MDL
+tests/wave2/test-mdl-*.sh	out-mxcli	-	tests a script that runs mxcli or reads MDL
+tests/wave2/test-metrics-*.sh	out-mxcli	-	tests a script that runs mxcli or reads MDL
+tests/wave2/test-model-scope.sh	out-mxcli	-	tests a script that runs mxcli or reads MDL
+tests/wave2/test-module-close-cadence.sh	out-mxcli	-	tests a script that runs mxcli or reads MDL
+tests/wave2/test-mxcli-reports.sh	out-mxcli	-	tests a script that runs mxcli or reads MDL
+tests/wave2/test-page-scope-protected.sh	out-mxcli	-	tests a script that runs mxcli or reads MDL
+tests/wave2/test-page-shell-body.sh	out-mxcli	-	tests a script that runs mxcli or reads MDL
+tests/wave2/test-raw-exec-guard.sh	out-mxcli	-	tests a script that runs mxcli or reads MDL
+tests/wave2/test-rehost-list-modules.sh	out-mxcli	-	tests a script that runs mxcli or reads MDL
+tests/wave2/test-restatement-*.sh	out-mxcli	-	tests a script that runs mxcli or reads MDL
+tests/wave2/test-review-conformance-per-brd.sh	out-mxcli	-	tests a script that runs mxcli or reads MDL
+tests/wave2/test-row-groups.sh	out-mxcli	-	tests a script that runs mxcli or reads MDL
+tests/wave2/test-test-scratch.sh	out-mxcli	-	tests a script that runs mxcli or reads MDL
+tests/wave2/test-shared-lock-takeover.sh	out-mxcli	-	tests a script that runs mxcli or reads MDL
+tests/wave2/test-show-modules-v032.sh	out-mxcli	-	tests a script that runs mxcli or reads MDL
+tests/wave2/test-stack-up-local.sh	out-mxcli	-	tests a script that runs mxcli or reads MDL
+tests/wave2/test-stock-hashes.sh	out-mxcli	-	tests a script that runs mxcli or reads MDL
+tests/wave2/test-upstream-watch.sh	out-mxcli	-	tests a script that runs mxcli or reads MDL
+tests/wave2/test-verify-*.sh	out-mxcli	-	tests a script that runs mxcli or reads MDL
+tests/wave2/fixtures/design-reaches-app/**	missing-high	-	captured input of a test in this state
+tests/wave2/fixtures/doctor-bench/**	missing-low	-	captured input of a test in this state
+tests/wave2/fixtures/entry-mode-plan-rule/**	missing-low	-	captured input of a test in this state
+tests/wave2/fixtures/harvest-learnings/**	missing-low	-	captured input of a test in this state
+tests/wave2/fixtures/html-to-md/**	missing-high	-	captured input of a test in this state
+tests/wave2/fixtures/images-to-md/**	missing-high	-	captured input of a test in this state
+tests/wave2/fixtures/lint-conv020-v028/**	missing-low	-	captured input of a test in this state
+tests/wave2/fixtures/look-shots/**	missing-low	-	captured input of a test in this state
+tests/wave2/fixtures/mxbuild-setup/**	missing-low	-	captured input of a test in this state
+tests/wave2/fixtures/mxbuild-version-mismatch.errors.json	missing-low	-	captured input of a test in this state
+tests/wave2/fixtures/page-fidelity-mocks/**	missing-low	-	captured input of a test in this state
+tests/wave2/fixtures/property-sets/**	missing-low	-	captured input of a test in this state
+tests/wave2/fixtures/rehost-list-modules/**	missing-low	-	captured input of a test in this state
+tests/wave2/fixtures/ritual-slim/**	missing-high	-	captured input of a test in this state
+tests/wave2/fixtures/runtime-layout-11.13.0.txt	missing-low	-	captured input of a test in this state
+tests/wave2/fixtures/show-modules/**	missing-low	-	captured input of a test in this state
+tests/wave2/fixtures/slim-claude-md/**	missing-low	-	captured input of a test in this state
+tests/wave2/fixtures/stage6-report/**	missing-low	-	captured input of a test in this state
+tests/wave2/fixtures/verify-446/**	missing-low	-	captured input of a test in this state
+tests/wave2/fixtures/cut-ledger/**	out-other	-	input of a test of cut-ledger.sh, which is dropped
+tests/wave2/fixtures/cut-score/**	out-mxcli	-	a captured mxcli catalog; the new test makes its input from the app map
+tests/wave2/fixtures/review-branch/**	out-mxcli	-	captured mxcli diff text; the new test has its own captures of the Mendix CLI
+tests/wave2/fixtures/security-check/**	owner	-	input of a test in this state
+tests/wave2/fixtures/theme-check/**	optional	-	input of a test in this state
+tests/wave2/fixtures/canvas-facts/**	missing-medium	-	input of a test in this state
+tests/wave2/fixtures/mx-metadata-note/**	missing-medium	-	input of a test in this state
+tests/wave2/fixtures/mxpatch/**	missing-low	-	input of a test in this state
+tests/wave2/fixtures/affected-tests/**	missing-low	-	input of a test in this state
+tests/wave2/fixtures/persona-preflight/**	missing-low	-	input of a test in this state
+tests/wave2/fixtures/rollback-scan/**	missing-low	-	input of a test in this state
+tests/wave2/fixtures/contract-check/**	here	tests/wave2/fixtures/contract-check	the test here has its own input; these files are MDL output
+tests/wave2/fixtures/decision-register/**	here	tests/wave2/test-register.sh	the test is here and makes its own input
+tests/wave2/fixtures/demo-login-tiles/**	here	tests/wave2/test-demo-login-tiles.sh	the test is here and makes its own input
+tests/wave2/fixtures/demo-coverage/**	here	tests/wave2/test-demo-coverage.sh	the test is here and makes its own input
+tests/wave2/fixtures/plan-render/**	here	tests/wave2/test-plan-render.sh	the test is here and makes its own input
+tests/wave2/fixtures/interaction-model-949/**	here	tests/wave2/test-interaction-model-gate.sh	the test is here and makes its own input
+tests/wave2/fixtures/design-audit-a11y/**	out-other	-	input of a test of the old journey and page engine
+tests/wave2/fixtures/design-audit-controlbar/**	out-other	-	input of a test of the old journey and page engine
+tests/wave2/fixtures/design-audit-css/**	out-other	-	input of a test of the old journey and page engine
+tests/wave2/fixtures/design-audit-nav/**	out-other	-	input of a test of the old journey and page engine
+tests/wave2/fixtures/journey-control/**	out-other	-	input of a test of the old journey and page engine
+tests/wave2/fixtures/journey-preflight/**	out-other	-	input of a test of the old journey and page engine
+tests/wave2/fixtures/licence-budget/**	out-other	-	input of a test of the old journey and page engine
+tests/wave2/fixtures/oql-json/**	out-other	-	input of a test of the old journey and page engine
+tests/wave2/fixtures/otel-capture/**	out-other	-	input of a test of the old journey and page engine
+tests/wave2/fixtures/page-fidelity-popup/**	out-other	-	input of a test of the old journey and page engine
+tests/wave2/fixtures/parallel-budget/**	out-other	-	input of a test of the old journey and page engine
+tests/wave2/fixtures/report-seeds-668/**	out-other	-	input of a test of the old journey and page engine
+tests/wave2/fixtures/runtime-mx118/**	out-other	-	input of a test of the old journey and page engine
+tests/wave2/fixtures/run-local/**	out-other	-	input of a test of the old journey and page engine
+tests/wave2/fixtures/cold-start/**	out-other	-	input of a test of the old journey and page engine
+tests/wave2/fixtures/mendix11-web/**	out-other	-	input of a test of the old journey and page engine
+tests/wave2/fixtures/context-audit/**	out-other	-	input of a test in this state
+tests/wave2/fixtures/phase-timing/**	out-other	-	input of a test in this state
+tests/wave2/fixtures/project-facts/**	out-other	-	input of a test in this state
+tests/wave2/fixtures/short-brief/**	out-other	-	input of a test in this state
+tests/wave2/fixtures/token-burn/**	out-other	-	input of a test in this state
+tests/wave2/fixtures/worktree-merge/**	out-other	-	no test there reads it
+tests/wave2/fixtures/mx-check/**	out-other	-	no test there reads it
+tests/wave2/fixtures/app-facts-incremental/**	out-mxcli	-	captured mxcli output or MDL
+tests/wave2/fixtures/app-restart/**	out-mxcli	-	captured mxcli output or MDL
+tests/wave2/fixtures/baseline-loosen/**	out-mxcli	-	captured mxcli output or MDL
+tests/wave2/fixtures/bug-lookup/**	out-mxcli	-	captured mxcli output or MDL
+tests/wave2/fixtures/conformance-per-brd/**	out-mxcli	-	captured mxcli output or MDL
+tests/wave2/fixtures/context-pack/**	out-mxcli	-	captured mxcli output or MDL
+tests/wave2/fixtures/exec-*	out-mxcli	-	captured mxcli output or MDL
+tests/wave2/fixtures/exec-check-refusal/**	out-mxcli	-	captured mxcli output or MDL
+tests/wave2/fixtures/exec-rollback-module-dirs/**	out-mxcli	-	captured mxcli output or MDL
+tests/wave2/fixtures/exec-row-tags/**	out-mxcli	-	captured mxcli output or MDL
+tests/wave2/fixtures/exec-timing/**	out-mxcli	-	captured mxcli output or MDL
+tests/wave2/fixtures/idempotence-diff/**	out-mxcli	-	captured mxcli output or MDL
+tests/wave2/fixtures/lint-receipt-524/**	out-mxcli	-	captured mxcli output or MDL
+tests/wave2/fixtures/mdl-scan/**	out-mxcli	-	captured mxcli output or MDL
+tests/wave2/fixtures/model-scope/**	out-mxcli	-	captured mxcli output or MDL
+tests/wave2/fixtures/module-close/**	out-mxcli	-	captured mxcli output or MDL
+tests/wave2/fixtures/mxcli-*	out-mxcli	-	captured mxcli output or MDL
+tests/wave2/fixtures/mxcli-reports-0.35.0/**	out-mxcli	-	captured mxcli output or MDL
+tests/wave2/fixtures/mxtest-guard/**	out-mxcli	-	captured mxcli output or MDL
+tests/wave2/fixtures/raw-exec-guard/**	out-mxcli	-	captured mxcli output or MDL
+tests/wave2/fixtures/restatement-guard/**	out-mxcli	-	captured mxcli output or MDL
+tests/wave2/fixtures/run-wait/**	out-mxcli	-	captured mxcli output or MDL
+tests/wave2/fixtures/upstream-watch/**	out-mxcli	-	captured mxcli output or MDL
+skills/iterative-build-loop.md	shorter	skills/iterative-build-loop.md	left out: exec.sh, snapshots, Studio Pro restarts, MDL notes; all headings compared and three sections read on 2026-12-28
+skills/record-demo-video.md	shorter	skills/record-demo-video.md	rewritten for the Mendix CLI in 2026-12, what left is named in LEAN.md
+agents/review-agent.md	shorter	agents/review-agent.md	written new for this route; missing lines came back on 2026-12-28 (LEAN.md, agent rules)
+skills/learned-microflow-patterns.md	shorter	skills/learned-microflow-patterns.md	rewritten for the Mendix CLI in 2026-12, what left is named in LEAN.md
+skills/learned-page-patterns.md	shorter	skills/learned-page-patterns.md	rewritten for the Mendix CLI in 2026-12, what left is named in LEAN.md
+skills/unit-test.md	shorter	skills/unit-test.md	rewritten for the Mendix CLI in 2026-12, what left is named in LEAN.md
+skills/module-brief.md	shorter	skills/module-brief.md	rewritten on 2026-12-16: it points at the plan and never copies it
+skills/rest-between-mendix-apps.md	shorter	skills/rest-between-mendix-apps.md	rewritten for the Mendix CLI in 2026-12, what left is named in LEAN.md
+skills/demo-recording-polish.md	shorter	skills/demo-recording-polish.md	rewritten for the Mendix CLI in 2026-12, what left is named in LEAN.md
+agents/gate-agent.md	shorter	agents/gate-agent.md	written new for this route; missing lines came back on 2026-12-28 (LEAN.md, agent rules)
+skills/learned-detection-gaps.md	shorter	skills/learned-detection-gaps.md	rewritten for the Mendix CLI in 2026-12, what left is named in LEAN.md
+agents/test-agent.md	shorter	agents/test-agent.md	written new for this route; missing lines came back on 2026-12-28 (LEAN.md, agent rules)
+skills/handoff-to-studio-pro.md	shorter	skills/handoff-to-studio-pro.md	rewritten for the Mendix CLI in 2026-12, what left is named in LEAN.md
+tests/wave2/test-assemble-prototype.sh	missing-medium	-	three of its cases were ported; 80 of the 81 checks of the old file pass here too
+skills/upstream-feedback.md	shorter	skills/upstream-feedback.md	rewritten for the Mendix CLI in 2026-12, what left is named in LEAN.md
+skills/field-run.md	shorter	skills/field-run.md	rewritten for the Mendix CLI in 2026-12, what left is named in LEAN.md
+skills/full-harness-audit.md	shorter	skills/full-harness-audit.md	rewritten for the Mendix CLI in 2026-12, what left is named in LEAN.md
+skills/existing-app-assurance.md	shorter	skills/existing-app-assurance.md	rewritten for the Mendix CLI in 2026-12, what left is named in LEAN.md
+skills/oneshot-page-structure-patterns.md	shorter	skills/oneshot-page-structure-patterns.md	rewritten for the Mendix CLI in 2026-12, what left is named in LEAN.md
+skills/doctor-triage.md	shorter	skills/doctor-triage.md	rewritten for the Mendix CLI in 2026-12, what left is named in LEAN.md
+skills/cloud-dev-environment.md	shorter	skills/cloud-dev-environment.md	rewritten for the Mendix CLI in 2026-12, what left is named in LEAN.md
+bin/file-bugs.sh	shorter	bin/file-bugs.sh	drafts only, no code to send (LEAN.md, demo and support)
+skills/share-demo-package.md	shorter	skills/share-demo-package.md	rewritten for the Mendix CLI in 2026-12, what left is named in LEAN.md
+CONTRIBUTING.md	shorter	CONTRIBUTING.md	reporting a fault moved to skills/upstream-feedback.md; the three lanes and both rules are here
+skills/mendix-epics-api.md	shorter	skills/mendix-epics-api.md	rewritten 2026-12-28 without the wrapper script (LEAN.md, demo and support)
+bin/cut-score.sh	shorter	bin/cut-score.sh	written new on the data of app-map.sh; the verdict and the HTML page are left out, LEAN.md says why for the verdict
+tests/wave2/test-cut-score.sh	shorter	tests/wave2/test-cut-score.sh	written new with its script
