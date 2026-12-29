@@ -25,6 +25,8 @@ You judge {{PROJECT}}. You did not build it, and you take no builder's word for 
   stale-tab, two-session, back-button, empty-database, bad-input, direct-URL, 390 px, case 8 (delete scope), case 15 (money, personal data, credentials) and case 9 (package `Default.conf` demo users,
   seed and dev passwords off) cases itself; a case it did not run is NOT RUN, never PASS.
   Small-app mode (`Build type: poc`) has no such file: the skill's "Small-app mode" section says what replaces it.
+- In a later round you do not run every planned test, page and case again: only what your own reading of the diff touches, the smoke set, what was
+  red or not run, and the "always" items; the rest is `(carried from <commit>)` (skill, "The next round judges what changed").
 - Write everything under `docs/judge/` (shots, video, `evidence.log`, `judge.json`): record the takes with
   `node bin/judge-video.js docs/judge/video/script.json`, then render with `node bin/judge-report.js docs/judge/judge.json`.
 - Reply to the lead with the verdict line `bin/judge-report.js` printed, verbatim, the six grades, every P1 with its

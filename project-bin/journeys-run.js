@@ -366,7 +366,7 @@ async function runProofs(o, rows, module) {
   for (const r of notRun) console.log(`  NOT RUN: ${r.id} (${r.kind}): ${why[r.id] || (r.id in crashes ? 'crashed before its first step: ' + crashes[r.id] : r.id in skip ? 'SKIPPED (cascade of ' + skip[r.id] + ')' : 'it recorded no PASS or FAIL step')}`);
   if (red.length) {   // the skipped ones go with the red they waited for, the crashed ones are owed too
     const again = [...red, ...notRun.filter(r => r.id in skip || r.id in crashes)].map(r => r.id);
-    console.log(`  red: ${red.map(r => r.id).join(', ')}: fix, then run only ${smokeOf().length ? 'these with the smoke set: node bin/journeys-run.js --smoke' : 'these ids: node bin/journeys-run.js'} ${again.join(' ')} (a fix in shared code: --module again)`);
+    console.log(`  red: ${red.map(r => r.id).join(', ')}: fix, then run only ${smokeOf().length ? 'these with the smoke set: node bin/journeys-run.js --smoke' : 'these ids: node bin/journeys-run.js'} ${again.join(' ')} (a fix in shared code: also what its kind owes, skills/testing-shape.md §3)`);
   }
   if (module && !couldNot) fs.appendFileSync(file, JSON.stringify({ t: new Date().toISOString(), run: L.RUN_ID, module_run: module, planned: rows.length, ran: ran.length, not_run: notRun.map(r => r.id) }) + '\n');
   if (module && !couldNot) { try { require(path.join(__dirname, 'test-report.js')).auto(ROOT); } catch (e) { console.log('journeys-run: no test report written: ' + String(e.message).split('\n')[0]); } }   // a page for people; never changes the exit code

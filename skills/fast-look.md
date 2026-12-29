@@ -8,8 +8,8 @@ image per page for an independent reviewer, so a module's visual review costs ab
 
 - **Module close** (`mendixcli-build-loop.md`, "Module close"): `bin/fast-look.sh <Module>` covers every page of the
   module. Its report discharges the module's `look` obligation like any other LOOK report.
-- **After a fix** (judge or LOOK findings fixed): `bin/fast-look.sh --changed` shoots only
-  the pages the model change can show on. A changed-only packet is for the reviewer and the fixer; it never discharges
+- **After a fix** (judge or LOOK findings fixed): `bin/fast-look.sh --changed --base <commit of the last look at these pages>` shoots only
+  the pages the model change can show on. Without `--base` it compares with the last fast-look of any module in this checkout, else with HEAD: a committed fix can then give 0 pages, which is not looked at. A changed-only packet is for the reviewer and the fixer; it never discharges
   a module (`report` refuses it), because pages nobody changed are never re-found by it (J3-01, a P2 date format, sat in
   r6's shots and only a full pass caught it); that full pass is the final LOOK.
 - **Not** the final LOOK (`module-review.md` "The final LOOK", Stage 6) and not the release judge: both stay full,
