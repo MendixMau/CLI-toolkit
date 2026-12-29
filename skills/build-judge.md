@@ -74,7 +74,8 @@ NOT DEMO-READY, with the blocking findings listed first. An aspect not judged is
 **When:** every module's rows are built, the check gate is 0 errors and the smoke set is green. Before polish, `--module all`, the final LOOK
 and the release build. Its plan row: `brd-to-build-plan.md` Step 5.
 **Who:** one fresh agent that built nothing, on its own runtime ("Before you start", below). Its brief names the commit, the requirements,
-the role users and where the password is read from; never a status or a builder's verdict.
+the role users and where the password is read from; never a status or a builder's verdict. More than one app, or more modules than one
+agent gets through quickly: several, "Split it" below.
 **What:** behaviour only, no looks. Each line ends on N of M, `NOT RUN: <reason>` is legal:
 1. The main process, start to finish, as the real roles, from their home pages.
 2. Every rule that says never, only, once, final or per user: try the breach (a second time, as the wrong user, in a second tab), next to its positive control.
@@ -84,11 +85,32 @@ the role users and where the password is read from; never a status or a builder'
 
 **Output:** `docs/progress/behaviour-review.md`, first line
 `behaviour-review: process 9 of 9, rules 12 of 14, reads 8 of 8, attacks 5 of 5, totals 6 of 6, 1 P1, 2 P2, commit 1a2b3c4`, then per finding: what,
-where, how to repeat it, which requirement. The lead fixes the P1s and P2s in one batch, each with a test that failed first, and only then
+where, how to repeat it, which requirement. The lead fixes the P1s and P2s, the page look's too, in one batch: one build, one retest, each fix with a test that failed first, and only then
 starts polish and the full run. No second behaviour review: the final check looks at the changed areas only (pre-judge item 5).
 
 *Failure (two large builds, 2026-12): this review came last, after screen polish and the full test run. One fresh agent, under USD 5, found
 3 serious faults that every other layer had missed.*
+
+**The page look starts at the same moment, on the same commit**: every module without a valid LOOK yet, plus the shell reviewer
+(`fast-look.md`, "Beside the behaviour review"). It is those modules' own LOOK, moved forward, not an extra round; the final LOOK stays
+where it is, on the release commit. The lead does not wait for either: it goes on with other rows and with findings as they come in.
+*Failure (a four-app build, 2026-12): one agent reviewed all four apps while the lead mostly waited, and found 0 P1 and 0 P2. The page
+look started only after it, took a fraction of that time and found the only P1 and 10 P2.*
+
+**Split it** (several apps or a large module set): one fresh reviewer per app or functional area, plus one for the processes that cross
+them, all at once. A small app keeps one reviewer.
+1. **The lead writes the split first**, from the requirements: every process step, rule, read, attack case and total is on exactly one
+   reviewer's list, and what crosses apps is on the cross-app list. These lists are the M of `N of M`; a reviewer may add a line, never drop one.
+2. **One review runtime per app**, started from that commit, shared by the reviewers who need it. Each has its own role users and makes its own
+   records, named after its part (`RV2-...`). Nobody resets data, restarts or changes a setting while another works there; a check that needs
+   that runs last, when all others are done. A trial runtime has 6 sessions: at most 5 at once per app, the cross-app reviewer and every
+   REST call with a password included, and sign out after each role (`parallel-journeys.md`).
+3. **A total or a "nothing happened" check counts only the reviewer's own records**, or runs last: another reviewer's order is no finding.
+4. **One file.** Each reviewer writes `docs/progress/behaviour-review-<part>.md` with the same first line for its part. When all are in, the
+   lead writes `docs/progress/behaviour-review.md`: the same first line with every N and M added up and the same commit, one line
+   per part, then all findings as reported. The lead adds no verdict, drops nothing and lowers no grade; two reports of one fault are one finding that names both.
+   A part that did not finish stays in M as `NOT RUN: <reason>`.
+
 Small-app mode has no separate one: its judge round follows the journey (`poc-build.md` step 9).
 
 ## The pre-judge gate (the lead's, before release, video or polish)

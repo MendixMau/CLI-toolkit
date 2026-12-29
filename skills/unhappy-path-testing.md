@@ -139,6 +139,6 @@ Decisions ("fix, or accept as designed?"); do not fix them unasked.
 ## Reference (on demand)
 
 `unhappy-path-reference.md`: the case classes to word a case from; "Timed windows" (read it before any case that
-proves an absence: the rules there keep a shortened window honest); and the source run behind this skill.
+proves an absence or would wait for a deadline: the rules there keep a shortened window honest); and the source run behind this skill.
 Related: `e2e-locators-that-lie.md`, `measured-claims.md`, `tool-output-is-not-ground-truth.md`,
 `degrade-to-judgement.md`, `testing-shape.md` §4a (why a green UI report can still be lying).

@@ -63,7 +63,7 @@ owed: a final LOOK still covers every page as every role (`module-review.md` "Th
 
 1. **Commit, start, capture, in that order.** Commit the model and theme, then run `bin/fast-look.sh <A>,<B>` or `--all` once: it starts
    the app on that commit when needed and writes one packet per module. Without packets, start the app yourself (`bin/warm-app.sh up`).
-2. **Then freeze.** From here until the last reviewer reports, nobody applies to main, saves, edits the theme, starts the app, or runs
+2. **Then freeze** (beside the behaviour review: only the worktree, below). From here until the last reviewer reports, nobody applies to main, saves, edits the theme, starts the app, or runs
    journeys or a data restore on the app they look at. *Failure: a journey run restores the seed snapshot, and the list a reviewer is
    judging changes under it.* All reviewers write that commit as `VALID AT`. Each runs `git log --oneline <commit>..HEAD -- '*.mpr'
    '*mprcontents*' '*theme/*' '*themesource/*'` before reporting: any line printed means the app moved, and the report says `STALE`, not a verdict.
@@ -91,6 +91,17 @@ owed: a final LOOK still covers every page as every role (`module-review.md` "Th
    trial runtime (`parallel-journeys.md`: 6 sessions, 1 spare). One role at a time, signed out before the next. Give two reviewers
    different users: `(app-users)` shows a shared name once. No seat free: report `BLOCKED: seats`; do not retry in a loop. A sign-out
    that failed keeps its seat for 10 to 15 minutes: report `SEAT HELD: <user>`.
+
+### Beside the behaviour review
+
+The first complete version gets its page look while the behaviour review runs (`build-judge.md`), and the lead goes on building.
+1. Commit. Capture once, for the modules without a valid LOOK (`bin/fast-look.sh <A>,<B>`), before any other work on that app.
+2. `git worktree add --detach <dir> <that commit>` and copy the run folder to the same path in it. The reviewers read the packets and
+   fill `VERDICTS.md` there: the freeze holds in that worktree, and main may move as soon as the capture is done. A reviewer who needs a
+   live app (the shell, a page by hand) uses a runtime of that commit that no behaviour reviewer writes to, never the lead's.
+3. `bin/fast-look.sh report <Module>` in that worktree, then copy the report and the run folder back to main and commit them. *On main
+   it refuses once the model changed after the capture.*
+4. The fixes go in one batch with the behaviour review's; then one `bin/fast-look.sh --changed --base <that commit>`, added to the reports.
 
 **Several apps in one repository.** `bin/fast-look.sh` finds one app, in the root or `app/`, and stops with exit 2 for `apps/<App>/`: look
 there by hand, with one shell reviewer and one sign-in file (`<App>.theme.login`) per app. The gate cannot tell two modules of the

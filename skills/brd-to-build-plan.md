@@ -385,10 +385,15 @@ harness. This is the *moment*; the shape is Step 1's column and the detail is TE
 > reopened by anything else.
 
 > **RULE: the first complete version gets one `behaviour-review` row**: a `HARNESS` row after the last module's `BUILD` rows and before
-> any polish, `--module all`, final LOOK or `pre-judge` row. Step: `behaviour-review by a fresh agent`; Skills: `skills/build-judge.md` § "The behaviour
+> any polish, `--module all`, final LOOK or `pre-judge` row. Step: `behaviour-review by a fresh agent` (several apps or a large
+> module set: one per app or area plus one across apps, still one row and one file), with the page look started at the same moment; Skills: `skills/build-judge.md` § "The behaviour
 > review"; Pass = `docs/progress/behaviour-review.md` exists and its P1s are fixed, each with a test. A change to an existing app has
 > `change-review.md` instead. `gate-check.sh <project> 4` warns when the row is missing.
 > Failure (2026-12): it ran last, after polish, and only then were 3 serious faults found.
+
+> **RULE: a row that builds a deadline, retry, window or age limit names the constant that holds its length** (or the stored date it
+> compares) and the required value, so its test moves time instead of waiting: `unhappy-path-reference.md`, "Timed windows".
+> Failure (2026-12): about half of a full test run was tests waiting for real deadlines.
 
 > **RULE: a demo video, demo polish or judge row comes after a `pre-judge` row**, a `HARNESS` row whose Step names
 > `build-judge.md` § "The pre-judge gate" and whose Pass is its line in `STAGE6-CLOSE.md`, N of N each. No such rows in the

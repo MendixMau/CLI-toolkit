@@ -218,7 +218,7 @@ the LOOK is written (`module-review.md`), never a number alone. The full table w
   classes"), once for the whole app; a rule marked `concurrent` owes one two-session row (Kind `race`).
   Write the tests as ONE table: `| Id | Module | Kind | Run | Requirement | ... |` (a test that spans modules lists them,
   `Packing, Approval`). `Kind`: journey, testflow, restart, lock, health, ...; `Run`: the command of a proof that is not a
-  journey (`bash tests/restart.sh`; exit 0 PASS, 1 FAIL, else NOT RUN; a server it starts gets its output redirected, or the run waits on it), empty for a journey. `Needs` (optional): the ids whose data it uses; the runner adds them. A proof script with no row is
+  journey (`bash tests/restart.sh`; exit 0 PASS, 1 FAIL, else NOT RUN; a server it starts gets its output redirected, or the run waits on it), empty for a journey. `Needs` (optional): the ids whose data it uses; the runner adds them. A row that depends on time says how it moves it, `time: record moved` or `time: <constant>=<short>` (`unhappy-path-reference.md`, "Timed windows"). A proof script with no row is
   in no denominator: nobody will say it was skipped. Every REST call takes a trial-licence seat: run REST tests one by one, not beside the lanes (`parallel-journeys.md`). With a `Kind` column the obligation below wants every row run and a `--module` run. The `journeys` obligation (gate-check 5) counts a
   module only through a test id this column gives it and a step line for that id in `tests/results.jsonl` (PASS or
   FAIL; green is Stage 6's question). Without the column every module stays owed:
@@ -257,8 +257,9 @@ the LOOK is written (`module-review.md`), never a number alone. The full table w
   `bin/harvest-learnings.sh <project-root>` from the toolkit clone; it drafts `contrib/inbox/<date>-project-gotchas.md`
   from `docs/progress/FINDINGS.md` and the project's `CHANGELOG-HAM.md` (entries the toolkit does not carry yet).
   Strip client names and local paths from the draft, then hand it to triage; without this step the traps stay in the project.
-- **First complete version, before polish, `--module all` and the final LOOK: the behaviour review** by one fresh agent (`build-judge.md`
-  § "The behaviour review"). Failure: run last, it found 3 serious faults after the polish.
+- **First complete version, before polish, `--module all` and the final LOOK: the behaviour review** by fresh agents, one per app or
+  area, **and at the same moment the page look** (`build-judge.md` § "The behaviour review"); you keep working, then one fix batch for both.
+  Failure: the look waited for the review, then found the only P1.
 - **Each item below runs in full once.** After a fix: what failed and what covers the changed code, one `re-run:` line
   per round: `build-judge.md` § "The release chain runs once".
 - **On demand, never owed** (gate-check prints `ON DEMAND`): run one when its trigger fires, or when `PROJECT.md` says
