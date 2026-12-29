@@ -1229,12 +1229,13 @@ _ob_look_proof_broken() {
 #   - *.mdl build scripts on disk (counted by _ob_built_pages)
 #   - gate-check's derived Current stage at 5 or later
 # Not the register's stage alone as the switch: the field run had no Current stage line at all.
+_OB_EXEC_ROW='^\| [0-9]{4}-[0-9]{2}-[0-9]{2}T[^|]*\| `'
 _ob_build_evidence() {
   local cur_rank="$1" t f
   local IFS=$'\n'
   for t in $_OB_BUILT_ROOTS; do
     f="$t/docs/BUILD-LOG.md"
-    [ -s "$f" ] && grep -qE '^\| [0-9]{4}-[0-9]{2}-[0-9]{2}T[^|]*\| `' "$f" 2>/dev/null \
+    [ -s "$f" ] && grep -qE "$_OB_EXEC_ROW" "$f" 2>/dev/null \
       && { printf 'exec rows in %s' "${f#"$t"/}"; return 0; }
   done
   [ "${_OB_BUILT_SCRIPTS:-0}" -gt 0 ] && { printf '%s *.mdl script(s) with no page statement' "$_OB_BUILT_SCRIPTS"; return 0; }
@@ -1712,14 +1713,29 @@ _ob_login_stock() {
   printf '%s' "$why"; return 0
 }
 
-# _ob_login_untouched <root> <login.html> <current rank> → 0 when the page is the shipped template byte for byte AND nothing
-# was built yet: no gated row, exec row or Stage 5 (_ob_build_evidence), no row script, no review report. Then it is "nothing
-# there yet" (PENDING). An edited page that still shows stock parts, or any work in the app, keeps the FAIL.
+# _ob_model_work <root> → 0 when a row was written or run: a script under scripts/ (scripts/<module>/ too), or an exec row in
+# docs/BUILD-LOG.md; the three layouts. Shared with gate-check.sh's kickoff_not_begun.
+_ob_model_work() {
+  local t g
+  for t in "$1" "$1/app" "$1"/apps/*; do
+    # any entry first, by glob: an empty scripts/ (every new project) starts no process
+    for g in "$t"/scripts/*; do break; done
+    [ -e "$g" ] && [ -n "$(find -H "$t/scripts" -name '*.scm' -type f -print -quit 2>/dev/null)" ] && return 0
+    [ -s "$t/docs/BUILD-LOG.md" ] && grep -qE "$_OB_EXEC_ROW" "$t/docs/BUILD-LOG.md" 2>/dev/null && return 0
+  done
+  return 1
+}
+# _ob_login_untouched <root> <login.html> <current rank> <register> → 0 when the page is the shipped template byte for byte AND
+# nothing was built yet: no model work (above), gated row or Stage 5 (_ob_build_evidence), no review report, and no adoption or
+# stage waiver, which say the app was there before. Then it is "nothing there yet" (PENDING). An edited page that still shows
+# stock parts, or any work in the app, keeps the FAIL.
 _ob_login_untouched() {
   local g
   [ "$(_ob_sha256 "$2")" = "$_OB_LOGIN_STOCK_SHA" ] || return 1
-  for g in "$1"/scripts/*.scm "$1"/app/scripts/*.scm "$1"/apps/*/scripts/*.scm \
-           "$1"/design/ui-reviews/ui-review-*.html "$1"/app/design/ui-reviews/ui-review-*.html; do
+  _ob_register_norm "$4"
+  case $'\n'"$_OB_REG_NORM" in *$'\n'"adopted at stage"$'\t'*|*$'\n'"waived stage"*) return 1 ;; esac
+  ! _ob_model_work "$1" || return 1
+  for g in "$1"/design/ui-reviews/ui-review-*.html "$1"/app/design/ui-reviews/ui-review-*.html; do
     [ ! -f "$g" ] || return 1
   done
   ! _ob_build_evidence "$3" >/dev/null
@@ -2178,7 +2194,7 @@ mxtk_obligations_report() {
         if [ -n "$login_file" ]; then
           is_login=1
           if why="$(_ob_login_stock "$login_file")"; then
-            if [ -z "$modules$build_ev" ] && _ob_login_untouched "$root" "$login_file" "$current_rank"; then
+            if [ -z "$modules$build_ev" ] && _ob_login_untouched "$root" "$login_file" "$current_rank" "$reg"; then
               pending="$pending $u"
               newlogin="$newlogin $u(${login_file#"$root"/})"
               continue

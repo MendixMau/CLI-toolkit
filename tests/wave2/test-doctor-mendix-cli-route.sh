@@ -44,7 +44,7 @@ tar -czf "$T/jdk.tgz" -C "$T/pkg" jdk-25.0.1
 run() {  # run <home> <jvm dir> [doctor args...] -> output file (exit code in <file>.rc)
   h="$1"; j="$2"; shift 2; o="$T/out.$RANDOM"; mkdir -p "$h"
   env -u JAVA_HOME -u MENDIX_JAVA_HOME -u JAVA_HOME_25_X64 -u JAVA_HOME_21_X64 HOME="$h" MXTK_JVM_DIR="$j" \
-    MXTK_JAVA_HOME_BIN=/nonexistent MXTK_PLATFORM="${PLAT:-linux}" MENDIX_BIN="$T/cli/mendix" MXTK_JDK_URL="file://$T/jdk.tgz" \
+    MXTK_JAVA_HOME_BIN=/nonexistent MXTK_PLATFORM="${PLAT:-linux}" MENDIX_BIN="${MB-$T/cli/mendix}" MXTK_JDK_URL="file://$T/jdk.tgz" \
     PATH="${PATH_PRE:+$PATH_PRE:}${J21:-$T/j21/bin}:$PATH" bash "$DOCTOR" "$@" "${PROJ:-$T/p}" < /dev/null > "$o" 2>&1
   echo $? > "$o.rc"; echo "$o"
 }
@@ -75,6 +75,21 @@ O="$(STUB_TC=none run "$T/h3b" "$T/jvm" --install --yes)"
 grep -qx '  Ready\.' "$O" && ok "MxBuild just installed: Ready, no leftover warning count" || fail "MxBuild just installed: $(grep 'Ready' "$O")"
 O="$(STUB_TC=none run "$T/h3c" "$T/jvm")"
 has "$O" "Ready. 1 warning(s)" && ok "MxBuild missing and not installed: still 1 warning" || fail "MxBuild missing: $(grep 'Ready' "$O")"
+
+# 3c. an older CLI in ~/Mendix/engine/mendix-cli (or MENDIX_BIN) wins over the one --install puts in ~/.local/bin: the
+# warning about it stays. Control: the install replaces the CLI the scripts use, and nothing is left to warn about.
+oldcli() { mkdir -p "$(dirname "$1")"; printf '#!/bin/sh\n[ "$1" = --version ] && { echo "Mendix CLI 0.0.7-beta (2026-11-02, 0123456789ab)"; exit 0; }\nexit 2\n' > "$1"; chmod +x "$1"; }
+printf 'mkdir -p "$HOME/.local/bin"; cp "%s/cli/mendix" "$HOME/.local/bin/mendix"\n' "$T" > "$T/inst.sh"
+printf 'cp "%s/cli/mendix" "$HOME/Mendix/engine/mendix-cli/mendix"\n' "$T" > "$T/inst2.sh"
+export MENDIX_CLI_INSTALL_URL="file://$T/inst.sh"
+oldcli "$T/h3d/Mendix/engine/mendix-cli/mendix"; O="$(MB= run "$T/h3d" "$T/jvm" --install --yes)"
+has "$O" "Mendix/engine/mendix-cli/mendix (engine-dir) still wins" && has "$O" "Ready. 1 warning(s)" && ok "older CLI in the engine folder: warning kept, says it still wins" || fail "older CLI, engine folder: $(grep 'Ready\|wins\|installed' "$O")"
+oldcli "$T/oldbin/mendix"; O="$(MB="$T/oldbin/mendix" run "$T/h3e" "$T/jvm" --install --yes)"
+has "$O" "(MENDIX_BIN) still wins" && has "$O" "Ready. 1 warning(s)" && ok "older CLI in MENDIX_BIN: warning kept, says it still wins" || fail "older CLI, MENDIX_BIN: $(grep 'Ready\|wins\|installed' "$O")"
+export MENDIX_CLI_INSTALL_URL="file://$T/inst2.sh"
+oldcli "$T/h3f/Mendix/engine/mendix-cli/mendix"; O="$(MB= run "$T/h3f" "$T/jvm" --install --yes)"
+has "$O" "Mendix CLI installed:" && grep -qx '  Ready\.' "$O" && ok "control: the CLI in use is now the pinned one: Ready" || fail "control: $(grep 'Ready\|wins\|installed' "$O")"
+unset MENDIX_CLI_INSTALL_URL
 
 # 4. a wrong sha256: nothing unpacked, a FAIL
 echo 0000000000000000000000000000000000000000000000000000000000000000 > "$T/jdk.tgz.sha256"

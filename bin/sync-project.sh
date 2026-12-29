@@ -526,8 +526,8 @@ elif [ -n "$INTAKE" ]; then
     q9_current_text > "$Q9_REF"
     if cmp -s "$Q9_TMP" "$Q9_REF" \
        || grep -q -- '^_Not yet asked\._' <<<"$(sed -n '2,$p' "$Q9_TMP" | grep -v '^[[:space:]]*$' | head -1)"; then
-      echo "Note: $INTAKE Q9 is the unanswered template text — Stage P will FAIL until"
-      echo "      the kickoff interview happens. That is correct; nothing to repair."
+      echo "Note: $INTAKE Q9 is the unanswered template text — Stage P does not pass until"
+      echo "      the kickoff interview happens (PENDING; FAIL once work begins without it). That is correct; nothing to repair."
 
     elif q9_stale_scaffold_text > "$Q9_REF"; cmp -s "$Q9_TMP" "$Q9_REF"; then
       if [ "$REPAIR_INTAKE" -eq 1 ]; then

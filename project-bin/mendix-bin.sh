@@ -55,8 +55,8 @@ print(sqlite3.connect('file:'+u.pathname2url(os.path.abspath(sys.argv[1]))+'?mod
   done
   [ -n "$_spv" ] || return 0
   _spr=
-  # the two-digit patches last: the glob sorts 11.18.10 before 11.18.9
-  for _spd in "${MXTK_APPLICATIONS_DIR:-/Applications}"/*"Studio Pro $_spv".[0-9]*.app "${MXTK_APPLICATIONS_DIR:-/Applications}"/*"Studio Pro $_spv".[0-9][0-9]*.app; do
+  # no patch number first (the lowest), the two-digit patches last: the glob sorts 11.18.10 before 11.18.9
+  for _spd in "${MXTK_APPLICATIONS_DIR:-/Applications}"/*"Studio Pro $_spv.app" "${MXTK_APPLICATIONS_DIR:-/Applications}"/*"Studio Pro $_spv "*.app "${MXTK_APPLICATIONS_DIR:-/Applications}"/*"Studio Pro $_spv".[0-9]*.app "${MXTK_APPLICATIONS_DIR:-/Applications}"/*"Studio Pro $_spv".[0-9][0-9]*.app; do
     [ -d "$_spd" ] && _spr=$_spd
   done
   [ -z "$_spr" ] || printf '%s\n' "$_spr"

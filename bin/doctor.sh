@@ -1305,8 +1305,12 @@ if [ "$MC_ROUTE" = 1 ] && [ -f "$_mb" ]; then
         fi
         if [ "$MC_NEED_CLI" = 1 ] && [ "$PLATFORM" != gitbash ]; then
           if command -v curl >/dev/null 2>&1 && curl -fsSL "$MC_INSTALL_URL" | sh -s -- --version "$MXTK_CLI_PIN" --no-modify-path; then
-            resolve_mendix_bin >/dev/null 2>&1 || true; ok "Mendix CLI installed: $MENDIX ($(mendix_version))"
-            [ ! -x "$MENDIX" ] || WARN=$((WARN - MC_CLI_WARNS))
+            resolve_mendix_bin >/dev/null 2>&1 || true
+            if [ "$(mendix_version)" = "$MXTK_CLI_PIN" ]; then ok "Mendix CLI installed: $MENDIX ($MXTK_CLI_PIN)"; WARN=$((WARN - MC_CLI_WARNS))
+            else  # an older CLI earlier in resolve_mendix_bin's order: the warning about it stays
+              note "Mendix CLI $MXTK_CLI_PIN is installed, but $MENDIX ($MENDIX_SRC) still wins: the bin/ scripts keep using that one."
+              note "Remove it, or unset MENDIX_BIN when that names it; then run doctor again."
+            fi
           else bad "--install: the Mendix CLI install script failed (above); ham/INSTALL-CLI.md has the manual and side-by-side routes"; fi
         fi
         if [ "$MC_NEED_TC" = 1 ] && [ -x "$MENDIX" ]; then

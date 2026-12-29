@@ -918,22 +918,30 @@ check_stage_P() {
 }
 
 # True when NOTHING was done in this project yet, so Stage P is "not started" (PENDING, `gate-check <p> P` exits 3) and not
-# FAIL: intake.md is the template byte for byte (one typed word ends that), the register declares no entry mode, adoption or
-# waiver, and there is no triage, analysis, architecture, design, row script or gate log. Work begun without a kickoff keeps its FAIL.
+# FAIL: intake.md is the template byte for byte (one typed word ends that), the register declares no entry mode, build type
+# other than full, adoption, waiver or decision row, and no layout holds triage, analysis, architecture, design, a row script,
+# an exec row or a gate log. Work begun without a kickoff keeps its FAIL.
 kickoff_not_begun() {
   local g t
+  command -v _ob_model_work >/dev/null 2>&1 || return 1   # obligation-check.sh missing (reported above): nothing was looked at
   # shellcheck source=lib/intake-template.sh
   . "$TOOLKIT_DIR/bin/lib/intake-template.sh"
   [ "$(mxtk_intake_template)" = "$(tr -d '\r' < "$1")" ] || return 1
-  [ -z "$ENTRY_RAW$ADOPTED_AT$WAIVED_LIST" ] || return 1
+  [ -z "$ENTRY_RAW$ADOPTED_AT$WAIVED_LIST" ] && [ "$REG_AMBIGUOUS" != 1 ] || return 1
+  case "$_bt_l" in ''|full*) ;; *) return 1 ;; esac
+  if [ -n "$REGISTER" ] && [ -f "$REGISTER" ]; then
+    awk -F'|' "$DECISIONS_TABLE_AWK"'
+      { for (i = 3; i <= NF; i++) { f = toupper($i); gsub(/[ \t*_`]/, "", f); if (f ~ /^(CONFIRMED|ASSUMED)/) { hit = 1; exit } } }
+      END { exit hit }' "$REGISTER" "$REGISTER" || return 1
+  fi
   t="$(resolve_stage_file "triage.md")"
   [ -z "$t" ] || [ ! -f "$t" ] || mxtk_triage_is_pristine "$t" || return 1
-  for g in "$PROJECT_DIR"/analysis/* "$PROJECT_DIR"/architecture/* "$PROJECT_DIR"/design/* "$PROJECT_DIR"/knowledge-base/* \
-           "$PROJECT_DIR"/scripts/*.scm "$PROJECT_DIR"/app/scripts/*.scm "$PROJECT_DIR"/apps/*/scripts/*.scm \
-           "$PROJECT_DIR"/docs/progress/GATE-LOG.tsv "$PROJECT_DIR"/app/docs/progress/GATE-LOG.tsv "$PROJECT_DIR"/apps/*/docs/progress/GATE-LOG.tsv; do
-    [ ! -e "$g" ] || return 1
+  for t in "$PROJECT_DIR" "$PROJECT_DIR/app" "$PROJECT_DIR"/apps/*; do
+    for g in "$t"/analysis/* "$t"/architecture/* "$t"/design/* "$t"/knowledge-base/* "$t"/docs/progress/GATE-LOG.tsv; do
+      [ ! -e "$g" ] || return 1
+    done
   done
-  return 0
+  ! _ob_model_work "$PROJECT_DIR"
 }
 
 # True while the kickoff has not begun: every question in intake.md still holds the scaffold's own "_Not yet asked._" line

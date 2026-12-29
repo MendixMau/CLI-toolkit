@@ -19,8 +19,8 @@
 # headings, so a new one reads as a missing question, and --repair-intake would append a second copy (Stage P FAIL).
 #
 # NO ANSWER MARKERS in the bodies. "_Not yet asked._" normalises (check_stage_P strips leading
-# [ \t>*_-]) to something matching no marker branch, so a fresh scaffold FAILS Stage P naming
-# every section. "Unverified — how to verify: ..." is a legitimate ANSWER — the question was
+# [ \t>*_-]) to something matching no marker branch, so a fresh scaffold does not pass Stage P:
+# PENDING while nothing was done in the project, else FAIL naming every section. "Unverified — how to verify: ..." is a legitimate ANSWER — the question was
 # asked, the answer is pending — and putting it in the template made the generator manufacture
 # the gate's own pass condition. See init-project.sh's comment above the intake block.
 

@@ -171,7 +171,17 @@ for lay in one two; do
   case "$(row "$O" look)" in *FAIL*"stock Atlas sign-in page"*) ok "L7b [$lay-tree] a row script: FAIL" ;; *) bad "L7b [$lay]" "$(row "$O" look)" ;; esac
   rm -r "$P/scripts"; mkdir -p "$P/docs/progress"; printf 'time\trow\tgate\tresult\tseconds\n2026-12-29 10:00:00\tR-1\tcheck\tPASS\t2\n' > "$P/docs/progress/GATE-LOG.tsv"; O="$(ob "$P")"
   case "$(row "$O" look)" in *FAIL*"stock Atlas sign-in page"*) ok "L7c [$lay-tree] a gated row, no script: FAIL" ;; *) bad "L7c [$lay]" "$(row "$O" look)" ;; esac
-  rm "$P/docs/progress/GATE-LOG.tsv"; echo "<!-- edited -->" >> "$a/theme/web/login.html"; O="$(ob "$P")"
+  rm "$P/docs/progress/GATE-LOG.tsv"
+  mkdir -p "$P/scripts/orders"; echo ";; row" > "$P/scripts/orders/01.scm"; O="$(ob "$P")"
+  case "$(row "$O" look)" in *FAIL*"stock Atlas sign-in page"*) ok "L7e [$lay-tree] a row script in scripts/<module>/: FAIL" ;; *) bad "L7e [$lay]" "$(row "$O" look)" ;; esac
+  rm -r "$P/scripts"; cp "$P/PROJECT.md" "$WORK/reg"
+  for line in "Adopted at stage: 5 — live app" "Waived stage 0: live app" "Waived stages: 0, 1, 2, 3, 4 — live app"; do
+    printf '\n%s\n' "$line" >> "$P/PROJECT.md"; O="$(ob "$P")"
+    case "$(row "$O" look)" in *FAIL*"stock Atlas sign-in page"*) ok "L7f [$lay-tree] '${line%%:*}': an app that was there before keeps the FAIL" ;; *) bad "L7f [$lay] $line" "$(row "$O" look)" ;; esac
+    cp "$WORK/reg" "$P/PROJECT.md"
+  done
+  O="$(ob "$P")"; case "$(rows "$O" look)" in *"look       PENDING"*"SIGN-IN PAGE NOT STARTED"*) ok "L7g [$lay-tree] control, all of it undone: PENDING again" ;; *) bad "L7g [$lay]" "$(rows "$O" look)" ;; esac
+  echo "<!-- edited -->" >> "$a/theme/web/login.html"; O="$(ob "$P")"
   case "$(row "$O" look)" in *FAIL*"stock"*) ok "L7d [$lay-tree] an edited page with the stock picture: FAIL" ;; *) bad "L7d [$lay]" "$(row "$O" look)" ;; esac
 done
 P="$(mkp l6)"; cp "$FX/login-sampleappb.html" "$P/theme/web/login.html"; report "$P" "$DIV"; O="$(ob "$P")"
