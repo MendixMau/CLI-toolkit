@@ -54,7 +54,7 @@ lost focus, Submit moved up 46 px and the tap landed on nothing. Fix, in the app
 (`min-height` on the field's container; `.ds-field` in `examples/stylegallery/ds.css`).
 
 **Controls.** Each journey is a function of `act`, what the hands do; what is expected stays in the claim. A control changes `act`
-only: another row, no submit. It counts when the named step goes red with an answer it saw. A crash, a page that does not load or a
+only: another row, no submit. Two exceptions, `link` and `find`, ask for a wrong answer, because no wrong tap reaches those checks. It counts when the named step goes red with an answer it saw. A crash, a page that does not load or a
 blind query is `MISSED`. A step nobody has seen red may be green for any app, so every step has one; for T-05 `server` it is the app without the rule. Results go to `docs/progress/controls.jsonl`, never into `tests/results.jsonl`.
 
 There is no separate validator: `bin/journeys-run.js --plan` checks file and plan, and `bin/lib/acceptance-check.sh` names the BRD

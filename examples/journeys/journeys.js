@@ -4,6 +4,7 @@
 //
 // Each journey is a function (step, act) => ... so that controls.js can walk the same journey with ONE thing wrong and
 // show that the claim it names goes red. `act` is what the hands do; what is expected stays fixed in the claims.
+// Two exceptions, `link` and `find`: they ask for a wrong answer, because no wrong tap reaches those two checks.
 const L = require('./lib.js');
 const mcp = (kind, forms) => require('../bin/journeys-run.js').mcp(kind, forms);   // loaded late: that file loads this one
 const { login, logout, settle, menu, uniq } = L;

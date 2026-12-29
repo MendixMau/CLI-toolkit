@@ -1,8 +1,7 @@
 # Test plan: booking app (example)
 
 In a project this is `docs/progress/TEST-PLAN.md`. `node bin/journeys-run.js --plan` reads it. Requirement names every criterion
-of `examples/brd/F101-booking-requests.brd.json` the journey really tests, one by one (`skills/coverage-ledger.md`). No journey
-can show that nothing of the catalogue is stored (F101/useCases/1/postconditions/0): in the model its entities are not persistable.
+of `examples/brd/F101-booking-requests.brd.json` the journey really tests, one by one (`skills/coverage-ledger.md`).
 
 | Id | Module | Kind | Run | Requirement | Actors | Journey | Positive control | Needs |
 |---|---|---|---|---|---|---|---|---|
