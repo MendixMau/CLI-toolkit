@@ -27,6 +27,7 @@ system/                         its own git repository, owned by no app
   SYSTEM.md                     the register, section 2
   system.tsv                    app <TAB> path <TAB> publisher|consumer|both <TAB> url
   contracts/orders-v1.openapi.json    one file per API version, written once, read by both sides
+  architecture/  design/        blueprint, shared fit-gap rows, design system, plan and test plan across apps: made once
   order-app/                    bin/init-project.sh project: own repository, own PROJECT.md, own gate, own server
   stock-app/                    the same
   .gitignore                    order-app/  stock-app/  reader.pw  curlrc
@@ -74,6 +75,25 @@ system/                         its own git repository, owned by no app
 5. **List, do not remember.** Services per app come from its model: `(map service-view (documents 'PublishedRestService))`,
    and `contract-check` prints a published REST service that no contract names as `UNLISTED`.
 
+### Plan the system once, not once per app
+
+Blueprint, shared decisions, design system, prototype look and test plan are one piece of work for the system: one pass,
+one look, one approval question that names each app's part. An app adds only its own rows, screens and use cases.
+*Failure (FIELD):* Stages 0 to 4 ran again for every app, each with its own prototype look and second look, and no app was
+being built meanwhile; an earlier system of the same size was planned in one pass.
+
+The gate still reads each app's own folder (`bin/gate-check.sh <app>`). What it needs there, and where it comes from:
+
+| In the app | From the system |
+|---|---|
+| `intake.md`, `triage.md`, BRDs | one interview for the system; here this app's own sources, sign-off and requirements |
+| `design/ds.css`, `design/design-system.html` | an unchanged copy; owner and hash in Shared assets. A link out of the app folder is not enough: the floor check reads the app's own `design/` |
+| `architecture/fit-gap.md`, `blueprint.md` and its render | this app's own rows and modules, and one line that names the system file for the rest |
+| `design/wireframes/`, `design/prototype.html` | this app's screens only |
+| `design/ui-reviews/prototype-look-<date>.html` | **one reviewer, one sitting over all apps**, after the last screen is drawn; one report per app, because it carries that app's prototype hash and screenshots. Fixes of all apps are one batch |
+| `architecture/build-plan.md`, module briefs, `docs/progress/TEST-PLAN.md` | this app's own rows; proofs that cross apps are planned once, in the system plan, and each names the app that runs it |
+| Stage 3 and Stage 4 decisions in `PROJECT.md` | mirror rows of the one answer (rule 2) in the Decisions table, first column `3` or `4`; only for an app the question named |
+
 ## 3. `bin/contract-check.sh`: the join the CLI does not make
 
 `mendix app check` reads one model. When the publisher renamed a field, both apps stayed at 0 errors, the reader reported
@@ -100,7 +120,7 @@ lost its sign-in, an operation that points to another microflow, OData, business
 | Session | Writes | Never writes |
 |---|---|---|
 | **App session**, one per app | its own `.mpr`, repository and `PROJECT.md` | another app's repository or model |
-| **Coordinator** (optional) | `SYSTEM.md`, `contracts/`, briefs, `handoffs/` | any `.mpr` |
+| **Coordinator** (optional) | `SYSTEM.md`, `contracts/`, `architecture/`, `design/`, briefs, `handoffs/` | any `.mpr` |
 
 - **Name the owner in the Apps table**, not in chat. *Failure (FIELD):* two sessions were found working on one `.mpr`.
 - **The publisher is not ready:** build the reader against a stand-in that serves the contract's example, and wait for
@@ -116,9 +136,14 @@ lost its sign-in, an operation that points to another microflow, OData, business
 
 ### Which app when, and how many at once
 
-1. **Contracts and the shared base first.** Every app needs them. Meanwhile each other app does what does not need the base,
-   as far as its own gates allow: its contracts, domain model, seed data plan and test plan.
-2. **Base proven: every remaining app is ready.** None waits for a neighbour to finish: build against the contract or a
+1. **Contracts and the shared base first, and the base kept small**: what another app needs to START, which is sign-in,
+   roles, shell, API contracts and one slice proven end to end. Hand it over the moment that slice is proven, with version
+   and hash (`multi-app-release.md` section 1). The rest of the base (sign-out, idle warning, audit, its full module close)
+   goes on beside the apps and arrives as the next version. Nothing of it is dropped: see the counts below.
+   *Failure (FIELD):* the base was handed over only when all of it was closed, and the other apps' models waited for it.
+   Meanwhile each other app does what does not need the base, as far as its own gates allow: its contracts, domain model,
+   seed data plan and test plan.
+2. **Slice proven: every remaining app is ready.** None waits for a neighbour to finish: build against the contract or a
    stand-in, and prove the real connection later (section 2, rule 1).
 3. **One lane per app**: own model, ports, database and tool server (`bin/mendix-serve.sh`). Start the next lane as long
    as the machine has room; measure that, do not set a number beforehand:
@@ -135,9 +160,9 @@ lost its sign-in, an operation that points to another microflow, OData, business
    that waits for a review or a fix saves, stops its app and gives its place to the next app.
 6. **An app that is ready and waits has its reason in the Apps table**: the memory figures, the licence, or the dependency
    by name. *Failure (FIELD):* the brief said "at most two app builds at the same time" before anything was measured.
-   The machine was indeed full at two, but the cap became a queue: apps waited 30 to 60 minutes, the biggest one third in
-   line, and nobody asked for a second machine. "At most two" is not a reason; "3.9 GB free, a lane takes 3.5, no
-   second machine" is.
+   The machine was indeed full at two, but the cap became a queue: ready apps waited, the biggest
+   one third in line, and nobody asked for a second machine. "At most two" is not a reason; "3.9 GB free, a lane takes
+   3.5, no second machine" is.
 
 ## 5. Sign-in and secrets across apps
 
@@ -164,6 +189,8 @@ lost its sign-in, an operation that points to another microflow, OData, business
 ## Done, with counts
 
 - **N of N apps** in the register with owner, repository, Mendix version and ports; an app missing there counts in N.
+- **Base: N of N apps on its last version and the same hash**; its module close and review done, sign-out, idle warning and
+  audit included. Before that the system is not ready.
 - **W of W waiting apps** with a reason that holds a figure or names a dependency.
 - **M of M contracts** with publisher, readers and status; `built` and `verified` name their evidence; the last line of
   `contract-check.sh check` is quoted with its exit code. `NOT CHECKED` rows are listed, never dropped.
