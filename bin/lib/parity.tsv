@@ -202,7 +202,7 @@ project-tests/e2e/settle.js	here	project-bin/journeys-lib.js	the old journey eng
 project-tests/e2e/scope-ensure.js	here	project-bin/journeys-lib.js	the old journey engine; journeys-lib.js and journeys-run.js do the work
 project-tests/e2e/parallel-budget.js	here	project-bin/journeys-lib.js	the old journey engine; journeys-lib.js and journeys-run.js do the work
 lint-rules/err001_error_swallowed.star	here	project-bin/lint-err001.star	back as advice
-lint-rules/sec014_external_role_write.star	missing-medium	-	Neither a check nor a line in a guide here: no role of an outside party with write rights on a whole entity; mendix-gate.sh lint could run it, as it runs lint-err001.star. bin/lib/sec014-notice.sh is here but speaks only where the old rule still lies
+lint-rules/sec014_external_role_write.star	here	project-bin/risk-checks.scm	written new for the Mendix CLI, run by mendix-gate.sh risk-checks (also after lint); the outside roles come from the project security and `Outside roles:` in PROJECT.md
 lint-rules/README.md	out-mxcli	-	how rules reach mxcli lint
 lint-rules/STOCK-HASHES*	out-mxcli	-	fingerprints of the rules mxcli brings
 lint-rules/conv009_max_microflow_objects.star	partly	skills/microflow-preflight.md	at most 15 activities, split first over 20. Missing: the check itself; mendix-gate.sh lint could run it, as it runs lint-err001.star (low)
@@ -213,7 +213,7 @@ lint-rules/perf001_generalization_depth.star	partly	skills/architecture-blueprin
 lint-rules/perf004_npe_system_user_assoc.star	missing-low	-	Neither a check nor a line in a guide here: no link from a non-persistable entity to System.User or System.Session; mendix-gate.sh lint could run it, as it runs lint-err001.star
 lint-rules/perf002_nested_data_widgets.star	partly	skills/learned-page-patterns.md	at most two data widgets inside each other. Missing: the check itself; mendix-gate.sh lint could run it, as it runs lint-err001.star (low)
 lint-rules/ui001_widget_layout_traps.star	partly	skills/learned-page-patterns.md	layout traps. Missing: the check itself; mendix-gate.sh lint could run it, as it runs lint-err001.star (low)
-lint-rules/ux001_confirm_before_destructive.star	partly	skills/ui-preflight-pages.md	the rule is there, "Confirm before delete". Missing: a check on the model; mendix-gate.sh lint could run it, as it runs lint-err001.star (medium)
+lint-rules/ux001_confirm_before_destructive.star	here	project-bin/risk-checks.scm	written new for the Mendix CLI, run by mendix-gate.sh risk-checks (also after lint); the rule for the builder is "Confirm before delete" in skills/ui-preflight-pages.md
 lint-rules/ux002_decisions_captioned.star	partly	skills/microflow-preflight.md	a caption on every decision. Missing: the check itself; mendix-gate.sh lint could run it, as it runs lint-err001.star (low)
 lint-rules/mxtk_ux003_action_user_feedback.star	partly	skills/ui-preflight-pages.md	a button says what it did. Missing: the check itself; mendix-gate.sh lint could run it, as it runs lint-err001.star (low)
 lint-rules/txt001_build_words_in_user_text.star	partly	skills/ui-preflight-pages.md	no build words on screen. Missing: the check itself; mendix-gate.sh lint could run it, as it runs lint-err001.star (low)
@@ -351,7 +351,7 @@ tests/wave2/test-model-stamp.sh	here	tests/wave2/test-commit-guard.sh	no commit 
 tests/wave2/test-bug09-13.sh	out-mxcli	-	lines about exec.sh in the build loop
 tests/wave2/test-journey-*.sh	out-other	-	tests the old journey and page engine, which journeys-lib.js replaced
 tests/wave2/test-monkey-*.sh	out-other	-	tests the old journey and page engine, which journeys-lib.js replaced
-tests/wave2/test-page-audit-*.sh	out-other	-	tests the old journey and page engine, which journeys-lib.js replaced
+tests/wave2/test-page-audit-*.sh	missing-low	-	tests the page audit, which is partly here; the tests need work, they drive the old journey and page engine
 tests/wave2/test-page-fidelity-mocks.sh	missing-low	-	tests page-fidelity.js, which is partly here
 tests/wave2/test-design-audit-*.sh	out-other	-	tests the old journey and page engine, which journeys-lib.js replaced
 tests/wave2/test-e2e-*.sh	out-other	-	tests the old journey and page engine, which journeys-lib.js replaced
@@ -370,7 +370,7 @@ tests/wave2/test-scope-ensure.sh	out-other	-	tests the old journey and page engi
 tests/wave2/test-walkthrough-act-order.sh	out-other	-	tests the old journey and page engine, which journeys-lib.js replaced
 tests/wave2/test-context-audit.sh	out-other	-	tests the context hooks, or the check on them, which are out
 tests/wave2/test-close-task-checkpoint.sh	out-other	-	tests the context hooks, or the check on them, which are out
-tests/wave2/test-interview-gate.sh	out-other	-	tests the context hooks, or the check on them, which are out
+tests/wave2/test-interview-gate.sh	owner	-	tests the hook that holds a session which skipped its questions; that hook waits for the owner
 tests/wave2/test-doctor-stale-hooks.sh	out-other	-	tests the context hooks, or the check on them, which are out
 tests/wave2/test-look-ledger-hook-repair.sh	out-other	-	the hook is retired here; test-look-hook-retired.sh guards that
 tests/wave2/test-fill-agent-stubs.sh	out-other	-	tests a script another one replaced here

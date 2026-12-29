@@ -1,0 +1,8 @@
+"outside roles: NOT JUDGED no stored entity in the app's own modules"
+"  outside: Visitor (anonymous visitors, from the project security)"
+"  outside: Partner (a guess, by its name)"
+"  taken as inside, nobody confirmed it: Administrator, User, Desk7, Clerk"
+"delete buttons: NOT JUDGED no action found on a page of the app's own modules"
+"not seen: whether an XPath is a good one; a state kept as Boolean or String; a date named like ApprovalDate; a second association to a user; what a flow or service changes for an outside role; a delete in Java, a service, a workflow or an entity event handler; menu items; which answer deletes"
+"modules: "
+"not read: System and 7 Marketplace modules; MyFirstModule (marked Imported, not from the Marketplace)"
