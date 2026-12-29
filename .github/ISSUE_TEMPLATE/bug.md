@@ -15,9 +15,8 @@ labels: kind/bug, lane/direct, needs/triage
 
 **Expected vs. actual:**
 
-**Field evidence** — which real project this was hit on, and what it produced there
-(CLAUDE.md → "Shipping an instrument", rule 4 — without it triage asks for it first:
-`docs/RELEASE-PROCESS.md` §2):
+**Field evidence** (optional: leave it out if you are new or only trying the toolkit) — which kind of
+project this was hit on, and what it produced there (CLAUDE.md → "Shipping an instrument", rule 4):
 
-**Golden input, if this is a parser/instrument bug** — a verbatim capture of the real output that
+**Golden input, if this is a parser/instrument bug** (optional) — a verbatim capture of the real output that
 tripped it (`tests/wave2/fixtures/`-shaped, never hand-written) — attach or link:

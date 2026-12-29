@@ -48,7 +48,9 @@ jobs:
       matrix:
         os: ${{ github.event_name == 'pull_request' && fromJSON('["ubuntu-latest"]') || fromJSON('["ubuntu-latest","macos-15-intel","windows-latest"]') }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 45
+    # 80, was 45: on 2026-12-29 (run 52473128938) Windows passed the guard fixtures (20 min) and the platform subset
+    # (24 min) and was cancelled at 45, 17 s into the end-to-end smoke. Linux and macOS passed.
+    timeout-minutes: 80
     defaults:
       run:
         shell: bash   # Git Bash on Windows: the shell the kit supports there

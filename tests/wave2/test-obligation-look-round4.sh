@@ -162,6 +162,18 @@ report "$P" "<p>WIREFRAME-MATCH: Core.Home = match</p><p>theme.login (signed out
 case "$(row "$O" look)" in *PASS*"2 of 2"*) ok "L5 shots at 1280 and 390: discharged" ;; *) bad "L5" "$(row "$O" look)" ;; esac
 
 # L6: a FAULT on a module must not hide the owed sign-in unit (SampleAppE read "0 of 10", naming none).
+# L7: a new app nobody has built on: the shipped template is "nothing there yet". Any work, or an edited page, keeps the FAIL.
+for lay in one two; do
+  P="$(mkp "l7$lay" "$lay")"; a="$P"; [ "$lay" = two ] && a="$P/app"; rm -rf "$P/architecture"
+  cp "$FX/login-stock.html" "$a/theme/web/login.html"; cp "$FX/logo-stock.png" "$a/theme/web/logo.png"; O="$(ob "$P")"
+  case "$(rows "$O" look)" in *FAIL\ —*) bad "L7 [$lay-tree] nothing built: FAIL" "$(rows "$O" look)" ;; *"look       PENDING"*"SIGN-IN PAGE NOT STARTED: theme.login"*) ok "L7 [$lay-tree] nothing built, untouched template: PENDING, said why" ;; *) bad "L7 [$lay]" "$(rows "$O" look)" ;; esac
+  mkdir -p "$P/scripts"; echo ";; row" > "$P/scripts/01-entity.scm"; O="$(ob "$P")"
+  case "$(row "$O" look)" in *FAIL*"stock Atlas sign-in page"*) ok "L7b [$lay-tree] a row script: FAIL" ;; *) bad "L7b [$lay]" "$(row "$O" look)" ;; esac
+  rm -r "$P/scripts"; mkdir -p "$P/docs/progress"; printf 'time\trow\tgate\tresult\tseconds\n2026-12-29 10:00:00\tR-1\tcheck\tPASS\t2\n' > "$P/docs/progress/GATE-LOG.tsv"; O="$(ob "$P")"
+  case "$(row "$O" look)" in *FAIL*"stock Atlas sign-in page"*) ok "L7c [$lay-tree] a gated row, no script: FAIL" ;; *) bad "L7c [$lay]" "$(row "$O" look)" ;; esac
+  rm "$P/docs/progress/GATE-LOG.tsv"; echo "<!-- edited -->" >> "$a/theme/web/login.html"; O="$(ob "$P")"
+  case "$(row "$O" look)" in *FAIL*"stock"*) ok "L7d [$lay-tree] an edited page with the stock picture: FAIL" ;; *) bad "L7d [$lay]" "$(row "$O" look)" ;; esac
+done
 P="$(mkp l6)"; cp "$FX/login-sampleappb.html" "$P/theme/web/login.html"; report "$P" "$DIV"; O="$(ob "$P")"
 case "$(rows "$O" look)" in *FAULT*"ALSO NOT DONE: theme.login"*"SIGN-IN PAGE OWED: theme.login"*) ok "L6 FAULT still names the owed theme.login unit and its remedy" ;; *) bad "L6" "$(rows "$O" look)" ;; esac
 

@@ -15,7 +15,7 @@ Results and causes: "What the runs on GitHub showed" below.
 
 Triggers: `workflow_dispatch`, Mondays 04:17 UTC, and pull requests that touch `bin/`, `project-bin/`, `tests/` or the
 workflow. Pull requests run the ubuntu leg only (macOS minutes bill at 10x, Windows at 2x); dispatch and the schedule
-run all three. 45 minutes per leg; `fail-fast: false`, so one OS failing does not cancel the others.
+run all three. 80 minutes per leg (Windows needs more than 45); `fail-fast: false`, so one OS failing does not cancel the others.
 
 ## What each leg does, and what a PASS proves
 
@@ -155,9 +155,10 @@ Line numbers are on `main` at e7e450b3. What the first runs settled is out of th
   Harmless here because `JAVA_HOME` is 25, but an 11.12 app on an arm64 runner (or Mac) with `JAVA_HOME` at 25 falls
   through to `java_home -v 21` (`:53`), which does not see setup-java's JDKs.
 - No MxBuild on the CDN (`mendix toolchain download` exit 12): on a Mac the release build needs Studio Pro of the app's
-  version, or `bin/mendix-container.sh`. **No run has built or started a real release package on macOS.**
-- `project-bin/mendix-gate.sh` still looks for "Studio Pro 11.16" in /Applications and hands it to the CLI. On a Mac with
-  11.16 and 11.18 installed that may point an 11.18 app at the wrong one; unverified, no Mac with Studio Pro at hand.
+  version (for an 11.16 app also `bin/mendix-container.sh`, whose image and engine are 11.16.1). **No run has built or started a real release package on macOS.**
+- The gate, the MCP server and `init-project.sh` look in /Applications for the Studio Pro of the app's own version and hand it
+  to the CLI (`mendix_studio_pro_root` in `project-bin/mendix-bin.sh`; until 2026-12-29 always "Studio Pro 11.16"). Tested with
+  a stand-in folder only; no Mac with Studio Pro at hand.
 - bash 3.2: the smoke and the subset are forced onto it; a bash-4 construct in a script they reach fails here first.
 
 **Windows (Git Bash)**

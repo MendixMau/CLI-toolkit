@@ -302,15 +302,15 @@ if [ "${1:-}" = release-strip ]; then [ -n "${2:-}" ] || { echo "usage: $0 relea
 . "$(dirname "$0")/mendix-bin.sh"; resolve_mendix_bin || true
 [ -x "$MENDIX" ] && { mendix_cmds 2>/dev/null || true; command -v mendix_engine_note >/dev/null 2>&1 && mendix_engine_note; }  # MX_CHECK...; absent in an edited older mendix-bin.sh: ${MX_CHECK:-check}
 case "$MENDIX" in *mendix-linux) ;; *) . "$(dirname "$0")/mendix-java.sh"; resolve_java25 || exit 2 ;; esac  # container mode never uses the host JDK
+if command -v find_project_mpr >/dev/null 2>&1; then mpr=$(find_project_mpr "$root"); else mpr=${MENDIX_PROJECT:-$(ls "$root"/*.mpr "$root"/app/*.mpr 2>/dev/null | head -1)}; fi  # an older, project-edited mendix-bin.sh lacks find_project_mpr
 if [ -z "${MENDIX_STUDIO_PRO_ROOT:-}" ]; then
-  # newest installed Studio Pro 11.16.x (the glob sorts 11.16.0 before 11.16.1); the CLI 11.16.1 refuses 11.16.0 and says so.
+  # macOS: the installed Studio Pro of the app's version (mendix-bin.sh); none: the CLI looks itself.
   # MENDIX_TOOLCHAIN (a toolchain folder) wins over this and is never overridden here.
-  if [ -z "${MENDIX_TOOLCHAIN:-}" ] && [ "$(uname -s)" = Darwin ]; then
-    for d in /Applications/*"Studio Pro 11.16"*.app; do [ -d "$d" ] && MENDIX_STUDIO_PRO_ROOT=$d; done  # portability-ok: macOS Studio Pro lookup, Darwin only; elsewhere set MENDIX_TOOLCHAIN or MENDIX_STUDIO_PRO_ROOT
+  if [ -z "${MENDIX_TOOLCHAIN:-}" ] && command -v mendix_studio_pro_root >/dev/null 2>&1; then  # absent in an edited older mendix-bin.sh
+    MENDIX_STUDIO_PRO_ROOT=$(mendix_studio_pro_root "$mpr")
   fi
 fi
 [ -z "${MENDIX_STUDIO_PRO_ROOT:-}" ] || export MENDIX_STUDIO_PRO_ROOT
-if command -v find_project_mpr >/dev/null 2>&1; then mpr=$(find_project_mpr "$root"); else mpr=${MENDIX_PROJECT:-$(ls "$root"/*.mpr "$root"/app/*.mpr 2>/dev/null | head -1)}; fi  # an older, project-edited mendix-bin.sh lacks find_project_mpr
 what=${1:-}; shift 2>/dev/null
 row="-"; keep=0; run=0; dms="#f"; body=0; tests=""; tcfg=${MXTK_TEST_CONFIGURATION:-}; nextcfg=0; trow=""; tmod=""; twhy=""; val=""
 for a in "$@"; do
@@ -658,7 +658,7 @@ do_build() {
   grep -E 'error|Error|CE[0-9]{4}|FAILED' "$out_dir/build.log" | grep -v WebExtensionsRunner | head -40
   if [ $rc -eq 12 ] || grep -qi 'No MxBuild toolchain' "$out_dir/build.log"; then
     if [ "${MX_FORM:-}" = groups ]; then  # 0.0.11/0.9: MxBuild per app version from the CDN; 11.18.0 is there since 2026-12-21
-      echo "hint: no MxBuild yet. On Linux run \`$MENDIX toolchain download <the app's Mendix version>\` once (~820 MB, ~11 s): 11.18.0 for an 11.18 app (the kit's default), 11.17.1 for an 11.17 app (this CLI writes 11.17 apps as 11.17.1 and refuses an 11.17.0 MxBuild; \`$MENDIX toolchain list\` names each). On macOS install Studio Pro or use bin/mendix-container.sh."
+      echo "hint: no MxBuild yet. On Linux run \`$MENDIX toolchain download <the app's Mendix version>\` once (~820 MB, ~11 s): 11.18.0 for an 11.18 app (the kit's default), 11.17.1 for an 11.17 app (this CLI writes 11.17 apps as 11.17.1 and refuses an 11.17.0 MxBuild; \`$MENDIX toolchain list\` names each). On macOS there is none to download: install Studio Pro of the app's Mendix version (this gate looks for it in /Applications; elsewhere: \`$MENDIX toolchain set <path>\`)."
     else
       echo "hint: no MxBuild yet. On Linux run \`$MENDIX toolchain download\` once (~820 MB); on macOS install Studio Pro 11.16.1+ or use bin/mendix-container.sh."
     fi

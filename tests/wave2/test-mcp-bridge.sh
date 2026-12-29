@@ -117,12 +117,19 @@ Bash(git push* -f*)'
 [ "$(denies "$WORK/p")" = "$want" ] && ok "only force pushes are denied" || bad "denies" "$(denies "$WORK/p")"
 fresh q; mkdir "$WORK/q/.claude"; echo '{"permissions":{"deny":["Bash(git push:*)"]}}' > "$WORK/q/.claude/settings.json"
 echo '{"mcpServers":{"mendix":{"type":"http","url":"${MENDIX_MCP_URL}","headers":{"Authorization":"Bearer ${MENDIX_MCP_TOKEN}"}}}}' > "$WORK/q/.mcp.json"
+cp "$WORK/q/.mcp.json" "$WORK/old-mcp"; mkdir -p "$WORK/q/bin"; : > "$WORK/q/CLAUDE.local.md"; : > "$WORK/q/bin/mendix-serve.sh"
+sync_note() { init bash "$(dirname "$INIT")/sync-project.sh" "$WORK/q" 2>&1 | grep "old mendix entry"; }
+n="$(sync_note)"
+case "$n" in *'/init-project.sh" "'*'/q" --no-toolchain') ok "sync names the command that replaces the old http entry" ;; *) bad "sync says nothing about the old entry" "$n" ;; esac
+cmp -s "$WORK/old-mcp" "$WORK/q/.mcp.json" && ok "sync leaves .mcp.json as it is" || bad "sync changed .mcp.json"
+rm -f "$WORK/q/CLAUDE.local.md" "$WORK/q/bin/mendix-serve.sh"
 init bash "$INIT" "$WORK/q" >/dev/null
 [ "$(denies "$WORK/q")" = "$want" ] && ok "an earlier init's plain-push deny is dropped" || bad "old deny" "$(denies "$WORK/q")"
 grep -q 'Never\*\*: `git push`' "$WORK/p/CLAUDE.local.md" && bad "CLAUDE.local.md still forbids every push" || ok "the agent rule forbids force pushes, not every push"
 
 echo "#30 .mcp.json"
 grep -q MENDIX_MCP_URL "$WORK/q/.mcp.json" && bad "an earlier init's http entry stayed" || ok "an earlier init's http entry is replaced"
+[ -z "$(sync_note)" ] && ok "sync says nothing about the new entry" || bad "sync still complains after init" "$(sync_note)"
 fresh r; echo '{"mcpServers":{"mendix":{"type":"http","url":"http://127.0.0.1:9/mcp"}}}' > "$WORK/r/.mcp.json"
 init bash "$INIT" "$WORK/r" >/dev/null; grep -q '127.0.0.1:9' "$WORK/r/.mcp.json" && ok "a hand-written entry is kept" || bad "hand-written entry"
 rm -f "$WORK/p/.mendix-port" "$WORK/serves"

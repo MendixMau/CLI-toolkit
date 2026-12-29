@@ -1734,6 +1734,15 @@ if [ "$WIRED" -eq 1 ] && [ -f "$PROJECT_DIR/bin/mendix-serve.sh" ]; then
     else warn "could not create .mendix-port; write a free port number into it, or export MENDIX_MCP_PORT."; fi
     CHANGES=$((CHANGES + 1))
   fi
+  # The entry init wrote before #30 connects only where someone set its variables. Said, never changed here;
+  # init-project.sh replaces exactly this entry (its OLD) and leaves any other.
+  if [ -f "$PROJECT_DIR/.mcp.json" ] && _mp_py="$(resolve_py)" && "$_mp_py" -c '
+import json, sys
+try: e = json.load(open(sys.argv[1], encoding="utf-8-sig"))["mcpServers"]["mendix"]
+except Exception: sys.exit(1)
+sys.exit(e != {"type": "http", "url": "${MENDIX_MCP_URL}", "headers": {"Authorization": "Bearer ${MENDIX_MCP_TOKEN}"}})' "$PROJECT_DIR/.mcp.json" 2>/dev/null; then
+    echo "Note: .mcp.json still has the old mendix entry, which works only where MENDIX_MCP_URL is set. To replace it, run: \"$SCRIPT_DIR/init-project.sh\" \"$PROJECT_DIR\" --no-toolchain"
+  fi
   # A blanket app-folder line (app/, apps/) hides the models from a clone (field round 4, sampleappe build: `apps/`
   # beside the granular lines, a clone had scripts and no .mpr). WARN only, with the line to delete; never edit
   # it (app/ may be its own repo, and un-ignoring exposes secret-bearing models). Opt-out: `# mxtk: keep` above.

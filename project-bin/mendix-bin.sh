@@ -41,6 +41,26 @@ find_project_mpr() {
   [ "$_fpn" -gt 1 ] && echo "$_fpn models under $1/apps/: set MENDIX_PROJECT to the .mpr to use" >&2
   return 1
 }
+# mendix_studio_pro_root <mpr> prints the newest Studio Pro in /Applications of the app's own version (11.18 for an 11.18
+# app); nothing on another OS, when none is installed or when the version is unreadable: then the CLI does its own lookup.
+# Never another version: the CLI builds with what MENDIX_STUDIO_PRO_ROOT names, for every app. Until 2026-12-29 the callers
+# (mendix-gate/-serve, init-project) took "Studio Pro 11.16" whatever the app was. MXTK_APPLICATIONS_DIR: tests.
+mendix_studio_pro_root() {
+  [ "$(uname -s)" = Darwin ] && [ -f "${1:-}" ] || return 0  # portability-ok: macOS Studio Pro lookup, Darwin only
+  _spv=
+  for _spp in "${PYTHON:-}" python3 python; do  # portability-ok: interpreter probe
+    [ -n "$_spp" ] || continue
+    _spv=$("$_spp" -c "import sqlite3,sys,os,urllib.request as u
+print(sqlite3.connect('file:'+u.pathname2url(os.path.abspath(sys.argv[1]))+'?mode=ro',uri=True).execute('select _ProductVersion from _MetaData').fetchone()[0])" "$1" 2>/dev/null | head -1 | tr -d '\r' | grep -oE '^[0-9]+\.[0-9]+') && break
+  done
+  [ -n "$_spv" ] || return 0
+  _spr=
+  # the two-digit patches last: the glob sorts 11.18.10 before 11.18.9
+  for _spd in "${MXTK_APPLICATIONS_DIR:-/Applications}"/*"Studio Pro $_spv".[0-9]*.app "${MXTK_APPLICATIONS_DIR:-/Applications}"/*"Studio Pro $_spv".[0-9][0-9]*.app; do
+    [ -d "$_spd" ] && _spr=$_spd
+  done
+  [ -z "$_spr" ] || printf '%s\n' "$_spr"
+}
 # mendix_lang prints the script language of $MENDIX: scheme (0.0.4-beta on), else lisp (the 11.16 builds). For the
 # command words use mendix_cmds below: "run-$L" names no command on 0.0.11-beta. The flags (-e, --dry-run, --value,
 # --output-limit, --time, --mpr-file) are the same on every version. Call it after resolve_mendix_bin.

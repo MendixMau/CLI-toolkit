@@ -26,7 +26,16 @@ mk young; run; rc "nothing built, stages pending" 0; [ -z "$(printf '%s' "$E" | 
 sed -i.bak '/^Waived stage P/d' "$P/PROJECT.md"; printf '# Intake\n\n## 1. Entry mode\n\nAnswered (CONFIRMED): migration\n\n## 2. Stakes\n\n_Not yet asked._\n' > "$P/intake.md"; run
 has "setup: Stage P fails" "$O" "Stage P (Kickoff): FAIL"; rc "Stage P FAIL" 1; has "the reason is named" "$E" "FAIL above on: Stage P."
 P="$WORK/fresh"; mkdir -p "$P"; bash "$BIN/init-project.sh" "$P" --no-toolchain >"$WORK/init" 2>&1 || bad "init" "$(tail -5 "$WORK/init")"; run
-has "setup: a fresh scaffold prints Stage P FAIL" "$O" "Stage P (Kickoff): FAIL"; rc "a project fresh from init" 0; run P; rc "its stage query P" 1
+has "a fresh scaffold: Stage P is not started, not FAIL" "$O" "Stage P (Kickoff): PENDING"; rc "a project fresh from init" 0
+case "$O$E" in *"No such file or directory"*) bad "fresh: a raw shell error is printed" "$(printf '%s\n' "$O$E" | grep 'No such file or')" ;; *) ok "fresh: no raw shell error (no GATE-LOG.tsv yet)" ;; esac
+has "fresh: the doctor note gives the command with the project" "$O" "/bin/doctor.sh\" \"$P\""
+case "$O" in *"no such file in bin/"*) bad "fresh: told to sync for a test-report.js that is there" ;; *) ok "fresh: bin/test-report.js is there, no sync advice" ;; esac
+run P; rc "its stage query P does not pass" 3
+# work begun without a kickoff keeps the FAIL, whatever the untouched intake says
+printf ';; row\n' > "$P/scripts/01-row.scm"; run P; has "a row script, intake untouched: Stage P FAIL" "$O" "Stage P (Kickoff): FAIL"; rc "and the stage query blocks" 1; rm "$P/scripts/01-row.scm"
+mkdir -p "$P/docs/progress"; printf 'time\trow\tgate\tresult\tseconds\n' > "$P/docs/progress/GATE-LOG.tsv"; run P; rc "a gate log, intake untouched: FAIL" 1; rm "$P/docs/progress/GATE-LOG.tsv"
+cp "$P/PROJECT.md" "$WORK/r0"; printf '\nEntry mode: migration\n' >> "$P/PROJECT.md"; run P; rc "an entry mode declared, intake untouched: FAIL" 1; cp "$WORK/r0" "$P/PROJECT.md"
+rm "$P/bin/test-report.js"; run; has "test-report.js missing: the sync advice is there" "$O" "no such file in bin/"
 cp "$P/intake.md" "$WORK/i0"
 awk '{ print } /^_Not yet asked\._/ && !d { print "\nAnswered (CONFIRMED): x"; d=1 }' "$WORK/i0" > "$P/intake.md"; run
 [ "$(grep -c '^_Not yet asked\._' "$P/intake.md")" = "$(grep -c '^_Not yet asked\._' "$WORK/i0")" ] && ok "setup: every placeholder is still there" || bad "setup: placeholder lost"

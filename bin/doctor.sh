@@ -132,6 +132,18 @@ NO_DOCKER="${MXTK_DOCTOR_SKIP_DOCKER:-0}"
 DOCKER_PROBE_SECS="${MXTK_DOCKER_PROBE_SECS:-8}"
 for _arg in "$@"; do
   case "$_arg" in
+    -h|--help) cat <<'EOF'
+usage: bin/doctor.sh [options] [<project-dir>]     check this machine, and the project when you name one
+  --install         offer to download what is missing: a plan first, then a question
+  --yes, -y         with --install: do not ask
+  --quick           about 2 seconds: only the checks that can change from day to day
+  --no-docker       skip the Docker/Podman check
+  --bench           about 1 minute, changes nothing: how fast this machine starts processes
+  --cleanup         list leftover MxBuild helper processes and stop them after you say yes
+  --gate-selftest, --property-sets, --fix-property-sets, --if-stale: see the top of this file
+exit: 0 ready (read the WARN lines), 2 something required is missing (a FAIL line)
+EOF
+      exit 0 ;;
     --install) INSTALL=1 ;;
     --yes|-y)  ASSUME_YES=1 ;;
     --quick)   QUICK=1 ;;
@@ -1085,8 +1097,9 @@ esac
 # project-bin/mendix-bin.sh (MENDIX_BIN, then ${MENDIX_ENGINE_DIR:-~/Mendix/engine}/mendix-cli/mendix, then PATH, then
 # ~/.local/bin/mendix from the install script, ham/INSTALL-CLI.md).
 _mb="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../project-bin/mendix-bin.sh"
+MC_CLI_WARNS=0  # WARN lines about the missing/old CLI; taken off the verdict's count once --install has fixed it
 if [ -f "$_mb" ]; then
-  if _mbl="$(bash "$_mb" 2>&1)"; then ok "$_mbl"; else warn "$_mbl"; fi
+  if _mbl="$(bash "$_mb" 2>&1)"; then ok "$_mbl"; else warn "$_mbl"; MC_CLI_WARNS=1; fi
 fi
 
 # Process-start cost (#584/#585). Every toolkit script is many small process starts; exec.sh
@@ -1135,6 +1148,11 @@ mc_bounded() {  # mc_bounded <secs> <cmd...>: run with a time cap when timeout e
 mc_jdk_home() {  # mc_jdk_home <major>: prints the JDK's folder (project-bin/mendix-java.sh's lookup), else fails
   ( . "$(dirname "$_mb")/mendix-java.sh"; resolve_java "$1" >/dev/null 2>&1 && echo "$JAVA_HOME" )
 }
+mc_jdk_export() {  # mc_jdk_export <jdk home>: the line the CLI needs for a JDK in ~/.local/share, where it does not look itself
+  case "$1" in "$HOME"/.local/share/*) [ "${JAVA_HOME:-}" = "$1" ] || {
+    note "the kit's scripts find this JDK; \`mendix app run\` and \`mendix app build\` typed by hand do not. In that shell first:"
+    note "  export JAVA_HOME=\"$1\""; } ;; esac
+}
 mc_jdk_missing() {
   bad "no JDK $_mcjm (the app${_mcjv:+ ($_mcjv)} needs it; init-project.sh --blank, the gate and the app stop without it)"
   case "$PLATFORM" in
@@ -1181,14 +1199,14 @@ if [ "$MC_ROUTE" = 1 ] && [ -f "$_mb" ]; then
     case "$MC_VER" in
       "$MXTK_CLI_PIN") ok "Mendix CLI $MC_VER at $MENDIX ($MENDIX_SRC$_mcby): the kit's pin" ;;
       0.0.*) warn "Mendix CLI ${MC_VER} at $MENDIX ($MENDIX_SRC): the kit is pinned to $MXTK_CLI_PIN; this one still works (the bin/ scripts branch per version)"
-             MC_NEED_CLI=1 ;;
-      "") warn "Mendix CLI at $MENDIX: version unreadable"; MC_NEED_CLI=1 ;;
+             MC_NEED_CLI=1; MC_CLI_WARNS=$((MC_CLI_WARNS + 1)) ;;
+      "") warn "Mendix CLI at $MENDIX: version unreadable"; MC_NEED_CLI=1; MC_CLI_WARNS=$((MC_CLI_WARNS + 1)) ;;
       *) note "Mendix CLI $MC_VER at $MENDIX ($MENDIX_SRC$_mcby); the kit is checked on $MXTK_CLI_PIN" ;;
     esac
   else
     warn "no Mendix CLI found (MENDIX_BIN, ${MENDIX_ENGINE_DIR:-~/Mendix/engine}/mendix-cli, PATH, ~/.local/bin, the installer's folder)"
     note "install the pinned one: bin/doctor.sh --install ${PROJECT_DIR:-<project>} (prints the plan first), or ham/INSTALL-CLI.md"
-    MC_NEED_CLI=1
+    MC_NEED_CLI=1; MC_CLI_WARNS=$((MC_CLI_WARNS + 1))
   fi
   ok "DENO_NO_UPDATE_CHECK=$DENO_NO_UPDATE_CHECK for every kit command (bin/mendix-bin.sh); for your own mendix runs add export DENO_NO_UPDATE_CHECK=1 to your shell profile"
   # JDK: the app's major (25 for 11.16+, 21 for 11.12).
@@ -1198,6 +1216,7 @@ if [ "$MC_ROUTE" = 1 ] && [ -f "$_mb" ]; then
     # shellcheck disable=SC1090
     if mc_jdk_home "$_mcjm" >/dev/null; then
       ok "JDK $_mcjm found ($(mc_jdk_home "$_mcjm"))"
+      mc_jdk_export "$(mc_jdk_home "$_mcjm")"
     else
       # Not "Ready" without it: init --blank, the gate and the app all stop on it (tester run 2026-12-22 F-01/F-02).
       MC_NEED_JDK=1
@@ -1210,13 +1229,20 @@ if [ "$MC_ROUTE" = 1 ] && [ -f "$_mb" ]; then
     _mctl="$(mxtk_toolchain_line "$_mcmin" mc_bounded 20)"
     _mctv="$(mxtk_toolchain_version "$_mctl")"
     case "$_mctl" in
-      *" none "*) warn "no MxBuild for Mendix $_mcmin: \`$MENDIX toolchain download ${_mctv:-$_mceng}\` (~820 MB) on Linux; Studio Pro $_mcmin on macOS/Windows"; MC_NEED_TC=1 ;;
+      *" none "*) MC_NEED_TC=1
+        # The CDN has MxBuild for Linux and Windows, none for macOS (ham/CI-CROSS-PLATFORM.md; exit 12 there).
+        case "$PLATFORM" in
+          macos) warn "no MxBuild for Mendix $_mcmin: a Mac needs Studio Pro $_mcmin to build (there is no MxBuild download for macOS)" ;;
+          gitbash) warn "no MxBuild for Mendix $_mcmin: \`$MENDIX toolchain download ${_mctv:-$_mceng}\` (~820 MB), or install Studio Pro $_mcmin" ;;
+          *) warn "no MxBuild for Mendix $_mcmin: \`$MENDIX toolchain download ${_mctv:-$_mceng}\` (~820 MB)" ;;
+        esac ;;
       "") note "MxBuild for Mendix $_mcmin: not listed by toolchain list" ;;
       *) ok "MxBuild for Mendix $_mcmin: $(printf '%s' "$_mctl" | tr -s ' ' | cut -c1-140)" ;;
     esac
     # macOS without Studio Pro has no MxBuild to download: the container mode (bin/mendix-container.sh) is the way
     # left, and it needs Docker. The mxcli route's container section is skipped here, so check it in this section.
-    if [ "$PLATFORM" = macos ] && [ "$MC_NEED_TC" = 1 ] && [ "$NO_DOCKER" != 1 ]; then
+    # Only for an 11.16 app: the container mode's image and engine are 11.16.1 and it was never run with a later one.
+    if [ "$PLATFORM" = macos ] && [ "$MC_NEED_TC" = 1 ] && [ "$_mcmin" = 11.16 ] && [ "$NO_DOCKER" != 1 ]; then
       if command -v docker >/dev/null 2>&1 && mc_bounded "${MXTK_DOCKER_PROBE_SECS:-8}" docker info >/dev/null 2>&1; then
         ok "Docker runs: without Studio Pro $_mcmin, build and run in the container mode (bin/mendix-container.sh)"
       else
@@ -1259,8 +1285,9 @@ if [ "$MC_ROUTE" = 1 ] && [ -f "$_mb" ]; then
     if [ "$MC_NEED_TC" = 1 ]; then
       _mcstep=$((_mcstep + 1))
       case "$PLATFORM" in
-        linux|wsl|gitbash) note "  $_mcstep. MxBuild ${_mctv:-$_mceng} (~820 MB download, ~1.6 GB on disk) from cdn.mendix.com: mendix toolchain download ${_mctv:-$_mceng}" ;;
-        *) note "  $_mcstep. MxBuild: none to download on $PLATFORM (the CDN has no macOS MxBuild; install Studio Pro $_mcmin, or bin/mendix-container.sh)"; MC_NEED_TC=0 ;;
+        linux|wsl) note "  $_mcstep. MxBuild ${_mctv:-$_mceng} (~820 MB download, ~1.6 GB on disk) from cdn.mendix.com: mendix toolchain download ${_mctv:-$_mceng}" ;;
+        gitbash) note "  $_mcstep. MxBuild ${_mctv:-$_mceng} (~820 MB download, ~1.6 GB on disk) from cdn.mendix.com: mendix toolchain download ${_mctv:-$_mceng}; not needed if you install Studio Pro $_mcmin" ;;
+        *) note "  $_mcstep. MxBuild: none to download on $PLATFORM (the CDN has no macOS MxBuild): install Studio Pro $_mcmin"; MC_NEED_TC=0 ;;
       esac
     fi
     [ "$MC_NEED_AGENTS" = 1 ] && { _mcstep=$((_mcstep + 1)); note "  $_mcstep. mendix agents setup (the dry run above lists what it changes; nothing is downloaded)"; }
@@ -1273,15 +1300,17 @@ if [ "$MC_ROUTE" = 1 ] && [ -f "$_mb" ]; then
       if [ "$_mcok" = 1 ]; then
         if [ "$MC_NEED_JDK" = 1 ]; then
           if mc_install_jdk "$_mcjm" && mc_jdk_home "$_mcjm" >/dev/null; then ok "JDK $_mcjm installed: $(mc_jdk_home "$_mcjm")"; MC_NEED_JDK=0
+            mc_jdk_export "$(mc_jdk_home "$_mcjm")"
           else bad "--install: JDK $_mcjm not installed (above); by hand: ham/INSTALL-CLI.md \"JDK and MxBuild\""; MC_NEED_JDK=0; fi
         fi
         if [ "$MC_NEED_CLI" = 1 ] && [ "$PLATFORM" != gitbash ]; then
           if command -v curl >/dev/null 2>&1 && curl -fsSL "$MC_INSTALL_URL" | sh -s -- --version "$MXTK_CLI_PIN" --no-modify-path; then
             resolve_mendix_bin >/dev/null 2>&1 || true; ok "Mendix CLI installed: $MENDIX ($(mendix_version))"
+            [ ! -x "$MENDIX" ] || WARN=$((WARN - MC_CLI_WARNS))
           else bad "--install: the Mendix CLI install script failed (above); ham/INSTALL-CLI.md has the manual and side-by-side routes"; fi
         fi
         if [ "$MC_NEED_TC" = 1 ] && [ -x "$MENDIX" ]; then
-          if "$MENDIX" toolchain download "${_mctv:-$_mceng}"; then ok "MxBuild ${_mctv:-$_mceng} downloaded"; else bad "--install: mendix toolchain download ${_mctv:-$_mceng} failed (exit 13 = the download failed: proxy or network)"; fi
+          if "$MENDIX" toolchain download "${_mctv:-$_mceng}"; then ok "MxBuild ${_mctv:-$_mceng} downloaded"; WARN=$((WARN - 1)); else bad "--install: mendix toolchain download ${_mctv:-$_mceng} failed (exit 13 = the download failed: proxy or network)"; fi
         fi
         if [ "$MC_NEED_AGENTS" = 1 ] && [ -x "$MENDIX" ]; then
           if "$MENDIX" agents setup; then ok "mendix agents setup done"; else warn "mendix agents setup failed (above)"; fi
@@ -1487,6 +1516,15 @@ if [ "$CORE_MISSING" -gt 0 ]; then
   note "These all arrive together: Windows — install Git for Windows and use its Git Bash;"
   note "macOS — xcode-select --install; Linux — apt install git (coreutils ships with the distro)."
 fi
+
+# From Stage 2 on the gate reads BRDs and open questions with it: without jq gate-check.sh says NOT EVALUATED (exit 2).
+command -v jq >/dev/null 2>&1 && ok "jq" || {
+  warn "jq is missing. From Stage 2 on bin/gate-check.sh and bin/coverage-check.sh cannot check without it."
+  case "$PLATFORM" in
+    macos)   note "install: brew install jq" ;;
+    gitbash) note "install: winget install jqlang.jq   (then open a new Git Bash)" ;;
+    *)       note "install: sudo apt-get install jq   (or your distro's equivalent)" ;;
+  esac; }
 
 # check-dead-links: off (mxcli route)
 # The mxcli route's catalog reader; the Mendix CLI route does not use sqlite3.

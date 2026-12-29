@@ -29,11 +29,12 @@ fi
 name=$(basename "$root")
 . "$(dirname "$0")/mendix-bin.sh"; resolve_mendix_bin || true
 case "$MENDIX" in *mendix-linux) MENDIX_STUDIO_PRO_ROOT=container ;; esac  # container mode: MxBuild lives in the container
+if command -v find_project_mpr >/dev/null 2>&1; then mpr=$(find_project_mpr "$root"); else mpr=${MENDIX_PROJECT:-$(ls "$root"/*.mpr "$root"/app/*.mpr 2>/dev/null | head -1)}; fi  # an older, project-edited mendix-bin.sh lacks find_project_mpr
 if [ -z "${MENDIX_STUDIO_PRO_ROOT:-}" ]; then
-  # newest installed Studio Pro 11.16.x (the glob sorts 11.16.0 before 11.16.1); the CLI 11.16.1 refuses 11.16.0 and says so.
+  # macOS: the installed Studio Pro of the app's version (mendix-bin.sh); none: the CLI looks itself.
   # MENDIX_TOOLCHAIN (a toolchain folder) wins over this and is never overridden here.
-  if [ -z "${MENDIX_TOOLCHAIN:-}" ] && [ "$(uname -s)" = Darwin ]; then
-    for d in /Applications/*"Studio Pro 11.16"*.app; do [ -d "$d" ] && MENDIX_STUDIO_PRO_ROOT=$d; done  # portability-ok: macOS Studio Pro lookup, Darwin only; elsewhere set MENDIX_TOOLCHAIN or MENDIX_STUDIO_PRO_ROOT
+  if [ -z "${MENDIX_TOOLCHAIN:-}" ] && command -v mendix_studio_pro_root >/dev/null 2>&1; then  # absent in an edited older mendix-bin.sh
+    MENDIX_STUDIO_PRO_ROOT=$(mendix_studio_pro_root "$mpr")
   fi
 fi
 [ -z "${MENDIX_STUDIO_PRO_ROOT:-}" ] || [ "$MENDIX_STUDIO_PRO_ROOT" = container ] || export MENDIX_STUDIO_PRO_ROOT
@@ -41,7 +42,6 @@ url_port=$(printf %s "${MENDIX_MCP_URL:-}" | sed -nE 's#^https?://[^/:]+:([0-9]+
 port=${MENDIX_MCP_PORT:-${url_port:-$(cat "$root/.mendix-port" 2>/dev/null)}}
 tokf="$HOME/.mendix-mcp/$name.token"
 state="$root/.mendix-serve"; log="$state/server.log"; pidf="$state/server.pid"
-if command -v find_project_mpr >/dev/null 2>&1; then mpr=$(find_project_mpr "$root"); else mpr=${MENDIX_PROJECT:-$(ls "$root"/*.mpr "$root"/app/*.mpr 2>/dev/null | head -1)}; fi  # an older, project-edited mendix-bin.sh lacks find_project_mpr
 [ -n "$port" ] || { echo "mendix-serve: no port (MENDIX_MCP_PORT or .mendix-port)" >&2; exit 2; }
 
 alive() {
