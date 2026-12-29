@@ -80,6 +80,16 @@ function takeLock(pid, file) {
 }
 const freeLock = (pid, file) => { const f = file || lockFile(); try { if (Number(read(f)) === pid) fs.unlinkSync(f); } catch (e) { /* gone */ } };
 
+// The lock of a journeys run (bin/journeys-run.js): one per project and app address, the project first so that busy() finds them all.
+const sha = x => crypto.createHash('sha1').update(x).digest('hex').slice(0, 10);
+const runLockFile = (root, base) => path.join(os.tmpdir(), `mxtk-journeys-${sha(root)}-${sha(base)}.lock`);
+// The live pid of a test run of this project, or 0: its journeys locks and, with the guard on, the guard's. mine: the caller's own run.
+function busy(root, mine) {
+  let l = []; try { l = fs.readdirSync(os.tmpdir()).filter(n => n.startsWith(`mxtk-journeys-${sha(root)}-`)).map(n => path.join(os.tmpdir(), n)); } catch (e) { /* none */ }
+  for (const f of [...l, ...(settings(root).on ? [lockFile()] : [])]) { const p = Number(read(f)); if (p && p !== mine && alive(p)) return p; }
+  return 0;
+}
+
 // o: { root, runner: 'journey'|'testflow', names: [], full: bool (a whole module close), row, module, why, apps, files, pid }
 // -> { ok, lines: [messages], run: state for end(), null = not guarded }
 function begin(o) {
@@ -148,13 +158,17 @@ function main(argv) {
     let run = null; try { run = JSON.parse(read(state)); fs.unlinkSync(state); } catch (e) { /* nothing to log */ }
     end(o.root, run, o.result || 'NONE', Number(o.seconds) || 0); return 0;
   }
+  if (what === 'busy') {
+    const p = busy(o.root, Number(rest[rest.indexOf('--pid') + 1])); if (p) console.log(`a test run is using the app (pid ${p})`);
+    return p ? 3 : 0;
+  }
   if (what === 'report') {
     const all = rows(o.root);
     for (const r of new Set(all.map(l => l.row))) console.log(`${r}\t${(used(all, r) / 60).toFixed(1)} min`);
     return 0;
   }
-  console.error('usage: node bin/test-guard.js report | begin --runner <r> [--row R|--module M] [--why W] [-- names] | end --result PASS|FAIL|NONE --seconds S');
+  console.error('usage: node bin/test-guard.js report | begin --runner <r> [--row R|--module M] [--why W] [-- names] | end --result PASS|FAIL|NONE --seconds S | busy --pid P');
   return 2;
 }
 if (require.main === module) process.exitCode = main(process.argv.slice(2));
-module.exports = { begin, end, fingerprint, settings, used, takeLock, freeLock };
+module.exports = { begin, end, fingerprint, settings, used, takeLock, freeLock, runLockFile };

@@ -2570,7 +2570,7 @@ old_test_surface() { [ -s "$PROJECT_DIR/docs/verification/report.html" ] && [ -s
 # Prints nothing when the Stage 6 proof is a run of the final build, else "FAIL|<what to do>" or "PENDING|<what to do>".
 #  1. Every test id (T-<n>) named in STAGE6-CLOSE.md has records in tests/results.jsonl, its newest run is all PASS,
 #     and that run is newer than the last row of docs/progress/GATE-LOG.tsv (the last model change or gate run;
-#     `release` build/package-start/release-strip rows excluded: they change no model).
+#     `release` build/package-start/release-strip rows, and a passed layout with its check, excluded: they change no model).
 #  2. App rules 1, 8, 9 each have a line "app-rule <n>: PASS <evidence>" or "app-rule <n>: N/A <reason>" in STAGE6-CLOSE.md.
 #     Rule 9 needs none while bin/mendix-gate.sh model-checks has a result for the model as it is now (s6_model_checks).
 #  3. A line "app-rule <n>: partial ..." (any rule, STAGE6-CLOSE.md or TEST-PLAN.md) fails unless DECISIONS.md has a
@@ -2871,8 +2871,14 @@ last_change, changes = None, []
 # EVERY row), and those still count. Field: SampleAppA and SampleAppE re-ran full suites only because
 # the release build's row was newer than the tests.
 release_re = re.compile(r"^(?:[^:\s]+:)?release$", re.I)
+# A layout that passed, and the one check right after it (same row), moved steps on the canvas and nothing else (mendix-gate.sh layout).
+laid = None
 for ln in rd(os.path.join(prog, "GATE-LOG.tsv")).splitlines()[1:]:
     c = ln.split("\t")
+    key = [x.strip().lower() for x in c[1:4]]
+    was, laid = laid, key[0] if key[1:] == ["layout", "pass"] else None
+    if laid is not None or (was is not None and key == [was, "check", "pass"]):
+        continue
     if len(c) >= 3 and release_re.match(c[1].strip()) and c[2].strip().lower() in ("build", "package-start", "release-strip"):
         continue
     if len(c) >= 3 and c[2].strip().lower() == "test":  # the testflow gate (mendix-gate.sh test) runs the app, writes no model

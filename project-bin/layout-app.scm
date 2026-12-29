@@ -1,4 +1,4 @@
-;; layout-app.scm — Studio Pro's "Auto layout" for the app's own modules, so a HAM-built app looks tidy when a person
+;; layout-app.scm — Studio Pro's "Auto layout" for the app's own modules (or the flows of one module, the gate's --changed), so a HAM-built app looks tidy when a person
 ;; opens it in Studio Pro. Mendix CLI 0.0.7-beta procedures (check with (describe 'layout-microflow!)):
 ;;   layout-microflow!     every microflow, nanoflow and rule: main path left to right, branches and error handlers on
 ;;                         lines below, loops sized to their body. Idempotent: always run.
@@ -11,6 +11,7 @@
 ;;   imported     "Imported module" is on in its settings and it has no Marketplace mark: an .mpk imported from the command
 ;;                line (MML5008). Your own module in this list? Turn the toggle off, after asking the person
 ;;   protected    no settings in the app: a .mxmodule archive, always refused (MML5008)
+;; (define la-only ...): #f lays out every flow; a list of names only those (the gate's --changed).
 ;; An imported .mpk with no Marketplace mark AND the toggle off cannot be told from an own module: it is laid out and stands
 ;; in (modules ...), which comes last so the gate prints it.
 ;;
@@ -30,6 +31,7 @@
 ;; Returns (layout-app (flows N) (domain-models N) (errors ((Module n) ...)) (skipped (<reason> <module> ...) ...) (modules ...)).
 (import (scheme base) (mendix))
 (define la-domain-models @@DOMAIN_MODELS@@)
+(define la-only '@@FLOWS@@)
 (define (la-skip-reason m)
   (let ((settings (property m 'moduleSettings #f)))
     (cond ((eq? (qualified-name m) 'System) 'system)
@@ -107,7 +109,8 @@
   (lambda (m)
     (for-each
       (lambda (kind)
-        (for-each (lambda (f) (layout-microflow! f) (la-tidy! f) (set! la-flows (+ la-flows 1))) (documents kind m)))
+        (for-each (lambda (f) (layout-microflow! f) (la-tidy! f) (set! la-flows (+ la-flows 1)))
+          (if la-only (filter (lambda (f) (memq (qualified-name f) la-only)) (documents kind m)) (documents kind m))))
       '(Microflows$Microflow Microflows$Nanoflow Microflows$Rule))
     (if la-domain-models
         (begin (layout-domain-model! (unit 'DomainModel m)) (set! la-dms (+ la-dms 1)))))

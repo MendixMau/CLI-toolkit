@@ -32,6 +32,7 @@ knowledge-base/
 !tests/wave2/fixtures/fast-look/model/**/*.mpr
 !tests/wave2/fixtures/warm-testflows/model/*.mpr
 !tests/wave2/fixtures/review-branch/**/*.mpr
+!tests/wave2/fixtures/auto-layout/changed/**/*.mpr
 
 # WIP skills + the improvement backlog — machine-local drafts, not ready to publish
 wip/

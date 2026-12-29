@@ -126,7 +126,7 @@ The judge treats the line as a claim (rule 1) and repeats the work.
 
 The chain: release build, start on empty data, every planned test (`node bin/journeys-run.js --module all`), one independent
 final LOOK (`module-review.md`), pre-judge.
-1. **Each item runs in full once**, on the commit meant to ship; finish the known fixes first, `mendix-gate.sh layout` included.
+1. **Each item runs in full once**, on the commit meant to ship; finish the known fixes first. Until there is a `pre-judge:` line, the release build lays out the flows they changed: that goes in the same commit, or its own commit beside it after `fix` on the line (item 5).
    Tests, final LOOK and pre-judge run **side by side on that one commit**, each on its own runtime, database and mock service.
    Wait for all three, then fix everything in **one batch: one commit, one release build, one `re-run:` line**.
    *Failure: testers, final look, pre-judge and judge ran one after the other; each found a few small things, so small

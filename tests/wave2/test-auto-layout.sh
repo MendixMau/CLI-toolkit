@@ -2,7 +2,7 @@
 # Usage: bash tests/wave2/test-auto-layout.sh [toolkit-root]
 #
 # Studio Pro auto layout for HAM builds: project-bin/layout-app.scm (the Scheme) and `bin/mendix-gate.sh layout`
-# (the lead's step at module close and at Stage 6 start), plus where a project gets them.
+# (the whole app; the flows of one module: test-module-layout.sh), plus where a project gets them.
 # Offline part (always): greps over the script and its wiring; the gate run against a CLI stand-in (named mendix-linux
 # so the gate skips the JDK lookup) that replays the CAPTURED outputs in fixtures/auto-layout/ (CAPTURE.md), on both
 # layouts (./ and app/): PASS + saved + check; no change = no GATE-LOG row; SKIP on a CLI without layout-microflow!;
@@ -39,7 +39,7 @@ sed 's/;.*$//' "$S" | grep -q '(save!)' && bad "A1 the script saves (saving is t
 # A2: wiring: installed into projects, named at module close, an idiom row
 grep -q 'layout-app.scm' "$TK/bin/lib/install-manifest.sh" && ok "A2 in the install manifest (sync refreshes it)" || bad "A2 not in MXTK_PROJECT_BIN"
 grep -q 'for f in $MXTK_PROJECT_BIN; do' "$TK/bin/init-project.sh" && ok "A2 init-project installs bin/layout-app.scm (it copies the install manifest)" || bad "A2 init does not install it"
-grep -q 'at Stage 6 start before the final build and test runs, the lead runs `bin/mendix-gate.sh layout <row>`' "$TK/skills/mendixcli-build-loop.md" && ok "A2 build loop runs it at module close and before the Stage 6 test runs" || bad "A2 no build-loop line"
+grep -q '`journeys-run.js --module <M>` does it before the tests, `mendix-gate.sh build release` before the package' "$TK/skills/mendixcli-build-loop.md" && ok "A2 build loop: the module close and the release build lay out" || bad "A2 no build-loop line"
 grep -q 'layout-microflow!.*layout-domain-model!.*MML5002' "$TK/skills/mendixcli-idioms.md" && ok "A2 idiom row: both procedures + the Marketplace refusal" || bad "A2 no idiom row"
 
 # A3: the captures say what the gate relies on
