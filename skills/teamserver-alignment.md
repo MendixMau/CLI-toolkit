@@ -65,7 +65,8 @@ git push origin main
 - Read it back: `git ls-remote teamserver refs/heads/main` equals the commit you pushed.
 - **A commit made outside Studio Pro has no `mx_metadata` note**, and Mendix Cloud then builds no package from it
   ([docs](https://docs.mendix.com/refguide/version-control-external-tools/)). The supported way out: a person makes one small
-  commit in Studio Pro on top, and that is the one to deploy. More: `platform-link.md` trap 6c.
+  commit in Studio Pro on top, and that is the one to deploy. When nobody can: `bin/mx-metadata-note.sh` writes the notes
+  (`platform-link.md` trap 6c says what was never tried).
 - A colleague gets the app by opening it from Team Server in Studio Pro. Mendix does not support opening a clone that was made
   with plain git for this.
 

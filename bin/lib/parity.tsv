@@ -44,7 +44,7 @@ bin/run-hub.sh	here	skills/deploy-to-sandbox.md	the hub tunnel is mxcli; the pro
 bin/split-claude-md.sh	out-mxcli	-	moves mxcli's own text out of CLAUDE.md
 bin/sync-labels.sh	missing-low	-	.github/labels.yml says this script applies it
 bin/token-burn.sh	here	bin/meter.sh	tokens and time per project
-bin/uc-coverage.sh	missing-medium	-	names BRD use cases that no journey reaches; read the old engine's report, so it needs a rewrite over tests/results.jsonl
+bin/uc-coverage.sh	here	bin/plan-render.sh	it lists each BRD use case that no test row names and writes a planned test for it; the test report and gate 6 then show that test as "did not run" until a journey ran
 brain-kit/**	owner	-	company brain
 templates/company-brain/**	owner	-	company brain
 skills/company-brain.md	owner	-	company brain
@@ -135,13 +135,13 @@ project-bin/fill-agent-stubs.sh	here	bin/init-project.sh	init fills the agent fi
 project-bin/coherence-cadence.sh	out-other	-	counted when a coherence pass was due; that pass is on demand here (measured)
 project-bin/page-fidelity.js	partly	skills/module-review.md	the review compares page and wireframe by eye, section 4d. Missing: a number per page (low)
 project-bin/close-task.sh	out-other	-	ledger of owed writes; used in 0 of 7 field builds
-project-bin/mx-metadata-note.py	partly	skills/teamserver-alignment.md	the guide says Mendix Cloud builds no package from a commit without the note, and the way out (one small commit in Studio Pro). Missing: the script that writes it (medium)
+project-bin/mx-metadata-note.py	here	bin/mx-metadata-note.sh	one command from the toolkit clone; engine in bin/lib/mx-metadata-note.py, reads git objects only, adds the two keys Mendix asks for since
 project-bin/fixture-manifest.sh	partly	skills/fixture-seeding.md	which data a journey needs, by hand. Missing: the list made from the journeys (low)
 project-bin/row-trailers.sh	here	project-bin/row.sh	its trailer command writes the same Row: and Claims: lines, row-close.sh uses it
 project-bin/_rows.sh	here	project-bin/row.sh	the same helpers
 project-bin/model-stamp.sh	here	project-bin/commit-guard.sh	a commit with model changes needs a passing check newer than the model, or runs one. It compares times in the gate log, not a fingerprint of the files
 project-bin/verify-model.sh	here	project-bin/commit-guard.sh	a commit with model changes needs a passing check newer than the model, or runs one. It compares times in the gate log, not a fingerprint of the files
-project-bin/install-project-hooks.sh	partly	project-bin/commit-guard.sh	the pre-commit and pre-push refusal, installed by init and sync. Missing: the note Studio Pro puts on a commit, see mx-metadata-note.py (medium)
+project-bin/install-project-hooks.sh	here	project-bin/commit-guard.sh	the pre-commit and pre-push refusal, installed by init and sync. The note on a commit is a command and no hook: bin/mx-metadata-note.sh
 project-bin/snapshot-mpr.sh	here	project-bin/row.sh	a failed row puts the model back; between rows git does
 project-bin/restore-mpr.sh	here	project-bin/row.sh	a failed row puts the model back; between rows git does
 project-bin/mf-canvas-facts.py	missing-medium	-	reads a microflow's drawing from the model file: overlaps, crossing lines, captions that do not fit. Nothing here measures that; (auto-layout) through project-bin/layout-app.scm avoids most of it, not in a flow somebody drew
@@ -220,7 +220,7 @@ lint-rules/loop001_expensive_action_in_loop.star	here	skills/microflow-preflight
 lint-rules/mxtk_ai001_genai_without_commons.star	out-other	-	decided on 2026-12-28 (LEAN.md)
 bug-logs/mxcli-bugs.md	partly	skills/fixture-seeding.md	bugs of mxcli, and a few lessons about Mendix itself; those are lines in the topic guides now. Missing: a grid sorts an enumeration by its value names, a sort on a column that is not shown is ignored, Business Events drops a record whose ce_id is over 36 characters, and one widget warning that empties the Errors pane (low)
 bug-logs/**	out-mxcli	-	bugs of mxcli, with its version numbers
-fixtures/app-analysis/**	missing-medium	-	captured input for skills/app-analysis.md, follows it
+fixtures/app-analysis/**	out-mxcli	-	answers of the mxcli catalog, MDL text, and a dossier in the form that app-report.sh reads; the guide here has its own layout
 fixtures/import-mapping-range-repro/**	out-mxcli	-	an mxcli bug, repeated
 evals/**	optional	-	scenarios scored by paid model runs
 tests/behaviour/**	optional	-	A/B of guide text by paid model runs
@@ -238,7 +238,7 @@ tests/lint-rules/**	missing-low	-	runs one rule on made-up input with a small Go
 tests/test-lint-delivery.sh	out-mxcli	-	tests the script that copied rules into a project for mxcli lint
 test-assessments/README.md	out-other	-	a folder for throwaway reports
 skills/agents-examples/*.mdl	here	skills/agents-examples	the same examples in Scheme
-skills/app-analysis.md	missing-medium	-	how to write and refresh the file about an existing app: a part nobody read is a fault, decisions survive a refresh
+skills/app-analysis.md	shorter	skills/app-analysis.md	collecting is in bin/app-map.sh and mendix-gate.sh, judging in module-dependencies.md and microflow-loop-antipatterns.md; the scores belong to app-report.sh
 skills/asking-mechanics.md	here	skills/interview-protocol.md	section 3, per tool
 skills/bug-submission-checklist.md	here	skills/upstream-feedback.md	folded in
 skills/build/mdl/**	here	skills/walking-skeleton.md	one script from nothing to a working slice
@@ -335,8 +335,7 @@ tests/wave2/test-init-repo-setup.sh	missing-low	-	comes back with its script
 tests/wave2/test-persona-preflight.sh	missing-low	-	comes back with its script
 tests/wave2/test-affected-tests.sh	missing-low	-	comes back with its script
 tests/wave2/test-rollback-scan.sh	missing-low	-	comes back with its script
-tests/wave2/test-mx-metadata-note.sh	missing-medium	-	comes back with its script
-tests/wave2/test-uc-coverage.sh	missing-medium	-	comes back with its script
+tests/wave2/test-uc-coverage.sh	here	tests/wave2/test-plan-render.sh	its script is bin/plan-render.sh here
 tests/wave2/test-mf-canvas-facts.sh	missing-medium	-	comes back with its script
 tests/wave2/test-mxpatch.sh	missing-low	-	comes back with its script
 tests/wave2/test-cut-ledger.sh	out-other	-	tests cut-ledger.sh, which is dropped
@@ -437,7 +436,6 @@ tests/wave2/fixtures/review-branch/**	out-mxcli	-	captured mxcli diff text; the 
 tests/wave2/fixtures/security-check/**	owner	-	input of a test in this state
 tests/wave2/fixtures/theme-check/**	optional	-	input of a test in this state
 tests/wave2/fixtures/canvas-facts/**	missing-medium	-	input of a test in this state
-tests/wave2/fixtures/mx-metadata-note/**	missing-medium	-	input of a test in this state
 tests/wave2/fixtures/mxpatch/**	missing-low	-	input of a test in this state
 tests/wave2/fixtures/affected-tests/**	missing-low	-	input of a test in this state
 tests/wave2/fixtures/persona-preflight/**	missing-low	-	input of a test in this state

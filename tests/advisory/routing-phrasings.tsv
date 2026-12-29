@@ -125,3 +125,6 @@ run the build in a codespace instead of on my laptop	skills/cloud-dev-environmen
 two of our apps must agree on one API contract, show me a worked example	skills/multi-app-example.md	skills/rest-between-mendix-apps.md	-
 the agent keeps saying it is faster but did anyone measure it	skills/measured-claims.md	-	-
 set up the harness in a new empty project	skills/bootstrap-project.md	-	-
+we took over this app from another team, write down what is in it and what we decided	skills/app-analysis.md	skills/existing-app-assurance.md	-
+the dossier of our app is three months old, bring it up to date without losing the decisions	skills/app-analysis.md	-	-
+Mendix Cloud makes no deployment package from the commit my agent pushed	skills/platform-link.md	skills/teamserver-alignment.md	-

@@ -38,6 +38,8 @@
 #                   touched; a test outside the block that names the use-case id retires its stub on the next run.
 #                   This is the requirement -> test gap report. `F002-UC01` names that use case of F002 only, however
 #                   the BRD writes it (`UC01` or `F002-UC01`), and `F002-UC02, UC03` in one cell reads UC03 as F002's.
+#                   An id that holds its BRD's id (`UC-F003-07`) is that use case, also after another BRD's id in the cell;
+#                   `F002-UC-F003-07` contradicts itself and names nothing.
 #                   A bare `UC01` counts for the last BRD named before it in its cell; else for the one BRD that has
 #                   it, unless the row names only other BRDs; two BRDs have it: for the one the row names. When that
 #                   cannot be told it is credited to none and printed as `ambiguous:`. An `F009-UC01` no BRD has is
@@ -344,6 +346,7 @@ def resolve(part, feat, carried, other, ln):
     cand = by_part.get(part, [])
     def of(f): return [u for u in cand if u["feat"] == f] or [u for u in cand if f in u["holder"]]
     if feat: return of(feat), []                                 # F002-UC01 is never UC01 of another feature
+    if len(cand) == 1 and any("." + h + "." in part for h in cand[0]["holder"]): return cand, []   # UC-F003-07 names its BRD itself
     if carried and other and not set(map(id, of(carried))) & set(map(id, of(other))): return [], cand   # `F002-UC02, UC01 (F001)`
     if carried: return of(carried), ([] if of(carried) else cand)   # `F002-UC02, UC05` and F002 has no UC05: cannot be told
     if len(cand) <= 1:                                           # one BRD has it: unless the row names only other BRDs

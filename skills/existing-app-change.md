@@ -63,10 +63,10 @@ The rest through `mcp__mendix__read`, or `python3 bin/mcp-call.py read '<form>'`
 
 Write what it means into `architecture/app-dossier.md`: version, modules with their entity, page and microflow counts (copy them from
 the map), dependencies and tangles, roles, published and consumed services, scheduled events, the top findings each with the form that showed it. No script
-writes this page, and the gate reads it as a map only when it holds a count ("38 pages", or a number in a table). Compare the counts with what the user said: "about twenty modules" against 6 is a talk for now, not for Stage 4.
+writes this page; its layout, its verdicts and how to refresh it without losing a decision: `app-analysis.md`. The gate reads it as a map only when it holds a count ("38 pages", or a number in a table). Compare the counts with what the user said: "about twenty modules" against 6 is a talk for now, not for Stage 4.
 
 **Then ask what to do with the top findings:** fix as part of this work, log for later, or accept with a reason. Record it in
-`PROJECT.md`. A cycle through most of the app's modules, or a commit in a loop inside its main flow, is in nobody's request and
+`PROJECT.md` and behind the finding's id in the dossier. A cycle through most of the app's modules, or a commit in a loop inside its main flow, is in nobody's request and
 decides how risky every change there is.
 
 **Then it may park.** Mapped, with no change yet, is a normal state: gate-check reports Stage 0 and 1 `PENDING`, waiting on the

@@ -115,7 +115,8 @@ against the fuller inventory from step 1 — `(documents 'Page 'M)` /
 `(documents 'Microflow 'M)`, or the BRD's acceptance criteria where one exists. Every page or
 action present in the inventory but absent from every step is a coverage gap — name it, don't
 just note the aggregate count. The page's "did not run" list is data for exactly this, but don't stop
-there: it only knows the tests that **are in the plan**. A page with **no plan row at all** is in no
+there: it only knows the tests that **are in the plan**. With BRDs, run `bin/plan-render.sh <project> --no-briefs` first, again after
+each BRD change: it adds a planned test for every use case that no test row names, and the page then shows it as "did not run". A page with **no plan row at all** is in no
 denominator and the page can read 40 of 40; the inventory cross-reference catches that class too.
 
 **b. Logically suspicious passing results.** Read every step line with status `PASS`, and its screenshot,
