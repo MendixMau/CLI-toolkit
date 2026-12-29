@@ -167,7 +167,7 @@
   us-own-modules)
 
 ;; errors of every module of the app's own (AppShell included); bin/ui-kit.sh saves only when this list is empty
-(define us-errors (apply append (map (lambda (m) (diagnostics m 'error)) us-own-modules)))
+(define us-errors (apply append (map (lambda (m) (diagnostics (ref m 'Module) 'error)) us-own-modules)))
 (list 'ui-starter (list 'made (reverse us-made)) (list 'moved-pages us-moved) (list 'icons-added us-icons) (list 'badge-columns us-badges)
       ;; the layout starts its sidebar OPEN; only the theme half closes it at phone width. Nothing here can read files,
       ;; so a run not started by bin/ui-kit.sh (which checks the two files first) says so

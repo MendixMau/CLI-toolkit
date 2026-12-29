@@ -25,7 +25,7 @@
 ;;   an empty branch     a decision with steps on one side and nothing on the other: both lines are drawn straight, one over
 ;;                       the other and through the steps. The empty one goes over the top, higher when it spans another
 ;; Not solved: an empty branch past a loop or close under a parameter's label, a branch from a lower row through a step or
-;; label, a long return expression beside its end event. Label widths are estimates (5.5 units a character, measured in
+;; label, two or more empty branches of one decision (they share one line), a long return expression beside its end event. Label widths are estimates (5.5 units a character, measured in
 ;; Studio Pro 10.24 by the old toolkit). A re-run gives the same places, so it is still "no change".
 ;; Returns (layout-app (flows N) (domain-models N) (errors ((Module n) ...)) (skipped (<reason> <module> ...) ...) (modules ...)).
 (import (scheme base) (mendix))

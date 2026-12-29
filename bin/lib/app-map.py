@@ -40,7 +40,7 @@ SCHEME = r"""
      (row part m (map (lambda (b) (cons b (tally (map (lambda (r) (string-append (symbol->string (element-type (car r))) " " (symbol->string (cadr r)))) (module-references m b)))))
                       (filter (lambda (b) (not (eq? b m))) ours))))
     ((eq? part 'used-by)
-     (row part m (tally (map (lambda (e) (let ((x (module-of e))) (if x (name-of x) (string-append "app:" (symbol->string (element-type (document-of e))))))) (usages m 'beneath)))))
+     (row part m (tally (map (lambda (e) (let ((x (module-of e))) (if x (name-of x) (string-append "app:" (symbol->string (element-type (document-of e))))))) (usages (ref m 'Module) 'beneath)))))
     ((eq? part 'unused) (row part m (map (lambda (d) (list (qualified-name d) (element-type d))) (unused-documents m))))
     ((eq? part 'cycles) (row part m (module-cycles)))))
 """
