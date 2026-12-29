@@ -16,6 +16,19 @@ the exact pipe `bin/mendix-gate.sh layout` sends: `project-bin/layout-app.scm` w
 | check-errors.txt | the ACT_Broken app | exit 1, 2 errors (CE0109, CE7710): the gate refuses the layout |
 | positions-ACT_Posting_Retry-{before,after}.txt | sampleappc `FieldSync.ACT_Posting_Retry` | `(kind x y)` of every object (`relativeMiddlePoint`), read with a select over `objectCollection`/`objects` |
 
+## tidy/ (Mendix CLI 0.9.0-beta, 11.18 app, 2026-12-29)
+
+A blank app (`mendix app create --app-name LayoutKit`) plus `make.scm`: one flow each with long parameter names and a note, an
+empty branch past a loop and one inside it, two empty branches one over the other, and short names. Its module `User` has the
+name of a user role. Same pipe as above; the positions with `mendix script run <mpr> positions.scm -n --value`.
+
+| File | What |
+|---|---|
+| run-old-script-name-clash.txt | the script before this change: `(diagnostics m 'error)` is ambiguous for module `User` (MML5009), nothing saved |
+| positions-before.txt | after the CLI's own layout (the old script with only that line corrected): 60 units apart, no line rerouted |
+| run-first.txt, positions-after.txt | the script as it is now, on that app |
+| run-rerun.txt | again: `(revisions 0 0)` |
+
 ## Field runs
 
 - **pr-lean2** (copy in /tmp, `.mpr` + mprcontents + source dirs): check 0 errors / 133 warnings before; `layout` laid out

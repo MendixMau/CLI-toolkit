@@ -49,7 +49,7 @@
 #          "imported", MML5008, until it was gone), then the check gate. A WRITE: refused while a server or another
 #          writer holds the app.
 #   layout [--domain-models]  Studio Pro's auto layout (bin/layout-app.scm) on every microflow/nanoflow/rule of the app's own
-#          modules, then (save!) and check. A WRITE: the lead only, at module close and at Stage 6 start; refused on check
+#          modules, parameter labels and empty branches made readable, then (save!) and check. A WRITE: the lead only, at module close and at Stage 6 start; refused on check
 #          errors and while bin/mendix-serve.sh holds the project (then: layout --body through apply, (save!), check).
 #          No change: no GATE-LOG row (Stage 6 proofs stay fresh). No layout-microflow! in this CLI, or no own module to
 #          lay out (all marked imported): SKIP, exit 0.
@@ -764,7 +764,7 @@ do_layout() {
     *) echo "GATE layout COULD NOT RUN: mendix check exit $crc; nothing applied"; echo "$cout" | tail -10; note layout FAULT 0; return 2 ;;
   esac
   t0=$(date +%s)
-  out=$( { layout_scm; printf '(list la-result (if (null? la-errors) (save!) (quote not-saved)))\n'; } | "$MENDIX" ${MX_RUN:-run-$(mendix_lang)} "$mpr" - 2>&1 | grep -v '^Picked up'); t=$(( $(date +%s) - t0 ))
+  out=$( { layout_scm; printf '(list la-result (if (null? la-errors) (save!) (quote not-saved)))\n'; } | "$MENDIX" ${MX_RUN:-run-$(mendix_lang)} "$mpr" - --fuel 4000000000 --time-limit 300 2>&1 | grep -v '^Picked up'); t=$(( $(date +%s) - t0 ))
   if echo "$out" | grep -qE "'layout-(microflow|domain-model)[^' ]*' isn't bound|[Uu]nbound[^(]*layout-(microflow|domain-model)"; then
     echo "layout: SKIP (needs Mendix CLI 0.0.7-beta+: this CLI has no layout-microflow!)"; return 0
   fi
