@@ -48,9 +48,9 @@
 # the applied word, the URL, the time. It never holds a password: the (start-app!) result can carry sign-in
 # credentials, so only its url and applied words are read from it, and it is never printed.
 #
-# ONE CLIENT PER SERVER. When the lead's Claude session holds the MCP server, mcp-call.py gets HTTP 409: `up` then exits
-# 4 and says to run (start-app!) through mcp__mendix__apply, then `bin/warm-app.sh mark`. A reviewer never restarts the app.
-# Exit: 0 ok · 1 the app did not start · 2 usage / no model · 3 stale or down (status) · 4 the server is held by another client.
+# SEVERAL CLIENTS. On CLI 0.9 this script works beside the lead's Claude session. Before 0.9 a server takes one client: when
+# that session holds it, mcp-call.py gets HTTP 409, and `up` then exits 4 and says to run (start-app!) through mcp__mendix__apply, then `bin/warm-app.sh mark`. A reviewer never restarts the app.
+# Exit: 0 ok · 1 the app did not start · 2 usage / no model · 3 stale or down (status) · 4 the server is held by another client (before CLI 0.9).
 set -u
 here="$(cd "$(dirname "$0")" && pwd)"; root="$(cd "$here/.." && pwd)"
 state="$root/.mendix-serve"; stamp="$state/served-model"

@@ -39,6 +39,11 @@ go 0 "not at the bottom" "a line in the middle only warns"
 pr; echo two >> bin/tool.sh; echo '2026-12-28 | `bin/tool.sh` | It does more' >> $LOG; go 0 "no fourth part" "a line without its reason only warns"
 pr; echo two >> bin/tool.sh; awk '/^20/ && !d { $0 = $0 " (corrected)"; d = 1 } { print }' $LOG > "$W/l" && cp "$W/l" $LOG; echo "$LINE" >> $LOG
 go 0 - "an edit of an old line beside a new one"; clean "the edit is not called a line in the wrong place"
+pr; echo two >> bin/tool.sh; awk '/^20/ && !d { $0 = $0 " (corrected)"; d = 1 } { print }' $LOG > "$W/l" && cp "$W/l" $LOG
+go 1 "no new line" "an edited old line alone is no new line"
+pr; echo two >> bin/tool.sh; awk '/^20/ && !d { h = $0; d = 1; next } { print } END { print h }' $LOG > "$W/l" && cp "$W/l" $LOG
+go 1 "no new line" "nor is an old line moved to the bottom"
+echo "$LINE" >> $LOG; go 0 "1 new line(s)" "with a new line beside it, one is counted"
 # main moves on while the branch is open: only the branch's own change counts.
 pr; echo two >> bin/tool.sh; echo "$LINE" >> $LOG; g commit -qam pr; g checkout -q main; echo x >> skills/a.md; g commit -qam other; g checkout -q pr
 go 0 "1 changed file(s)" "a change that main got meanwhile is not held against the branch"

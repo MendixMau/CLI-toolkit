@@ -177,10 +177,10 @@ cat > "$N/anon.js" <<'JS'
 const L = require('./tests/lib.js');
 (async () => { await L.start(); const out = [];
   const a = await L.login('admin'); a.context._appSignOut(true); await L.logout(a);     // the app's Sign out, anonymous access on
-  const b = await L.login('admin'); out.push('who ' + await b.page.evaluate(() => window.mx.session.getUserName()) + ', open ' + L.sessions.open);
+  const b = await L.login('admin'); out.push('who ' + await b.page.evaluate(() => window.mx.session.getUserObject().get('Name')) + ', open ' + L.sessions.open);
   await L.logout(b);
   const c = await L.login('staff'); c.context._appSignOut(false); await L.logout(c);   // anonymous access off: login.html
-  const d = await L.login('staff'); out.push('expired: who ' + await d.page.evaluate(() => window.mx.session.getUserName()) + ', open ' + L.sessions.open);
+  const d = await L.login('staff'); out.push('expired: who ' + await d.page.evaluate(() => window.mx.session.getUserObject().get('Name')) + ', open ' + L.sessions.open);
   await L.logout(d); await L.stop(); out.push('stopped, open ' + L.sessions.open); console.log(out.join('\n')); })();
 JS
 out=$(cd "$N" && node anon.js 2>&1)
@@ -188,6 +188,19 @@ printf '%s\n' "$out" | grep -q '^who demo_admin, open 1' && printf '%s\n' "$out"
   && grep -q 'the session of demo_admin had turned anonymous' "$N/tests/results-steps.jsonl" && grep -q 'the session of demo_staff had expired' "$N/tests/results-steps.jsonl" \
   && [ "$(grep -v context-close "$STUB_LOG" | tail -1 | grep -c '"open":0')" = 1 ] \
   && ok "J23 a reused session that turned anonymous (no mx.session user) or expired (login.html) is signed in again; the runtime ends at 0 seats" || bad "J23" "$out | $(tail -4 "$STUB_LOG")"
+N=$(mkp other); export STUB_LOG="$WORK/other.log"
+cat > "$N/other.js" <<'JS'
+const L = require('./tests/lib.js');
+(async () => { await L.start(); const who = s => s.page.evaluate(() => window.mx.session.getUserObject().get('Name'));
+  const a = await L.login('admin'); a.context._appSignOut(true);                       // the journey signs in as someone else through the app
+  await a.page.fill('#usernameInput', 'demo_partner'); await a.page.fill('#passwordInput', 'x'); await a.page.click('#loginButton');
+  const left = await who(a); await L.logout(a);
+  const b = await L.login('admin'); console.log('left ' + left + ', then ' + await who(b)); await L.logout(b); await L.stop(); })();
+JS
+out=$(cd "$N" && node other.js 2>&1)
+printf '%s\n' "$out" | grep -q '^left demo_partner, then demo_admin$' && grep -q 'the session of demo_admin belongs to demo_partner' "$N/tests/results-steps.jsonl" \
+  && grep -q '"ev":"logout","user":"demo_partner"' "$STUB_LOG" && [ "$(grep -v context-close "$STUB_LOG" | tail -1 | grep -c '"open":0')" = 1 ] \
+  && ok "J32 a reused session that now belongs to another user is signed out and in again, read as the 11.18 client gives the name" || bad "J32" "$out"
 Z=$(mkp lru); export STUB_LOG="$WORK/lru.log"
 cat > "$Z/lru.js" <<'JS'
 const L = require('./tests/lib.js');

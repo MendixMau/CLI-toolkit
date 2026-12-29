@@ -40,6 +40,7 @@
 # Usage: bin/wire-agents.sh <project-dir> [--check | --dry-run] [--hooks | --remove-hooks]
 #   --check    write nothing; exit 1 when a file or a block is missing or stale (the block's content is compared)
 #   --dry-run  print what would change, exit 0
+#   exit 2     bad arguments, or no Python that runs: nothing was checked or written
 #   --hooks    a person asked for the two hooks: write them without the profile, also over .mxtk/no-hook-repair
 #   --remove-hooks  take out the hook lines this script wrote, nothing else (install-harness-permissions.sh --uninstall)
 # A NOTE is something only a person can settle. It never changes the exit code; nor does the WARN about the hooks.
@@ -82,6 +83,8 @@ if [ -z "$HOOKS" ]; then
 fi
 
 require_py
+# require_py ran a one-line probe; a Python that then does not run this program would end the script without a word (exit 1).
+echo 'import json' | PYTHONUTF8=1 "$PY" - >/dev/null 2>&1 || { echo "wire-agents.sh: Python ($PY) did not start, so nothing was checked or written. Run it by hand to see why: $PY -c 'import json'" >&2; exit 2; }
 PYTHONUTF8=1 "$PY" - "$(native_path "$PROJECT_DIR")" "$MODE" "$HOOKS" "$SCRIPT_DIR/wire-agents.sh" "$PROJECT_DIR" <<'PY'
 import copy, json, os, re, sys
 

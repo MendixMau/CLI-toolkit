@@ -111,6 +111,17 @@ for lay in . app; do
   want "H12 a merge that changes the app itself: a normal line is asked for" "$(ho)" "(1 commit(s): $S7"
   note "judge hand-over ($J7): $S7 merge repaired"; want "H12 the line covers the merge" "$(ho)" "PASS||"
 
+  # H12 the same merge with the project in a folder of a larger repository: git names a merge's files from the top, whatever --relative says.
+  mkp "$lay" poc; rm -rf "$P/.git"; T="$P-mono"; mkdir -p "$T/other" && mv "$P" "$T/app 1"; P="$T"; g init -q; P="$T/app 1"
+  gt() { git -C "$T" -c user.name=t -c user.email=t@example.com -c commit.gpgsign=false -c core.hooksPath=/dev/null "$@"; }
+  saveT() { gt add . && gt commit -qm "$1" && SHA="$(gt rev-parse HEAD)" && S7="$(printf '%s' "$SHA" | cut -c1-7)"; }
+  M="$P/$lay/App.mpr"; U="$P/$lay/mprcontents"; mkdir -p "$U" "$P/scripts"; echo base > "$U/u1.mxunit"; echo '(import (mendix))' > "$P/scripts/01-domain.scm"; saveT build
+  judge pvn-complex; saveT judged; main="$(gt rev-parse --abbrev-ref HEAD)"; gt checkout -q -b side; echo s > "$P/docs/side.md"; saveT side
+  gt checkout -q "$main"; echo m > "$T/other/main.mpr"; saveT main; want "H12 subfolder: another project's model is not this app" "$(ho)" "PASS||"
+  gt merge -q --no-ff --no-commit side >/dev/null 2>&1; echo fixed > "$U/u1.mxunit"; saveT merge
+  want "H12 subfolder: a merge that changes the app: a normal line is asked for" "$(ho)" "(1 commit(s): $S7"
+  note "judge hand-over ($J7): $S7 merge repaired"; want "H12 subfolder: the line covers the merge" "$(ho)" "PASS||"
+
   # H10 the must-haves through gate-check itself: pages made by a helper cannot be counted, which is not "nothing owed".
   mkp "$lay" poc; work
   printf '%s\n' '(define (add-page m n) (create-page! m n))' '(add-page (find-module "App") "Home")' > "$P/scripts/02-pages.scm"; save pages

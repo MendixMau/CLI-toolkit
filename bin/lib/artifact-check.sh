@@ -307,8 +307,9 @@ _art_journey_dir() {
 # _art_has_heading <file> <text> — a markdown heading (any level) whose text starts with <text>,
 # case-insensitive, CRLF tolerated, followed by a separator (— – - :) and a name, the same shape gate-check.sh's
 # stage4_briefs_missing reads (`## Module brief — <M>`); "## Module brief template" is not one.
+# LC_ALL=C: read as bytes, so a plan saved as Latin-1 is read too.
 _art_has_heading() {
-  awk -v want="$2" 'BEGIN { want = tolower(want) }
+  LC_ALL=C awk -v want="$2" 'BEGIN { want = tolower(want) }
     { l = $0; sub(/\r$/, "", l) }
     l ~ /^#+[ \t]+/ { sub(/^#+[ \t]+/, "", l)
       if (index(tolower(l), want) == 1) {

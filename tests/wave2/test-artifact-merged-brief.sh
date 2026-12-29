@@ -140,5 +140,16 @@ for h in '## Module brief — Orders' '### Module brief – Orders' '## Module b
     *) case "$R" in *"✓ module brief merged"*) ok "G$n '$h': accepted" ;; *) bad "G$n $h" "$R" ;; esac ;; esac
 done; done
 
+# A plan saved as Latin-1 (an older editor on Windows), and names outside A-Z in UTF-8, through both readers and in both locales.
+UTF=''; for l in C.UTF-8 en_US.UTF-8; do [ "$(LC_ALL=$l locale charmap 2>/dev/null)" = UTF-8 ] && { UTF=$l; break; }; done
+[ -n "$UTF" ] || echo "  SKIP G-l: no UTF-8 locale here, only C is tried"
+for loc in $UTF C; do n=0
+for h in '## Module brief - \334berwachung' '## Module brief: \351tudes' '## Module brief — Überwachung' '## Module brief — 📦 Orders' '## Module brief – Заказы'; do
+  n=$((n+1)); P="$WORK/l$loc$n"; mkdir -p "$P/architecture"; printf '# Project\n\nEntry mode: requirements-driven\n' > "$P/PROJECT.md"
+  printf "# Plan\n\n$h\nbody\n" > "$P/architecture/build-plan.md"
+  R="$(export LC_ALL="$loc"; bash "$GATE" "$P" build-ready 2>&1 | grep -m1 -E '(✓|✗) .*module brief')"; A="$(export LC_ALL="$loc"; row "$P" module-brief 2>&1)"
+  case "$R|$A" in *"✓ module brief merged"*PRESENT*) ok "G-l$n $loc '$h': accepted by both" ;; *) bad "G-l$n $loc $h" "$R | $A" ;; esac
+done; done
+
 echo ""; echo "passed: $PASS  failed: $FAIL"
 [ "$FAIL" -eq 0 ]

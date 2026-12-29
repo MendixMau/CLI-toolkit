@@ -194,10 +194,11 @@ async function dropUser(name) {
     await sleep(250);
   }
 }
-// Who the tab's session belongs to: the login name, '' for an anonymous session, null when the client cannot tell.
+// Who the tab's session belongs to: the login name, '' for an anonymous session, null when the client cannot tell. The name comes
+// from the user object: the 11.18 client has no getUserName(), so asking for that answered null for everyone signed in.
 async function sessionUser(page) {
   return page.evaluate(() => { const s = window.mx && window.mx.session; if (!s) return null;
-    try { if (typeof s.isGuest === 'function' && s.isGuest()) return ''; return typeof s.getUserName === 'function' ? (s.getUserName() || '') : null; } catch (e) { return null; } })
+    try { if (typeof s.isGuest === 'function' && s.isGuest()) return ''; return s.getUserObject().get('Name') || null; } catch (e) { return null; } })
     .catch(() => null);
 }
 async function tabLogin(name, pw, user) {
@@ -245,6 +246,10 @@ async function revive(c, page, user) {
   if (c.reauth) { await c.reauth; await page.goto(BASE + '/', { waitUntil: 'networkidle' }); await settle(page, 1500); return; }
   c.reauth = (async () => {
     record({ note: 'tab mode: the session of ' + c.name + (expired ? ' had expired' : who === '' ? ' had turned anonymous (signed out through the app)' : ' belongs to ' + who) + '; signing in again', user: c.name });
+    if (who) {   // another user's session: a sign-in over it leaves it open on the runtime, a seat until SessionTimeout (11.18), so sign it out first
+      const done = page.waitForResponse(r => r.url().includes('/xas/') && (r.request().postData() || '').includes('"action":"logout"'), { timeout: 10000 }).catch(() => null);
+      await page.evaluate(() => { window.mx.logout(); }); await done; await settle(page, 1500);
+    }
     if (!expired) { await signIn(page, c.name, c.pw, false); return; }
     sessions.open--;
     try {

@@ -83,7 +83,8 @@ live project runs — a WMS conversion project, WMS — and what `bin/init-proje
 
 ```
 <project-root>/                        ← workspace root AND the Mendix project, same repo
-  PROJECT.md · intake.md · index.html   ← scaffolded by bin/init-project.sh
+  PROJECT.md · intake.md                ← scaffolded by bin/init-project.sh
+  index.html                            ← the dashboard, written by bin/gate-check.sh <project-root>
   source/                               ← source app / requirements docs, left in place, untouched
   analysis/<source-repo-name>/          ← ALL pipeline output lives here
     knowledge-base/                     ← everything the pipeline generates (Phase 2–4)

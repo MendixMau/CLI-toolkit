@@ -130,12 +130,14 @@ def judge_owed(root, register, waiver):
     if changed is None:
         return "the commit %s that %s judged is not in this repository, so the report cannot be dated (a shallow clone? 'git fetch --unshallow')" % (sha, name), ""
     commits, cur = {}, ""   # every commit since: its app files
-    for l in git("log", "-c", "--format=@%H", "--no-renames", "--name-only", "--relative", full + "..HEAD") or []:
+    # git ignores --relative for a merge, so the names are read from the top of the repository and the project's folder is taken off here.
+    prefix = (git("rev-parse", "--show-prefix") or [""])[0]
+    for l in git("log", "-c", "--format=@%H", "--no-renames", "--name-only", full + "..HEAD") or []:
         if l.startswith("@"):
             cur = l[1:]
             commits[cur] = []
-        elif is_app(l):
-            commits[cur].append(l)
+        elif l.startswith(prefix) and is_app(l[len(prefix):]):
+            commits[cur].append(l[len(prefix):])
     lines = [l for l in register.splitlines() if re.search(r"\bjudge\s+[\w-]+\s*\(%s[0-9a-f]*\)\s*:" % sha, l)]
     named = lambda l: [c for x in re.findall(r"\b[0-9a-f]{7,40}\b", l.split("):", 1)[-1]) for c in commits if c.startswith(x)]
     left = serious(j, sha, register, lambda fid, _: any(

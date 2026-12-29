@@ -209,5 +209,12 @@ is "--uninstall leaves the person's OpenCode rules and the MCP server" "$(js "$O
 printf '{"permission":"ask"}' > "$O"; bash "$TK/bin/install-harness-permissions.sh" "$d" >/dev/null 2>&1
 is "OpenCode: a blanket ask stays first, so ours are read after it" "$(js "$O" '[list(d["permission"]), d["permission"]["*"]]')" '[["*", "bash*"], "ask"]'
 
+echo "== a Python that passes the probe and then does not start =="
+mkdir -p "$WORK/halfpy"; printf '#!/bin/sh\ncase "$1" in -c) exec "%s" "$@" ;; esac\nexit 1\n' "$(command -v "$PY")" > "$WORK/halfpy/python3"; chmod +x "$WORK/halfpy/python3"  # portability-ok: writes a failing stand-in
+for m in "" --check; do
+  out="$(PATH="$WORK/halfpy:$PATH" bash "$WIRE" "$d" $m 2>&1)"; rc=$?
+  case "$rc $out" in "2 "*"did not start"*) ok "said, exit 2 ${m:-(write)}" ;; *) bad "silent ${m:-(write)}: exit $rc" "$out" ;; esac
+done
+
 echo; echo "test-wire-agents: $PASS passed, $FAIL failed"
 [ "$FAIL" -eq 0 ]

@@ -6,7 +6,8 @@
 // Test hooks (not Playwright): context._appSignOut(anon) is the app's own Sign out (anon: anonymous access on, so the
 // client lands on an anonymous session that holds a seat; else on login.html); STUB_LOGIN_MS slows every sign-in,
 // STUB_LOGOUT_MS every sign-out (STUB_LOGOUT_MS_<user>: that user's).
-// mx.session in page.evaluate answers like the client: the user name, '' (isGuest) for an anonymous session.
+// mx.session has what the 11.18 client has, read in a browser on 2026-12-29: isGuest, getUserId and getUserObject, no
+// getUserName; an anonymous session's Name is Anonymous_<uuid>; login.html has no session.
 'use strict';
 const fs = require('fs');
 const LOG = process.env.STUB_LOG;
@@ -46,7 +47,11 @@ class Page {
   async waitForTimeout(ms) { await new Promise(r => setTimeout(r, Math.min(ms, 5))); }
   async textContent(sel) { return sel === '#loginMessage' ? this.msg : (this.msg || 'EssentialsBank'); }
   async evaluate(fn) {
-    if (/mx\.session/.test(String(fn))) return this.ctx.anon ? '' : this.ctx.session;
+    if (/mx\.session/.test(String(fn))) {
+      const c = this.ctx, name = c.anon ? 'Anonymous_9b53316a-4d8e-4073-8cf5-2af99d8dc6f2' : c.session;
+      globalThis.window = { mx: c.session ? { session: { isGuest: () => c.anon, getUserId: () => '8444249301320075', getUserObject: () => ({ get: k => k === 'Name' ? name : null }) } } : undefined };
+      try { return fn(); } finally { delete globalThis.window; }
+    }
     if (!/mx\.logout/.test(String(fn))) return null;
     const slow = Number(process.env['STUB_LOGOUT_MS_' + this.ctx.session] || process.env.STUB_LOGOUT_MS || 0);
     if (slow) { await new Promise(r => setTimeout(r, slow)); if (dead) throw new Error('Target page, context or browser has been closed'); }
