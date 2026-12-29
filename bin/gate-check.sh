@@ -229,8 +229,8 @@ if [ -z "$REQUESTED_STAGE" ]; then
       *" fail="[1-9]*) echo "note: last bin/doctor.sh run on this machine reported FAILures ($(cat "$_DOCTOR_RECEIPT")) — re-run it and fix them; the mxbuild gate may be silently skipping." ;;
     esac
   else
-    echo "note: bin/doctor.sh has never been run against this project on this machine. Run it once —"
-    echo "      it says up front whether mxbuild/java work here (i.e. whether execs get verified at all)."
+    echo "note: bin/doctor.sh has not checked this project on this machine yet (a run without the project does not count)."
+    echo "      It says whether Java and MxBuild work here. Run it once: \"$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/doctor.sh\" \"$PROJECT_DIR\""
   fi
   # Verification stamp (bin/model-stamp.sh): is the model on disk the one the mxbuild gate last
   # passed? Same footing as the receipt — a note, never a verdict. The pre-commit hook is the
@@ -910,14 +910,43 @@ check_stage_P() {
     echo "FAIL|intake.md has no '## ' question sections$where"
   elif [ -z "$bad" ]; then
     echo "PASS|all $total intake questions carry an answer marker$where"
+  elif kickoff_not_begun "$f"; then
+    echo "PENDING|the kickoff interview has not started: intake.md is still the untouched scaffold init-project.sh wrote — answer its $total questions (in your coding tool: \"start the kickoff\"; skills/conversion-runbook.md)$where"
   else
     echo "FAIL|unanswered section(s) in $f: $bad — each '## ' section needs a line STARTING with 'Answered:' (Answer:/A:/Decision:/Assumed: also accepted, and a qualifier such as 'Answered (CONFIRMED):' is fine), or 'Unverified — how to verify: …'$hint"
   fi
 }
 
+# True when NOTHING was done in this project yet, so Stage P is "not started" (PENDING, `gate-check <p> P` exits 3) and not
+# FAIL: intake.md is the template byte for byte (one typed word ends that), the register declares no entry mode, build type
+# other than full, adoption, waiver or decision row, and no layout holds triage, analysis, architecture, design, a row script,
+# an exec row or a gate log. Work begun without a kickoff keeps its FAIL.
+kickoff_not_begun() {
+  local g t
+  command -v _ob_model_work >/dev/null 2>&1 || return 1   # obligation-check.sh missing (reported above): nothing was looked at
+  # shellcheck source=lib/intake-template.sh
+  . "$TOOLKIT_DIR/bin/lib/intake-template.sh"
+  [ "$(mxtk_intake_template)" = "$(tr -d '\r' < "$1")" ] || return 1
+  [ -z "$ENTRY_RAW$ADOPTED_AT$WAIVED_LIST" ] && [ "$REG_AMBIGUOUS" != 1 ] || return 1
+  case "$_bt_l" in ''|full*) ;; *) return 1 ;; esac
+  if [ -n "$REGISTER" ] && [ -f "$REGISTER" ]; then
+    awk -F'|' "$DECISIONS_TABLE_AWK"'
+      { for (i = 3; i <= NF; i++) { f = toupper($i); gsub(/[ \t*_`]/, "", f); if (f ~ /^(CONFIRMED|ASSUMED)/) { hit = 1; exit } } }
+      END { exit hit }' "$REGISTER" "$REGISTER" || return 1
+  fi
+  t="$(resolve_stage_file "triage.md")"
+  [ -z "$t" ] || [ ! -f "$t" ] || mxtk_triage_is_pristine "$t" || return 1
+  for t in "$PROJECT_DIR" "$PROJECT_DIR/app" "$PROJECT_DIR"/apps/*; do
+    for g in "$t"/analysis/* "$t"/architecture/* "$t"/design/* "$t"/knowledge-base/* "$t"/docs/progress/GATE-LOG.tsv; do
+      [ ! -e "$g" ] || return 1
+    done
+  done
+  ! _ob_model_work "$PROJECT_DIR"
+}
+
 # True while the kickoff has not begun: every question in intake.md still holds the scaffold's own "_Not yet asked._" line
 # and none holds an answer line, by check_stage_P's own test (an answer typed below the placeholder counts as begun).
-# Read by the full run's exit code only; the printed verdict stays FAIL and `gate-check <p> P` still exits 1.
+# Read by the full run's exit code only; where kickoff_not_begun says no, the printed verdict stays FAIL and `gate-check <p> P` exits 1.
 intake_untouched() {
   local f; f="$(resolve_stage_file "intake.md")"
   [ -f "$f" ] && awk '/^##[ \t]/ { n++; open=1; next } open && /^_Not yet asked\._/ { m++; open=0 }
@@ -2984,7 +3013,8 @@ stage6_verdict() {
     review_ok=1
   fi
   if [ -z "$test_ok" ]; then
-    echo "PENDING|no test surface yet — need test-report.html (project root or reports/): 'node bin/test-report.js' makes it from the test plan and tests/results.jsonl (no such file in bin/: run the toolkit's bin/sync-project.sh)"
+    local _tr=""; [ -f "$PROJECT_DIR/bin/test-report.js" ] || _tr=" (no such file in bin/: run the toolkit's bin/sync-project.sh)"
+    echo "PENDING|no test surface yet — need test-report.html (project root or reports/): 'node bin/test-report.js' makes it from the test plan and tests/results.jsonl$_tr"
     return
   fi
   # MASTER c2349a39 (#719) reads docs/report.json here (verify-module's verdicts). Left out: the kit's Stage 6 proof is

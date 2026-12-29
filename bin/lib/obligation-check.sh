@@ -1229,17 +1229,19 @@ _ob_look_proof_broken() {
 #   - *.mdl build scripts on disk (counted by _ob_built_pages)
 #   - gate-check's derived Current stage at 5 or later
 # Not the register's stage alone as the switch: the field run had no Current stage line at all.
+_OB_EXEC_ROW='^\| [0-9]{4}-[0-9]{2}-[0-9]{2}T[^|]*\| `'
 _ob_build_evidence() {
   local cur_rank="$1" t f
   local IFS=$'\n'
   for t in $_OB_BUILT_ROOTS; do
     f="$t/docs/BUILD-LOG.md"
-    [ -s "$f" ] && grep -qE '^\| [0-9]{4}-[0-9]{2}-[0-9]{2}T[^|]*\| `' "$f" 2>/dev/null \
+    [ -s "$f" ] && grep -qE "$_OB_EXEC_ROW" "$f" 2>/dev/null \
       && { printf 'exec rows in %s' "${f#"$t"/}"; return 0; }
   done
   [ "${_OB_BUILT_SCRIPTS:-0}" -gt 0 ] && { printf '%s *.mdl script(s) with no page statement' "$_OB_BUILT_SCRIPTS"; return 0; }
   # HAM KIT (#40): gated rows of an app whose changes left no script. A row id has a digit; `baseline` or `-` is no row.
   for t in $_OB_BUILT_ROOTS; do
+    [ -f "$t/docs/progress/GATE-LOG.tsv" ] || continue   # a new project has none: nothing to read, nothing to say
     f="$(tr -d '\r' < "$t/docs/progress/GATE-LOG.tsv" 2>/dev/null | awk -F'\t' '$4 == "PASS" && $3 != "test" && $2 ~ /[0-9]/ && !s[$2]++ { n++ } END { print n+0 }')"
     [ "$f" = 0 ] || { printf '%s gated row(s) in docs/progress/GATE-LOG.tsv' "$f"; return 0; }
   done
@@ -1711,6 +1713,40 @@ _ob_login_stock() {
   printf '%s' "$why"; return 0
 }
 
+# _ob_model_work <root> → 0 when the project shows work: a .scm or .mdl under scripts/ (scripts/<module>/ too), any file under
+# mdlsource/, an exec row in docs/BUILD-LOG.md, a row in GATE-LOG.tsv other than `baseline` (whatever its result; `-` and an id
+# without a digit count), or a test result; the three layouts. Shared with gate-check.sh's kickoff_not_begun.
+# NOT seen: work that exists only as commits to the .mpr. Reading the model here would cost every run.
+_ob_model_work() {
+  local t g
+  for t in "$1" "$1/app" "$1"/apps/*; do
+    # any entry first, by glob: an empty scripts/ (every new project) starts no process
+    for g in "$t"/scripts/*; do break; done
+    [ -e "$g" ] && [ -n "$(find -H "$t/scripts" -type f \( -name '*.scm' -o -name '*.mdl' \) -print -quit 2>/dev/null)" ] && return 0
+    [ -d "$t/mdlsource" ] && [ -n "$(find -H "$t/mdlsource" -type f ! -name '.*' -print -quit 2>/dev/null)" ] && return 0
+    [ -s "$t/tests/results.jsonl" ] && return 0
+    [ -s "$t/docs/progress/GATE-LOG.tsv" ] && awk -F'\t' '$1 != "time" && NF > 1 && $2 != "baseline" { hit = 1; exit } END { exit !hit }' \
+      "$t/docs/progress/GATE-LOG.tsv" 2>/dev/null && return 0
+    [ -s "$t/docs/BUILD-LOG.md" ] && grep -qE "$_OB_EXEC_ROW" "$t/docs/BUILD-LOG.md" 2>/dev/null && return 0
+  done
+  return 1
+}
+# _ob_login_untouched <root> <login.html> <current rank> <register> → 0 when the page is the shipped template byte for byte AND
+# nothing was built yet: no model work (above), Stage 5 (_ob_build_evidence), no review report, and no adoption or
+# stage waiver, which say the app was there before. Then it is "nothing there yet" (PENDING). An edited page that still shows
+# stock parts, or any work in the app, keeps the FAIL.
+_ob_login_untouched() {
+  local g
+  [ "$(_ob_sha256 "$2")" = "$_OB_LOGIN_STOCK_SHA" ] || return 1
+  _ob_register_norm "$4"
+  case $'\n'"$_OB_REG_NORM" in *$'\n'"adopted at stage"$'\t'*|*$'\n'"waived stage"*) return 1 ;; esac
+  ! _ob_model_work "$1" || return 1
+  for g in "$1"/design/ui-reviews/ui-review-*.html "$1"/app/design/ui-reviews/ui-review-*.html; do
+    [ ! -f "$g" ] || return 1
+  done
+  ! _ob_build_evidence "$3" >/dev/null
+}
+
 # _ob_login_shots <unit> <report> → 0 when the report cites the sign-in page at 1280 AND 390:
 #   PROOF-OF-LOOK: theme.login@1280 = shots/.../login-1280.png   (the width in the name or the file)
 _ob_login_shots() {
@@ -2119,7 +2155,7 @@ mxtk_obligations_report() {
     [ "$ob" = look ] && MXTK_OB_LOOK_READ=1
     local total=0 done_n=0 waived_n=0 failed="" incomplete="" noctl="" negv pending="" faulted="" stale="" noproof="" unstamped="" noproto="" norun="" nomap="" nomap_all="" kshort="" why="" u hit="" reason stale_at proof_why candidates c newest=""
     local foreign="" oldnote="" totnote="" tienote="" undnote="" skipnote="" skipped held own fw
-    local short="" assumed_acc="" nosec="" is_login=0 login_file="" nologin="" nowfm="" wfm_n=0 wfm_m=0 diverge="" brief_note="" bf rdy applied
+    local short="" assumed_acc="" nosec="" is_login=0 login_file="" nologin="" newlogin="" nowfm="" wfm_n=0 wfm_m=0 diverge="" brief_note="" bf rdy applied
     [ "$match" != names ] || _ob_sorted "$root" "$artifact"   # here, not in the $( ) below: then it is kept
     while IFS= read -r u; do
       [ -n "$u" ] || continue
@@ -2164,6 +2200,11 @@ mxtk_obligations_report() {
         if [ -n "$login_file" ]; then
           is_login=1
           if why="$(_ob_login_stock "$login_file")"; then
+            if [ -z "$modules$build_ev" ] && _ob_login_untouched "$root" "$login_file" "$current_rank" "$reg"; then
+              pending="$pending $u"
+              newlogin="$newlogin $u(${login_file#"$root"/})"
+              continue
+            fi
             failed="$failed $u(${login_file#"$root"/} is still the stock Atlas sign-in page: $why — brand it, then shoot it signed out at 1280 and 390 into a ui-review report; or --waive look/$u --reason \"...\")"
             continue
           fi
@@ -2509,6 +2550,7 @@ mxtk_obligations_report() {
       fi
     fi
     [ "$ob" != look ] || _ob_login_na "$login_na"
+    [ -n "$newlogin" ] && printf 'Obligation %-10s   SIGN-IN PAGE NOT STARTED:%s — still the template a new app comes with, and no build row, gate run or test result found. Once the build begins this is a FAIL until the page is branded (module-review.md 4a)\n' "$ob" "$newlogin"
     [ -n "$nologin" ] && printf 'Obligation %-10s   SIGN-IN PAGE OWED:%s — shoot theme/web/login.html signed out at 1280 and 390 and cite PROOF-OF-LOOK: <unit>@1280 = … and <unit>@390 = … in a ui-review-*.html report (a final-look report does not count; module-review.md 4a)\n' "$ob" "$nologin"
     [ -n "$failed" ] && [ -n "$short" ] && printf 'Obligation %-10s   DENOMINATOR SHORT:%s — M of M, or one NOT DONE: <reason> line per missing item (upstream #898)\n' "$ob" "$short"
     [ -n "$_ob_v" ] && MXTK_OB_OPEN="$MXTK_OB_OPEN${MXTK_OB_OPEN:+, }$ob $_ob_v"

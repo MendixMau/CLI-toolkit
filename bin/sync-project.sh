@@ -526,8 +526,8 @@ elif [ -n "$INTAKE" ]; then
     q9_current_text > "$Q9_REF"
     if cmp -s "$Q9_TMP" "$Q9_REF" \
        || grep -q -- '^_Not yet asked\._' <<<"$(sed -n '2,$p' "$Q9_TMP" | grep -v '^[[:space:]]*$' | head -1)"; then
-      echo "Note: $INTAKE Q9 is the unanswered template text — Stage P will FAIL until"
-      echo "      the kickoff interview happens. That is correct; nothing to repair."
+      echo "Note: $INTAKE Q9 is the unanswered template text — Stage P does not pass until"
+      echo "      the kickoff interview happens (PENDING; FAIL once work begins without it). That is correct; nothing to repair."
 
     elif q9_stale_scaffold_text > "$Q9_REF"; cmp -s "$Q9_TMP" "$Q9_REF"; then
       if [ "$REPAIR_INTAKE" -eq 1 ]; then
@@ -1733,6 +1733,15 @@ if [ "$WIRED" -eq 1 ] && [ -f "$PROJECT_DIR/bin/mendix-serve.sh" ]; then
       echo "Created: .mendix-port ($_mp) — this checkout's MCP server port (gitignored)"
     else warn "could not create .mendix-port; write a free port number into it, or export MENDIX_MCP_PORT."; fi
     CHANGES=$((CHANGES + 1))
+  fi
+  # The entry init wrote before #30 connects only where someone set its variables. Said, never changed here;
+  # init-project.sh replaces exactly this entry (its OLD) and leaves any other.
+  if [ -f "$PROJECT_DIR/.mcp.json" ] && _mp_py="$(resolve_py)" && "$_mp_py" -c '
+import json, sys
+try: e = json.load(open(sys.argv[1], encoding="utf-8-sig"))["mcpServers"]["mendix"]
+except Exception: sys.exit(1)
+sys.exit(e != {"type": "http", "url": "${MENDIX_MCP_URL}", "headers": {"Authorization": "Bearer ${MENDIX_MCP_TOKEN}"}})' "$PROJECT_DIR/.mcp.json" 2>/dev/null; then
+    echo "Note: .mcp.json still has the old mendix entry, which works only where MENDIX_MCP_URL is set. To replace it, run: \"$SCRIPT_DIR/init-project.sh\" \"$PROJECT_DIR\" --no-toolchain"
   fi
   # A blanket app-folder line (app/, apps/) hides the models from a clone (field round 4, sampleappe build: `apps/`
   # beside the granular lines, a clone had scripts and no .mpr). WARN only, with the line to delete; never edit

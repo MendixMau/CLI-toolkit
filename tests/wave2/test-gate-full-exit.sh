@@ -26,7 +26,35 @@ mk young; run; rc "nothing built, stages pending" 0; [ -z "$(printf '%s' "$E" | 
 sed -i.bak '/^Waived stage P/d' "$P/PROJECT.md"; printf '# Intake\n\n## 1. Entry mode\n\nAnswered (CONFIRMED): migration\n\n## 2. Stakes\n\n_Not yet asked._\n' > "$P/intake.md"; run
 has "setup: Stage P fails" "$O" "Stage P (Kickoff): FAIL"; rc "Stage P FAIL" 1; has "the reason is named" "$E" "FAIL above on: Stage P."
 P="$WORK/fresh"; mkdir -p "$P"; bash "$BIN/init-project.sh" "$P" --no-toolchain >"$WORK/init" 2>&1 || bad "init" "$(tail -5 "$WORK/init")"; run
-has "setup: a fresh scaffold prints Stage P FAIL" "$O" "Stage P (Kickoff): FAIL"; rc "a project fresh from init" 0; run P; rc "its stage query P" 1
+has "a fresh scaffold: Stage P is not started, not FAIL" "$O" "Stage P (Kickoff): PENDING"; rc "a project fresh from init" 0
+case "$O$E" in *"No such file or directory"*) bad "fresh: a raw shell error is printed" "$(printf '%s\n' "$O$E" | grep 'No such file or')" ;; *) ok "fresh: no raw shell error (no GATE-LOG.tsv yet)" ;; esac
+has "fresh: the doctor note gives the command with the project" "$O" "/bin/doctor.sh\" \"$P\""
+case "$O" in *"no such file in bin/"*) bad "fresh: told to sync for a test-report.js that is there" ;; *) ok "fresh: bin/test-report.js is there, no sync advice" ;; esac
+run P; rc "its stage query P does not pass" 3
+# work begun without a kickoff keeps the FAIL, whatever the untouched intake says
+printf ';; row\n' > "$P/scripts/01-row.scm"; run P; has "a row script, intake untouched: Stage P FAIL" "$O" "Stage P (Kickoff): FAIL"; rc "and the stage query blocks" 1; rm "$P/scripts/01-row.scm"
+mkdir -p "$P/docs/progress"; printf 'time\trow\tgate\tresult\tseconds\n' > "$P/docs/progress/GATE-LOG.tsv"; run P; rc "a gate log, intake untouched: FAIL" 1; rm "$P/docs/progress/GATE-LOG.tsv"
+cp "$P/PROJECT.md" "$WORK/r0"; printf '\nEntry mode: migration\n' >> "$P/PROJECT.md"; run P; rc "an entry mode declared, intake untouched: FAIL" 1; cp "$WORK/r0" "$P/PROJECT.md"
+w() { mkdir -p "$(dirname "$P/$2")"; printf '%s\n' "$3" > "$P/$2"; run P; rc "$1, intake untouched: FAIL" 1; rm "$P/$2"; }
+w "a script in scripts/<module>/" scripts/orders/01.scm ';; row'
+w "an exec row in docs/BUILD-LOG.md" docs/BUILD-LOG.md '| 2026-12-29T10:00:00Z | `01-entity` | ok |'
+w "app/architecture (two-tree)" app/architecture/build-plan.md '# plan'
+w "app/design (two-tree)" app/design/ds.css ':root{}'
+for d in "" app/; do   # both layouts
+  w "${d}scripts/*.mdl" "${d}scripts/01.mdl" 'CREATE MODULE Orders;'
+  w "a file in ${d}mdlsource/" "${d}mdlsource/01.mdl" 'CREATE MODULE Orders;'
+  w "a test result in ${d}tests/" "${d}tests/results.jsonl" '{"step":"sign in","ok":true}'
+  w "a failed gate row in ${d}docs/progress/" "${d}docs/progress/GATE-LOG.tsv" "$(printf '2026-12-29 10:00:00\t-\tcheck\tFAIL\t2')"
+done
+g() { printf '%s\n' "$2" >> "$P/PROJECT.md"; run P; rc "$1, intake untouched: FAIL" 1; cp "$WORK/r0" "$P/PROJECT.md"; }
+g "Build type: poc" "Build type: poc"
+g "an adoption" "Adopted at stage: 5 — live app"
+sed '/^| Stage | Decision/{n;s/$/\
+| P | Three sites | CONFIRMED | chat |/;}' "$WORK/r0" > "$P/PROJECT.md"; grep -q '^| P | Three' "$P/PROJECT.md" || bad "setup: no decision row"
+run P; rc "a CONFIRMED decision row, intake untouched: FAIL" 1; cp "$WORK/r0" "$P/PROJECT.md"
+printf 'Build type: full\n' >> "$P/PROJECT.md"; printf '# Build log\n\nNothing run yet.\n' > "$P/docs/BUILD-LOG.md"
+run P; rc "control, all of it undone, Build type: full and an empty build log: not started" 3; cp "$WORK/r0" "$P/PROJECT.md"; rm "$P/docs/BUILD-LOG.md"
+rm "$P/bin/test-report.js"; run; has "test-report.js missing: the sync advice is there" "$O" "no such file in bin/"
 cp "$P/intake.md" "$WORK/i0"
 awk '{ print } /^_Not yet asked\._/ && !d { print "\nAnswered (CONFIRMED): x"; d=1 }' "$WORK/i0" > "$P/intake.md"; run
 [ "$(grep -c '^_Not yet asked\._' "$P/intake.md")" = "$(grep -c '^_Not yet asked\._' "$WORK/i0")" ] && ok "setup: every placeholder is still there" || bad "setup: placeholder lost"

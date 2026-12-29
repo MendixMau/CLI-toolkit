@@ -103,7 +103,7 @@ blank_preflight() {  # everything the three steps need; each missing one is name
 blank_finish() {  # fix + UI kit on $MPR; idempotent (a re-run after a failure repeats only what is not done)
   if ! grep -qx fixed "$BLANK_STATE" 2>/dev/null; then
     if [ -z "${MENDIX_STUDIO_PRO_ROOT:-}" ]; then
-      [ -n "${MENDIX_TOOLCHAIN:-}" ] || [ "$(uname -s)" != Darwin ] || for d in /Applications/*"Studio Pro 11.16"*.app; do [ -d "$d" ] && MENDIX_STUDIO_PRO_ROOT=$d; done  # portability-ok: macOS Studio Pro lookup, Darwin only; elsewhere set MENDIX_TOOLCHAIN or MENDIX_STUDIO_PRO_ROOT
+      [ -n "${MENDIX_TOOLCHAIN:-}" ] || MENDIX_STUDIO_PRO_ROOT="$(mendix_studio_pro_root "$MPR")"  # macOS: the Studio Pro of the app's version; none: the CLI looks itself
     fi
     [ -z "${MENDIX_STUDIO_PRO_ROOT:-}" ] || export MENDIX_STUDIO_PRO_ROOT
     # the template's demo users (demo_administrator/demo_user) carry literal passwords that a commit would publish, and

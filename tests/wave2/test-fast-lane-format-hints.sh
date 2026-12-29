@@ -48,7 +48,7 @@ answer_all() {
 shot() { head -c 20000 /dev/urandom > "$1"; }   # a capture-sized file (the gate checks >= 10 KB)
 
 echo "-- H1: intake markers"
-mkp; gc "$P"
+mkp; echo "Three sites, no marker" >> "$P/intake.md"; gc "$P"   # begun: an untouched scaffold is PENDING and prints no shape
 case "$out" in *"Accepted shape — intake.md"*) ok "H1a Stage P FAIL prints the intake shape" ;; *) bad "H1a Stage P FAIL prints the intake shape" ;; esac
 markers=(); while IFS= read -r l; do case "$l" in Answered*|Unverified*|Assumed*) markers+=("$l") ;; esac; done <<<"$(ex intake)"
 [ "${#markers[@]}" = 3 ] || bad "H1b three example markers in the hint" "${#markers[@]}"

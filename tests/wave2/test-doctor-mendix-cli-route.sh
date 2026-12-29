@@ -28,6 +28,7 @@ case "$1 ${2:-}" in
   "--version "*) echo "Mendix CLI 0.9.0-beta (2026-12-16, 6d45dc98dcaf)" ;;
   "toolchain list") if [ "${STUB_TC:-}" = none ]; then echo "warning 11.18  none             Studio Pro doesn't run on this system; run mendix toolchain find, mendix toolchain download 11.18.0 or mendix toolchain set <path>."
                     else echo "ok      11.18  Mendix 11.18.0   at ~/.local/share/mendix-cli/toolchain/11.18.0, from ~/.local/share/mendix-cli/toolchains.txt"; fi ;;
+  "toolchain download") echo "${3:-}" >> "$0.downloads"; exit 0 ;;
   "agents setup") exit 0 ;;
   *) exit 2 ;;
 esac
@@ -43,7 +44,7 @@ tar -czf "$T/jdk.tgz" -C "$T/pkg" jdk-25.0.1
 run() {  # run <home> <jvm dir> [doctor args...] -> output file (exit code in <file>.rc)
   h="$1"; j="$2"; shift 2; o="$T/out.$RANDOM"; mkdir -p "$h"
   env -u JAVA_HOME -u MENDIX_JAVA_HOME -u JAVA_HOME_25_X64 -u JAVA_HOME_21_X64 HOME="$h" MXTK_JVM_DIR="$j" \
-    MXTK_JAVA_HOME_BIN=/nonexistent MXTK_PLATFORM="${PLAT:-linux}" MENDIX_BIN="$T/cli/mendix" MXTK_JDK_URL="file://$T/jdk.tgz" \
+    MXTK_JAVA_HOME_BIN=/nonexistent MXTK_PLATFORM="${PLAT:-linux}" MENDIX_BIN="${MB-$T/cli/mendix}" MXTK_JDK_URL="file://$T/jdk.tgz" \
     PATH="${PATH_PRE:+$PATH_PRE:}${J21:-$T/j21/bin}:$PATH" bash "$DOCTOR" "$@" "${PROJ:-$T/p}" < /dev/null > "$o" 2>&1
   echo $? > "$o.rc"; echo "$o"
 }
@@ -67,6 +68,28 @@ has "$O" "Ready." && fail "--install, declined: verdict Ready" || ok "--install,
 O="$(run "$T/h3" "$T/nojvm" --install --yes)"
 [ -x "$T/h3/.local/share/jdk25/bin/java" ] && has "$O" "JDK 25 installed:" && ok "--install --yes: JDK unpacked into ~/.local/share/jdk25" || fail "--install --yes: JDK not installed"
 has "$O" "  Ready." && [ "$(cat "$O.rc")" = 0 ] && ok "--install --yes: Ready, exit 0" || fail "--install --yes: verdict/exit ($(cat "$O.rc"))"
+has "$O" "export JAVA_HOME=\"$T/h3/.local/share/jdk25\"" && ok "--install --yes: prints the JAVA_HOME line a hand-typed mendix app run needs" || fail "--install --yes: no export JAVA_HOME line"
+# 3b. MxBuild missing, then downloaded in the same run: its WARN no longer counts in the verdict
+O="$(STUB_TC=none run "$T/h3b" "$T/jvm" --install --yes)"
+[ "$(cat "$T/cli/mendix.downloads" 2>/dev/null)" = 11.18.0 ] && has "$O" "MxBuild 11.18.0 downloaded" && ok "MxBuild: --install downloads it" || fail "MxBuild: not downloaded"
+grep -qx '  Ready\.' "$O" && ok "MxBuild just installed: Ready, no leftover warning count" || fail "MxBuild just installed: $(grep 'Ready' "$O")"
+O="$(STUB_TC=none run "$T/h3c" "$T/jvm")"
+has "$O" "Ready. 1 warning(s)" && ok "MxBuild missing and not installed: still 1 warning" || fail "MxBuild missing: $(grep 'Ready' "$O")"
+
+# 3c. an older CLI in ~/Mendix/engine/mendix-cli (or MENDIX_BIN) wins over the one --install puts in ~/.local/bin: the
+# warning about it stays. Control: the install replaces the CLI the scripts use, and nothing is left to warn about.
+oldcli() { mkdir -p "$(dirname "$1")"; printf '#!/bin/sh\n[ "$1" = --version ] && { echo "Mendix CLI 0.0.7-beta (2026-11-02, 0123456789ab)"; exit 0; }\nexit 2\n' > "$1"; chmod +x "$1"; }
+printf 'mkdir -p "$HOME/.local/bin"; cp "%s/cli/mendix" "$HOME/.local/bin/mendix"\n' "$T" > "$T/inst.sh"
+printf 'cp "%s/cli/mendix" "$HOME/Mendix/engine/mendix-cli/mendix"\n' "$T" > "$T/inst2.sh"
+export MENDIX_CLI_INSTALL_URL="file://$T/inst.sh"
+oldcli "$T/h3d/Mendix/engine/mendix-cli/mendix"; O="$(MB= run "$T/h3d" "$T/jvm" --install --yes)"
+has "$O" "Mendix/engine/mendix-cli/mendix (engine-dir) still wins" && has "$O" "Ready. 1 warning(s)" && ok "older CLI in the engine folder: warning kept, says it still wins" || fail "older CLI, engine folder: $(grep 'Ready\|wins\|installed' "$O")"
+oldcli "$T/oldbin/mendix"; O="$(MB="$T/oldbin/mendix" run "$T/h3e" "$T/jvm" --install --yes)"
+has "$O" "(MENDIX_BIN) still wins" && has "$O" "Ready. 1 warning(s)" && ok "older CLI in MENDIX_BIN: warning kept, says it still wins" || fail "older CLI, MENDIX_BIN: $(grep 'Ready\|wins\|installed' "$O")"
+export MENDIX_CLI_INSTALL_URL="file://$T/inst2.sh"
+oldcli "$T/h3f/Mendix/engine/mendix-cli/mendix"; O="$(MB= run "$T/h3f" "$T/jvm" --install --yes)"
+has "$O" "Mendix CLI installed:" && grep -qx '  Ready\.' "$O" && ok "control: the CLI in use is now the pinned one: Ready" || fail "control: $(grep 'Ready\|wins\|installed' "$O")"
+unset MENDIX_CLI_INSTALL_URL
 
 # 4. a wrong sha256: nothing unpacked, a FAIL
 echo 0000000000000000000000000000000000000000000000000000000000000000 > "$T/jdk.tgz.sha256"
@@ -101,10 +124,31 @@ cp "$T/jdk.tgz.good" "$T/jdk.tgz"; { sha256sum "$T/jdk.tgz" 2>/dev/null || shasu
 O="$(run "$T/h8" "$T/nojvm" --install --yes)"
 [ -x "$T/h8/.local/share/jdk25/bin/java" ] && ok "broken tarball: the next --install retries and installs" || fail "broken tarball: retry did not install"
 
-# 8. macOS, no Studio Pro (toolchain none), no running Docker: one WARN that names both ways out
+# 8. macOS, no Studio Pro (toolchain none): one WARN that says a Mac needs Studio Pro 11.18. Not the container mode, whose image
+# and engine are 11.16.1: only an 11.16 app is sent there
 mkdir -p "$T/mac"; printf '#!/bin/sh\ncase "$1" in -m) echo arm64 ;; *) echo Darwin ;; esac\n' > "$T/mac/uname"; printf '#!/bin/sh\nexit 1\n' > "$T/mac/docker"; chmod +x "$T/mac/uname" "$T/mac/docker"
 O="$(MXTK_DOCTOR_SKIP_DOCKER=0 PLAT=macos STUB_TC=none PATH_PRE="$T/mac" run "$T/h9" "$T/jvm")"
-has "$O" "no Studio Pro 11.18 and no running Docker" && ok "macOS, no Studio Pro, no Docker: WARN names Studio Pro and Docker" || fail "macOS: no Docker warning"
+has "$O" "a Mac needs Studio Pro 11.18 to build" && ok "macOS, no Studio Pro: WARN says Studio Pro 11.18" || fail "macOS: no Studio Pro 11.18 line"
+has "$O" "mendix-container.sh" && fail "macOS, 11.18: still sent to the 11.16.1 container mode" || ok "macOS, 11.18: not sent to the 11.16.1 container mode"
+
+# 9. Windows: the CLI downloads MxBuild there too (ham/CI-CROSS-PLATFORM.md), so the check and the plan say the same
+mkdir -p "$T/win"; printf '#!/bin/sh\ncase "$1" in -m) echo x86_64 ;; *) echo MINGW64_NT-10.0-26200 ;; esac\n' > "$T/win/uname"; chmod +x "$T/win/uname"
+O="$(PLAT=windows STUB_TC=none PATH_PRE="$T/win" run "$T/h10" "$T/jvm" --install)"
+grep 'WARN  no MxBuild' "$O" | grep -q 'toolchain download 11.18.0.*or install Studio Pro 11.18' && grep 'MxBuild 11.18.0 (~820 MB' "$O" | grep -q 'Studio Pro 11.18' \
+  && ok "Windows: check and plan both name the download and Studio Pro" || fail "Windows: $(grep 'MxBuild' "$O")"
+
+# 10. jq, which the gate needs from Stage 2 on: a PATH with everything but jq
+mkdir "$T/nojq"; IFS=:; for d in $PATH; do ln -s "$d"/* "$T/nojq/" 2>/dev/null; done; unset IFS; rm -f "$T/nojq/jq" "$T/nojq/jq.exe"
+for pl in "linux|apt-get install jq" "macos|brew install jq" "windows|winget install jqlang.jq"; do
+  O="$(PATH="$T/nojq"; PLAT="${pl%%|*}" PATH_PRE="$([ "${pl%%|*}" = linux ] || echo "$T/$([ "${pl%%|*}" = macos ] && echo mac || echo win)")" run "$T/h11" "$T/jvm" --quick)"
+  has "$O" "WARN  jq is missing" && has "$O" "${pl#*|}" && ok "no jq (${pl%%|*}): warned, with the install command" || fail "no jq (${pl%%|*}): $(grep -i jq "$O")"
+done
+
+# 11. --help is help, not a project folder
+for a in --help -h; do
+  o="$(bash "$DOCTOR" $a 2>&1)"; rc=$?
+  [ $rc = 0 ] && case "$o" in "usage: bin/doctor.sh"*--install*) true ;; *) false ;; esac && ok "$a: usage, exit 0" || fail "$a: rc $rc, $(printf '%s' "$o" | head -2)"
+done
 
 echo "--- $PASS passed, $FAIL failed"
 [ "$FAIL" -eq 0 ]
