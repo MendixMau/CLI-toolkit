@@ -68,6 +68,8 @@ maps them.
 scheduled event. Java only where Mendix CLI has no form (today: JSON structures, import mappings, Send REST;
 see mendixcli-gotchas B-11/B-12 for scheduled events), each Java action with a one-line reason in
 `docs/progress/DECISIONS.md`. Two schedulers for one job is a defect: pick the event or the timer.
+Every deadline, retry, window and age limit reads its length from a constant, so tests move time and never sit it out
+(`unhappy-path-reference.md`, "Timed windows"). Failure: half of a full test run was waiting for real deadlines.
 **PROOF** `module-review` lists every Java action with its reason; one without a reason fails the review.
 
 ## 8. Demo users and secrets behind a flag
@@ -79,7 +81,7 @@ it (a build pushed one in 10 commits): demo users live only between app start an
 `mendixcli-build-loop.md` "Demo passwords"; a script that writes a secret into the model clears it in a `trap ... EXIT`.
 **PROOF** Start with demo mode off: no demo account signs in. Start with it on: every DEMO-USERS row signs in.
 **GATE ROW (kit round 2)** Also read the committed Default configuration (the `.mpr` / `settings` as committed, not the
-running app): `DemoMode` is off, and no constant holds an API key, password or token. Round 2 shipped demo mode on in
+running app): `DemoMode` and any test hook are off, every time limit has its required value, and no constant holds an API key, password or token. Round 2 shipped demo mode on in
 the committed config. `STAGE6-CLOSE.md` line: `app-rule 8: PASS <how checked, hits found>`. `partial` fails the gate
 unless DECISIONS.md has a dated `ACCEPTED-RISK:` line for rule 8. Also `git grep -lF "$DEMO_PW" $(git rev-list --all) -- app/`
 prints nothing (any hit: rotate it; history keeps it). It finds only the current `$DEMO_PW`; an earlier

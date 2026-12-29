@@ -1,7 +1,7 @@
 # Skill: unhappy-path-reference — case classes, timed windows and the source run behind unhappy-path-testing.md
 
 **Applies to:** writing the text of a fault-class case (`unhappy-path-testing.md` § "The fault classes"), a requirement
-that asks for one specific unhappy case, or a case that must prove something did NOT happen inside a time window.
+that asks for one specific unhappy case, a case that must prove something did NOT happen inside a time window, or a test that would wait for a deadline.
 **Purpose:** the reference half of `unhappy-path-testing.md`, moved out of the always-loaded file 2026-12-15 when
 unhappy testing became one light final pass. Nothing here is a Stage 6 requirement on its own.
 
@@ -79,7 +79,36 @@ Each passes only next to its positive control.
 Added or sharpened 2026-12-25: in three rebuilt apps the builders' own tests were green (809 journeys) while independent
 reviews found serious faults in exactly these classes.
 
-## Timed windows: prove absence without paying real time
+## Timed windows: no test sits out a deadline
+
+**The rule.** Every deadline, retry, window and age limit the app decides about reads its length from a constant (or compares a stored
+date), so a test moves time instead of waiting. Its TEST-PLAN row says how, in one of three forms:
+
+| In the row | Use it when | How |
+|---|---|---|
+| `time: record moved` (first choice) | the flow compares a stored date: due date, expiry, last sign-in proof, retention | A test hook moves that date back on this test's own record; then the flow that decides runs: a sweep without parameters by `(run-microflow! 'Mod.Flow)`, any other by the user's own step on the page. Where the hook runs: below. The length stays as shipped, and no other test notices. |
+| `time: <Mod.Const>=<short>` | a real timer runs: retry backoff, polling, an answer window | "Timing constants" below. It holds for the whole runtime: give these rows their own start, or other tests' records expire too. |
+| `time: real, <who owns the timer>` | the platform owns the timer and neither form reaches it | One such proof per timer, beside the other tests, once in the release's full run. |
+
+Test both sides of the limit: just inside it nothing happens, just past it the flow fires.
+*Failure (a four-app build, 2026-12): about half of a full, green test run was tests waiting for real answer windows, retries,
+escalations and a sign-in age.*
+
+**What ships is proven too**, or a test passes on a value nobody ships:
+- **The value.** For every row with a short value, read the constant's default in the release commit (`defaultValue`) and the
+  production value where one is set (`MXTK_PKG_ENV`), and compare with the requirement: `N of N lengths as required`.
+- **The hook.** A microflow no role may run and nothing calls (`(usages 'Mod.Flow)` is empty), that does nothing unless a constant such
+  as `TestHooks` is on; its default is off. `run-microflow!` takes no parameters and runs as the system user, so the hook takes none and
+  finds its record by a fixed marker the test wrote in a text field (`T31-DUE`; one marker per test).
+- **Where these rows run.** `run-microflow!` works only on an app started by `start-app!`, not on the package (`mendixcli-gotchas.md`,
+  "Seed data and run a microflow"). So: a `start-app!` runtime of the same commit, started from stopped, with `MX_<Module>_TestHooks=true`
+  in the environment of the MCP server that starts it; give the rows their own `Run` command in TEST-PLAN.md. Control there: on, the call
+  moves the date; started without the variable, the same call leaves it.
+- **On the release package only two proofs run**: the hook called through `/xas/` as the highest role is refused, next to a flow that role
+  may run, which answers; and `TestHooks` is off, by its default in that commit and by its absence from `MXTK_PKG_ENV`.
+- Value and hook both go on the `app-rule 8` line of `STAGE6-CLOSE.md`, next to demo mode.
+
+### Prove absence without paying real time
 
 An "it did NOT happen" case needs an observation window. A field project (offline PWA, an edge hub per
 site, a central app, an ERP stand-in) paid a 31 s retry backoff, a 120 s "no retry loop" window, a
@@ -88,12 +117,12 @@ eight. The waits are the behaviour, so cut them at the source, not with shorter 
 
 | Lever | How | Cuts | Limit |
 |---|---|---|---|
-| Timing constants | Put every backoff, window and interval in a Mendix constant. For the test run set the short value in the Default configuration (`mendixcli-idioms.md`: `set-configuration-value!`), re-sync with `bin/mendix-constants.sh body` (only on 11.16 and 11.17), restart with the data-keeping start (`mendixcli-gotchas.md`). Window = N x the knob, not a number. | 31 s to 2 s, 120 s to 8 s | Only timers the model reads from a constant. A hard-coded schedule interval stays. No per-run override flag is known on Mendix CLI, so the test value is a saved change: put the production value back (and re-sync there) before close. |
+| Timing constants | Put every backoff, window and interval in a Mendix constant. For the test run set the short value outside the model: `MX_<Module>_<Constant>` where the app is started from the model, `CONSTANTS_<MODULE>_<NAME>` for a package (`learned-constants-and-secrets.md` Step 2), read at a start from stopped. Window = N x the knob, not a number. | 31 s to 2 s, 120 s to 8 s | Only timers the model reads from a constant. A hard-coded schedule interval stays. Where the variable does not reach the app: the Default configuration (`mendixcli-idioms.md`: `set-configuration-value!`; on 11.16 and 11.17 re-sync with `bin/mendix-constants.sh body`). That is a saved change: put the production value back (and re-sync there) before close. |
 | Fast tick, due check | A scheduled event cannot read a constant for its interval. Run it on a short fixed tick and let the microflow decide "due" from a constant (`DueAfterMinutes`). Test sets 0 or 1, production keeps 15. | 15 min to one tick | One more constant and a small flow change; review it like any production path. Scheduled events do not run locally by default (`mendixcli-gotchas.md` B-11). |
 | Event-driven wait | Poll a count shown in the UI, a log line or a counter and stop at the first hit. For presence ("retry happened") this ends at the event, not at the deadline. | Presence waits to the real latency | Absence still needs the full window. |
 | Window as a multiple | Absence ("no loop") = observe K ticks of the knob, K at least 3, and assert the count at start, middle and end. | Bounded by knob x K | K x knob must exceed the longest legitimate gap, or the case passes vacuously. |
 | Parallel cases | Run cases in parallel only when each owns its own rows (its own idempotency id or site key) and no case restarts a shared app. | Up to cases / workers | Shared runtimes and restarts force serial. Partition first, or do not parallelise. |
-| One real-timings run | Keep one case per timer on production values, run in the final pass, never per row. | Keeps honesty | Costs the full wait once. |
+| One real-timings run | Only for a timer the platform owns and nothing above can move (`time: real`): one case, in the final pass, never per row. For the rest the shipped length is asserted, not waited for. | Keeps honesty | Costs the full wait once. |
 
 Rules that keep the fast mode honest:
 
@@ -107,8 +136,8 @@ Rules that keep the fast mode honest:
 - **Count ticks from the start log**, do not assume them. Whether scheduled events are synchronised
   has to be read from the "Synchronizing scheduled events" line.
 - **No on-demand trigger is assumed.** Do not rely on an admin call to fire a scheduled event. If one
-  is available, call the event's microflow directly in the case and still keep the real schedule in
-  the real-timings run.
+  is available, call the event's microflow directly in the case and still show once that the schedule itself
+  runs: the `Scheduling <Module.Event>` line in the log (`testing-shape.md` §5).
 
 A window longer than the journey timeout (`journey-proof.md`, default 120 s) is killed by it, so a run that
 waits out a real 120 s absence window must raise the timeout for that run.
