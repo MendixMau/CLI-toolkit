@@ -136,4 +136,6 @@ has "bin/status.sh shows the line" "$(bash "$R/bin/status.sh" "$W/one" 2>&1)" "2
 OUT="$(bash "$R/bin/app-report.sh" "$W/one" 2>&1)"; RC=$?
 ok "bin/app-report.sh does not make a report out of a map: exit" "$RC" 2
 has "and names the page that is there" "$OUT" "analysis/app-map.html"
+# a module named like a user role (such as User): a bare name is ambiguous there (MML5009), seen on a live app
+has "used-by asks for the module by type" "$(cat "$R/bin/lib/app-map.py")" "(usages (ref m 'Module) 'beneath)"
 echo "test-app-map: $((n-bad)) of $n ok"; [ $bad = 0 ]

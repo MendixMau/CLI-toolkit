@@ -87,7 +87,7 @@ grep -q '"-7q"' "$TK/skills/mendixcli-build-loop.md" && ok "U5 demo-password rec
 grep -q "'EnumerationAttributeType" "$S" && grep -q '(us-enum-attr? a)' "$S" && ok "U5b badge step filters on Enumeration attributes" || bad "U5b badge step does not check the attribute type"
 grep -q "(if us-layout-new '(Atlas_Core.Atlas_Default Atlas_Core.Atlas_TopBar) '(Atlas_Core.Atlas_Default))" "$S" \
   && ok "U5b Atlas_TopBar pages move only on the run that makes the layout" || bad "U5b Atlas_TopBar pages move on every run"
-grep -q "(map (lambda (m) (diagnostics m 'error)) us-own-modules)" "$S" && ok "U5b errors read over every module of the app's own" || bad "U5b errors read over AppShell only"
+grep -q "(map (lambda (m) (diagnostics (ref m 'Module) 'error)) us-own-modules)" "$S" && ok "U5b errors read over every module of the app's own" || bad "U5b errors read over AppShell only"
 grep -q '(if (null? us-errors) (save!)' "$KIT" && ok "U5b ui-kit.sh saves only without errors" || bad "U5b ui-kit.sh saves regardless of errors"
 grep -q '(if us-via-kit' "$S" && grep -q 's|@@VIA_KIT@@|#t|' "$KIT" && ok "U5b the theme-half reminder is left out when ui-kit.sh runs the starter" || bad "U5b theme-half reminder printed on every run"
 grep -q 'already has errors, before the kit' "$KIT" && ok "U5b errors from before the kit are named apart" || bad "U5b pre-existing errors not told apart"
@@ -121,10 +121,13 @@ if [ "${UI_KIT_LIVE:-0}" = 1 ]; then
   . "$TK/project-bin/mendix-bin.sh"; resolve_mendix_bin || true
   if [ -x "${MENDIX:-}" ]; then
     mendix_cmds   # MX_RUN/MX_CREATE/MX_CHECK: 0.0.11-beta groups (script run) or 0.0.7 flat names (run-scheme)
+    . "$TK/project-bin/mendix-java.sh"; resolve_java25 >/dev/null || true   # else the check below reports CE6208: the machine's Java, not the app
     L="$WORK/live"; mkdir -p "$L"
     "$MENDIX" $MX_CREATE --app-name LiveKit --output-dir "$L/app" >/dev/null 2>&1
+    # a module named like a user role: (diagnostics 'User ...) is ambiguous there, the kit must ask for the module by type
+    "$MENDIX" $MX_RUN "$L/app/LiveKit.mpr" -e "(import (scheme base) (mendix)) (create-module! 'User) (save!)" >/dev/null 2>&1
     out="$(MENDIX_BIN="$MENDIX" "$KIT" "$L" 2>&1)"; rc=$?
-    [ "$rc" = 0 ] && case "$out" in *"model: AppShell"*saved*) true ;; *) false ;; esac && ok "U8 kit with its model half on a blank app" || bad "U8 kit: rc $rc $out"
+    [ "$rc" = 0 ] && case "$out" in *"model: AppShell"*saved*) true ;; *) false ;; esac && ok "U8 kit with its model half on a blank app with a module User" || bad "U8 kit: rc $rc $out"
     # the fixture row is written for 0.0.11 (allow!); 0.0.7 named it allow-page!
     { sed "s|@@DEMO_PW@@|Live-Fixture-7q|" "$FX/field-app.scm"; echo "(save!)"; } | mendix_scm \
       | { if [ "$MX_FORM" = flat ]; then sed 's/^(allow! /(allow-page! /'; else cat; fi; } | "$MENDIX" $MX_RUN "$L/app/LiveKit.mpr" - >/dev/null 2>&1

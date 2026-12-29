@@ -435,7 +435,7 @@ tests/wave2/fixtures/cut-score/**	out-mxcli	-	a captured mxcli catalog; the new 
 tests/wave2/fixtures/review-branch/**	out-mxcli	-	captured mxcli diff text; the new test has its own captures of the Mendix CLI
 tests/wave2/fixtures/security-check/**	owner	-	input of a test in this state
 tests/wave2/fixtures/theme-check/**	optional	-	input of a test in this state
-tests/wave2/fixtures/canvas-facts/**	missing-medium	-	input of a test in this state
+tests/wave2/fixtures/canvas-facts/**	missing-low	-	input of a test in this state
 tests/wave2/fixtures/mxpatch/**	out-other	-	input of a test that stays out
 tests/wave2/fixtures/affected-tests/**	missing-low	-	input of a test in this state
 tests/wave2/fixtures/persona-preflight/**	missing-low	-	input of a test in this state

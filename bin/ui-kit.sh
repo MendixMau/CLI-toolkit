@@ -82,7 +82,7 @@ case "$MENDIX" in *mendix-linux) ;; *) . "$TOOLKIT_ROOT/project-bin/mendix-java.
 # errors the app had BEFORE the kit: say which modules, and touch nothing (the save below needs an error-free run)
 pre="$(printf '%s\n' "(import (scheme base) (mendix))" \
   "(define own (map qualified-name (filter (lambda (m) (and (not (property m 'fromAppStore)) (not (eq? (qualified-name m) 'System)))) (modules))))" \
-  "(apply append (map (lambda (m) (let ((n (length (diagnostics m 'error)))) (if (> n 0) (list (list m n)) '()))) own))" \
+  "(apply append (map (lambda (m) (let ((n (length (diagnostics (ref m 'Module) 'error)))) (if (> n 0) (list (list m n)) '()))) own))" \
   | mendix_scm | "$MENDIX" $MX_RUN "$MPR" - --value 2>/dev/null | grep -v '^Picked up' | tail -1)"
 case "$pre" in
   "()") ;;
