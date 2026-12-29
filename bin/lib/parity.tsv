@@ -83,13 +83,11 @@ docs/upgrade-toolkit.md	missing-low	-	a pointer to another repo; check first tha
 docs/where-you-run-this.svg	out-other	-	picture of the old onboarding page
 docs/windows-test-run.md	here	ham/CI-CROSS-PLATFORM.md	a Windows run by hand; CI does it
 toolkit-guide.html	here	docs/TRY-HAM.md	first-run page
-examples/README.md	missing-medium	-	worked examples: BRD, journeys, design system
-examples/brd/**	missing-medium	-	the worked BRD that skills/journey-examples.md explains is not here to open
-examples/journeys/**	missing-medium	-	three worked journeys; JSON form, journeys here are JavaScript
-examples/validate-journeys.js	missing-medium	-	journey-examples.md names it seven times
+examples/journeys/**	here	examples/journeys/journeys.js	the three JSON journeys, written again as JavaScript and run on a small app
+examples/validate-journeys.js	here	project-bin/journeys-run.js	checked the fields of the JSON form; here --plan checks file and plan, bin/lib/acceptance-check.sh the BRD criteria
 examples/port-the-harness.prompt.md	out-mxcli	-	prompt that ports the mxcli harness
 examples/stylegallery/mdlsource/**	out-mxcli	-	gallery pages as MDL; bin/ui-kit.sh makes them here
-examples/stylegallery/**	missing-medium	-	a finished design system page (html, css, readme) to look at; trial pages here lacked form, table and empty state
+examples/stylegallery/README.md	here	examples/README.md	one readme for all examples
 pipelines/outsystems/pipeline/generators/**	out-mxcli	-	every mapper and translator feeds one MDL writer, also the files without the word in them
 pipelines/mendix-mpr/lib/own-modules.awk	here	bin/lib/own-modules.awk	the one parser of the module list; the Marketplace check reads it
 pipelines/mendix-mpr/**	partly	skills/mendixcli-existing-app.md	all of it reads or writes through mxcli; moving a module is in the guide. Missing: a tool that carries a whole app over (low)
@@ -193,7 +191,7 @@ project-tests/e2e/journey-runner.selftest.js	partly	skills/journey-proof.md	the 
 project-tests/e2e/journey-rung4-scope.test.js	partly	skills/journey-proof.md	the rule that each journey ships a control, and its form. Missing: a runner that breaks the journey and expects red (medium)
 project-tests/e2e/full-app-walkthrough.js	here	project-bin/journeys-run.js	a journey over several roles
 project-tests/e2e/review-report.js	here	project-bin/test-report.js	the test report
-project-tests/e2e/example.journey.json	missing-medium	-	a worked journey, with examples/journeys
+project-tests/e2e/example.journey.json	here	examples/journeys/journeys.js	the smallest journey is T-01 there
 project-tests/e2e/journey-runner.js	here	project-bin/journeys-lib.js	the old journey engine; journeys-lib.js and journeys-run.js do the work
 project-tests/e2e/helpers.js	here	project-bin/journeys-lib.js	the old journey engine; journeys-lib.js and journeys-run.js do the work
 project-tests/e2e/config.js	here	project-bin/journeys-lib.js	the old journey engine; journeys-lib.js and journeys-run.js do the work

@@ -1,0 +1,130 @@
+/* ds.css: example design system for the invented booking app. The page that shows it: design-system.html.
+   Three layers: --p-* raw values (rebrand here), --c-* what a colour is for (light, then dark), and scales.
+   A component reads --c-* and the scales, never --p-*. Sizes are px: a Mendix page does not have a 16 px root.
+   Selectors use classes a Mendix page really has: the widget's own (.form-control, .control-label, .mx-validation-message,
+   .btn, the .th/.td of Data grid 2) or one you put on a container (.ds-*). No resets and no tag selectors: Atlas has those. */
+
+:root {
+  --p-ink-0: #ffffff; --p-ink-50: #f5f6f8; --p-ink-100: #e9ecf0; --p-ink-200: #d5dae1; --p-ink-400: #7d8794;
+  --p-ink-600: #505a67; --p-ink-800: #252c36; --p-ink-900: #171c23; --p-ink-950: #0f1318;
+  --p-brand-100: #dff1ee; --p-brand-300: #7fd0c3; --p-brand-600: #0b6e62; --p-brand-700: #085449; --p-brand-900: #123a35;
+
+  --c-page: var(--p-ink-50); --c-surface: var(--p-ink-0); --c-surface-sunken: var(--p-ink-100);
+  --c-border: var(--p-ink-200); --c-border-strong: var(--p-ink-400);
+  --c-text: var(--p-ink-800); --c-text-muted: var(--p-ink-600);
+  --c-primary: var(--p-brand-600); --c-primary-hover: var(--p-brand-700); --c-on-primary: var(--p-ink-0);
+  --c-primary-soft: var(--p-brand-100); --c-focus: #1f6feb;
+  --c-success-fg: #14603a; --c-success-bg: #ddf3e6;
+  --c-warning-fg: #7a4a00; --c-warning-bg: #fdeecb;
+  --c-danger-fg: #a11722; --c-danger-bg: #fde4e5; --c-on-danger: var(--p-ink-0);
+  --c-info-fg: #1b4f91; --c-info-bg: #e0ecfb;
+  --shadow-2: 0 8px 24px rgba(15, 19, 24, .18);
+
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px; --space-6: 32px;
+  --fs-xs: 12px; --fs-sm: 14px; --fs-md: 16px; --fs-lg: 20px; --fs-xl: 28px;
+  --radius-1: 4px; --radius-2: 8px; --radius-pill: 999px;
+  --tap: 44px;                               /* the smallest thing a finger is asked to hit */
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+/* Dark has its own steps; it is not the light set turned round. */
+[data-theme="dark"] {
+  --c-page: var(--p-ink-950); --c-surface: var(--p-ink-900); --c-surface-sunken: var(--p-ink-800);
+  --c-border: #38414d; --c-border-strong: #77828f;
+  --c-text: #eceff3; --c-text-muted: #a9b2bd;
+  --c-primary: var(--p-brand-300); --c-primary-hover: #a3dfd5; --c-on-primary: #06231f; --c-primary-soft: var(--p-brand-900);
+  --c-focus: #7db2ff;
+  --c-success-fg: #8fdcae; --c-success-bg: #12351f;
+  --c-warning-fg: #f3c56c; --c-warning-bg: #3d2b06;
+  --c-danger-fg: #ff9da2; --c-danger-bg: #47161a; --c-on-danger: #2b0709;
+  --c-info-fg: #9cc5fb; --c-info-bg: #142f52;
+  --shadow-2: 0 8px 24px rgba(0, 0, 0, .6);
+}
+
+/* ---- page and layout */
+.ds-page { background: var(--c-page); color: var(--c-text); font-family: var(--font); font-size: var(--fs-md); line-height: 1.5; min-height: 100vh; margin: 0; }
+.ds-main { max-width: 1040px; margin: 0 auto; padding: var(--space-5) var(--space-4) var(--space-6); }
+.ds-section { margin-bottom: var(--space-6); }
+.ds-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+.ds-card { background: var(--c-surface); border: 1px solid var(--c-border); border-radius: var(--radius-2); padding: var(--space-4); color: var(--c-text); }
+.ds-title { font-size: var(--fs-xl); line-height: 1.2; font-weight: 650; margin: 0 0 var(--space-2); }
+.ds-heading { font-size: var(--fs-lg); line-height: 1.3; font-weight: 650; margin: 0 0 var(--space-3); }
+.ds-muted { color: var(--c-text-muted); font-size: var(--fs-sm); margin: 0 0 var(--space-3); }
+
+/* ---- navigation: brand left, items, who is signed in right */
+.ds-nav { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); padding: var(--space-1) var(--space-4); background: var(--c-surface); border-bottom: 1px solid var(--c-border); color: var(--c-text); }
+.ds-nav-brand { font-weight: 650; margin-right: var(--space-3); }
+.ds-nav-item { display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 var(--space-3); border-radius: var(--radius-1); color: var(--c-text); text-decoration: none; }
+.ds-nav-item:hover { background: var(--c-surface-sunken); }
+.ds-nav-item.active { background: var(--c-primary-soft); color: var(--c-text); font-weight: 600; }
+.ds-nav-user { margin-left: auto; color: var(--c-text-muted); font-size: var(--fs-sm); }
+
+/* ---- buttons: one primary per screen; danger only for what cannot be undone */
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: var(--tap); padding: 0 var(--space-4); border: 1px solid var(--c-border-strong); border-radius: var(--radius-1); background: var(--c-surface); color: var(--c-text); font-family: inherit; font-size: var(--fs-md); font-weight: 600; cursor: pointer; }
+.btn:hover { background: var(--c-surface-sunken); }
+.btn-primary { background: var(--c-primary); border-color: var(--c-primary); color: var(--c-on-primary); }
+.btn-primary:hover { background: var(--c-primary-hover); border-color: var(--c-primary-hover); }
+.btn-danger { background: var(--c-danger-fg); border-color: var(--c-danger-fg); color: var(--c-on-danger); }
+.btn-danger:hover { background: var(--c-danger-fg); filter: brightness(.9); }
+.btn-link { background: transparent; border-color: transparent; color: var(--c-primary); padding: 0 var(--space-2); text-decoration: underline; }
+.btn[disabled] { background: var(--c-surface-sunken); border-color: var(--c-border); color: var(--c-text-muted); cursor: not-allowed; }
+.btn:focus-visible, .form-control:focus-visible, .ds-nav-item:focus-visible { outline: 3px solid var(--c-focus); outline-offset: 2px; }
+
+/* ---- form. The field keeps room for its message: when the message closes, the button below does not move away from
+   the finger (the first tap after a correction would land on nothing). */
+.ds-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--space-4); }
+.ds-form-wide { grid-column: 1 / -1; }
+.ds-field { min-height: 104px; }
+.ds-field-area { min-height: 160px; }
+.control-label { display: block; font-size: var(--fs-sm); font-weight: 600; margin-bottom: var(--space-1); }
+.ds-required { color: var(--c-danger-fg); }
+.form-control { box-sizing: border-box; width: 100%; min-height: var(--tap); padding: var(--space-2) var(--space-3); border: 1px solid var(--c-border-strong); border-radius: var(--radius-1); background: var(--c-surface); color: var(--c-text); font-family: inherit; font-size: var(--fs-md); }
+.form-control[readonly] { background: var(--c-surface-sunken); border-color: var(--c-border); color: var(--c-text); }
+.ds-area { min-height: 100px; resize: vertical; }
+.has-error .form-control { border: 2px solid var(--c-danger-fg); }
+.mx-validation-message { margin-top: var(--space-1); color: var(--c-danger-fg); font-size: var(--fs-sm); line-height: 1.3; }
+.ds-form-actions { display: flex; justify-content: flex-end; gap: var(--space-3); }
+
+/* ---- table: unit in the header, numbers right and in equal-width digits, actions last */
+.ds-grid { background: var(--c-surface); border: 1px solid var(--c-border); border-radius: var(--radius-2); overflow: hidden; color: var(--c-text); }
+.ds-grid .tr { display: grid; grid-template-columns: 1.1fr 2fr 1.2fr 1.1fr 1.1fr auto; align-items: center; border-bottom: 1px solid var(--c-border); }
+.ds-grid .tr.ds-last { border-bottom: 0; }
+.ds-grid .th { padding: var(--space-3); background: var(--c-surface-sunken); font-size: var(--fs-sm); font-weight: 600; height: 100%; box-sizing: border-box; color: var(--c-text); }
+.ds-grid .td { padding: var(--space-1) var(--space-3); min-width: 0; overflow-wrap: anywhere; }
+.ds-grid .th.num, .ds-grid .td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.ds-grid .ds-action { width: 96px; box-sizing: border-box; text-align: right; }
+
+/* ---- empty state: what this is, why it is empty, the one next step */
+.ds-empty { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); padding: var(--space-6) var(--space-4); text-align: center; background: var(--c-surface); border: 1px dashed var(--c-border-strong); border-radius: var(--radius-2); color: var(--c-text); }
+.ds-empty-title { font-size: var(--fs-lg); font-weight: 650; }
+
+/* ---- status: a word in a colour, never a colour alone */
+.badge { display: inline-block; padding: 2px var(--space-2); border-radius: var(--radius-pill); font-size: var(--fs-xs); font-weight: 600; white-space: nowrap; background: var(--c-surface-sunken); color: var(--c-text); }
+.badge-success { background: var(--c-success-bg); color: var(--c-success-fg); }
+.badge-warning { background: var(--c-warning-bg); color: var(--c-warning-fg); }
+.badge-danger { background: var(--c-danger-bg); color: var(--c-danger-fg); }
+.badge-info { background: var(--c-info-bg); color: var(--c-info-fg); }
+
+/* ---- figures, dialog, toast */
+.ds-figures { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); }
+.ds-figure-value { font-size: var(--fs-xl); font-weight: 650; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.ds-dialog { max-width: 480px; background: var(--c-surface); border: 1px solid var(--c-border); border-radius: var(--radius-2); box-shadow: var(--shadow-2); padding: var(--space-5); color: var(--c-text); }
+.ds-toast { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); max-width: 480px; padding: var(--space-1) var(--space-1) var(--space-1) var(--space-4); border-radius: var(--radius-2); background: var(--c-success-bg); color: var(--c-success-fg); }
+.ds-toast .btn-link { color: inherit; }
+
+/* ---- the showcase's own pieces */
+.ds-gap-below { margin-bottom: var(--space-4); }
+.ds-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--space-2); }
+.ds-swatch { border: 1px solid var(--c-border); border-radius: var(--radius-1); padding: var(--space-3); font-size: var(--fs-xs); }
+.ds-map { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
+.ds-map-cell { border-bottom: 1px solid var(--c-border); padding: var(--space-2); text-align: left; overflow-wrap: anywhere; }
+
+/* ---- phone */
+@media (max-width: 640px) {
+  .ds-form, .ds-figures { grid-template-columns: minmax(0, 1fr); }
+  .ds-figures { gap: var(--space-2); }
+  .ds-form-actions .btn { flex: 1 1 auto; padding: 0 var(--space-3); }
+  .ds-nav-user { width: 100%; margin-left: 0; }
+  .ds-grid .tr { grid-template-columns: minmax(0, 1fr) 112px 96px; }
+  .ds-grid .ds-hide-phone { display: none; }
+}

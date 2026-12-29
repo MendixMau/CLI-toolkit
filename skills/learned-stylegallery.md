@@ -415,7 +415,7 @@ scripts/
   gallery-90-home.scm    ← assembles everything; build last
 ```
 
-A client-free reference set lives in `examples/stylegallery/`.
+A finished `ds.css` with its `design-system.html` to look at: `examples/stylegallery/` (the gallery as model pages is not there; `bin/ui-kit.sh` makes the shell).
 
 ---
 

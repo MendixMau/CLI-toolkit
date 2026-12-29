@@ -107,7 +107,7 @@ container ctnPageHead (Class: 'page-head spacing-outer-bottom-large') {
 
 - **A crumb is a link**, its target named in the wireframe's binding table. Only the current page
   and a section that is not a page are text. An ancestor still open underneath is reached with
-  close page, not `SHOW_PAGE`: `examples/stylegallery/mdlsource/gallery/18-breadcrumbs.mdl`.
+  close page, not `SHOW_PAGE`: `(close-page-action)`.
   A stepper says per step whether it is navigable.
 - Exactly one `RenderMode: H1` per page — it is also the a11y "one h1" check,
   counted by hand in the LOOK. Section titles are H2/H3, never a bare `dynamictext` at body size.
