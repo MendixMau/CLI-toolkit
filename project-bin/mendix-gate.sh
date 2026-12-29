@@ -54,7 +54,7 @@
 #          No change: no GATE-LOG row (Stage 6 proofs stay fresh). No layout-microflow! in this CLI, or no own module to
 #          lay out (all marked imported): SKIP, exit 0.
 #   layout <Module>|all --changed  the same, only for the microflows, nanoflows and rules that are new or have other steps or lines than
-#          at the start of the module (`all`, `release`: than at the last layout; none known: nothing); no other flow is touched. Nobody has to run it: bin/journeys-run.js
+#          at the start of the module (`all`: than at the last layout, else the newest brief; `release`: than at the last layout, none known: nothing); no other flow is touched. Nobody has to run it: bin/journeys-run.js
 #          --module does before it tests, and `build release` before it builds. Also with the MCP server up (through it). Nothing to
 #          move: nothing is written but docs/progress/LAYOUT-LOG.tsv (what is in place, by commit and steps). Else save, check, and a
 #          running app reloaded. What cannot run is a NOTE, exit 0. Off: `Auto layout: off` in PROJECT.md, or a pre-judge line in STAGE6-CLOSE.md.
@@ -808,6 +808,7 @@ lc_check() {  # the warm server's check when it can answer, else the CLI's, whic
   if [ $served = 1 ] && [ -f "$here/warm-app.sh" ]; then bash "$here/warm-app.sh" check "$row"; _lr=$?; [ $_lr -gt 1 ] || return $_lr; fi
   do_check
 }
+lc_same() { while IFS= read -r f; do cmp -s "$keep/$f" "$app/$f" || return 1; done < "$keep/list"; }  # is the model still the copy?
 lc_sums() { while IFS= read -r f; do cksum < "$app/$f"; done < "$keep/files"; }
 lc_back() {  # the model as it was before the layout, only while the layout is its last change. 1: a newer change, nothing undone; 2: went wrong
   if [ $served = 1 ]; then  # one script, so that no other client gets in between
@@ -817,6 +818,7 @@ lc_back() {  # the model as it was before the layout, only while the layout is i
       *"(value moved-on)"*) return 1 ;; *branch-undone*"(saved #t)"*|*branch-undone*"(saved saved)"*) return 0 ;; *branch-undone*) return $((saved*2)) ;; *) return 2 ;; esac
   fi
   [ ! -s "$keep/sums" ] || [ "$(lc_sums)" = "$(cat "$keep/sums")" ] || return 1  # no sums: stopped inside the layout run itself
+  trap '' HUP INT TERM  # a second signal must not see it half put back; lc_end ends this
   _lb=0; while IFS= read -r f; do cmp -s "$keep/$f" "$app/$f" || cp -p "$keep/$f" "$app/$f" || _lb=2; done < "$keep/files"; return $_lb
 }
 lc_end() { trap - HUP INT TERM; rm -rf "${keep:?}"; }
@@ -824,7 +826,7 @@ lc_stop() {  # Ctrl-C
   _lb=0; [ $served = 1 ] || [ ! -s "$keep/files" ] || lc_back || _lb=$?
   [ $_lb != 2 ] || { echo "NOTE: auto layout stopped; the files from before it are in $keep"; exit 130; }
   [ $_lb != 1 ] || echo "NOTE: auto layout stopped; the model has a newer change, so nothing was undone: the flows stay laid out"
-  lc_end; [ $served = 0 ] || echo "NOTE: auto layout stopped; the MCP server may still finish it: look at the model before the next (save!)"; exit 130
+  lc_end; [ $served = 0 ] || echo "NOTE: auto layout stopped; $([ $saved = 1 ] && echo "the flows may be laid out and are not checked" || echo "the MCP server may still finish it: look at the model before the next (save!)")"; exit 130
 }
 lc_done() {  # what is in place now, so that the next run does not ask again
   _ll="$root/docs/progress/LAYOUT-LOG.tsv"; [ -s "$_ll" ] || printf 'time\trow\tcommit\tflow\tsteps\n' > "$_ll"
@@ -837,7 +839,7 @@ lc_checked() {  # lc_checked PASS|FAIL: 0 when that is the newest check in the l
 }
 do_layout_changed() {
   if grep -qiE '^[[:space:]>*-]*Auto layout[[:space:]*]*:[[:space:]*`]*off' "$root/PROJECT.md" 2>/dev/null; then return 0; fi
-  if grep -qE '^[[:space:]]*([-*][[:space:]]*)?pre-judge[[:space:]]*:' "$root/docs/progress/STAGE6-CLOSE.md" 2>/dev/null; then lc_note "docs/progress/STAGE6-CLOSE.md has a pre-judge line, so this model is proven as it is"; return 0; fi
+  if grep -qE '^[[:space:]]*([-*][[:space:]]*)?pre-judge[[:space:]]*:' "$root/docs/progress/STAGE6-CLOSE.md" 2>/dev/null; then lc_note "the pre-judge was done, so layouts have stopped"; return 0; fi
   here=$(cd "$(dirname "$0")" && pwd); app=$(dirname "$mpr"); served=0; saved=0; r1=""; r2=""; out=""; lwhy=""
   [ ! -e "$app/mendix-merge-pending" ] && [ ! -e "$app/modeler-merge-marker" ] || { lc_note "a merge is not finished"; return 0; }
   { grep -q "'flows-changed'" "$here/model-impact.py" && grep -q '@@FLOWS@@' "$here/layout-app.scm"; } 2>/dev/null \
@@ -845,7 +847,7 @@ do_layout_changed() {
   py=$(find_py) || { lc_note "no Python 3"; return 0; }
   keep=$(mktemp -d "${TMPDIR:-/tmp}/layout-before.XXXXXX") || { lc_note "no temporary folder"; return 0; }
   trap lc_stop HUP INT TERM
-  case "$row" in *release|all|ALL|-) _lf=. ;; *) _lf=$row ;; esac
+  case "$row" in *release) _lf=. ;; all|ALL|-) _lf=all ;; *) _lf=$row ;; esac
   "$py" "$here/model-impact.py" flows-changed "$app" "$root" "$_lf" > "$keep/list" 2> "$keep/err" || { lc_note "$(tail -1 "$keep/err")"; lc_end; return 0; }
   cat "$keep/err"; tr -d '\r' < "$keep/list" > "$keep/flows"; n=$(grep -c . "$keep/flows")
   [ "$n" -gt 0 ] || { lc_end; return 0; }  # nothing to say
@@ -867,6 +869,7 @@ do_layout_changed() {
       *) lwhy="the MCP server did not answer: $(printf '%s' "$_la" | head -1 | cut -c1-200)" ;;
     esac
   elif command -v mendix_lock_check >/dev/null 2>&1 && ! mendix_lock_check "$mpr" 2>/dev/null; then lwhy="another program has the app open (Studio Pro?)"
+  elif ! lc_same; then lwhy="the model changed just now"
   else mv "$keep/list" "$keep/files"; layout_run; lc_sums > "$keep/sums.new"; mv "$keep/sums.new" "$keep/sums"; fi
   [ -z "$lwhy" ] || { lc_note "$lwhy"; lc_end; return 0; }
   case "$out" in *"(in-progress"*) lc_end; echo "NOTE: auto layout: the MCP server is still at it; it saves when it ends. Then: bin/warm-app.sh check $row"; return 0 ;; esac

@@ -43,7 +43,7 @@ gl() { cut -f2-4 "$d/$GL" | sed 1d | tr '\t\n' ' ,'; }
 mk() {  # mk <name> <dir of the .mpr>: the hand-arranged app, the module's brief, then its rows: saved, checked and committed
   d="$WORK/$1"; A="$2"; RL_SET="$d.set"; mkdir -p "$RL_SET" "$d/bin" "$d/$A" "$d/tests" "$d/docs/progress" "$d/architecture/modules/MyFirstModule"
   for f in mendix-bin.sh mendix-java.sh mendix-gate.sh model-impact.py layout-app.scm journeys-run.js journeys-lib.js test-guard.js; do cp "$PB/$f" "$d/bin/"; done
-  printf '#!/bin/sh\nexit 3\n' > "$d/bin/mendix-serve.sh"; chmod +x "$d/bin/mendix-serve.sh"
+  printf '#!/bin/sh\n[ ! -e "$RL_SET/early" ] || echo early >> "%s/App.mpr"\nexit 3\n' "$d/$A" > "$d/bin/mendix-serve.sh"; chmod +x "$d/bin/mendix-serve.sh"
   cp -R "$LX/base/." "$d/$A/"; echo "# P" > "$d/PROJECT.md"; printf '| Id | Module | Kind | Run |\n|---|---|---|---|\n| P-01 | MyFirstModule | health | `echo test >> "$RL_LOG"` |\n' > "$d/docs/progress/TEST-PLAN.md"
   M="${A#.}"; M="${M:+$M/}"; git -C "$d" init -q; save base; echo b > "$d/architecture/modules/MyFirstModule/module-brief.md"; save brief
   cp -R "$LX/edited/mprcontents" "$d/$A/"
@@ -81,10 +81,16 @@ for A in . app; do
   mk "two $A" "$A"; echo 1 > "$RL_SET/check"; : > "$RL_SET/second"; lay
   t "a second script wrote the model during that check: nothing put back, one NOTE" eval '[ $rc = 0 ] && [ "$(notes)" = 1 ] && has "newer change, so nothing was undone" && is laid $STEPS && [ "$(tail -1 "$d/$A/App.mpr")" = second ] && tidy'
 done
-stopped() { sh -c 'echo $$ > "$RL_SET/stop"; exec sh "$1" layout MyFirstModule --changed' x "$d/bin/mendix-gate.sh" > "$WORK/o" 2>&1; rc=$?; out="$(cat "$WORK/o")"; }
+stopped() { sh -c 'echo $$ > "$RL_SET/$2"; exec sh "$1" layout MyFirstModule --changed' x "$d/bin/mendix-gate.sh" "${1:-stop}" > "$WORK/o" 2>&1; rc=$?; out="$(cat "$WORK/o")"; }
 mk stop app; stopped; t "stopped during the check: the model is put back" eval '[ $rc = 130 ] && same'
 mk stop2 app; : > "$RL_SET/second"; stopped
 t "stopped, and a second script wrote the model: nothing put back, said" eval '[ $rc = 130 ] && has "nothing was undone" && is laid $STEPS && [ "$(tail -1 "$d/app/App.mpr")" = second ] && tidy'
+
+mkdir "$WORK/path"; printf '#!/bin/sh\n"%s" "$@"; r=$?\ncase "$2" in */layout-before.*) [ ! -e "$RL_SET/back" ] || kill -TERM "$(cat "$RL_SET/back")" ;; esac; exit $r\n' "$(command -v cp)" > "$WORK/path/cp"; chmod +x "$WORK/path/cp"
+mk stop3 app; printf '1\n0\n' > "$RL_SET/check"; PATH="$WORK/path:$PATH" stopped back
+t "a signal after each file put back: every file is put back all the same" eval '[ $rc = 0 ] && [ "$(notes)" = 1 ] && same'
+mk early app; : > "$RL_SET/early"; lay
+t "the model changed between the copy and the layout: no layout, one NOTE" eval '[ $rc = 0 ] && [ "$(notes)" = 1 ] && has "the model changed just now" && [ ! -s "$RL_LOG" ] && is edited $STEPS && tidy'
 
 echo "== Stage 6: the release build =="
 mk rel app; lay; save laid; : > "$RL_LOG"; build() { out="$(MXTK_WARM_BUILD=0 sh "$d/bin/mendix-gate.sh" build release 2>&1)"; }
@@ -94,8 +100,10 @@ t "a fix gave one flow other steps: that one is laid out before the build" eval 
 t "that fix was not checked before: the log says so" eval 'case "$(gl)" in *"release layout PASS, with model changes not checked before,release check PASS,"*) true ;; *) false ;; esac'
 mk nolog app; build
 t "a committed app with no earlier layout: straight to the build, the model unchanged" eval '[ "$(cat "$RL_LOG")" = build ] && has "no earlier layout is known" && same'
+mk onlyall app; lay all
+t "a module that closes with all alone: its brief is the base" eval '[ $rc = 0 ] && has "GATE layout PASS: 2 of 3" && is laid $STEPS'
 mk judged app; printf -- '- pre-judge: works 9 of 9, commit 1a2b3c4\n' > "$d/docs/progress/STAGE6-CLOSE.md"; lay; a="$(notes)"; lay all; b="$(notes)"; build
-t "a pre-judge line: no layout for a module, for all or for the release" eval '[ "$a$b$(notes)" = 111 ] && has "pre-judge line" && [ "$(cat "$RL_LOG")" = build ] && same'
+t "a pre-judge line: no layout for a module, for all or for the release" eval '[ "$a$b$(notes)" = 111 ] && has "the pre-judge was done" && [ "$(cat "$RL_LOG")" = build ] && same'
 mk plain app; out="$(MXTK_WARM_BUILD=0 sh "$d/bin/mendix-gate.sh" build 1 2>&1)"; t "a build that is no release: no layout" eval '[ "$(cat "$RL_LOG")" = build ]'
 
 echo "== what it must not touch, and what it cannot know =="
@@ -166,6 +174,7 @@ P
   cat > "$d/bin/warm-app.sh" <<'S'
 #!/bin/sh
 echo "warm $1" >> "$RL_LOG"; [ "$1" = check ] || { echo "warm-app: stale"; exit 0; }
+[ ! -e "$RL_SET/stop" ] || kill -TERM "$(cat "$RL_SET/stop")"
 r=$(sed -n 1p "$RL_SET/warm" 2>/dev/null); sed -i.bak 1d "$RL_SET/warm" 2>/dev/null; [ ! -e "$RL_SET/other" ] || echo 3 > "$RL_SET/rev"
 case "${r:-PASS}" in PASS) c=0 ;; FAIL) c=1 ;; *) c=2 ;; esac
 printf '%s\t%s\tcheck\t%s\t3\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$2" "${r:-PASS}" >> "$(dirname "$0")/../docs/progress/GATE-LOG.tsv"; exit $c
@@ -182,6 +191,7 @@ mk srvf app; serve; printf 'FAIL\nPASS\n' > "$RL_SET/warm"; lay
 t "the warm check fails: undone and saved in the server, checked again" eval '[ $rc = 0 ] && [ "$(notes)" = 1 ] && [ "$(calls)" = "mcp (apps),mcp --file,warm check,mcp (if (= (revision) 2) (list (undo!) (save!)) '"'moved-on"'),warm check," ] && is edited $STEPS && tidy'
 mk srvo app; serve; echo FAIL > "$RL_SET/warm"; : > "$RL_SET/other"; lay
 t "the check fails and somebody changed the model meanwhile: nothing undone, one NOTE" eval '[ $rc = 0 ] && [ "$(notes)" = 1 ] && has "nothing was undone" && [ "$(cat "$RL_SET/rev")" = 3 ] && is laid $STEPS'
+mk srvt app; serve; stopped; t "stopped during the warm check: says the flows are not checked" eval '[ $rc = 130 ] && has "may be laid out and are not checked" && tidy'
 mk srvl app; serve; echo FAIL > "$RL_SET/warm"; : > "$RL_SET/other"; : > "$RL_SET/lost"; lay
 t "no answer to the undo: said so, not that it was undone or kept" eval '[ $rc = 0 ] && [ "$(notes)" = 1 ] && has "did not confirm the undo"'
 mk srve app; serve; : > "$RL_SET/notsaved"; lay
