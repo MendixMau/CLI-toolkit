@@ -144,9 +144,9 @@ project-bin/verify-model.sh	here	project-bin/commit-guard.sh	a commit with model
 project-bin/install-project-hooks.sh	here	project-bin/commit-guard.sh	the pre-commit and pre-push refusal, installed by init and sync. The note on a commit is a command and no hook: bin/mx-metadata-note.sh
 project-bin/snapshot-mpr.sh	here	project-bin/row.sh	a failed row puts the model back; between rows git does
 project-bin/restore-mpr.sh	here	project-bin/row.sh	a failed row puts the model back; between rows git does
-project-bin/mf-canvas-facts.py	missing-medium	-	reads a microflow's drawing from the model file: overlaps, crossing lines, captions that do not fit. Nothing here measures that; (auto-layout) through project-bin/layout-app.scm avoids most of it, not in a flow somebody drew
-project-bin/mxunit_bson.py	missing-low	-	read and write one unit of the model file, used by mf-canvas-facts.py; model-impact.py here has a reader of its own
-project-bin/mxpatch.py	missing-low	-	read and write one unit of the model file, used by mf-canvas-facts.py; model-impact.py here has a reader of its own
+project-bin/mf-canvas-facts.py	partly	project-bin/layout-app.scm	it measured what one thing draws over another. The layout step now takes out most of what it found: labels and notes in the parameter row, and the line of an empty branch through the steps. Missing: the measure itself for a flow somebody drew by hand, long return expressions, captions too long for their shape (low)
+project-bin/mxunit_bson.py	out-other	-	read and wrote one unit of the model file for mf-canvas-facts.py and mxcli repairs; here the CLI writes positions, and model-impact.py has a reader of its own
+project-bin/mxpatch.py	out-other	-	read and wrote one unit of the model file for mf-canvas-facts.py and mxcli repairs; here the CLI writes positions, and model-impact.py has a reader of its own
 project-bin/conformance-check.sh	partly	skills/coverage-ledger.md	the ledger form. Missing: running each row's acceptance command against the model again, so "built" is checked by a reader only (medium)
 project-bin/test-stack-up.sh	partly	project-bin/warm-app.sh	starts, waits, checks the model is current. Missing: proof that the app that answers on the port is this project's (low)
 project-bin/session-check.sh	partly	bin/status.sh	where the project stands. Missing: is the model on disk checked, asked at session start (low); the commit guard asks it later
@@ -336,8 +336,8 @@ tests/wave2/test-persona-preflight.sh	missing-low	-	comes back with its script
 tests/wave2/test-affected-tests.sh	missing-low	-	comes back with its script
 tests/wave2/test-rollback-scan.sh	missing-low	-	comes back with its script
 tests/wave2/test-uc-coverage.sh	here	tests/wave2/test-plan-render.sh	its script is bin/plan-render.sh here
-tests/wave2/test-mf-canvas-facts.sh	missing-medium	-	comes back with its script
-tests/wave2/test-mxpatch.sh	missing-low	-	comes back with its script
+tests/wave2/test-mf-canvas-facts.sh	partly	tests/wave2/test-auto-layout.sh	tests the positions the layout step gives (A9, L6); the measure it tested did not come back (low)
+tests/wave2/test-mxpatch.sh	out-other	-	its script stays out
 tests/wave2/test-cut-ledger.sh	out-other	-	tests cut-ledger.sh, which is dropped
 tests/wave2/test-security-check.sh	owner	-	follows its script, batch 10
 tests/wave2/test-company-brain.sh	owner	-	company brain
@@ -436,7 +436,7 @@ tests/wave2/fixtures/review-branch/**	out-mxcli	-	captured mxcli diff text; the 
 tests/wave2/fixtures/security-check/**	owner	-	input of a test in this state
 tests/wave2/fixtures/theme-check/**	optional	-	input of a test in this state
 tests/wave2/fixtures/canvas-facts/**	missing-medium	-	input of a test in this state
-tests/wave2/fixtures/mxpatch/**	missing-low	-	input of a test in this state
+tests/wave2/fixtures/mxpatch/**	out-other	-	input of a test that stays out
 tests/wave2/fixtures/affected-tests/**	missing-low	-	input of a test in this state
 tests/wave2/fixtures/persona-preflight/**	missing-low	-	input of a test in this state
 tests/wave2/fixtures/rollback-scan/**	missing-low	-	input of a test in this state

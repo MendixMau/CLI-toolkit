@@ -145,7 +145,7 @@ for lay in . app; do
   out="$(AL_CHECK="$F11/check-after.txt" AL_RUN="$F11/run-blank-first.txt" G11 layout n1)"; rc=$?
   [ "$rc" = 0 ] && case "$out" in *"GATE layout PASS: (flows 1) (domain-models 0) (errors ())"*"; saved"*"GATE check PASS: mendix app check: diagnostics: 0 errors"*) true ;; *) false ;; esac \
     && ok "A7[$lay] 0.0.11: layout PASS (app-saved, (saved #t)), result named, then app check" || bad "A7[$lay] PASS path (rc $rc): $out"
-  grep -q "(length (diagnostics m 'error))" "$WORK/stdin.scm" && ok "A7[$lay] 0.0.11 gets (diagnostics m 'error) as written" || bad "A7[$lay] script sent: $(grep -o '(diagnostics[^ ]* m' "$WORK/stdin.scm")"
+  grep -q "(length (diagnostics (ref m 'Module) 'error))" "$WORK/stdin.scm" && ok "A7[$lay] 0.0.11 gets (diagnostics (ref m 'Module) 'error) as written" || bad "A7[$lay] script sent: $(grep -o '(diagnostics[^ ]* (ref m' "$WORK/stdin.scm")"
   mk "$lay"
   out="$(AL_CHECK="$F11/check-after.txt" AL_RUN="$F11/run-blank-rerun-nochange.txt" G11 layout n2)"; rc=$?
   [ "$rc" = 0 ] && [ "$(wc -l < "$WORK/p/docs/progress/GATE-LOG.tsv")" -le 1 ] && case "$out" in *"layout: PASS (no change): (flows 1)"*) true ;; *) false ;; esac \
@@ -172,7 +172,7 @@ out="$(AL_BUILD="$F11/build-no-toolchain.txt" G11 build n7)"; rc=$?
   && ok "A7 0.0.11 build without MxBuild: hint names 11.18.0, 11.17.1 for 11.17 apps and the 11.17.0 refusal, no 11.17 workaround" || bad "A7 build hint (rc $rc): $out"
 # the 0.0.7 stand-in above got the 0.0.7 name: the shell rewrote (diagnostics m ...) to (diagnostics-of m ...)
 mk app; AL_CHECK="$FX/check-sampleappc-after.txt" AL_RUN="$FX/run-blank-first.txt" G layout n6 >/dev/null
-grep -q "(length (diagnostics-of m 'error))" "$WORK/stdin.scm" && ok "A7 0.0.7 gets (diagnostics-of m 'error)" || bad "A7 0.0.7 script: $(grep -o '(diagnostics[^ ]* m' "$WORK/stdin.scm")"
+grep -q "(length (diagnostics-of (ref m 'Module) 'error))" "$WORK/stdin.scm" && ok "A7 0.0.7 gets (diagnostics-of (ref m 'Module) 'error)" || bad "A7 0.0.7 script: $(grep -o '(diagnostics[^ ]* (ref m' "$WORK/stdin.scm")"
 
 # A8: captured on 0.9.0-beta (fixtures/auto-layout/cli-0.9): one imported module ended the old run; now it is skipped by name
 F09="$FX/cli-0.9"
@@ -191,6 +191,19 @@ mk app; out="$(AL_CHECK="$F11/check-after.txt" AL_RUN="$F09/run-all-own-modules-
 mk app; out="$(AL_CHECK="$F11/check-after.txt" AL_RUN="$F09/run-own-module-no-flows.txt" G11 layout q4)"; rc=$?
 [ "$rc" = 0 ] && case "$out" in *"layout: PASS (no change): (flows 0)"*"(modules MyFirstModule)"*) true ;; *) false ;; esac \
   && ok "A8 an own module without flows: still PASS (no change)" || bad "A8 no flows (rc $rc): $out"
+
+# A9: what the CLI's layout leaves (fixtures/auto-layout/tidy): labels in the parameter row, the line of an empty branch
+T="$FX/tidy"
+grep -q '(layout-microflow! f) (la-tidy! f)' "$S" && ok "A9 every flow is tidied right after its layout" || bad "A9 la-tidy! does not follow layout-microflow!"
+grep -q "(diagnostics (ref m 'Module) 'error)" "$S" && grep -q 'User (Module), User (UserRole)' "$T/run-old-script-name-clash.txt" \
+  && ok "A9 a module with the name of a user role: the module is asked for by type" || bad "A9 (diagnostics m ...) is ambiguous for such a module"
+mk app; out="$(AL_CHECK="$F11/check-after.txt" AL_RUN="$T/run-first.txt" G11 layout r1)"; rc=$?
+[ "$rc" = 0 ] && case "$out" in *"GATE layout PASS: (flows 5)"*"(modules MyFirstModule User)"*"; saved"*) true ;; *) false ;; esac \
+  && ok "A9 captured run that tidied: PASS" || bad "A9 tidied run (rc $rc): $out"
+mk app; out="$(AL_CHECK="$F11/check-after.txt" AL_RUN="$T/run-rerun.txt" G11 layout r2)"; rc=$?
+[ "$rc" = 0 ] && case "$out" in *"layout: PASS (no change): (flows 5)"*) true ;; *) false ;; esac \
+  && ok "A9 captured re-run: no change" || bad "A9 re-run (rc $rc): $out"
+grep -q -- '--fuel 4000000000 --time-limit 300 2>&1 | grep -v .^Picked up' "$GATE" && ok "A9 a big app does not run out of steps" || bad "A9 the layout run has the CLI's default step limit"
 
 # L (live, opt-in)
 if [ "${MENDIX_LIVE:-0}" = 1 ]; then
@@ -227,6 +240,14 @@ if [ "${MENDIX_LIVE:-0}" = 1 ]; then
       [ "$rc" = 0 ] && case "$out" in *"GATE layout PASS: (flows 1)"*"(skipped (imported PartsLib)"*"(modules MyFirstModule)"*"GATE check PASS"*) true ;; *) false ;; esac \
         && ok "L5 an imported module without the Marketplace mark: own flow laid out, PartsLib skipped by name" || bad "L5 (rc $rc): $out"
     else ok "L5 skipped (this CLI has no legacy create-module-package/module-import)"; fi
+    # L6: the small app of the tidy captures, laid out by this script: the captured places, then no change
+    D="$WORK/tidy"; lv "$D" LayoutKit; "$MENDIX" $MX_RUN "$D/app/LayoutKit.mpr" "$T/make.scm" >/dev/null 2>&1
+    out="$(MENDIX_BIN="$MENDIX" "$D/bin/mendix-gate.sh" layout tidy 2>&1)"; rc=$?
+    p="$("$MENDIX" $MX_RUN "$D/app/LayoutKit.mpr" "$T/positions.scm" -n --value 2>&1 | grep -v '^Picked up')"
+    [ "$rc" = 0 ] && [ "$p" = "$(cat "$T/positions-after.txt")" ] && case "$out" in *"GATE check PASS"*) true ;; *) false ;; esac \
+      && ok "L6 labels and note apart, empty branches over the top, short names and the loop left alone, check 0 errors" || bad "L6 (rc $rc) $out / $p"
+    out="$(MENDIX_BIN="$MENDIX" "$D/bin/mendix-gate.sh" layout tidy2 2>&1)"
+    case "$out" in *"PASS (no change)"*) ok "L6 re-run: PASS (no change)" ;; *) bad "L6 re-run: $out" ;; esac
   else ok "L skipped (MENDIX_LIVE=1 but no mendix CLI)"; fi
 fi
 

@@ -201,7 +201,7 @@ A `VAL_` flow checks all fields and returns true or false. The `ACT_` flow only 
 - A check on two fields tests that those two are filled, not whether earlier checks passed.
 - A wrong status or a missing record is not a field fault: test it first, show a message, stop.
 - Validation rules on a non-persistable entity are refused (CE0070): check it in the `VAL_` flow.
-- Captions of decisions are questions. A flow of ten or more steps starts with a note that says what it is for.
+- Captions of decisions are questions, and the line marked true is the yes: `$Order = empty` asks "Order missing?", not "Order there?". A flow of ten or more steps starts with a note that says what it is for.
 
 ## 8. Data
 
