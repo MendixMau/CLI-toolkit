@@ -95,6 +95,7 @@ owed: a final LOOK still covers every page as every role (`module-review.md` "Th
 ### Beside the behaviour review
 
 The first complete version gets its page look while the behaviour review runs (`build-judge.md`), and the lead goes on building.
+An `apps/<App>/` repository cannot use these steps (the script exits 2 there): look by hand, "Several apps in one repository" below, on a runtime of that commit.
 1. Commit. Capture once, for the modules without a valid LOOK (`bin/fast-look.sh <A>,<B>`), before any other work on that app.
 2. `git worktree add --detach <dir> <that commit>` and copy the run folder to the same path in it. The reviewers read the packets and
    fill `VERDICTS.md` there: the freeze holds in that worktree, and main may move as soon as the capture is done. A reviewer who needs a

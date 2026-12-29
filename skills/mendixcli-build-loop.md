@@ -259,7 +259,7 @@ the LOOK is written (`module-review.md`), never a number alone. The full table w
   Strip client names and local paths from the draft, then hand it to triage; without this step the traps stay in the project.
 - **First complete version, before polish, `--module all` and the final LOOK: the behaviour review** by fresh agents, one per app or
   area, **and at the same moment the page look** (`build-judge.md` § "The behaviour review"); you keep working, then one fix batch for both.
-  Failure: the look waited for the review, then found the only P1.
+  Failures: run last, it found 3 serious faults after the polish; the look waited for the review, then found the only P1.
 - **Each item below runs in full once.** After a fix: what failed and what covers the changed code, one `re-run:` line
   per round: `build-judge.md` § "The release chain runs once".
 - **On demand, never owed** (gate-check prints `ON DEMAND`): run one when its trigger fires, or when `PROJECT.md` says

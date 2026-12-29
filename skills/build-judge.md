@@ -93,7 +93,8 @@ starts polish and the full run. No second behaviour review: the final check look
 
 **The page look starts at the same moment, on the same commit**: every module without a valid LOOK yet, plus the shell reviewer
 (`fast-look.md`, "Beside the behaviour review"). It is those modules' own LOOK, moved forward, not an extra round; the final LOOK stays
-where it is, on the release commit. The lead does not wait for either: it goes on with other rows and with findings as they come in.
+where it is, on the release commit. The lead does not wait for either: it goes on with other rows, and
+reproduces and sorts findings as they arrive. It applies fixes only once the review and the look have both reported: one batch.
 *Failure (a four-app build, 2026-12): one agent reviewed all four apps while the lead mostly waited, and found 0 P1 and 0 P2. The page
 look started only after it, took a fraction of that time and found the only P1 and 10 P2.*
 
@@ -105,6 +106,7 @@ them, all at once. A small app keeps one reviewer.
    records, named after its part (`RV2-...`). Nobody resets data, restarts or changes a setting while another works there; a check that needs
    that runs last, when all others are done. A trial runtime has 6 sessions: at most 5 at once per app, the cross-app reviewer and every
    REST call with a password included, and sign out after each role (`parallel-journeys.md`).
+   The lead writes each reviewer's seat share in its brief, together at most those 5. No seat free: report `BLOCKED: seats`; do not retry.
 3. **A total or a "nothing happened" check counts only the reviewer's own records**, or runs last: another reviewer's order is no finding.
 4. **One file.** Each reviewer writes `docs/progress/behaviour-review-<part>.md` with the same first line for its part. When all are in, the
    lead writes `docs/progress/behaviour-review.md`: the same first line with every N and M added up and the same commit, one line

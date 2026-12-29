@@ -86,7 +86,7 @@ date), so a test moves time instead of waiting. Its TEST-PLAN row says how, in o
 
 | In the row | Use it when | How |
 |---|---|---|
-| `time: record moved` (first choice) | the flow compares a stored date: due date, expiry, last sign-in proof, retention | A test hook moves that date back on this test's own record; then run the flow that decides (`(run-microflow! 'Mod.Flow)`, `mendixcli-gotchas.md`). The length stays as shipped, and no other test notices. |
+| `time: record moved` (first choice) | the flow compares a stored date: due date, expiry, last sign-in proof, retention | A test hook moves that date back on this test's own record; then the flow that decides runs: a sweep without parameters by `(run-microflow! 'Mod.Flow)`, any other by the user's own step on the page. Where the hook runs: below. The length stays as shipped, and no other test notices. |
 | `time: <Mod.Const>=<short>` | a real timer runs: retry backoff, polling, an answer window | "Timing constants" below. It holds for the whole runtime: give these rows their own start, or other tests' records expire too. |
 | `time: real, <who owns the timer>` | the platform owns the timer and neither form reaches it | One such proof per timer, beside the other tests, once in the release's full run. |
 
@@ -98,9 +98,15 @@ escalations and a sign-in age.*
 - **The value.** For every row with a short value, read the constant's default in the release commit (`defaultValue`) and the
   production value where one is set (`MXTK_PKG_ENV`), and compare with the requirement: `N of N lengths as required`.
 - **The hook.** A microflow no role may run and nothing calls (`(usages 'Mod.Flow)` is empty), that does nothing unless a constant such
-  as `TestHooks` is on; its default is off. Control: constant on, the call moves the date; off, the same call leaves it. On the release
-  package: call it through `/xas/` as the highest role, refused, next to a flow that role may run, which answers.
-- Both go on the `app-rule 8` line of `STAGE6-CLOSE.md`, next to demo mode.
+  as `TestHooks` is on; its default is off. `run-microflow!` takes no parameters and runs as the system user, so the hook takes none and
+  finds its record by a fixed marker the test wrote in a text field (`T31-DUE`; one marker per test).
+- **Where these rows run.** `run-microflow!` works only on an app started by `start-app!`, not on the package (`mendixcli-gotchas.md`,
+  "Seed data and run a microflow"). So: a `start-app!` runtime of the same commit, started from stopped, with `MX_<Module>_TestHooks=true`
+  in the environment of the MCP server that starts it; give the rows their own `Run` command in TEST-PLAN.md. Control there: on, the call
+  moves the date; started without the variable, the same call leaves it.
+- **On the release package only two proofs run**: the hook called through `/xas/` as the highest role is refused, next to a flow that role
+  may run, which answers; and `TestHooks` is off, by its default in that commit and by its absence from `MXTK_PKG_ENV`.
+- Value and hook both go on the `app-rule 8` line of `STAGE6-CLOSE.md`, next to demo mode.
 
 ### Prove absence without paying real time
 
