@@ -159,7 +159,7 @@ at Stage 6 and 7 close. Never `mendix app build` by hand into the project folder
 A build that is not a release and has no `--run` goes through a kept MxBuild (`bin/warm-build.py`, Linux and macOS): the first costs
 as much as a cold build, the next skip the ~30 s every new MxBuild idles. It can only PASS; a problem of any kind is built again,
 cold, and that result counts. It stops itself after 30 minutes without a build, and before a release build.
-Before a module's last-row build, and once at Stage 6 start before the final build and test runs, the lead runs `bin/mendix-gate.sh layout <row>` (Studio Pro auto layout of the app's own flows, then save and check; with a server: `layout --body` through apply, then `(save!)`). A layout that moved something is a model change: the tests before it are stale, as for any row.
+Studio Pro's auto layout of new and changed flows is no step of yours: `journeys-run.js --module <M>` does it before the tests, `mendix-gate.sh build release` before the package (`Auto layout: off` in PROJECT.md: none). It can change the model: commit that with the close or the fix. The whole app, only a new one: `bin/mendix-gate.sh layout <row>`.
 The two `check` misses seen so far (field, 0.0.7-beta: row gates 0 errors, first MxBuild 17): CE0161 `System.owner` in
 an access rule or retrieve XPath on an entity that does not store its owner (`hasOwner` #f, the default); set it on
 the ROOT of the hierarchy, `(transform! (locate 'M.E (selector Entity (part generalization))) (lambda (r) (with r

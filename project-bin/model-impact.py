@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
-"""model-impact.py — read a Mendix MPR v2 model straight from disk (no Mendix CLI) for bin/fast-look.sh
-and bin/warm-app.sh test.
+"""model-impact.py — read a Mendix MPR v2 model straight from disk (no Mendix CLI) for bin/fast-look.sh,
+bin/warm-app.sh test and bin/mendix-gate.sh layout --changed.
 
   model-impact.py inventory <app-dir> [--module M[,M2]]      pages to look at, as JSON (stdout)
   model-impact.py testflows <app-dir>                         the testflows on disk, one qualified name per line
                                                               (excluded and Marketplace ones left out)
+  model-impact.py flows-changed <app-dir> <root> <Module>|.   the own microflows, nanoflows and rules that are new or have other steps or
+                                                              lines than at the module's start (`.`: than at the last layout) and are
+                                                              not laid out yet (LAYOUT-LOG.tsv): name, file, steps (exit 2: cannot tell)
   model-impact.py access <app-dir> [--all]                    entities each user role can read, and access rules that lack
                                                               a condition of the entity they lead to; a report, exit 0
   model-impact.py diff <base-app-dir> <head-app-dir> [--files changed.txt] [--scss-diff scss.diff --scss-root <dir>]
@@ -42,7 +45,7 @@ Pre-existing defects on unchanged pages are never re-found by this: the module c
 
 Exit: 0 ok · 2 usage / unreadable model.
 """
-import glob, json, os, re, sqlite3, struct, subprocess, sys, tarfile, tempfile, time, uuid
+import glob, hashlib, json, os, re, sqlite3, struct, subprocess, sys, tarfile, tempfile, time, urllib.request, uuid
 
 FULL_SNIPPET = 5
 POPUP_TYPES = ('ModalPopup', 'Popup')
@@ -212,6 +215,96 @@ def inventory(app, modules=None):
 def testflows(app):
     return sorted(u['qname'] for u in tree(app).values() if u['type'] == 'Microflows$Testflow' and u['hash'] is not None
                   and not u['doc'].get('Excluded') and not u['appstore'])
+
+
+# ---------- flows-changed: which flows bin/mendix-gate.sh layout --changed lays out ----------
+FLOWS = ('Microflows$Microflow', 'Microflows$Nanoflow', 'Microflows$Rule')
+
+
+def graph(doc):
+    """The steps of a flow and the lines between them, without places or settings: what an auto layout depends on. A person who
+    moved a step, a new log text or a renamed entity gives the same graph, so that flow keeps its places."""
+    out = set()
+    def walk(col):
+        for o in items((col or {}).get('Objects')):
+            out.add((o.get('$ID'), o.get('$Type'))); walk(o.get('ObjectCollection'))
+    walk(doc.get('ObjectCollection'))
+    for f in items(doc.get('Flows')): out.add((f.get('$Type'), f.get('OriginPointer'), f.get('DestinationPointer'), bool(f.get('IsErrorHandler'))))
+    return hashlib.sha1('\n'.join(sorted(map(repr, out))).encode()).hexdigest()[:12]
+
+
+def flows_changed(app, root, module):
+    """([(qualified name, file, graph)], [modules left out]). ValueError with the reason when git cannot say what changed: then
+    nothing may be laid out. The base is the commit before the module's brief came (skills/module-brief.md: written first); else of the last
+    layout, else of small-app mode's plan. For `.` only the last layout: without one, committed flows may be proven as they are."""
+    mprs = glob.glob(os.path.join(glob.escape(app), '*.mpr'))
+    if len(mprs) != 1 or not os.path.isdir(os.path.join(app, 'mprcontents')): raise ValueError('not one .mpr with an mprcontents folder')
+    def g(at, *a, **k):
+        r = subprocess.run(['git', '-C', at] + list(a), stdout=subprocess.PIPE, stderr=subprocess.PIPE, **k)
+        return r.stdout if r.returncode == 0 else None
+    def one(at, *a): return (g(at, *a) or b'').decode('utf-8', 'replace').split()
+    if not g(app, 'ls-tree', 'HEAD', '--', 'mprcontents/'): raise ValueError('no commit holds this model yet, so what changed is unknown')
+    if g(app, 'rev-parse', '-q', '--verify', 'MERGE_HEAD'): raise ValueError('a merge is under way: the other side\'s flows look changed too')
+    def rd(f):
+        try:
+            with open(os.path.join(root, f), encoding='utf-8', errors='replace') as h: return h.read()
+        except OSError: return ''
+    log = [l.split('\t') for l in rd('docs/progress/LAYOUT-LOG.tsv').splitlines()[1:]]; log = [l for l in log if len(l) >= 5]
+    came = lambda *a: one(root, 'log', '--format=%H', *a)
+    def start():
+        c = came('--diff-filter=A', '--', *[':(icase,glob)architecture/modules/' + module + x for x in ('/module-brief.md', '-brief.md')])
+        if not c: c = came('-E', '-i', '-G^##+ Module brief.*' + re.escape(module), '--', 'architecture/build-plan.md')
+        return (one(root, 'rev-parse', '-q', '--verify', c[-1] + '^') or c[-1:])[0] if c else ''
+    def last():
+        return log[-1][2] if log and one(root, 'rev-parse', '-q', '--verify', log[-1][2] + '^{commit}') else ''
+    base = last() if module == '.' else start() or last() or (came('--diff-filter=A', '--', 'docs/light-plan.md') or [''])[-1]
+    if not base and module == '.': raise ValueError('no earlier layout is known (docs/progress/LAYOUT-LOG.tsv)')
+    if not base: raise ValueError('no start of this work is known: no module brief in git (architecture/modules/<Module>/module-brief.md) and no earlier layout')
+    if not g(app, 'ls-tree', base, '--', 'mprcontents/'):      # planned before the app was there: from the app's first commit on
+        base = (one(app, 'log', '--diff-filter=A', '--format=%H', '--', 'mprcontents') or [''])[-1]
+        if not base: raise ValueError('no commit is known that brought the model here')
+    old = g(app, 'diff', '--name-only', '--relative', '-z', base, '--', 'mprcontents'); new = g(app, 'ls-files', '--others', '--exclude-standard', '-z', '--', 'mprcontents')
+    if old is None or new is None: raise ValueError('git could not list the changed model files')
+    con = sqlite3.connect('file:%s?mode=ro' % urllib.request.pathname2url(os.path.abspath(mprs[0])), uri=True)
+    up = {str(uuid.UUID(bytes_le=u)): str(uuid.UUID(bytes_le=c)) if c else None for u, c in con.execute('select UnitID, ContainerID from Unit')}
+    con.close()
+    path = lambda uid: 'mprcontents/%s/%s/%s.mxunit' % (uid[:2], uid[2:4], uid)
+    def unit(uid):
+        with open(os.path.join(app, path(uid)), 'rb') as f: return bson(f.read())[0]
+    todo = []
+    for name in sorted({x.decode() for x in (old + new).split(b'\0') if x.endswith(b'.mxunit')}):
+        uid = os.path.basename(name)[:-7]
+        if uid not in up or not os.path.isfile(os.path.join(app, name)): continue      # deleted, or a file the model does not use
+        doc = unit(uid)
+        if doc.get('$Type') not in FLOWS: continue
+        m, n = up[uid], 0
+        while m and n < 40:
+            d = unit(m)
+            if d.get('$Type') == 'Projects$ModuleImpl': break
+            m = up.get(m); n += 1
+        else: continue
+        if not d.get('FromAppStore'): todo.append((d['Name'], m, doc['Name'], name, graph(doc)))
+    if not todo: return [], []
+    # one git call for every old file: a process start is what costs time on Windows
+    ask = [t[3] for t in todo] + sorted({path(t[1]) for t in todo}); was = {}
+    raw = g(app, 'cat-file', '--batch', input=''.join('%s:./%s\n' % (base, f) for f in ask).encode())
+    if raw is None: raise ValueError('git could not read the model of ' + base[:9])
+    i = 0
+    for f in ask:
+        e = raw.index(b'\n', i); h = raw[i:e].split(); i = e + 1
+        if h[-1] == b'missing': continue
+        was[f] = raw[i:i + int(h[2])]; i += int(h[2]) + 1
+    done = {(l[3], l[4]) for l in log}; plan = rd('docs/progress/TEST-PLAN.md') + rd('docs/light-plan.md'); out, left = [], []
+    for mod, muid, flow, name, now in todo:
+        q = '%s.%s' % (mod, flow)
+        if (name in was and graph(bson(was[name])[0]) == now) or (q, now) in done: continue
+        # A module that is new as a whole and that no brief, test or plan names came from elsewhere: a person arranged it there.
+        if (path(muid) not in was and mod.lower() != module.lower() and not glob.glob(os.path.join(glob.escape(root), 'architecture', 'modules', glob.escape(mod) + '*'))
+                and not re.search(r'(?<!\w)%s(?!\w)' % re.escape(mod), plan)):
+            if mod not in left: left.append(mod)
+            continue
+        out.append((q, name, now))
+    return out, left
 
 
 # ---------- access: what each role can read, and a rule that misses its parent's condition ----------
@@ -690,6 +783,13 @@ def main(a):
         out = inventory(a[1], mods)
     elif len(a) >= 2 and a[0] == 'testflows':
         print('\n'.join(testflows(a[1]))); return 0
+    elif len(a) == 4 and a[0] == 'flows-changed':
+        try: found, left = flows_changed(*a[1:])
+        except (ValueError, KeyError, IndexError, struct.error, OSError, sqlite3.Error) as e:
+            sys.stderr.write('%s\n' % e); return 2
+        if left: sys.stderr.write('layout: left alone: %s: new as a whole and named by no module brief or test plan (imported?)\n' % ', '.join(left))
+        for f in found: print('\t'.join(f))
+        return 0
     elif len(a) >= 2 and a[0] == 'access':
         access_report(a[1], '--all' in a); return 0
     elif len(a) >= 3 and a[0] == 'diff':

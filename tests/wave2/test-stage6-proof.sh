@@ -129,6 +129,20 @@ printf '2026-11-09 12:00:00\tCatalog.TEST_F09_Pass\ttest\tPASS\t64\n2026-11-09 1
 [ "$RC" -eq 0 ] && ok "testflow gate rows (0.9 field shapes) do not stale the tests" || bad "test rows should not stale the proof" "rc=$RC $OUT"
 }
 
+case_layout() {
+# 2e. an auto layout moves steps on the canvas: its PASS row and the one check after it (same row) are no model change. Rows as
+# mendix-gate.sh layout --changed writes them (note()); the times are moved.
+d="$(mk layout)"; G="$d/docs/progress/GATE-LOG.tsv"
+printf '2026-11-09 12:00:00\tOrders\tlayout\tPASS\t1\n2026-11-09 12:00:04\tOrders\tcheck\tPASS\t3\n' >> "$G"; verdict "$d"
+[ "$RC" -eq 0 ] && ok "a layout and its check do not stale the tests" || bad "layout rows should not stale the proof" "rc=$RC $OUT"
+cp "$G" "$WORK/log"; printf '2026-11-09 12:30:00\tOrders\tcheck\tPASS\t3\n' >> "$G"; verdict "$d"
+[ "$RC" -eq 1 ] && ok "control: a second check of that row is a model change" || bad "the later check should stale" "rc=$RC $OUT"
+{ cat "$WORK/log"; printf '2026-11-09 12:30:00\tOrders\tlayout\tPASS\t1\n2026-11-09 12:30:04\tO-07\tcheck\tPASS\t3\n'; } > "$G"; verdict "$d"
+[ "$RC" -eq 1 ] && ok "control: another row's check after a layout is one too" || bad "another row's check should stale" "rc=$RC $OUT"
+{ cat "$WORK/log"; printf '2026-11-09 12:30:00\tOrders\tlayout\tPASS, with model changes not checked before\t1\n2026-11-09 12:30:04\tOrders\tcheck\tPASS\t3\n'; } > "$G"; verdict "$d"
+[ "$RC" -eq 1 ] && ok "control: a layout over an unchecked model change stales them" || bad "an unchecked change behind a layout should stale" "rc=$RC $OUT"
+}
+
 case_refused() {
 # 2d. a REFUSED write (mendix-gate.sh note "<gate>" REFUSED 0: another writer held <App>.mpr.lock, or check errors before a
 # layout) wrote nothing: it does not stale the tests. Shape from note() (layout/upgrade REFUSED rows), not a field capture.

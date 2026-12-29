@@ -17,6 +17,7 @@
 // green). It appends {t, run, module_run, planned, ran, not_run} to tests/results.jsonl; bin/lib/obligation-check.sh
 // (journeys) reads it when the plan has a Kind column. A journey that threw before it recorded any PASS or FAIL step (no
 // seed snapshot, no sign-in) tested nothing: NOT RUN, with the crash as its reason; a crash behind a recorded step is a red.
+// First it lays out the flows, of every module, that are new or changed since M's brief (layOut below; `Auto layout: off` in PROJECT.md: not).
 // Once per module close; after a red, run the red and the NOT RUN ids alone (`node bin/journeys-run.js T-07 T-12`; a planned
 // Run command runs by its id too): the obligation adds them up.
 //
@@ -261,7 +262,7 @@ function runLock(o, L) {
   if (process.env.MXTK_TEST_GUARD_PARENT || runLock.file) return true;
   let G; try { G = require(path.join(__dirname, 'test-guard.js')); } catch (e) { G = {}; }
   if (!G.takeLock) { console.log('journeys-run: no run lock: bin/test-guard.js is missing or older (the toolkit\'s bin/sync-project.sh installs it)'); return true; }
-  const key = require('crypto').createHash('sha1').update(ROOT + '|' + (L.BASE || '')).digest('hex').slice(0, 12), f = path.join(os.tmpdir(), `mxtk-journeys-${key}.lock`);
+  const f = G.runLockFile ? G.runLockFile(ROOT, L.BASE || '') : path.join(os.tmpdir(), `mxtk-journeys-${require('crypto').createHash('sha1').update(ROOT + '|' + (L.BASE || '')).digest('hex').slice(0, 12)}.lock`);
   const holder = G.takeLock(process.pid, f);
   if (holder) return overrule(o, `another journeys run of this project is going on ${L.BASE || 'this app'} (pid ${holder > 0 ? holder : '?'}). Wait for it to end; if that process is no test run, delete ${f}`);
   runLock.file = f; process.on('exit', () => G.freeLock(process.pid, f));
@@ -309,6 +310,16 @@ function askGuard(o, names, module) {
   return log;
 }
 
+// Before the tests of a module close: Studio Pro's auto layout for the flows the module added or gave other steps (bin/mendix-gate.sh
+// layout --changed, header there). Here because every module ends on this run and its LOOK comes after it. It only prints; an older gate would take the
+// word for a row and lay out the whole app, so it is not asked.
+function layOut(module) {
+  const gate = path.join(__dirname, 'mendix-gate.sh'); let src = ''; try { src = fs.readFileSync(gate, 'utf8'); } catch (e) { return; }
+  if (!/^do_layout_changed\(\)/m.test(src)) return;
+  const r = cp.spawnSync(process.env.MXTK_BASH || 'bash', [gate, 'layout', module, '--changed'], { cwd: ROOT, env: { ...process.env, MXTK_LAYOUT_FOR: String(process.pid) }, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });
+  const text = ((r.stdout || '') + (r.stderr || '')).trimEnd(); if (text) console.log(text);
+}
+
 // The step lines of this process's run so far, and the first red step behind a journey: its own FAIL, or the one it was skipped for.
 function runLines(L, since) {
   let ls = []; try { ls = fs.readFileSync(path.join(ROOT, 'tests/results.jsonl'), 'utf8').split('\n'); } catch (e) { /* none yet */ }
@@ -337,6 +348,7 @@ async function runProofs(o, rows, module) {
   }
   const L = harness(); if (!L) { console.error('journeys-run: no tests/lib.js (bin/init-project.sh installs it)'); return 2; }
   if (!runLock(o, L)) return 2;
+  if (module) layOut(module);   // before the guard and the tests read the model
   const logRun = askGuard(o, rows.map(r => r.id), module); if (!logRun) return 2;
   let couldNot = 0; const since = new Date().toISOString();
   if (walk.length) { const rc = await main({ ...o, full: module === 'all', module: '', ids: walk }); if (rc === 2) { couldNot = 1; [...js, ...cmds.filter(r => NEEDS[r.id])].forEach(r => { why[r.id] = 'the journeys could not run (above)'; }); } }

@@ -29,6 +29,23 @@ name of a user role. Same pipe as above; the positions with `mendix script run <
 | run-first.txt, positions-after.txt | the script as it is now, on that app |
 | run-rerun.txt | again: `(revisions 0 0)` |
 
+## changed/ (Mendix CLI 0.9.0-beta, 11.18 app, 2026-12-29)
+
+What `layout <Module> --changed` lays out. A blank app with five flows. `base/`: ACT_Quiet, ACT_Words, ACT_Steps and the nanoflow NAN_Count
+moved by hand (40 right, 77 down) and committed. `edited/`: after a module's work: ACT_New made, a step put into ACT_Steps and NAN_Count, another
+log text in ACT_Words. `laid/`: the files the layout then wrote, two; ACT_New already had its places.
+
+| File | What |
+|---|---|
+| base/App.mpr | the app's `.mpr` after the row, its Unit table cut down to these flows, their module and the project |
+| {base,edited,laid}/mprcontents | the units, byte for byte; a file is only in the stage that changed it |
+| run.txt | the output of that layout (`mendix script run`) |
+| srv-moved.txt, srv-nothing.txt | the MCP server's answer to that layout with its `(save!)`: it moved a flow, `(revisions 1 2)`; it moved nothing, `(revisions 1 1)`, not `0 0` |
+| srv-notsaved.txt | a layout without the save: the server then held its moves unsaved |
+| srv-in-progress.txt, srv-finished.txt | a layout behind 60 checks, over 60 s: the first answer, and the answer to the next `(app-status)` |
+| srv-apps.txt | `(apps)` with nothing unsaved (the path shortened) |
+| srv-undone.txt, srv-undone-nosave.txt, srv-moved-on.txt | `(if (= (revision) N) (list (undo!) (save!)) 'moved-on)`: N is the revision; the same without `(save!)`; N is not the revision |
+
 ## Field runs
 
 - **pr-lean2** (copy in /tmp, `.mpr` + mprcontents + source dirs): check 0 errors / 133 warnings before; `layout` laid out

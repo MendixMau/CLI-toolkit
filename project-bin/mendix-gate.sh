@@ -49,10 +49,15 @@
 #          "imported", MML5008, until it was gone), then the check gate. A WRITE: refused while a server or another
 #          writer holds the app.
 #   layout [--domain-models]  Studio Pro's auto layout (bin/layout-app.scm) on every microflow/nanoflow/rule of the app's own
-#          modules, parameter labels and empty branches made readable, then (save!) and check. A WRITE: the lead only, at module close and at Stage 6 start; refused on check
+#          modules, parameter labels and empty branches made readable, then (save!) and check. A WRITE: the lead only, on a new app (it moves flows a person arranged too); refused on check
 #          errors and while bin/mendix-serve.sh holds the project (then: layout --body through apply, (save!), check).
 #          No change: no GATE-LOG row (Stage 6 proofs stay fresh). No layout-microflow! in this CLI, or no own module to
 #          lay out (all marked imported): SKIP, exit 0.
+#   layout <Module>|all --changed  the same, only for the microflows, nanoflows and rules that are new or have other steps or lines than
+#          at the start of the module (`all`, `release`: than at the last layout; none known: nothing); no other flow is touched. Nobody has to run it: bin/journeys-run.js
+#          --module does before it tests, and `build release` before it builds. Also with the MCP server up (through it). Nothing to
+#          move: nothing is written but docs/progress/LAYOUT-LOG.tsv (what is in place, by commit and steps). Else save, check, and a
+#          running app reloaded. What cannot run is a NOTE, exit 0. Off: `Auto layout: off` in PROJECT.md, or a pre-judge line in STAGE6-CLOSE.md.
 #   build release | build <App>:release | build ... --run   also START the package once, the way production would
 #          (unzipped in the same temp dir, its own free ports, no CONSTANTS_*/RUNTIME_* from the shell, a generated
 #          compliant RUNTIME_ADMINUSER_PASSWORD), one PASS/FAIL line each: started and / answers 200 with every constant
@@ -312,17 +317,17 @@ if [ -z "${MENDIX_STUDIO_PRO_ROOT:-}" ]; then
 fi
 [ -z "${MENDIX_STUDIO_PRO_ROOT:-}" ] || export MENDIX_STUDIO_PRO_ROOT
 what=${1:-}; shift 2>/dev/null
-row="-"; keep=0; run=0; dms="#f"; body=0; tests=""; tcfg=${MXTK_TEST_CONFIGURATION:-}; nextcfg=0; trow=""; tmod=""; twhy=""; val=""
+row="-"; keep=0; run=0; dms="#f"; flows="#f"; changed=0; body=0; tests=""; tcfg=${MXTK_TEST_CONFIGURATION:-}; nextcfg=0; trow=""; tmod=""; twhy=""; val=""
 for a in "$@"; do
   if [ $nextcfg = 1 ]; then tcfg=$a; nextcfg=0; continue; fi
   case "$val" in row) trow=$a; val=""; continue ;; module) tmod=$a; val=""; continue ;; why) twhy=$a; val=""; continue ;; esac
-  case "$a" in --keep) keep=1 ;; --run) run=1 ;; --domain-models) dms="#t" ;; --body) body=1 ;; --configuration) nextcfg=1 ;;
+  case "$a" in --keep) keep=1 ;; --run) run=1 ;; --domain-models) dms="#t" ;; --body) body=1 ;; --changed) changed=1 ;; --configuration) nextcfg=1 ;;
     --row|--module|--why) val=${a#--} ;;
     *) row=$a; tests="$tests $a" ;; esac
 done
 [ -z "$val" ] || { echo "mendix-gate: --$val needs a value" >&2; exit 2; }
 command -v mendix_scm >/dev/null 2>&1 || mendix_scm() { sed 's/(diagnostics /(diagnostics-of /g'; }  # an older mendix-bin.sh: 0.0.7
-layout_scm() { sed "s|@@DOMAIN_MODELS@@|$dms|" "$(dirname "$0")/layout-app.scm" | mendix_scm; }
+layout_scm() { sed -e "s|@@DOMAIN_MODELS@@|$dms|" -e "s|@@FLOWS@@|$flows|" "$(dirname "$0")/layout-app.scm" | mendix_scm; }
 if [ "$what" = layout ] && [ $body = 1 ]; then layout_scm | grep -v '^(import'; exit $?; fi  # the script for MCP apply
 # Any row ending in "release" starts the package: a multi-app GATE-LOG names `Hub:release` (field round 4, sampleappe
 # build: the start silently did not run and "GATE build PASS" read like a full release gate).
@@ -613,6 +618,7 @@ do_build() {
       [ $dtrc -ne 1 ] || { echo "GATE build REFUSED: demo sign-in tiles are still in the app; no package was made"; note build FAIL 0; return 1; }
     else echo "demo-login-tiles: bin/demo-login-tiles.sh is not here; only the package itself is read"; fi
   fi
+  case "$row" in *release) do_layout_changed ;; esac  # before the package and its tests, so neither is of an older model
   out_dir=$(mktemp -d "${TMPDIR:-/tmp}/mendix-gate.XXXXXX") || return 2
   case "$out_dir/" in "$root"/*|"$(dirname "$root")/") echo "mendix-gate: refusing an output dir in or next to the project" >&2; return 2 ;; esac
   t0=$(date +%s); rc=3; how=
@@ -748,6 +754,11 @@ do_upgrade() {
 # A run that moved nothing ((revisions 0 0): its (save!) writes no project file, V 0.0.7-beta) prints "layout: PASS (no
 # change)" and writes NO GATE-LOG row and runs no check: gate-check.sh treats any newer GATE-LOG row as a model change
 # that makes the Stage 6 proofs stale. A CLI without layout-microflow! (the 11.16 run-lisp builds): SKIP, exit 0.
+layout_save() { layout_scm; printf '(list la-result (if (null? la-errors) (save!) (quote not-saved)))\n'; }
+layout_run() {  # sets out and t
+  t0=$(date +%s)
+  out=$(layout_save | "$MENDIX" ${MX_RUN:-run-$(mendix_lang)} "$mpr" - --fuel 4000000000 --time-limit 300 2>&1 | grep -v '^Picked up'); t=$(( $(date +%s) - t0 ))
+}
 do_layout() {
   merge_marker layout || return 1
   [ -f "$(dirname "$0")/layout-app.scm" ] || { echo "mendix-gate: no bin/layout-app.scm (run the toolkit's sync-project.sh)" >&2; return 2; }
@@ -763,8 +774,7 @@ do_layout() {
     1) echo "GATE layout REFUSED: mendix check is not at 0 errors before the layout; fix those first, nothing applied"; note layout REFUSED 0; return 1 ;;
     *) echo "GATE layout COULD NOT RUN: mendix check exit $crc; nothing applied"; echo "$cout" | tail -10; note layout FAULT 0; return 2 ;;
   esac
-  t0=$(date +%s)
-  out=$( { layout_scm; printf '(list la-result (if (null? la-errors) (save!) (quote not-saved)))\n'; } | "$MENDIX" ${MX_RUN:-run-$(mendix_lang)} "$mpr" - --fuel 4000000000 --time-limit 300 2>&1 | grep -v '^Picked up'); t=$(( $(date +%s) - t0 ))
+  layout_run
   if echo "$out" | grep -qE "'layout-(microflow|domain-model)[^' ]*' isn't bound|[Uu]nbound[^(]*layout-(microflow|domain-model)"; then
     echo "layout: SKIP (needs Mendix CLI 0.0.7-beta+: this CLI has no layout-microflow!)"; return 0
   fi
@@ -782,15 +792,124 @@ do_layout() {
   esac
 }
 
+# do_layout_changed (header, layout --changed). One run, one transaction. Before it a copy of the .mpr and of those flows' files, the
+# only ones it writes; with the server up (undo!) is the way back, because a file put back under a server is not seen by it.
+lc_note() { echo "NOTE: auto layout skipped, the flows keep their places: $1"; }
+lc_mcp() {  # one call; a call that outlives its request answers (in-progress ...) and goes on: ask until it ends (bin/warm-app.sh settled)
+  _lm=$("$py" "$here/mcp-call.py" "$@" --app "$(basename "$mpr" .mpr)" 2>&1); _li=0
+  while [ $_li -lt 20 ]; do
+    case "$_lm" in *"(in-progress"*) ;; *) break ;; esac
+    _lm=$("$py" "$here/mcp-call.py" read '(app-status)' --app "$(basename "$mpr" .mpr)" 2>&1); _li=$((_li+1))
+  done; printf '%s\n' "$_lm"
+}
+lc_revs() { printf '%s\n' "$1" | sed -n 's/^[^"]*(revisions \([0-9][0-9]*\) \([0-9][0-9]*\)).*/\1 \2/p' | head -1; }  # "before after": the server counts on, a script run starts at 0
+lc_check() {  # the warm server's check when it can answer, else the CLI's, which reads the saved files beside a server
+  sleep 1  # the log keeps whole seconds: a check in the second of the save reads as older than the model
+  if [ $served = 1 ] && [ -f "$here/warm-app.sh" ]; then bash "$here/warm-app.sh" check "$row"; _lr=$?; [ $_lr -gt 1 ] || return $_lr; fi
+  do_check
+}
+lc_sums() { while IFS= read -r f; do cksum < "$app/$f"; done < "$keep/files"; }
+lc_back() {  # the model as it was before the layout, only while the layout is its last change. 1: a newer change, nothing undone; 2: went wrong
+  if [ $served = 1 ]; then  # one script, so that no other client gets in between
+    [ "$r2" = $((r1+1)) ] || return 1
+    _lv=; [ $saved = 0 ] || _lv='(save!)'
+    case "$(lc_mcp apply "(if (= (revision) $r2) (list (undo!) $_lv) 'moved-on)")" in
+      *"(value moved-on)"*) return 1 ;; *branch-undone*"(saved #t)"*|*branch-undone*"(saved saved)"*) return 0 ;; *branch-undone*) return $((saved*2)) ;; *) return 2 ;; esac
+  fi
+  [ ! -s "$keep/sums" ] || [ "$(lc_sums)" = "$(cat "$keep/sums")" ] || return 1  # no sums: stopped inside the layout run itself
+  _lb=0; while IFS= read -r f; do cmp -s "$keep/$f" "$app/$f" || cp -p "$keep/$f" "$app/$f" || _lb=2; done < "$keep/files"; return $_lb
+}
+lc_end() { trap - HUP INT TERM; rm -rf "${keep:?}"; }
+lc_stop() {  # Ctrl-C
+  _lb=0; [ $served = 1 ] || [ ! -s "$keep/files" ] || lc_back || _lb=$?
+  [ $_lb != 2 ] || { echo "NOTE: auto layout stopped; the files from before it are in $keep"; exit 130; }
+  [ $_lb != 1 ] || echo "NOTE: auto layout stopped; the model has a newer change, so nothing was undone: the flows stay laid out"
+  lc_end; [ $served = 0 ] || echo "NOTE: auto layout stopped; the MCP server may still finish it: look at the model before the next (save!)"; exit 130
+}
+lc_done() {  # what is in place now, so that the next run does not ask again
+  _ll="$root/docs/progress/LAYOUT-LOG.tsv"; [ -s "$_ll" ] || printf 'time\trow\tcommit\tflow\tsteps\n' > "$_ll"
+  _lt=$(date '+%Y-%m-%d %H:%M:%S'); _lh=$(git -C "$root" rev-parse HEAD)
+  awk -F'\t' -v t="$_lt" -v r="$row" -v h="$_lh" 'BEGIN { OFS = "\t" } { print t, r, h, $1, $3 }' "$keep/flows" >> "$_ll"
+}
+lc_checked() {  # lc_checked PASS|FAIL: 0 when that is the newest check in the log and no model file is newer (bin/commit-guard.sh reads the log the same way)
+  _lt=$(tr -d '\r' < "$glog" | awk -F'\t' -v w="$1" '$3 == "check" || $3 == "build" { r = $4 == w && (w == "PASS" || $3 == "check") ? $1 : "" } END { gsub(/[-: ]/, "", r); print r }')
+  [ ${#_lt} = 14 ] && touch -t "${_lt%??}.${_lt#????????????}" "$keep/ref" 2>/dev/null && [ -z "$(find "$mpr" "$app/mprcontents" -type f -newer "$keep/ref" | head -1)" ]
+}
+do_layout_changed() {
+  if grep -qiE '^[[:space:]>*-]*Auto layout[[:space:]*]*:[[:space:]*`]*off' "$root/PROJECT.md" 2>/dev/null; then return 0; fi
+  if grep -qE '^[[:space:]]*([-*][[:space:]]*)?pre-judge[[:space:]]*:' "$root/docs/progress/STAGE6-CLOSE.md" 2>/dev/null; then lc_note "docs/progress/STAGE6-CLOSE.md has a pre-judge line, so this model is proven as it is"; return 0; fi
+  here=$(cd "$(dirname "$0")" && pwd); app=$(dirname "$mpr"); served=0; saved=0; r1=""; r2=""; out=""; lwhy=""
+  [ ! -e "$app/mendix-merge-pending" ] && [ ! -e "$app/modeler-merge-marker" ] || { lc_note "a merge is not finished"; return 0; }
+  { grep -q "'flows-changed'" "$here/model-impact.py" && grep -q '@@FLOWS@@' "$here/layout-app.scm"; } 2>/dev/null \
+    || { lc_note "bin/model-impact.py or bin/layout-app.scm is missing or older (the toolkit's sync-project.sh)"; return 0; }
+  py=$(find_py) || { lc_note "no Python 3"; return 0; }
+  keep=$(mktemp -d "${TMPDIR:-/tmp}/layout-before.XXXXXX") || { lc_note "no temporary folder"; return 0; }
+  trap lc_stop HUP INT TERM
+  case "$row" in *release|all|ALL|-) _lf=. ;; *) _lf=$row ;; esac
+  "$py" "$here/model-impact.py" flows-changed "$app" "$root" "$_lf" > "$keep/list" 2> "$keep/err" || { lc_note "$(tail -1 "$keep/err")"; lc_end; return 0; }
+  cat "$keep/err"; tr -d '\r' < "$keep/list" > "$keep/flows"; n=$(grep -c . "$keep/flows")
+  [ "$n" -gt 0 ] || { lc_end; return 0; }  # nothing to say
+  if lc_checked FAIL; then lc_note "the last check of this model failed; fix that first"; lc_end; return 0; fi
+  # a model change nobody checked yet must stay visible to Stage 6: bin/gate-check.sh leaves out only a layout logged as PASS, with its check
+  lres=PASS; lc_checked PASS || lres="PASS, with model changes not checked before"
+  flows="($(cut -f1 "$keep/flows" | tr '\n' ' '))"; dms="#f"
+  { basename "$mpr"; cut -f2 "$keep/flows"; } > "$keep/list"
+  while IFS= read -r f; do mkdir -p "$keep/$(dirname "$f")" && cp -p "$app/$f" "$keep/$f" || { lwhy="the model could not be copied first"; break; }; done < "$keep/list"
+  # the check would rebuild the pages of an app that is under test
+  if [ -z "$lwhy" ] && command -v node >/dev/null 2>&1 && grep -q "'busy'" "$here/test-guard.js" 2>/dev/null; then
+    lwhy=$(node "$here/test-guard.js" busy --pid "${MXTK_LAYOUT_FOR:-0}") && lwhy=""; fi
+  if [ -n "$lwhy" ]; then :
+  elif "$here/mendix-serve.sh" status >/dev/null 2>&1; then
+    served=1; _la=$(lc_mcp read '(apps)')
+    case "$_la" in
+      *"(unsaved #f)"*) t0=$(date +%s); layout_save | grep -v '^(import' > "$keep/run.scm"; out=$(lc_mcp apply --file "$keep/run.scm"); t=$(( $(date +%s) - t0 )) ;;
+      *"(unsaved #t)"*) lwhy="the MCP server holds changes that are not saved" ;;
+      *) lwhy="the MCP server did not answer: $(printf '%s' "$_la" | head -1 | cut -c1-200)" ;;
+    esac
+  elif command -v mendix_lock_check >/dev/null 2>&1 && ! mendix_lock_check "$mpr" 2>/dev/null; then lwhy="another program has the app open (Studio Pro?)"
+  else mv "$keep/list" "$keep/files"; layout_run; lc_sums > "$keep/sums.new"; mv "$keep/sums.new" "$keep/sums"; fi
+  [ -z "$lwhy" ] || { lc_note "$lwhy"; lc_end; return 0; }
+  case "$out" in *"(in-progress"*) lc_end; echo "NOTE: auto layout: the MCP server is still at it; it saves when it ends. Then: bin/warm-app.sh check $row"; return 0 ;; esac
+  set -- $(lc_revs "$out"); r1=${1:-}; r2=${2:-}
+  case "$out" in
+    *"(saved saved)"*|*"(saved #t)"*)
+      if [ -n "$r1" ] && [ "$r1" = "$r2" ]; then lc_done; lc_end; echo "layout: $n new or changed flow(s) already in place; nothing written, no check"; return 0; fi
+      saved=1
+      moved=$(while IFS="$(printf '\t')" read -r _lq f _lx; do cmp -s "$keep/$f" "$app/$f" || echo "$_lq"; done < "$keep/flows"); _lk=$(printf '%s\n' "$moved" | grep -c .)
+      echo "GATE layout PASS: $_lk of $n new or changed flow(s) moved, no other flow touched (${t}s): $(printf '%s\n' "$moved" | head -8 | tr '\n' ' ')$([ "$_lk" -le 8 ] || echo "...")"
+      note layout "$lres" "$t"
+      if lc_check; then
+        lc_done; lc_end
+        # the check rebuilt the pages under a running app: serve them again. BASE may name another app (a release package)
+        [ $served = 0 ] || [ ! -s "$root/.mendix-serve/served-model" ] || case "$(env -u BASE bash "$here/warm-app.sh" status 2>&1)" in *"warm-app: down"*) ;; *) env -u BASE bash "$here/warm-app.sh" up ;; esac
+        return 0
+      fi
+      lwhy="the check did not pass after it" ;;
+    *not-saved*) lwhy="it would have left errors" ;;
+    *) lwhy="the run failed: $(printf '%s\n' "$out" | grep . | tail -1 | cut -c1-200)" ;;
+  esac
+  # with a server, a run that ended in an error changed nothing there, and one that was not saved holds its moves unsaved
+  if [ $served = 1 ] && { [ -z "$r1" ] || [ "$r1" = "$r2" ]; }; then lc_note "$lwhy"; lc_end; return 0; fi
+  _lb=0; lc_back || _lb=$?
+  case $_lb$served in
+    0*) lc_note "$lwhy" ;;
+    1*) echo "NOTE: auto layout: $lwhy, and the model has a newer change, so nothing was undone: the flows stay laid out"; saved=0 ;;
+    21) echo "NOTE: auto layout: $lwhy, and the MCP server did not confirm the undo: look at the model before the next (save!)"; saved=0 ;;
+    *) trap - HUP INT TERM; echo "NOTE: auto layout: $lwhy, and the places could not be put back; the files from before it are in $keep"; return 0 ;;
+  esac
+  lc_end; [ $saved = 0 ] || lc_check
+  return 0
+}
+
 case "$what" in
   check|build|all) if [ "$what" = all ]; then do_check && do_build; else "do_$what"; fi; grc=$?
     case "$what:$row" in build:*release|all:*release) handover_note ;; *) [ ! -f "$root/docs/trace.md" ] || handover_note ;; esac
     exit $grc ;;
   test) do_test ;;
   upgrade) do_upgrade ;;
-  layout) do_layout ;;
+  layout) if [ $changed = 1 ]; then do_layout_changed; else do_layout; fi ;;
   lint) do_lint ;;
   model-checks) do_model_checks ;;
   risk-checks) do_risk_checks ;;
-  *) echo "usage: $0 check|build|all|layout|model-checks|risk-checks [<row>] [--keep] [--run] [--domain-models] [--body] | test [<Module>|<Module.TEST_x>]... [--row <id>|--module <Module>] [--why <reason>] [--configuration <name>] | lint <Module>... | upgrade <version>" >&2; exit 2 ;;
+  *) echo "usage: $0 check|build|all|layout|model-checks|risk-checks [<row>] [--keep] [--run] [--domain-models] [--body] [--changed] | test [<Module>|<Module.TEST_x>]... [--row <id>|--module <Module>] [--why <reason>] [--configuration <name>] | lint <Module>... | upgrade <version>" >&2; exit 2 ;;
 esac
