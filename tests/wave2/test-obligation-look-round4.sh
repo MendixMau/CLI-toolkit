@@ -180,7 +180,18 @@ for lay in one two; do
     case "$(row "$O" look)" in *FAIL*"stock Atlas sign-in page"*) ok "L7f [$lay-tree] '${line%%:*}': an app that was there before keeps the FAIL" ;; *) bad "L7f [$lay] $line" "$(row "$O" look)" ;; esac
     cp "$WORK/reg" "$P/PROJECT.md"
   done
-  O="$(ob "$P")"; case "$(rows "$O" look)" in *"look       PENDING"*"SIGN-IN PAGE NOT STARTED"*) ok "L7g [$lay-tree] control, all of it undone: PENDING again" ;; *) bad "L7g [$lay]" "$(rows "$O" look)" ;; esac
+  for d in "$P" "$a"; do   # the project root and, in a two-tree layout, app/ too
+    for w in "scripts/old/01.mdl|CREATE MODULE Orders;" "mdlsource/01-domain.mdl|CREATE MODULE Orders;" "mdlsource/phase1/notes.txt|x" \
+             'tests/results.jsonl|{"step":"sign in","ok":true}' "docs/progress/GATE-LOG.tsv|R-1 FAIL" "docs/progress/GATE-LOG.tsv|- PASS" "docs/progress/GATE-LOG.tsv|orders PASS"; do
+      f="$d/${w%%|*}"; v="${w#*|}"; mkdir -p "$(dirname "$f")"
+      case "$f" in *.tsv) printf 'time\trow\tgate\tresult\tseconds\n2026-12-29 10:00:00\t%s\tcheck\t%s\t2\n' "${v% *}" "${v#* }" ;; *) printf '%s\n' "$v" ;; esac > "$f"; O="$(ob "$P")"
+      case "$(row "$O" look)" in *FAIL*"stock Atlas sign-in page"*) ok "L7h [$lay-tree] ${f#"$P"/} ($v): FAIL" ;; *) bad "L7h [$lay] ${f#"$P"/} ($v)" "$(row "$O" look)" ;; esac
+      rm "$f"
+    done
+    # not work: a baseline row, a header alone, an empty results file, a placeholder
+    printf 'time\trow\tgate\tresult\tseconds\n2026-12-29 10:00:00\tbaseline\tcheck\tPASS\t2\n' > "$d/docs/progress/GATE-LOG.tsv"; : > "$d/tests/results.jsonl"; : > "$d/mdlsource/.gitkeep"
+  done
+  O="$(ob "$P")"; case "$(rows "$O" look)" in *"look       PENDING"*"no build row, gate run or test result found"*) ok "L7g [$lay-tree] control, all of it undone, a baseline row left: PENDING again" ;; *) bad "L7g [$lay]" "$(rows "$O" look)" ;; esac
   echo "<!-- edited -->" >> "$a/theme/web/login.html"; O="$(ob "$P")"
   case "$(row "$O" look)" in *FAIL*"stock"*) ok "L7d [$lay-tree] an edited page with the stock picture: FAIL" ;; *) bad "L7d [$lay]" "$(row "$O" look)" ;; esac
 done

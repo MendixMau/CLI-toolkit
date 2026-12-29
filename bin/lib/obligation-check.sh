@@ -1713,20 +1713,26 @@ _ob_login_stock() {
   printf '%s' "$why"; return 0
 }
 
-# _ob_model_work <root> → 0 when a row was written or run: a script under scripts/ (scripts/<module>/ too), or an exec row in
-# docs/BUILD-LOG.md; the three layouts. Shared with gate-check.sh's kickoff_not_begun.
+# _ob_model_work <root> → 0 when the project shows work: a .scm or .mdl under scripts/ (scripts/<module>/ too), any file under
+# mdlsource/, an exec row in docs/BUILD-LOG.md, a row in GATE-LOG.tsv other than `baseline` (whatever its result; `-` and an id
+# without a digit count), or a test result; the three layouts. Shared with gate-check.sh's kickoff_not_begun.
+# NOT seen: work that exists only as commits to the .mpr. Reading the model here would cost every run.
 _ob_model_work() {
   local t g
   for t in "$1" "$1/app" "$1"/apps/*; do
     # any entry first, by glob: an empty scripts/ (every new project) starts no process
     for g in "$t"/scripts/*; do break; done
-    [ -e "$g" ] && [ -n "$(find -H "$t/scripts" -name '*.scm' -type f -print -quit 2>/dev/null)" ] && return 0
+    [ -e "$g" ] && [ -n "$(find -H "$t/scripts" -type f \( -name '*.scm' -o -name '*.mdl' \) -print -quit 2>/dev/null)" ] && return 0
+    [ -d "$t/mdlsource" ] && [ -n "$(find -H "$t/mdlsource" -type f ! -name '.*' -print -quit 2>/dev/null)" ] && return 0
+    [ -s "$t/tests/results.jsonl" ] && return 0
+    [ -s "$t/docs/progress/GATE-LOG.tsv" ] && awk -F'\t' '$1 != "time" && NF > 1 && $2 != "baseline" { hit = 1; exit } END { exit !hit }' \
+      "$t/docs/progress/GATE-LOG.tsv" 2>/dev/null && return 0
     [ -s "$t/docs/BUILD-LOG.md" ] && grep -qE "$_OB_EXEC_ROW" "$t/docs/BUILD-LOG.md" 2>/dev/null && return 0
   done
   return 1
 }
 # _ob_login_untouched <root> <login.html> <current rank> <register> → 0 when the page is the shipped template byte for byte AND
-# nothing was built yet: no model work (above), gated row or Stage 5 (_ob_build_evidence), no review report, and no adoption or
+# nothing was built yet: no model work (above), Stage 5 (_ob_build_evidence), no review report, and no adoption or
 # stage waiver, which say the app was there before. Then it is "nothing there yet" (PENDING). An edited page that still shows
 # stock parts, or any work in the app, keeps the FAIL.
 _ob_login_untouched() {
@@ -2544,7 +2550,7 @@ mxtk_obligations_report() {
       fi
     fi
     [ "$ob" != look ] || _ob_login_na "$login_na"
-    [ -n "$newlogin" ] && printf 'Obligation %-10s   SIGN-IN PAGE NOT STARTED:%s — still the template a new app comes with, and nothing is built yet. Once the build begins this is a FAIL until the page is branded (module-review.md 4a)\n' "$ob" "$newlogin"
+    [ -n "$newlogin" ] && printf 'Obligation %-10s   SIGN-IN PAGE NOT STARTED:%s — still the template a new app comes with, and no build row, gate run or test result found. Once the build begins this is a FAIL until the page is branded (module-review.md 4a)\n' "$ob" "$newlogin"
     [ -n "$nologin" ] && printf 'Obligation %-10s   SIGN-IN PAGE OWED:%s — shoot theme/web/login.html signed out at 1280 and 390 and cite PROOF-OF-LOOK: <unit>@1280 = … and <unit>@390 = … in a ui-review-*.html report (a final-look report does not count; module-review.md 4a)\n' "$ob" "$nologin"
     [ -n "$failed" ] && [ -n "$short" ] && printf 'Obligation %-10s   DENOMINATOR SHORT:%s — M of M, or one NOT DONE: <reason> line per missing item (upstream #898)\n' "$ob" "$short"
     [ -n "$_ob_v" ] && MXTK_OB_OPEN="$MXTK_OB_OPEN${MXTK_OB_OPEN:+, }$ob $_ob_v"

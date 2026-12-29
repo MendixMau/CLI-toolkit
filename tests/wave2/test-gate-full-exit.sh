@@ -40,6 +40,12 @@ w "a script in scripts/<module>/" scripts/orders/01.scm ';; row'
 w "an exec row in docs/BUILD-LOG.md" docs/BUILD-LOG.md '| 2026-12-29T10:00:00Z | `01-entity` | ok |'
 w "app/architecture (two-tree)" app/architecture/build-plan.md '# plan'
 w "app/design (two-tree)" app/design/ds.css ':root{}'
+for d in "" app/; do   # both layouts
+  w "${d}scripts/*.mdl" "${d}scripts/01.mdl" 'CREATE MODULE Orders;'
+  w "a file in ${d}mdlsource/" "${d}mdlsource/01.mdl" 'CREATE MODULE Orders;'
+  w "a test result in ${d}tests/" "${d}tests/results.jsonl" '{"step":"sign in","ok":true}'
+  w "a failed gate row in ${d}docs/progress/" "${d}docs/progress/GATE-LOG.tsv" "$(printf '2026-12-29 10:00:00\t-\tcheck\tFAIL\t2')"
+done
 g() { printf '%s\n' "$2" >> "$P/PROJECT.md"; run P; rc "$1, intake untouched: FAIL" 1; cp "$WORK/r0" "$P/PROJECT.md"; }
 g "Build type: poc" "Build type: poc"
 g "an adoption" "Adopted at stage: 5 — live app"
