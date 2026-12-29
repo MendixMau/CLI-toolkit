@@ -70,7 +70,7 @@ gc_cache_key() {
   if [ -f "$hf" ]; then
     IFS= read -r head < "$hf" 2>/dev/null || true
     case "$head" in
-      "ref: "*) IFS= read -r ref < "$PROJECT_DIR/.git/${head#ref: }" 2>/dev/null || ref="packed"; head="$head@$ref" ;;
+      "ref: "*) IFS= read -r ref 2>/dev/null < "$PROJECT_DIR/.git/${head#ref: }" || ref="packed"; head="$head@$ref" ;;
     esac
   fi
   GC_CKEY="v2|stage=${REQUESTED_STAGE}|dir=$abs|reg=${REGISTER:-}|strict=${STRICT_PROTOCOL:-0}|force=${FORCE_STALE:-0}|chat=${APPROVED_IN_CHAT:-0}|verbose=${PROTOCOL_VERBOSE:-0}|day=$today|head=$head|tk=${TOOLKIT_DIR:-}"

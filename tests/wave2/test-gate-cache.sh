@@ -117,5 +117,11 @@ CLAUDE_INTERVIEW_MODE=steering "$GATE" --closeout "$P" 4 >"$WORK/o7" 2>"$WORK/er
 grep -q 'gate-cache: miss' "$WORK/err" && ok "a different interview mode -> miss" || bad "mode change hit: $(cat "$WORK/err")"
 grep -q 'FAIL' "$WORK/o7" && ok "and the steering closeout reports the Stage-4 FAIL" || bad "steering closeout: $(head -3 "$WORK/o7")"
 
+echo "== T8: a repository with no commit yet, the state right after git init =="
+P="$(mkproj t8)"; git -C "$P" init -q
+"$GATE" --no-html "$P" 3 >/dev/null 2>"$WORK/err"
+grep -q 'No such file' "$WORK/err" && bad "raw shell error: $(grep -m1 'No such file' "$WORK/err")" || ok "no raw shell error about a missing branch file"
+run "$P"; hit && ok "and the cache still hits" || bad "no commit: $Q_ERR"
+
 echo; echo "passed=$PASS failed=$FAIL"
 [ "$FAIL" -eq 0 ]
