@@ -73,6 +73,7 @@ This table is your whole list. The baseline table in the project's CLAUDE.local.
 | `skills/workflow-structure-rules.md` | Designing or reviewing a Workflow's SHAPE before or after it is written |
 | `skills/learned-constants-and-secrets.md` | Adding a constant, installing a marketplace module, deploying to a new environment, or needing a Mendix PAT |
 | `skills/existing-app-change.md` | The user wants to add to, alter or restructure a Mendix app that already exists (Entry mode: Change an existing app), or a change request arrives for one |
+| `skills/app-analysis.md` | Writing down what an existing or inherited Mendix app is and what was decided about it (`architecture/app-dossier.md`), or bringing that file up to date after the model changed: what nobody read is a fault, decisions stay |
 | `skills/module-dependencies.md` | Which module depends on which in an existing Mendix app, a tangle or a wrong layer, or how far a change to one module reaches: after bin/app-map.sh, before the scope or a finding is written |
 | `skills/query-the-model.md` | Any question before asking the user or writing anything |
 | `skills/mendix-agents.md` | The app gets an AI agent, a copilot or a "why?" button: before you write a tool microflow, an agent's JSON, a knowledge base load or a call to a model; and when the build is green but the agent does nothing, invents rows, or an edited prompt does not land |

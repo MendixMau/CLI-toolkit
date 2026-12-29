@@ -208,20 +208,28 @@ The same note is where Studio Pro's **History → Model changes** pane gets its 
 documents: a `ModelChanges` array, one entry per changed document
 (`{"Status":"Added|Modified|Deleted","UnitID":…,"UnitType":"Forms$Page","UnitName":…,"Module":…}`).
 Studio Pro fills it when it commits; a note written by hand with `"ModelChanges":[]` shows
-**Model changes 0** for every commit made outside Studio Pro. Do not hand-write the note.
+**Model changes 0** for every commit made outside Studio Pro. Do not write the note by hand:
+`bin/mx-metadata-note.sh` below reads the list from the two commits.
 
 **Without a note Mendix Cloud makes no deployment package from the commit**
 ([docs](https://docs.mendix.com/refguide/version-control-external-tools/)). The way out they name first is the one to use: a person
 makes one small commit in Studio Pro on top of yours, pushes it, and you deploy that one. They also describe attaching the JSON
 with `git notes`, and call the format internal and open to change.
 
-No Mendix CLI equivalent: Mendix CLI 11.16 has no `git note` command and this lean kit ships no hook
-that writes the note. Check a few of your commits with `git notes --ref=mx_metadata show <commit>`. If the
-notes are missing or empty and the History pane matters to the team, say so in the project's FINDINGS and
-let the person at the keyboard commit the final revision from Studio Pro.
+When nobody can make that commit, or the History pane matters to the team, write the notes from the toolkit clone. No hook does it
+for you, and the CLI has no command for it. Check a few commits first: `git notes --ref=mx_metadata show <commit>`.
 
-`git push` never carries the notes. After you push your branch, push the notes ref too
-(`git push teamserver refs/notes/mx_metadata`, no force) and never `git notes remove` by hand: the
+```bash
+bin/mx-metadata-note.sh <project> --dry-run backfill <range>   # what it would write; then without --dry-run
+bin/mx-metadata-note.sh <project> sync <remote>                # after the branch is pushed; --dry-run says it first
+```
+
+**Tried:** on local repositories and a copy of a real app only. **Never tried:** a real Team Server, a Mendix Cloud package from
+such a commit, Studio Pro's History pane on a note of this version. Until one of these worked for you, plan on the Studio Pro
+commit and tell the user so.
+
+`git push` never carries the notes. After you push your branch, run the `sync` above: it keeps the remote's note where both
+sides have one, and never forces. Never `git notes remove` by hand: the
 removal is pushed and the note is gone for everyone.
 
 Read the version out of the model rather than trusting the dialog that just lied to you:

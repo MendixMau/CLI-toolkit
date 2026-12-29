@@ -17,8 +17,8 @@ precondition. A different app: `conversion-runbook.md`.
 
 ## Track A: audit the model
 
-Start with the map of `existing-app-change.md` (Stage 0a), written into `architecture/app-dossier.md`; an audit that turns into a change
-then has it already. Add to it:
+Start with the map of `existing-app-change.md` (Stage 0a), written into `architecture/app-dossier.md` in the layout of `app-analysis.md`;
+an audit that turns into a change then has it already. Add to it:
 
 | Question | Tool |
 |---|---|

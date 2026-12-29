@@ -28,10 +28,10 @@ n="$(grep -c . "$CAP")"
 has "old toolkit $n files" "all $n files of the capture are counted"
 
 # A decision taken away: the file is named.
-grep -v '^skills/app-analysis.md' "$T" > "$T.x"; mv "$T.x" "$T"; run
-has "UNDECIDED  skills/app-analysis.md" "a file without a row is named"
+grep -v '^skills/rehost-app.md' "$T" > "$T.x"; mv "$T.x" "$T"; run
+has "UNDECIDED  skills/rehost-app.md" "a file without a row is named"
 [ "$RC" = 0 ] && ok "and it does not block (exit 0)" || bad "it does not block" "rc=$RC"
-run --list undecided; has "skills/app-analysis.md" "--list undecided prints it"
+run --list undecided; has "skills/rehost-app.md" "--list undecided prints it"
 
 # A file the old toolkit adds later must not hide under a wide row such as bug-logs/**.
 echo x > "$O/bug-logs/brand-new-idea.md"; g add -A -f; g commit -qm later; run

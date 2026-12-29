@@ -1,7 +1,7 @@
 #!/bin/bash
 # app-report.sh — render the app dossier and its facts as ONE page: analysis/app-report.html
 #
-# WHAT THIS IS. The reading surface for skills/app-analysis.md. It takes the facts that
+# WHAT THIS IS. The reading surface of the old toolkit's app dossier (skills/app-analysis.md is the short one here). It takes the facts that
 # project-bin/app-facts.sh collected (analysis/app-facts/*.json) and the dossier a person or
 # agent wrote from them (architecture/app-dossier.md) and puts both on a page a stakeholder can
 # open without a repository, a terminal, or Studio Pro.
@@ -17,8 +17,8 @@
 # there. That says nothing about the app, so this page also answers "how healthy is the app"
 # from the facts alone: every finding is scored (pattern class + scheduled reach + blast
 # radius), the scores roll up to ok / watch / at risk, and that state is the same on a first
-# run and a tenth. The weights are the "Severity" table in skills/app-analysis.md; this file
-# only adds them up. Health never needs a decision to exist, review progress never needs a
+# run and a tenth. The weights are the numbers in this file: the old guide had them in a
+# table too, the short one here has only the order. Health never needs a decision to exist, review progress never needs a
 # finding to be fixed, and neither one can hide behind the other.
 #
 # It also writes app-report.json next to the page: the same summary, the scored findings and
@@ -249,8 +249,7 @@ PLAIN = {
 }
 
 # ---- severity: score every finding from facts only ------------------------------------------
-# The weights are the "Severity" table in skills/app-analysis.md; change them there and here
-# together, never here alone.
+# The weights live here only; skills/app-analysis.md section 2 has the order they lead to, in words.
 #
 # WHY THESE WEIGHTS AND NOT THE FIRST SET. The first version put 187 of 229 findings in one
 # band, which is a shrug rather than a finding. Three things caused it, all fixed here:
@@ -606,7 +605,7 @@ parts.append('<p class="legend"><b>How the score is built,</b> from the facts al
              '<b>One ceiling makes the bands mean something:</b> those last three never reach high on their own. '
              'A finding is high or worse only when an enabled timer actually runs it today, or when every turn of the loop costs a network round trip or a transaction. '
              'A switched-off timer is a loaded gun and scores a medium; nothing is running it. '
-             'Weights: skills/app-analysis.md, table "Severity".</p>' % (
+             'Weights: bin/app-report.sh, "severity".</p>' % (
              PATTERN_W["REST_IN_LOOP"], PATTERN_W["LOOP_TQ"], REPEAT_IN_BODY, WIDE_BLAST_MODULES))
 # what was looked for and not found. A zero is a result, and it renders as a row.
 if checks:

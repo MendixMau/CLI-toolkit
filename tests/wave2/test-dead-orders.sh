@@ -35,7 +35,7 @@ head -8 "$ROOT/skills/review-checklists.md" | grep -q 'change-review.md' && [ -f
 bash "$ROOT/bin/check-dead-links.sh" >/dev/null 2>&1 && ok "check-dead-links.sh: no missing file" || bad "check-dead-links.sh is red"
 T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
 sed -n '/upstream\/process\//p' "$ROOT/skills/conversion-runbook.md" > "$T/up.md"; sed 's|upstream/||g' "$T/up.md" > "$T/cut.md"
-echo 'read `app-analysis.md`' > "$T/bare.md"
+echo 'read `architecture-views-design-note.md`' > "$T/bare.md"
 [ -s "$T/up.md" ] && bash "$ROOT/bin/check-dead-links.sh" "$T/up.md" >/dev/null 2>&1 && ok "upstream/<path> passes" || bad "upstream/<path> passes"
 # Bare script names, and text a script prints. A comment, a marked line and an off region are not orders.
 printf 'run `build-plan-status.sh`\n' > "$T/script.md"
