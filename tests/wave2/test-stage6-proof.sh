@@ -435,6 +435,17 @@ form() { cp "$d/close" "$d/docs/progress/STAGE6-CLOSE.md"; rl "$d" "$2"; verdict
 form "12h no fix named: fails, shows the form" "re-run: full $A, ran T-134, commit $B" 1 "not 're-run: full <sha>, fix <sha>"
 form "12h a shared fix without what depends on it: fails" "re-run: full $A, fix $B (shared: theme), $RAN, commit $B" 1 'a fix in shared code names what depends on it and why'
 form "12h a shared fix with it: passes" "re-run: full $A, fix $B (shared: theme -> the two lists, the only pages with these rules), $RAN, commit $B" 0 'pre-judge gate passed'
+ALL="$(sed -n 's/^| \(T-[0-9]*\) .*/\1/p' "$d/docs/progress/TEST-PLAN.md" | paste -sd, - | sed 's/,/, /g')"; W='planned tests for a shared fix'
+cp "$d/tests/results.jsonl" "$d/res"; rrun "$d" 03:20:00 all "${ALL//,/}"
+form "12j a shared fix that ran every planned id: still passes" "re-run: full $A, fix $B (shared: theme -> every id, it is on all pages), ran $ALL, commit $B" 0 'pre-judge gate passed'
+expect "12j ... with a warning" 0 "ran all 57 $W"
+form "12j the word global without its colon is no reason: passes" "re-run: full $A, fix $B (shared: global search page -> every id, all pages use it), ran $ALL, commit $B" 0 'pre-judge gate passed'
+expect "12j ... with a warning too" 0 "ran all 57 $W"
+form "12j the same with a global reason: passes" "re-run: full $A, fix $B (shared: global: Mendix upgrade -> every id, the runtime is new), ran $ALL, commit $B" 0 'pre-judge gate passed'
+grep -qF "$W" <<<"$FULL" && bad "12j no warning with a global reason" "$OUT" || ok "12j no warning with a global reason"
+form "12j all ids but one: passes" "re-run: full $A, fix $B (shared: theme -> most ids, they open these pages), ran ${ALL#*, }, commit $B" 0 'pre-judge gate passed'
+grep -qF "$W" <<<"$FULL" && bad "12j no warning when an id is left out" "$OUT" || ok "12j no warning when an id is left out"
+mv "$d/res" "$d/tests/results.jsonl"
 form "12h a range of ids: fails" "re-run: full $A, fix $B (local: words), ran T-132 to T-138, commit $B" 1 'one by one, not as a range'
 form "12h nothing run again: fails" "re-run: full $A, fix $B (local: words), ran nothing, commit $B" 1 'it names no test id'
 form "12h run on a commit without the fix: fails" "re-run: full $A, fix $B (local: words), $RAN, commit $A" 1 "commit $A does not hold the fix $B"

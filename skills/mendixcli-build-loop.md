@@ -106,7 +106,7 @@ once, when the module closes: `node bin/journeys-run.js --module <M>` runs every
 module, the ones outside `tests/journeys.js` too (its `Run` column), and ends on
 `module-close <M>: N of N planned proofs ran (journey 7 of 7, restart 1 of 1)`; `N < M` or a red is not closed. After a red
 or a fix: `node bin/journeys-run.js --smoke T-12`, the red and affected ids (a `Run` command too) plus the plan's line `Smoke set: T-01, T-12` (3 or 4
-journeys, about 3 minutes, written with the plan); `--module` again only after a fix in shared code (layout, security, shared Java). `--module all`
+journeys, about 3 minutes, written with the plan); `--module` again only after a global change (`testing-shape.md` §3, last row of the subject set). `--module all`
 once: the last module closes with it, after the behaviour review, its LOOK and lint fixes, and it is the release's full run too. A second green run of an unchanged model proves nothing. Failure: a row built in 35 minutes,
 tested for 90 (`learned-ham-runs.md` §9).
 `SKIPPED (cascade of T-12/save)` is not a finding and not a pass: fix T-12, run both again.

@@ -2680,7 +2680,8 @@ for l in text.splitlines():
         why = "write the test ids one by one, not as a range"
     if why:
         out("FAIL", "re-run line in docs/progress/STAGE6-CLOSE.md: %s: %s" % (why, l.strip()[:200]))
-    r = {"full": m.group(1), "fix": re.findall(r"[0-9a-f]{7,40}", m.group(2)), "ran": m.group(5), "commit": m.group(6)}
+    r = {"full": m.group(1), "fix": re.findall(r"[0-9a-f]{7,40}", m.group(2)), "ran": m.group(5), "commit": m.group(6),
+         "all?": m.group(3) == "shared" and not re.search(r"\bglobal\s*:", m.group(4), re.I)}
     for x in [r["full"], r["commit"]] + r["fix"]:
         commit_time(x)
     for x in r["fix"]:   # a commit up to the full run, named as a fix, would excuse a pre-judge line older than that run
@@ -2932,6 +2933,11 @@ if mode == "prejudge":
     suites = ", ".join("%s %d/%d" % (k, sum(1 for i in ids if kinds[i] == k and i not in red), sum(1 for i in ids if kinds[i] == k))
                        for k in dict.fromkeys(kinds.values())) + (", %d N/A" % len(na) if na else "")
     if not problems:
+        # Advice, never a verdict: "shared" with every planned test repeated and no global reason (two builds, 2026-12: 55 of 55, 40 of 40).
+        planned = set(i for i in kinds if re.match(r"T-\d+$", i))
+        wide = [r["fix"][0] for r in reruns if r["all?"] and len(planned) > 10 and planned <= set(re.findall(r"T-\d+", r["ran"]))]
+        claims += ("; " if claims and wide else "") + ("the re-run line of fix %s ran all %d planned tests for a shared fix: next time only what its kind owes "
+            "(skills/testing-shape.md, the subject set), or name the reason: 'shared: global: <reason> -> ...'" % (wide[0], len(planned)) if wide else "")
         out("OK", suites + ("; WARN " + claims if claims else ""))
     fix = [] if red and red <= loose else ["Run 'node bin/journeys-run.js --module all'; after a fix since that full run, only the ids it touches, with a re-run line (skills/build-judge.md)"]
     if red & loose:

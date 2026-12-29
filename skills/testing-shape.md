@@ -117,9 +117,21 @@ merged branch is the change list; its lane (UI-only or logic) follows from what 
 
 | Changed in this exec | Its subject set — re-run these, only these |
 |---|---|
-| A microflow | the tests that call it, plus the tests of its callers (`(usages 'M.Flow)`) |
-| A page, snippet or layout | the journeys of every page the change reaches: the page itself, and every page that embeds a changed snippet or uses a changed layout, in any module |
-| An entity, association, enum or access rule | the tests and journeys of the module that owns it (a grant on a flow or page it also changes is part of that subject) |
+| A microflow, nanoflow, Java or JavaScript action, constant, mapping or consumed service | the tests that reach it: follow `(usages 'M.Flow)` up, caller by caller, to every page, scheduled event, queue, workflow, entity event handler, calculated attribute and published REST or OData operation; search `javasource/` for its name too, `usages` does not see that. Race and scheduled-run tests included |
+| A page or snippet | the journeys and the LOOK of every page the change reaches: the page itself, and every page that embeds a changed snippet, in any module |
+| A layout, the navigation or a menu script | the smoke set; per role, at 390 and 1280: sign in, open every menu item, sign out; LOOK, at 390 and 1280, at one page of each type (list, detail, form, dialog) on every layout that changed or builds on it, and one journey that saves on each such layout; every page the checks of the shots in the next row flag; the tests of a changed menu item or button, not every test that passes through the menu |
+| Theme or styling | the smoke set, and the LOOK of the pages that `bin/fast-look.sh --changed --base <commit of the last full run>` picks (without `--base` a committed fix can give 0 pages: not looked at, never a pass); a judge takes only the page list, `must_review` in `python3 bin/model-impact.py git . <earlier judged commit>`, and shoots those pages on its own runtime. Both take all pages when they cannot tell: then look at every page its checks flag and one per page type (home, list, detail, form, dialog, sign-in) at each width the rule covers; a fault there brings in all pages of that type. A rule that can hide, cover or block a control (`display`, `visibility`, `opacity`, `overflow`, size, colour, `position`, `z-index`, `pointer-events`): also the tests that use it; only for a part of the layout itself (menu, header, sign-out) the row above instead. A button or input class is not that |
+| An index | one test per list that filters or sorts on it: no result changes. A unique rule is a domain change, next row |
+| An entity, attribute, association, enum, event handler, delete, unique or validation rule | the tests and journeys of the module that owns it; those of every flow, page and published service in other modules that use, commit or delete it or a specialization; for an association or delete rule, of the modules at both ends |
+| An access rule, page or flow access, module role or user role | the access tests of what changed (wrong role, reads by id, direct URL, published service) for **every** role: a rule made too wide shows at the role that must not see it; no such test: write or probe it now; plus, for each role it changes, the journeys of every page and service that shows or uses it |
+| Demo data | the tests that read or change a changed value, or pass a rule (validation on save and access included), filter, sort, count or total that uses it; the lists that show it. A row added or removed: every test that uses that entity's demo rows |
+| **Global**: security level, a Mendix or CLI upgrade, an upgrade of a widget on most pages, runtime settings, a domain change most planned tests use | every id, with that reason named |
+
+A fix of several kinds owes the sum of its rows, not every id. "Shared" is not a reason: name the row. Reach unclear, or a row that yields no test: the
+whole module and every module that uses it; a red that the change does not explain: the whole module too.
+`python3 bin/model-impact.py git . <commit of the last full run>` names the changed flows and, under `why`, each page whose buttons or data reach
+one: pick the tests of those pages. It does not know scheduled events, published services or test ids, does not name a changed entity, and lists too much
+after scripts rebuilt flows or `layout` moved them: read the script diff then.
 
 Anything outside that set was not at risk from this change and is not re-run.
 

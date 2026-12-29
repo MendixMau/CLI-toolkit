@@ -139,8 +139,10 @@ final LOOK (`module-review.md`), pre-judge.
    full run was started anyway, 17 minutes, and its one red came from a mock the judge was using.*
    **A red the test caused** (a step's time limit, a user, day or mock shared with another run, pages rebuilt under the app) changes no
    app file: fix the test, run that id alone (`node bin/journeys-run.js T-09`); it needs no line and the other greens stand.
-3. **A fix in shared code** (domain model, access rules, a shared snippet or layout, the theme): run again the parts that
-   depend on it, and write which ones and why on the line.
+3. **A fix in shared code is no reason to run every id.** Split it into its kinds (theme, index, flow, access rule, demo data, menu), run the
+   row of each in the subject-set table, and write which ones and why on the line. Every id only for that table's last row, with
+   `global: <reason>` on the line. *Failures: two flows, four indexes and one demo date were called shared, and all 55 tests ran again (about 13 cover
+   it); theme, menu script, column widths and one time field: all 40 tests and all 38 pages.*
 4. **At most one more pre-judge round and one more LOOK round** after the first full pass, of the items that fell short and the pages that
    changed. Another needs a P1 from the round before; a later fix needs its `re-run:` line, not a new round.
 5. **Every line keeps its N of N and names the commit it ran on.** One line per fix round in `STAGE6-CLOSE.md`, ids one by one:
@@ -152,7 +154,7 @@ final LOOK (`module-review.md`), pre-judge.
 LOOK on the line, `LOOK <page>` (looked at again) or `LOOK none: <why>`, and its report stays valid; its old stamp stays.
 An open P1 in that report also needs its new totals there, `Open totals P1: 0 · P2: n` in an addendum, or gate 6 stays at FAIL.
 Gate 6 then accepts the full run for all other ids. It fails an app commit that no line names, a fix that does not come after the full run, a named test with no green run after
-its fix, and a shared fix without its reason. It cannot see that a fix called local was shared: the judge can.
+its fix, and a shared fix without its reason; it only warns about a shared fix that ran every planned id without `global:`. It cannot see that a fix called local was shared: the judge can.
 *Failure: a build ran its whole chain 5 times, about 5 of its 11 hours, once after a change of two sentences on empty lists. The
 repeats found no serious or medium fault that the first pass and the judge had not named.*
 
@@ -361,12 +363,16 @@ fresh judge: a judge that saw its own earlier report grades the fix it hoped for
 
 **The next round judges what changed.** The new judge gets the new release commit, the earlier `judge.json` and the `re-run:` lines: claims
 to check. It runs `git diff <earlier judged commit>..<new commit>` itself. **An aspect carries over only when no fix commit touched its code**, and
-that diff shows it: the one exception to rule 2. Everything a fix touched is checked again in full: theme, page or wording -> `ui`; flow, entity,
+that diff shows it: the one exception to rule 2. Everything a fix touched is checked again: theme, page or wording -> `ui`; flow, entity,
 access rule, setting or Java -> `architecture` and `security`; a test, or anything a test covers -> `testing`;
-a page or flow a take shows -> `video`. In doubt it is touched. On the new
+a page or flow a take shows -> `video`. In doubt it is touched. **Touched is not everything again**: for `ui` the pages, for `testing` the ids, role probes,
+races and fault classes that the subject-set table (`testing-shape.md` §3) gives for **your own** reading of the diff, never only those on the `re-run:` line, plus the
+smoke set, every id red or not run in the earlier round and every changed test. The others are carried: `14 of 40 run, 14 PASS, 26 (carried from <commit>)` is a
+full check 1, not "never run". All ids only for a global change, or when one of yours is red and the diff does not explain it. On the new
 package always: demo data and the main process (`works`), every earlier P1 and P2, security checks 3 and 4. A carried check keeps its evidence, its
-`denominator` ending `(carried from <commit>)`. *Failure: the second round after three
-small fixes repeated all six aspects, about 40 minutes. Its one new fault was in `ui`, which the change to the theme touches.*
+`denominator` ending `(carried from <commit>)`. *Failures: the second round after three
+small fixes repeated all six aspects, about 40 minutes. Its one new fault was in `ui`, which the change to the theme touches. Another ran all 40 planned
+tests on an app that had not changed.*
 
 **Only tests changed: judge only the findings those tests concern.** That is the case when this prints `ONLY TESTS CHANGED`, never by
 anyone's reading of the diff:
@@ -379,8 +385,8 @@ git diff --name-only --no-renames <earlier judged commit> <new commit> > <run-di
 
 Any path printed instead (model, theme, Java, script, setting, source, or one not named here), or a git error: this paragraph does not
 apply, and the paragraph above brings every area the change touches back in. Otherwise the app is the one already judged:
-1. Run on your own runtime each test id the test diff adds or changes, every test that uses a changed shared test file (helper, users,
-   mock, data, runner; which use it unclear: all), and the `rerun` of every open finding under `testing` or that names one of them.
+1. Run on your own runtime each test id the test diff adds or changes, every test that uses a changed helper function, constant or selector, directly or
+   through another helper (which use it unclear: all), every test that uses a changed users, mock, data or runner file (which use it unclear: all), and the `rerun` of every open finding under `testing` or that names one of them.
    Every other open finding stays open as written: nothing in the app changed that could close it.
 2. Read the test diff, and `git diff --summary <earlier> <new> -- tests docs` (deleted files, a file turned into a link). **Count M again** from the plan at the new commit, never
    the earlier report's: a plan row, test id or assertion removed, skipped or loosened is a new `testing` finding, graded as an id never
