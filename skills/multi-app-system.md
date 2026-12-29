@@ -1,7 +1,7 @@
 # Several Mendix Apps as One System: one register, one writer per app, sign-in across apps
 
 **Applies to:** two or more Mendix apps built as one system: apps that call each other, share a module or a sign-in, or
-are built by agent sessions at the same time. Any entry mode, Stages 3 to 7.
+are built by agent sessions at the same time. Any entry mode, Stages P to 7.
 **Purpose:** what one app's `PROJECT.md` cannot hold: who owns which app, which contracts exist and how far each one is,
 which assets are shared, and which decisions bind more than one app.
 
@@ -15,6 +15,7 @@ A line marked NOT SHOWN has not run on the Mendix CLI yet: try it before you pro
 
 ## When this fires
 
+- Several apps are planned as one system: before the first app's intake.
 - A second Mendix app joins, before its first script.
 - A decision (identity provider, contract, shared module version, list of personas) binds more than one app.
 - More than one session builds apps of the same system.
@@ -77,22 +78,22 @@ system/                         its own git repository, owned by no app
 
 ### Plan the system once, not once per app
 
-Blueprint, shared decisions, design system, prototype look and test plan are one piece of work for the system: one pass,
-one look, one approval question that names each app's part. An app adds only its own rows, screens and use cases.
-*Failure (FIELD):* Stages 0 to 4 ran again for every app, each with its own prototype look and second look, and no app was
-being built meanwhile; an earlier system of the same size was planned in one pass.
+One pass for the system: one blueprint, design system, prototype look and test plan, and one approval question that names
+each app's part. An app adds only its own rows, screens and use cases. *Failure (FIELD):* Stages 0 to 4 ran again for every
+app, each with its own look and second look, while no app was being built.
 
-The gate still reads each app's own folder (`bin/gate-check.sh <app>`). What it needs there, and where it comes from:
+The gate still reads each app's own folder (`bin/gate-check.sh <app>`). What it needs there:
 
-| In the app | From the system |
+| In the app | Content |
 |---|---|
 | `intake.md`, `triage.md`, BRDs | one interview for the system; here this app's own sources, sign-off and requirements |
-| `design/ds.css`, `design/design-system.html` | an unchanged copy; owner and hash in Shared assets. A link out of the app folder is not enough: the floor check reads the app's own `design/` |
-| `architecture/fit-gap.md`, `blueprint.md` and its render | this app's own rows and modules, and one line that names the system file for the rest |
+| `design/process-model.json`, `design/process-map.html`, `analysis/brd-report.html` | this app's own steps and questions, rendered in the app; a process that crosses apps is drawn once in the system folder and each app holds its part |
+| `design/ds.css`, `design/design-system.html` | an unchanged copy, not a link (the floor check reads the app's own `design/`); owner and hash in Shared assets |
+| `architecture/fit-gap.md`, `blueprint.md` and its render | this app's own rows and modules, plus every Buy row this app installs, shared ones too (the install check reads only this file), and one line that names the system file for the rest |
 | `design/wireframes/`, `design/prototype.html` | this app's screens only |
-| `design/ui-reviews/prototype-look-<date>.html` | **one reviewer, one sitting over all apps**, after the last screen is drawn; one report per app, because it carries that app's prototype hash and screenshots. Fixes of all apps are one batch |
+| `design/ui-reviews/prototype-look-<date>.html` | the base's screens first, so that the base need not wait for the slowest app; then **one reviewer, one sitting over all other apps**. One report per app (it carries that app's prototype hash and screenshots); the fixes are one batch |
 | `architecture/build-plan.md`, module briefs, `docs/progress/TEST-PLAN.md` | this app's own rows; proofs that cross apps are planned once, in the system plan, and each names the app that runs it |
-| Stage 3 and Stage 4 decisions in `PROJECT.md` | mirror rows of the one answer (rule 2) in the Decisions table, first column `3` or `4`; only for an app the question named |
+| Stage 3 and Stage 4 decisions in `PROJECT.md` | mirror rows of the one answer (rule 2) in the Decisions table, first column `3` or `4`; only for an app the question named. Under `Interview mode: auto` the row also carries `consentBy: auto-mode` and `consentAt: <timestamp>` |
 
 ## 3. `bin/contract-check.sh`: the join the CLI does not make
 
@@ -139,7 +140,7 @@ lost its sign-in, an operation that points to another microflow, OData, business
 1. **Contracts and the shared base first, and the base kept small**: what another app needs to START, which is sign-in,
    roles, shell, API contracts and one slice proven end to end. Hand it over the moment that slice is proven, with version
    and hash (`multi-app-release.md` section 1). The rest of the base (sign-out, idle warning, audit, its full module close)
-   goes on beside the apps and arrives as the next version. Nothing of it is dropped: see the counts below.
+   goes on beside the apps and arrives as the next version; all of it stays owed (counts below).
    *Failure (FIELD):* the base was handed over only when all of it was closed, and the other apps' models waited for it.
    Meanwhile each other app does what does not need the base, as far as its own gates allow: its contracts, domain model,
    seed data plan and test plan.
@@ -148,21 +149,22 @@ lost its sign-in, an operation that points to another microflow, OData, business
 3. **One lane per app**: own model, ports, database and tool server (`bin/mendix-serve.sh`). Start the next lane as long
    as the machine has room; measure that, do not set a number beforehand:
    - *One lane* = memory available before it starts, minus the lowest value during its build with its app running.
+   - *Read it* every few seconds during a build and keep the lowest. Linux: `free -m`, column `available`. Windows:
+     `(Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory` (KB). macOS: `memory_pressure`, free percentage times the total.
    - *More lanes* = (available at that lowest point − 1 GB reserve) / one lane, rounded down. Measure again after each start.
    - *Example, one measurement (FIELD):* 16 GB, three apps running and two builds: 12.1 GB used, 3.9 GB available. Estimated
      lane: 2 GB for the build + 1.5 GB for the app = 3.5 GB. (3.9 − 1) / 3.5 = 0 more; a third would leave 0.4 GB.
    - *Trial licence:* the 6 sessions are per running app, so a lane does not cost its neighbour one. A call from another
      app does (`parallel-journeys.md`, `decompose-app.md` section 7): count those before journeys run in both.
 4. **More ready apps than lanes: add a machine before you make a queue.** Where the tool offers separate machines or cloud
-   sessions, give each app its own session there. All clone the system repository; the coordinator merges `contracts/` and
-   `SYSTEM.md`, and proves each connection where both apps run.
+   sessions, give each app its own session there. Each clones the system repository and that app's own
+   repository; the coordinator merges `contracts/` and `SYSTEM.md`, and proves each connection where both apps run.
 5. **No second machine: the longest app first**, not the easiest; the longest one started last sets the end date. A lane
    that waits for a review or a fix saves, stops its app and gives its place to the next app.
 6. **An app that is ready and waits has its reason in the Apps table**: the memory figures, the licence, or the dependency
-   by name. *Failure (FIELD):* the brief said "at most two app builds at the same time" before anything was measured.
-   The machine was indeed full at two, but the cap became a queue: ready apps waited, the biggest
-   one third in line, and nobody asked for a second machine. "At most two" is not a reason; "3.9 GB free, a lane takes
-   3.5, no second machine" is.
+   by name. *Failure (FIELD):* the brief capped it at two builds before anything was measured. The machine was indeed full
+   at two, but the cap became a queue: ready apps waited, the biggest one third in line, and nobody asked for a second
+   machine. "At most two" is not a reason; "3.9 GB free, a lane takes 3.5, no second machine" is.
 
 ## 5. Sign-in and secrets across apps
 
