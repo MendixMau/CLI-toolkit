@@ -13,6 +13,7 @@ This is the thin front door. The executable detail lives in **`skills/conversion
 ```bash
 git clone https://github.com/MendixMau/ham-toolkit.git ~/Mendix/ham-toolkit
 ~/Mendix/ham-toolkit/bin/doctor.sh --install     # Mendix CLI, JDK 25, MxBuild: prints its plan, then asks
+git init -q <project-root>                       # first, so that init can add the checks at commit and push
 ~/Mendix/ham-toolkit/bin/init-project.sh <project-root> --blank <AppName>
 ```
 
@@ -63,7 +64,7 @@ app, and Playwright tests it. Studio Pro is never on the critical path.
 | Where the chat started | What that means for you |
 |---|---|
 | **Linux x64**, a terminal or a cloud session | The proven lane. `init-project.sh` downloads MxBuild. A cloud container is ephemeral, so the agent commits and pushes at every gate; its network policy must allow `artifacts.rnd.mendix.com`, `cdn.mendix.com` and `download.oracle.com` (the JDK). |
-| **macOS or Windows (Git Bash)** | Scripts exist, no field run yet: `README.md` → *Support matrix*. macOS has no MxBuild download: Studio Pro 11.18 or `bin/mendix-container.sh`. |
+| **macOS or Windows (Git Bash)** | Scripts exist, no field run yet: `README.md` → *Support matrix*. macOS has no MxBuild download: a new app (11.18) needs Studio Pro 11.18. `bin/mendix-container.sh` is for an 11.16 app only, and not proven on a Mac. |
 
 **Agents:** never conclude "this cannot be built here" from the absence of Studio Pro — run
 `bin/doctor.sh` and let the detected lane decide (real misfire, 2026-09-03: a cloud session

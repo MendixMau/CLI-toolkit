@@ -5,6 +5,10 @@
 **The harness layer for AI coding agents that build Mendix apps. The Mendix CLI is the engine; this toolkit is the harness on top of it: from requirements to
 a tested, reviewed app, with gates an agent cannot skip and a record an auditor can open.**
 
+**Who it is for:** every Mendix builder who works with an AI coding agent, on your own or in a team. It is open source
+([MIT](LICENSE)). Latest release: [v2026.12.30](docs/releases/v2026.12.30.md). Linux x64 is the only platform on which apps were built so
+far; macOS and Windows have only an automatic smoke run ([Support matrix](#support-matrix)).
+
 > **Agents: this README is orientation, not the spec.** The executable authority is `skills/conversion-runbook.md`
 > (stages, gates, interview protocol) for Stages P to 4 and `skills/mendixcli-build-loop.md` for Stages 5 to 7.
 > Load those before you produce anything.
@@ -43,8 +47,9 @@ pull request with an independent review, credited in [`CHANGELOG-HAM.md`](CHANGE
 chat.
 
 **The harness gets leaner as models improve.** A gate that stops catching defects is moved out or removed. The lean
-cut of this fork took the tracked files from 1,423 to 284 and the skills from 151 to 81. It also took the migration guides and the three
-extraction pipelines, which were not mxcli-specific; those are back ([`LEAN.md`](LEAN.md), "Restored"). The
+cut of this fork took the tracked files from 1,423 to 284 and the skills from 151 to 81. That cut also took things that were not
+mxcli-specific, such as the migration guides, the three extraction pipelines and the change-an-existing-app mode. Those are back and are
+read only when needed, so the kit is larger again ([`LEAN.md`](LEAN.md), "Restored"). The
 text every session loads has a word budget that `bin/render-routing.sh --check` enforces: a ratchet that is lowered
 as text moves out and never raised ([`CLAUDE.md`](CLAUDE.md), "Always-loaded skill text"). Detail loads only when its
 trigger happens.
@@ -55,7 +60,7 @@ Mendix Agent Harness is the Mendix CLI edition of the open-source
 [mxcli project toolkit](https://github.com/MendixMau/mxcli-project-toolkit), which Mendix partners and teams use
 worldwide to build and migrate apps with AI agents. The process, the gates and the decision register are the same.
 What changed is the build: Stages 5 to 7 run on Mendix's own CLI, which writes the model with Mendix's own engine,
-builds and runs the app with no Studio Pro and no Docker, and covers several Mendix versions from one binary. The
+builds and runs the app (on Linux with no Studio Pro and no Docker), and covers several Mendix versions from one binary. The
 measured trade-offs are in [Mendix CLI route versus mxcli](docs/HAM-VS-MXCLI.md); what the fork changed is in
 [`HAM-PORT.md`](HAM-PORT.md).
 
@@ -83,7 +88,7 @@ flowchart LR
   VA -. "learnings:<br/>reviewed like code" .-> KIT["🧰 this toolkit:<br/>rules and gates for<br/>the next project"]
 ```
 
-Every stage ends on a mechanical gate, `bin/gate-check.sh <project> <stage>`, that reports `PASS`, `PENDING`,
+Every stage ends on a mechanical gate, `~/Mendix/ham-toolkit/bin/gate-check.sh <project> <stage>`, that reports `PASS`, `PENDING`,
 `FAIL` or `WAIVED`. ✋ marks an owner gate: the agent asks, waits and records the answer. Nothing before Stage 5
 touches the app's model, because a wrong module boundary is cheaper to fix in a diagram than in a built app.
 
@@ -111,7 +116,7 @@ module. No answer means normal mode. What each produces and skips: "Which build 
 
 ## What you get
 
-Every artifact is a file in your project's git repository. `bin/gate-check.sh` reports the ones a stage owes and has not produced yet.
+Every artifact is a file in your project's git repository. `~/Mendix/ham-toolkit/bin/gate-check.sh` reports the ones a stage owes and has not produced yet.
 
 | Artifact | Stage | What it is for |
 |---|---|---|
@@ -126,7 +131,7 @@ Every artifact is a file in your project's git repository. `bin/gate-check.sh` r
 | Gate log (`docs/progress/GATE-LOG.tsv`) | 5 to 6 | Every check and build gate, with its result and time |
 | Journeys and test results (`docs/progress/TEST-PLAN.md`, `tests/results.jsonl`) | 5 to 6 | One journey per requirement, run as every role, per-run results |
 | Visual (LOOK) reports (`design/ui-reviews/`) | 5 to 6 | Each page against its wireframe at desktop and phone width |
-| Integrity report (`docs/progress/integrity.txt`) | 6 | Every write action sent a second time: replays, races, wrong owner |
+| Integrity report (`docs/progress/integrity.txt`), on demand | 6 | Every write action sent a second time: replays, races, wrong owner |
 | Judge report (`docs/judge/REPORT.html`) | 6 | The independent verdict, with screenshots, video and evidence |
 | Release package and close-out (`docs/progress/STAGE6-CLOSE.md`) | 6 to 7 | A production-clean portable package that starts once as production would, and the proof behind it |
 | Cutover checklist | 7 | Migrations only: data, rollback, who cuts over and when |
@@ -145,22 +150,26 @@ Every artifact is a file in your project's git repository. `bin/gate-check.sh` r
   apps: 5 of 5, including a race and a replayed transfer that every journey and visual review had missed (#95).
 - **Mendix 11.18 LTS on Mendix CLI 0.9.0-beta** (#97), with Mendix testflows as the unit-test gate and the full app
   check on every row: field-run on a copy of EssentialsBank (check 16 s, build 65 s).
-- **In progress:** journeys run in parallel, about 3x faster.
+- **Journeys run side by side** in lanes, within the 6 sessions of the trial licence (#100).
+- **Not proven: a gain on a small app.** In a control test the plain CLI and this toolkit tied.
 
-Honest limits: the CLI is a beta; only Linux x64 is field-proven; an unattended run ends at a release candidate that
+Honest limits: the CLI is a beta; apps were built on Linux x64 only; an unattended run ends at a release candidate that
 a person confirms; Marketplace modules are added by hand. All of them: [Known limits](#known-limits).
 
 ## Take it for a spin
 
-About a minute of typing on Linux x64 (macOS and Windows have install scripts, not field runs yet). What a first
+About a minute of typing on Linux x64. macOS and Windows have install scripts and an automatic smoke run, but nobody has
+built an app there yet. **On macOS, install Studio Pro 11.18 first,** and after the CLI install run
+`mendix toolchain find`: Mendix has no MxBuild download for macOS. Without Studio Pro you can
+plan there (Stages P to 4) but not build. What a first
 run needs (measured on a first-time tester run, 2026-12-22):
 
 | Need | |
 |---|---|
 | Disk | about 3 GB free: MxBuild 1.6 GB, JDK 0.4 GB, CLI 0.2 GB, the app and its build output |
 | Download | about 1.1 GB (MxBuild 816 MB, JDK 207 MB, the CLI) |
-| JDK | 25 for Mendix 11.16 and later (21 is not enough). `doctor.sh --install` offers it on Linux |
-| Tools | git, curl, bash, Python 3, Node, and Claude Code signed in. Playwright with Chromium for the journeys |
+| JDK | 25 for Mendix 11.16 and later (21 is not enough). `doctor.sh --install` offers it on Linux and names the installer on macOS and Windows |
+| Tools | git, curl, bash, jq, Python 3, Node, and Claude Code signed in. Playwright with Chromium for the journeys |
 | Time | a few minutes to install; about 12 minutes of agent work to a small running app, plus your answers |
 | Questions | about 34 for a small app, 16 of them at kickoff. Each one waits for you |
 | Tokens | from about 40k output, 0.3M cache-write and 9M cache-read tokens (one small app, one session, no reviewers); a build with helper agents and reviewers costs more |
@@ -170,11 +179,20 @@ curl -fsSL https://artifacts.rnd.mendix.com/mendix-cli/channels/install.sh | sh 
 export PATH="$HOME/.local/bin:$PATH"                 # the installer edits your shell profile; this shell needs it now
 git clone https://github.com/MendixMau/ham-toolkit.git ~/Mendix/ham-toolkit
 ~/Mendix/ham-toolkit/bin/doctor.sh --install         # JDK 25, MxBuild and agent setup: prints its plan, then asks
+git init -q ~/work/my-app                            # first, so that init can add the checks at commit and push
 ~/Mendix/ham-toolkit/bin/init-project.sh ~/work/my-app --blank MyApp
+~/Mendix/ham-toolkit/bin/doctor.sh ~/work/my-app     # checks the machine and the new project
 cd ~/work/my-app && claude
 ```
 
-The last line starts Claude Code. Any other coding tool works the same way: `AGENTS.md` in the project is the entry
+On Windows, install the CLI with this line in PowerShell instead of the `curl` line. Then open a new Git Bash window for the rest:
+
+```powershell
+& ([scriptblock]::Create((irm https://artifacts.rnd.mendix.com/mendix-cli/channels/install.ps1))) -Version 0.9.0-beta
+```
+
+The last line of the first block starts Claude Code, the only tool the harness has run in with a model. Other coding tools are wired up
+too: `AGENTS.md` in the project is the entry
 point for Codex, Copilot, Cursor, Gemini CLI, OpenCode, Kilo Code, Cline, Roo/Zoo Code, Windsurf and Aider, and init writes
 the Mendix MCP server into each tool's own config (not Windsurf, Aider or Cline: those use `bin/mcp-call.py`). What was
 run on a tool other than Claude Code, and what was not: [`docs/harness-field-run-2026-12.md`](docs/harness-field-run-2026-12.md).
@@ -201,7 +219,7 @@ log credits it.
 - **An issue.** Open one on [GitHub issues](https://github.com/MendixMau/ham-toolkit/issues): what you ran, what
   you expected, what happened.
 - **A finding from a build.** Each build keeps a `docs/progress/TOOLKIT-FINDINGS.md`. Its rows become changes here,
-  credited in [`CHANGELOG-HAM.md`](CHANGELOG-HAM.md). `bin/harvest-learnings.sh <project-root>` drafts them at
+  credited in [`CHANGELOG-HAM.md`](CHANGELOG-HAM.md). `~/Mendix/ham-toolkit/bin/harvest-learnings.sh <project-root>` drafts them at
   wrap-up.
 - **A pull request.** Read [`CLAUDE.md`](CLAUDE.md) first:
   - field proof before merge: captured input, both layouts, one cited run;
@@ -235,13 +253,13 @@ and every build ends with reviewers who did not write the app.
 
 The model work runs on **Mendix CLI 0.9.0-beta** (Mendix 11.18), pinned. Changes are Scheme scripts sent through the CLI's MCP
 server, and each one is dry-run before it is applied. `mendix app check` and MxBuild gate every row. A portable
-package builds and starts with no Studio Pro and no Docker, and the release package is production-clean (no dev
+package builds and starts on Linux with no Studio Pro and no Docker, and the release package is production-clean (no dev
 settings, no dev passwords). The toolkit is a fork of the open-source
 [mxcli-project-toolkit](https://github.com/MendixMau/mxcli-project-toolkit), which drives the same process through
-`mxcli` and MDL. Why a fork: the vendor CLI writes the model with Mendix's own engine and covers three Mendix
+`mxcli` and MDL. Why a fork: the vendor CLI writes the model with Mendix's own engine and covers four Mendix
 versions from one binary. The trade-offs are measured in [Mendix CLI route versus mxcli](docs/HAM-VS-MXCLI.md).
 
-Latest release: [**v2026.12.23**](docs/releases/v2026.12.23.md), the first tagged toolkit release.
+Latest release: [**v2026.12.30**](docs/releases/v2026.12.30.md). The first tagged release was [v2026.12.23](docs/releases/v2026.12.23.md).
 
 ### Quickstart in detail
 
@@ -250,7 +268,7 @@ Linux x64 is the proven platform (see [Support matrix](#support-matrix)).
 **1. Install Mendix CLI 0.9.0-beta, a JDK and MxBuild.** Follow [`ham/INSTALL-CLI.md`](ham/INSTALL-CLI.md). It
 pins the version with Mendix's published install script (macOS and Linux; a PowerShell script for Windows), and
 covers the JDK per app version (Java 25 for 11.16 and later, Java 21 for 11.12), `mendix toolchain download 11.18.0`
-and upgrading a project from 0.0.11-beta or 0.0.7-beta (`bin/doctor.sh --install` does these steps after printing its plan). Then check:
+(on macOS: Studio Pro 11.18 instead) and upgrading a project from 0.0.11-beta or 0.0.7-beta (`~/Mendix/ham-toolkit/bin/doctor.sh --install` does these steps after printing its plan). Then check:
 
 ```sh
 export PATH="$HOME/.local/bin:$PATH"   # or open a new terminal: the install script adds it to your profile
@@ -262,6 +280,7 @@ mendix toolchain list  # MxBuild per engine; 11.18 must not say none
 
 ```sh
 git clone https://github.com/MendixMau/ham-toolkit.git ~/Mendix/ham-toolkit
+git init -q ~/work/my-app   # first, so that init can add the checks at commit and push
 ~/Mendix/ham-toolkit/bin/init-project.sh ~/work/my-app --blank MyApp   # MENDIX_ENGINE=11.12 makes it an 11.12 app
 ```
 
@@ -294,7 +313,7 @@ and asks its gate questions. For an unattended run, put `Interview mode: auto` i
 recorded `ASSUMED`, and the run ends at a release candidate that a person confirms. In later sessions,
 `~/Mendix/ham-toolkit/bin/status.sh <project-root>` is the first command.
 
-**Upgrade** with `git -C ~/Mendix/ham-toolkit pull`, then `bin/sync-project.sh <project-root>` for each project.
+**Upgrade** after reading the [release notes](docs/releases/v2026.12.30.md): `git -C ~/Mendix/ham-toolkit pull`, then `~/Mendix/ham-toolkit/bin/sync-project.sh <project-root>` for each project. Some checks got stricter: the notes say which ([Already using the toolkit?](docs/releases/v2026.12.30.md#already-using-the-toolkit)).
 
 ### What a build looks like
 
@@ -323,7 +342,7 @@ person to confirm. Nothing before Stage 5 touches the model.
 
 Eight unattended field builds ran between 9 and 15 December 2026, on Linux, with Mendix CLI 0.0.7-beta and
 `Interview mode: auto`. Seven of them produced 11 apps. The eighth (H) rebuilt C with a trimmed toolkit as an A/B
-test. The moves to 0.0.11-beta and then 0.9.0-beta + 11.18 came after these builds; 0.9 was field-run on a copy of one of these apps (gates, testflows, warm app, fast-look: `ham/CLI-0.9-DIFF.md`), not field-built.
+test. The moves to 0.0.11-beta and then 0.9.0-beta + 11.18 came after these builds; 0.9 was field-run on a copy of one of these apps (gates, testflows, warm app, fast-look: `ham/CLI-0.9-DIFF.md`). Trial builds on Mendix 11.18 followed; what they taught is in the change log from 23 December, not in this table.
 
 | Build | What | Mendix | Independent verdict (latest) |
 |---|---|---|---|
@@ -360,11 +379,11 @@ What the builds taught:
 | Same-app cook-off | no confirmed figure. The source credits **137/137 rows, 12/12 tests in 602 min** to "the comparison arm" and does not name its tool | stopped at row 121 of 147 after 10 h 50 min; 322 min after fixes. **Not comparable** with the current route |
 | Cost per build | not measured | not measured for a full build |
 | Mendix versions | 11.12, 11.16, 11.17, 11.18 from one binary | per mxbuild version |
-| Build and run | `mendix app build`, `mendix app run`: no Studio Pro, no Docker | mxbuild + Docker runtime |
+| Build and run | `mendix app build`, `mendix app run`: no Studio Pro and no Docker on Linux; macOS needs Studio Pro 11.18 | mxbuild + Docker runtime |
 | Model writes | Scheme through MCP `read`/`apply`, native workflows | MDL scripts, `exec.sh` snapshot and rollback (cut in this fork) |
 | Marketplace | **by hand** (no search or download) | `mxcli marketplace` |
 | Lint, unit tests | `bin/mendix-gate.sh lint <Module>` (the CLI's warnings and best practices, at module close; runs `model-checks` too: missing indexes N of M, commits and queries in loops; and `risk-checks`: what an outside role may write, buttons that delete without a question; and five mxcli rules if mxcli is installed); native testflows (`bin/mendix-gate.sh test`, 11.18+) | `mxcli lint`, `mxcli test` |
-| Page-audit, trace and DB-assertion rungs | **none**: LOOK, UI read-back | yes |
+| Page-audit, trace and DB-assertion rungs | page checks in `bin/fast-look.sh` (accessibility, titles, demo data; report only); stored rows through `(app-query ...)`; **no trace rung** | yes |
 | Runtime DB | HSQLDB by default; PostgreSQL through a run configuration or the package | Docker + PostgreSQL |
 
 Most of these numbers come from different apps and toolkit versions. The full page marks each one, cites its
@@ -383,18 +402,20 @@ source and separates CLI speed from process speed: [docs/HAM-VS-MXCLI.md](docs/H
 - **An unattended run ends at a release candidate.** A person confirms the assumed decisions before a formal release.
 - **UI quality takes several independent review rounds.** First passes ignore wireframes. The judge and the
   wireframe-match rule exist for this.
-- **Secrets reached git or a package in at least 4 builds** ([`ham/RELEASE-2026-12-15.md`](ham/RELEASE-2026-12-15.md)). Prevention is a gotcha, a pre-commit scrub and a release build that
-  strips dev settings and dev passwords from the package; git itself has no hard gate yet.
-- **Marketplace modules are downloaded by hand**, or by script from the Marketplace API with your own access token; the CLI has no download. There is no custom lint rule set of our own (five mxcli rules run where mxcli is installed), no OTel trace rung, and no
-  port of the design audit.
+- **Secrets reached git or a package in at least 4 builds** ([`ham/RELEASE-2026-12-15.md`](ham/RELEASE-2026-12-15.md)). Prevention is a gotcha, a release build that
+  strips dev settings and dev passwords from the package, and since v2026.12.23 a git hook that refuses a commit holding a secret value from
+  the project's own `.env` files. Values under 8 characters, well-known default passwords and a secret that stands nowhere else are not recognised.
+- **Marketplace modules are downloaded by hand**, or by script from the Marketplace API with your own access token; the CLI has no download. There is no custom lint rule set of our own (five mxcli rules run where mxcli is installed), no OTel trace rung, and only
+  part of the design audit (accessibility, titles and demo data in `bin/fast-look.sh`).
 - **PostgreSQL has a probe, not a field build.** On 0.9 `app run` and `(start-app!)` use PostgreSQL through a run
   configuration ([`skills/mendixcli-gotchas.md`](skills/mendixcli-gotchas.md)); the field builds ran on HSQLDB. Data snapshots and `'fresh-data` do nothing on
   PostgreSQL, though they report success.
 - **A startup flow that creates accounts from a placeholder constant fails the release package start** unless an
   `MXTK_PKG_ENV` file supplies the production constants: the package starts as production now.
 - **One app per project.** Several apps in one system work with one toolkit project per app beside a system folder
-  (`skills/multi-app-system.md`; `bin/contract-check.sh` compares both sides with the contract). The gate still gives one
+  (`skills/multi-app-system.md`; `~/Mendix/ham-toolkit/bin/contract-check.sh` compares both sides with the contract). The gate still gives one
   verdict per project root and none for the system.
+- **macOS needs Studio Pro 11.18 to build.** There is no MxBuild download for macOS. Without Studio Pro you can plan (Stages P to 4) but not build.
 - **The JDK follows the app's own Java setting.** New 11.18 apps are set to 25 (CE6208 without it); 11.12 apps need
   JDK 21.
 - **Text from the upstream toolkit.** Many method skills still name mxcli commands. `ROUTING-MENDIXCLI.md` translates
@@ -405,19 +426,24 @@ source and separates CLI speed from process speed: [docs/HAM-VS-MXCLI.md](docs/H
 | | Linux x64 | macOS | Windows (Git Bash) |
 |---|---|---|---|
 | Mendix CLI install (0.9.0-beta pinned) | proven (0.0.7-beta field builds; 0.9.0-beta field run on a copy) | install script exists; not field-run | PowerShell install script exists; not field-run |
-| check, MxBuild, package, app run | proven on 0.0.7-beta (8 field builds, [`ham/SMOKE-LINUX-0.0.7-beta.md`](ham/SMOKE-LINUX-0.0.7-beta.md)); 0.0.11-beta smoke on blank 11.17 and 11.18.0 apps; 0.9.0-beta field run on an 11.18 copy of one app | not field-run | not field-run |
+| check, MxBuild, package, app run | proven on 0.0.7-beta (8 field builds, [`ham/SMOKE-LINUX-0.0.7-beta.md`](ham/SMOKE-LINUX-0.0.7-beta.md)); 0.0.11-beta smoke on blank 11.17 and 11.18.0 apps; 0.9.0-beta field run on an 11.18 copy of one app | needs Studio Pro 11.18; not field-run | not field-run |
 | MCP `read`/`apply` with Claude Code | proven | not field-run | not field-run |
 | Playwright journeys, judge video | proven | not field-run | not field-run |
 | Mendix 11.18 / 11.17 / 11.12 apps | blank-app smoke / proven / proven (build B) | — | — |
 | Mendix 11.16 apps | engine present, earlier smoke on 11.16.1 ([`ham/SMOKE-LINUX-11.16.1.md`](ham/SMOKE-LINUX-11.16.1.md)) | — | — |
 
 On macOS, an earlier CLI (0.0.4-beta) was tried on 2026-12-04 for convert, check and module import only; no build
-ran there. On 2026-12-22 the smoke test ran on both; see the release notes' Known limits. CI checks the
+ran there.
+
+**Latest automatic smoke run** ([what it covers](ham/CI-CROSS-PLATFORM.md)): Linux, macOS (Intel) and Windows passed on 2026-12-29
+([run 52490163082](https://github.com/MendixMau/ham-toolkit/actions/runs/52490163082), on commit `5cf31ff72`). The smoke run proves the scripts, not a build
+of a real app: nobody has built a full app with this toolkit on macOS or Windows. On macOS it does not build or start a real release package, and Apple silicon is not in it. CI also checks the
 scripts for macOS and Git Bash assumptions (`bin/check-portability.sh`); that is not a field run.
 
 ### Links
 
-- [Release notes v2026.12.23](docs/releases/v2026.12.23.md), [the previous release note](ham/RELEASE-2026-12-15.md),
+- [Release notes v2026.12.30](docs/releases/v2026.12.30.md), before it [v2026.12.23](docs/releases/v2026.12.23.md) and
+  [the note of 15 December](ham/RELEASE-2026-12-15.md),
   and the change log [`CHANGELOG-HAM.md`](CHANGELOG-HAM.md)
 - [Mendix CLI route versus mxcli](docs/HAM-VS-MXCLI.md): performance, features, gaps, with sources
 - [`HAM-PORT.md`](HAM-PORT.md): what the fork changed and cut; [`LEAN.md`](LEAN.md): the lean cut
@@ -466,7 +492,7 @@ has a word budget that `bin/render-routing.sh --check` enforces, and it is lower
 
 Clone once and point projects at it. Project output never lives here: `analysis/`, `sources/`, `knowledge-base/` and
 `*.mpr` are gitignored. Each project keeps its own `PROJECT.md`, build plan, scripts and app in its own repository.
-`bin/sync-project.sh` refreshes what was copied into a project: new intake questions, untouched agent stubs and the
+`~/Mendix/ham-toolkit/bin/sync-project.sh` refreshes what was copied into a project: new intake questions, untouched agent stubs and the
 routing blocks of `CLAUDE.local.md`. Company conventions stay in your own repositories (a private company brain), never here.
 
 ### When to use which skill

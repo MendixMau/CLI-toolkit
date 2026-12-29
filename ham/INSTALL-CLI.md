@@ -16,13 +16,16 @@ curl -fsSL "$MENDIX_CLI_INSTALL_URL" | sh -s -- --version "$MENDIX_CLI_VERSION" 
 export PATH="$HOME/.local/bin:$PATH"     # or let the script add it: drop --no-modify-path
 mendix --version
 bin/mendix-bin.sh                         # in a project (project-bin/mendix-bin.sh in this repo): the line the kit's scripts will use
-mendix toolchain download 11.18.0         # Linux: MxBuild for Mendix 11.18 apps (816 MB, ~11 s); macOS: Studio Pro 11.18
+mendix toolchain download 11.18.0         # Linux: MxBuild for Mendix 11.18 apps (816 MB, ~11 s); macOS: see below
 export DENO_NO_UPDATE_CHECK=1             # the kit's scripts set it; MxBuild 11.18's Deno otherwise asks dl.deno.land
 ```
 
-`bin/doctor.sh --install <project>` does these steps for you, and on Linux the JDK 25 below, after printing its plan (`--yes` for an unattended run),
+`~/Mendix/ham-toolkit/bin/doctor.sh --install <project>` does these steps for you, and on Linux the JDK 25 below, after printing its plan (`--yes` for an unattended run),
 then offers `mendix agents setup` once its dry run lists the changes.
 
+- **macOS needs Studio Pro 11.18 to build.** Mendix has no MxBuild download for macOS. Install Studio Pro 11.18, then run
+  `mendix toolchain find`. Without it you can plan (Stages P to 4) but not build.
+  For an existing 11.16 app there is also the container route (`bin/mendix-container.sh`), which nobody has proven on a Mac.
 - Unpacks to `~/.local/share/mendix-cli/cli` and links `~/.local/bin/mendix`. Needs curl, no admin rights.
 - An old build at `~/Mendix/engine/mendix-cli/mendix` (or `$MENDIX_ENGINE_DIR/mendix-cli/mendix`) still wins over this install: `bin/mendix-bin.sh` tries `MENDIX_BIN`, then that folder, before PATH and `~/.local/bin`. Remove it, or set `MENDIX_BIN`.
 - Update: run it again with the new `--version`. Remove: `curl -fsSL "$MENDIX_CLI_INSTALL_URL" | sh -s -- --uninstall`.
@@ -43,7 +46,7 @@ then offers `mendix agents setup` once its dry run lists the changes.
 
 ## Upgrading a project from 0.0.11-beta to 0.9.0-beta and Mendix 11.18
 
-1. Install 0.9.0-beta (above), `mendix toolchain download 11.18.0`, then the toolkit's `bin/sync-project.sh <project>`.
+1. Install 0.9.0-beta (above), `mendix toolchain download 11.18.0`, then `~/Mendix/ham-toolkit/bin/sync-project.sh <project>`.
 2. Remove `MENDIX_ENGINE`/`MENDIX_METAMODEL` from `toolkit.env`, CI and run notes: 0.9 ignores them without a word (the gate
    prints one note while they are set) and `--engine` is "unknown command" (exit 2). The engine follows the app.
 3. Upgrade the app: `bin/mendix-gate.sh upgrade 11.18` (`app convert --target-version 11.18 -p`, then it deletes
@@ -61,7 +64,7 @@ branch per version.
 `MENDIX_METAMODEL` to `MENDIX_ENGINE` (the old name is ignored without a word). The full list, with the Scheme
 renames, is in `ham/CLI-0.9-DIFF.md` ("Moved here").
 
-1. Install 0.0.11-beta (above), then run the toolkit's `bin/sync-project.sh <project>`: it refreshes the project's
+1. Install 0.0.11-beta (above), then run `~/Mendix/ham-toolkit/bin/sync-project.sh <project>`: it refreshes the project's
    `bin/` scripts that were not edited there. They pick the command form from the CLI they find (`mendix_cmds` in
    `bin/mendix-bin.sh`), so the same scripts run a project still on 0.0.7 and one on 0.0.11.
 2. A project script you edited is not refreshed: `diff` it against the toolkit's `project-bin/` copy. A script that
@@ -102,7 +105,11 @@ renames, is in `ham/CLI-0.9-DIFF.md` ("Moved here").
   (`init-project.sh --blank` reads `MENDIX_ENGINE` for that). On 0.0.11 `MENDIX_ENGINE=11.12` (0.0.7: `MENDIX_METAMODEL`)
   on every command. Smoke: `ham/SMOKE-LINUX-0.0.7-beta.md`.
 
-## 0.0.4-beta against the 2026-11-25 build
+## History, not needed to install
+
+What follows is a test of an old CLI version and the to-do list of that day. It is kept as a record: skip it when you install.
+
+### 0.0.4-beta against the 2026-11-25 build
 
 Tested 2026-12-04 on FSM 9.24.2 (58 modules), macOS arm64. Convert, check and module import only: build and app start
 (`create-portable-package`, `run-app`) are not tested yet.
@@ -122,7 +129,7 @@ Tested 2026-12-04 on FSM 9.24.2 (58 modules), macOS arm64. Convert, check and mo
 
 Open: `show-module-version` reports NanoflowCommons 7.4.2 as 1.0.0.
 
-## What the kit still has to follow up
+### What the kit still had to follow up then
 
 - The docs name Mendix CLI 11.16.1. New apps on 0.0.4-beta are 11.17 unless `--metamodel 11.16` is passed.
 - `skills/mendixcli-idioms.md` writes Lisp forms; check them against the Scheme server before the next build round.

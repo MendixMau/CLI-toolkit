@@ -81,7 +81,7 @@ Source: `docs/HAM-VS-MXCLI.md` section 1, on Mendix CLI 0.0.7. The whole time pe
 
 ## 5. Release
 
-A release is a dated tag on `main`, `vYYYY.MM.DD`. There is no fixed day; the owner decides. There is one so far, v2026.12.23.
+A release is a dated tag on `main`, `vYYYY.MM.DD`. There is no fixed day; the owner decides. The releases so far are in `docs/releases/`.
 
 1. A pull request with the notes in `docs/releases/vYYYY.MM.DD.md` and, below the last change in `CHANGELOG-HAM.md`, the line
    `## vYYYY.MM.DD`. The release holds every line between it and the release line before.
