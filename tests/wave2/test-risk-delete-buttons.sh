@@ -26,4 +26,8 @@ out="$(G ok "$P" lint Orders)"; rc=$?; [ $rc = 0 ] && [ "$(grep -c '^risk-checks
 w "D10 lint names the pages that ask by themselves, as a guess, five and a count" '^risk-checks:   by the page itself \(a guess, look at these\): (MyFirstModule\.Parcel_[A-Za-z]+(, )?){5} and 1 more$'
 w "D10 and its count says so too"                      '^risk-checks: delete buttons: .* 6 by the page itself \(a guess\);'
 out="$(G ok "$P" risk-checks)"; w "D11 a wrong guess is listed as a guess" '^  asked by the page itself, a guess: .*GUESS_call: '
+# The capture is of one build; two builds of the sample gave the same bytes on 2026-12-29, and other orders before that.
+places() { sed -nE "s/^  $1 ([^ ]+): .*/\\1/p" <<<"$out"; }
+for k in "NO QUESTION" "asked by the page itself, a guess:"; do l="$(places "$k")"
+  [ "$(grep -c . <<<"$l")" -gt 5 ] && [ "$l" = "$(LC_ALL=C sort <<<"$l")" ] && ok "D12 '$k' in order of place, so the five named are the same each run" || bad "D12 '$k' not in order" "$l"; done
 echo "SCORE: $PASS/$((PASS+FAIL))"; [ "$FAIL" = 0 ]

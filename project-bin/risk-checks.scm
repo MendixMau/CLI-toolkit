@@ -230,12 +230,12 @@
                       ((and (pair? hits) (pair? (rk-reach (car t) rk-free))) (row 'side (string-append flow " (" (rk-what hits) ")")))
                       ((and final (not (rk-question-page? d w))) (row 'name flow))
                       (else '()))))))))
-(define rk-clicks
-  (rk-flat (lambda (m) (rk-flat (lambda (kind) (rk-flat (lambda (d)
+(define rk-clicks  ; by place: a new build of the same model stores its pages in another order
+  (sort (rk-flat (lambda (m) (rk-flat (lambda (kind) (rk-flat (lambda (d)
       (let ((actions (if (property d 'excluded #f) '() (filter (lambda (a) (not (eq? (element-type a) 'NoClientAction))) (descendants d 'Pages$ClientAction)))))
         (set! rk-read (+ rk-read (length actions)))
         (rk-flat (lambda (a) (rk-click d a)) actions)))
-    (documents kind m))) '(Page Snippet Layout))) rk-modules))
+    (documents kind m))) '(Page Snippet Layout))) rk-modules) (lambda (a b) (string<? (cadr a) (cadr b)))))
 (define (rk-with v) (filter (lambda (c) (eq? (car c) v)) rk-clicks))
 (if (= rk-read 0) (rk-say "delete buttons: NOT JUDGED no action found on a page of the app's own modules")
   (rk-say "delete buttons: COMPUTED " (length (rk-with 'none)) " of " (length (rk-flat rk-with '(none button nanoflow page))) " delete without a question (" rk-read " buttons and other actions read): "

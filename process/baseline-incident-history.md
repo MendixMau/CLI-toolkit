@@ -9,7 +9,7 @@ Nothing in this file is a rule: the rule is in the guide that points here.
 
 The incidents happened on the older toolkit, which wrote the model with mxcli. The text is the original, except that names
 of people, clients and projects are out and tool details that mean nothing on the Mendix CLI are said in general words.
-Stories only about mxcli or MDL stayed behind (`MF1`, `MP1`, `PF1`, `UI9`); `UI5` to `UI8`, `TO4` and `CSS1` are told in the
+Stories only about mxcli or MDL stayed behind (`MF1`, `MP1`, `UI9`; `PF1` mostly); `UI5` to `UI8`, `TO4` and `CSS1` are told in the
 guides here (`ui-loop.md`, `module-review.md` and its detail file, `tool-output-is-not-ground-truth.md`,
 `learned-css-that-never-applied.md`). Gaps in the numbers are old.
 
@@ -169,7 +169,7 @@ _From `skills/agent-roles.md`._
 > agents up "per `agent-roles.md`" completed five, left the sixth an inert stub, and then ran a
 > module review with no configured owner for the one stage that finds the escaped defects.
 > Measured consequence: an end-to-end run that executed journeys, DB/OQL assertions and the monkey
-> pass, reported them, and never looked at a single page. **The count is load-bearing. It is six.**
+> pass, reported them, and never looked at a single page. **The count is load-bearing. It is six** (seven since `check-agent`).
 
 ## ST1 — "Already used as triage input" — the deck nobody read (2026-09-02)
 

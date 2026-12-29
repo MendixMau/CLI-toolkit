@@ -103,9 +103,12 @@ else
 fi
 
 # --- the work itself ---------------------------------------------------------------------
-jn=$(ls "$ROOT"/journeys/*.journey.json 2>/dev/null | wc -l | tr -d ' ')
-[ "$jn" -gt 0 ] && ok "journeys" "$jn defined" \
-  || gone "journeys" "none in journeys/ — nothing for the runtime rungs to walk"
+# The file bin/journeys-run.js walks. Counted as the test ids it names; a project from the old toolkit has journeys/*.journey.json.
+jn=$(LC_ALL=C grep -oE "['\"]T-[0-9]+" "$ROOT/tests/journeys.js" 2>/dev/null | cut -c2- | sort -u | wc -l | tr -d ' ')
+old=$(ls "$ROOT"/journeys/*.journey.json 2>/dev/null | wc -l | tr -d ' ')
+if [ "$jn" -gt 0 ]; then ok "journeys" "$jn test id(s) in tests/journeys.js"
+elif [ "$old" -gt 0 ]; then ok "journeys" "$old in journeys/ (the old toolkit's form)"
+else gone "journeys" "no T-<nn> in tests/journeys.js — nothing for the runtime rungs to walk"; fi
 
 echo
 if [ "$miss" -eq 0 ]; then

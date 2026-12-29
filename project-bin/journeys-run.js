@@ -451,7 +451,7 @@ async function main(given) {
   if (!given && !runLock(o, L)) return 2;
   const logRun = given ? () => {} : askGuard(o, asked, ''); if (!logRun) return 2;   // given: runProofs asked for the whole run
 
-  // Seats held before the run, and the seed snapshot. One MCP client at a time: nothing else may use the server now.
+  // Seats held before the run, and the seed snapshot. Other MCP clients may stay connected (CLI 0.9); nothing else may restart the app or reset its data now.
   const u = mcp('read', '(app-users)'); const held = u.ok ? parseAppUsers(u.out) : null;
   if (held === null) console.log(u.noPython
     ? `journeys-run: SKIPPED the seat check before the run (${u.out}): sessions other clients hold are not counted; budget stays ${budget}`

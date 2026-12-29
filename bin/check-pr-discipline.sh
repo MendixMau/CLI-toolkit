@@ -8,7 +8,7 @@
 #
 # It reads the commits from the merge base to HEAD, committed work only.
 #   FAIL  a file a project uses was added or changed (agents/ bin/ pipelines/ project-bin/ skills/ templates/) and no dated
-#         line was added to CHANGELOG-HAM.md. Deleting files owes nothing here. Nor do the lists of bin/lib/ that only
+#         line was added to CHANGELOG-HAM.md (added minus removed). Deleting files owes nothing here. Nor do the lists of bin/lib/ that only
 #         this repository's own checks read. No user can see the change (a comment, a typo)? Say so in a commit message,
 #         on a line of its own:  No-changelog: <reason>
 #   WARN  a new line that is not at the bottom of the file, or has no fourth part: the reason and the project that
@@ -31,11 +31,14 @@ OWES="$(printf '%s\n' "$CHANGED" | awk -F'\t' '
   $1 == "D" || $2 ~ /^bin\/lib\/(parity\.tsv|cut-names\.txt|dead-link-regions\.txt)$/ { next }
   $2 ~ /^(agents|bin|pipelines|project-bin|skills|templates)\// { print $2 }')"
 ADDED="$(gitd -U0 "$MB" HEAD -- "$LOG" | grep -E '^\+20[0-9][0-9]-[0-9][0-9]-[0-9][0-9].* \| ' | cut -c2-)"
+# An edited or moved old line is one line out and one in: no new entry.
+OLD="$(gitd -U0 "$MB" HEAD -- "$LOG" | grep -cE '^-20[0-9][0-9]-[0-9][0-9]-[0-9][0-9].* \| ')"
+NEW=$(( $(printf '%s' "$ADDED" | grep -c .) - OLD )); [ "$NEW" -gt 0 ] || NEW=0
 WHY="$(git log --no-merges --format=%B "$MB..HEAD" | sed -nE 's/^No-changelog:[[:space:]]*([^[:space:]].*)$/\1/p' | head -1)"
 
 FAIL=0; WARN=0
 warn() { WARN=$((WARN+1)); echo "WARN  $1"; [ -z "${GITHUB_ACTIONS:-}" ] || echo "::warning file=$LOG::$1"; }
-if [ -n "$OWES" ] && [ -z "$ADDED" ]; then
+if [ -n "$OWES" ] && [ "$NEW" = 0 ]; then
   if [ -n "$WHY" ]; then echo "  no changelog line, on purpose: $WHY"
   else
     FAIL=1
@@ -56,4 +59,4 @@ if [ -n "$ADDED" ]; then
   [ "$SHORT" = 0 ] || warn "$SHORT new changelog line(s) have no fourth part: why, and the project that found it"
 fi
 [ "$FAIL" = 0 ] || exit 1
-echo "check-pr-discipline: $(printf '%s' "$OWES" | grep -c .) changed file(s) that owe a line, $(printf '%s' "$ADDED" | grep -c .) new line(s) in $LOG, $WARN warning(s)"
+echo "check-pr-discipline: $(printf '%s' "$OWES" | grep -c .) changed file(s) that owe a line, $NEW new line(s) in $LOG, $WARN warning(s)"
