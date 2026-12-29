@@ -6,7 +6,7 @@ bin/warm-app.sh test and bin/mendix-gate.sh layout --changed.
   model-impact.py testflows <app-dir>                         the testflows on disk, one qualified name per line
                                                               (excluded and Marketplace ones left out)
   model-impact.py flows-changed <app-dir> <root> <Module>|.   the own microflows, nanoflows and rules that are new or have other steps or
-                                                              lines than at the module's start (`.`: than at the last layout) and are
+                                                              lines than at the module's start (`.`, `all`: than at the last layout) and are
                                                               not laid out yet (LAYOUT-LOG.tsv): name, file, steps (exit 2: cannot tell)
   model-impact.py access <app-dir> [--all]                    entities each user role can read, and access rules that lack
                                                               a condition of the entity they lead to; a report, exit 0
@@ -236,7 +236,8 @@ def graph(doc):
 def flows_changed(app, root, module):
     """([(qualified name, file, graph)], [modules left out]). ValueError with the reason when git cannot say what changed: then
     nothing may be laid out. The base is the commit before the module's brief came (skills/module-brief.md: written first); else of the last
-    layout, else of small-app mode's plan. For `.` only the last layout: without one, committed flows may be proven as they are."""
+    layout, else of small-app mode's plan. For `all` first the last layout,
+    then the newest brief. For `.` only the last layout: without one, committed flows may be proven as they are."""
     mprs = glob.glob(os.path.join(glob.escape(app), '*.mpr'))
     if len(mprs) != 1 or not os.path.isdir(os.path.join(app, 'mprcontents')): raise ValueError('not one .mpr with an mprcontents folder')
     def g(at, *a, **k):
@@ -252,12 +253,13 @@ def flows_changed(app, root, module):
     log = [l.split('\t') for l in rd('docs/progress/LAYOUT-LOG.tsv').splitlines()[1:]]; log = [l for l in log if len(l) >= 5]
     came = lambda *a: one(root, 'log', '--format=%H', *a)
     def start():
-        c = came('--diff-filter=A', '--', *[':(icase,glob)architecture/modules/' + module + x for x in ('/module-brief.md', '-brief.md')])
-        if not c: c = came('-E', '-i', '-G^##+ Module brief.*' + re.escape(module), '--', 'architecture/build-plan.md')
+        c = came('--diff-filter=A', '--', *[':(icase,glob)architecture/modules/' + ('*' if module == 'all' else module) + x for x in ('/module-brief.md', '-brief.md')])
+        if not c: c = came('-E', '-i', '-G^##+ Module brief.*' + ('' if module == 'all' else re.escape(module)), '--', 'architecture/build-plan.md')
+        if module == 'all': c = c[:1]
         return (one(root, 'rev-parse', '-q', '--verify', c[-1] + '^') or c[-1:])[0] if c else ''
     def last():
         return log[-1][2] if log and one(root, 'rev-parse', '-q', '--verify', log[-1][2] + '^{commit}') else ''
-    base = last() if module == '.' else start() or last() or (came('--diff-filter=A', '--', 'docs/light-plan.md') or [''])[-1]
+    base = last() if module == '.' else module == 'all' and last() or start() or last() or (came('--diff-filter=A', '--', 'docs/light-plan.md') or [''])[-1]
     if not base and module == '.': raise ValueError('no earlier layout is known (docs/progress/LAYOUT-LOG.tsv)')
     if not base: raise ValueError('no start of this work is known: no module brief in git (architecture/modules/<Module>/module-brief.md) and no earlier layout')
     if not g(app, 'ls-tree', base, '--', 'mprcontents/'):      # planned before the app was there: from the app's first commit on
