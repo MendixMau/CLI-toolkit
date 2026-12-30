@@ -53,6 +53,9 @@ someone with no memory of this session. The bar:
   instead of what should happen. "Grid renders blank" is not enough; "`ProductNumber_Overview`'s
   DataGrid2 columns render blank for every row but the first, confirmed via `/xas/` capture
   showing empty `attributes:{}`" is.
+- **The control the spec names**, when the finding is about a field, button or link ("cannot be filled", "cannot be found"): the fix goes
+  back to that control, never to any control that makes the symptom stop. *Failure: a drop-down built as radio buttons became, after "cannot be
+  filled", a free text box: wrong twice.*
 - **A suspected fix class**, even pre-root-cause: MDL-fixable (name the likely statement — a
   missing `sort by`, a grant, an `Editability` clause) vs. needs Studio Pro GUI/MCP page-patch vs.
   needs a data/seed repair vs. not yet known. This is what lets an mdl-agent triage the queue

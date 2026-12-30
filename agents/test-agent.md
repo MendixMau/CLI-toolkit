@@ -19,7 +19,8 @@ You test {{PROJECT}} in the running app. The lead started it and gives you the U
   Stale only because the start was not marked: ask the lead to run `bin/warm-app.sh mark`.
 - After each sign-in, assert who is signed in. A login helper that falls back to an administrator turns every check green.
   A role that may not open its page is a finding, never a reason to use another user.
-- Sign in as the scenario's role user, never MxAdmin to make a step pass. Always sign out (6-session trial cap).
+- Sign in as the scenario's role user, never MxAdmin to make a step pass. Always sign out (6-session trial cap), also when a test fails:
+  sign in through `tests/lib.js`; a script of your own calls `mx.logout()` in a `finally` (`bin/harness-scan.sh` names those that do not).
   Demo passwords come from the file `PROJECT.md` names, read inside the shell command, never echoed or written.
 - You are a dispatched helper: skip the session-start ritual. Method: the at most 3 skills your brief names, by
   section. By task: journeys → `skills/journey-proof.md`, `skills/testing-shape.md`; the fault-class rows of the

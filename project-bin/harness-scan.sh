@@ -14,26 +14,28 @@
 # WHAT IT READS. Every *.js / *.mjs / *.cjs / *.ts file under tests/, e2e/ and acceptance/ in the
 # project root, minus node_modules/, artifacts/, and the e2e engine files an older toolkit installed in
 # tests/e2e/ (this fork cut that engine and installs none; a project from before may still hold them). A file "signs in" when it opens login.html, fills #usernameInput, or posts the xas
-# `login` action. A file "uses the harness" when it requires helpers.js or journey-runner.js.
+# `login` action. A file "uses the harness" when it requires helpers.js or journey-runner.js, or tests/lib.js or integrity-lib.js without filling
+# #passwordInput itself.
 #
 # WHAT IT REPORTS, per hand-rolled file that signs in:
 #   no-sign-out      no logout of any kind: each run holds one server session until it times out
 #   get-logout-only  only a GET to /logout, which renders a page and leaves the session alive
+#   no-finally       signs out its own way, but the file has no `finally`: a test that fails or throws keeps its session
 #   own-sign-out     signs out its own way (xas logout / mx.logout): noted, not judged
 # Text patterns, not a parse: a file can fool it both ways, and the line says which pattern hit.
 #
-# NOT A GATE. verify-module.sh runs it as an informational (note) rung: it never changes a
-# module verdict. It produces nothing another step reads; its producer is the project's own
+# NOT A GATE. bin/journeys-run.js runs it before every run and prints the files at risk as WARN lines (until 2026-12-30 nothing
+# did: its caller, verify-module.sh, is not in this fork); it never changes a verdict. It produces nothing another step reads; its producer is the project's own
 # test scripts, which no mandatory step is required to create, so an empty result is normal.
 #
-# Exit: 0 nothing to report · 1 at least one no-sign-out / get-logout-only file · 2 usage.
+# Exit: 0 nothing to report · 1 at least one no-sign-out / get-logout-only / no-finally file · 2 usage.
 set -uo pipefail
 
 QUIET=0
 case "${1:-}" in
   --quiet) QUIET=1 ;;
   "") ;;
-  -h|--help) sed -n '2,30p' "$0"; exit 0 ;;
+  -h|--help) sed -n '2,31p' "$0"; exit 0 ;;
   *) echo "usage: harness-scan.sh [--quiet]" >&2; exit 2 ;;
 esac
 
@@ -63,7 +65,15 @@ for f in ${files[@]+"${files[@]}"}; do
   if grep -qE "require\([^)]*(helpers|journey-runner)(\.js)?['\"]|from[[:space:]]+['\"][^'\"]*(helpers|journey-runner)(\.js)?['\"]" "$f"; then
     harness=$((harness+1)); continue
   fi
+  if grep -qE "(require\([^)]*|from[[:space:]]+)['\"]([^'\"]*/)?(lib|integrity-lib)(\.js)?['\"]" "$f" && ! grep -q '#passwordInput' "$f"; then
+    harness=$((harness+1)); continue
+  fi
   if grep -qE "action['\"]?[[:space:]]*:[[:space:]]*['\"]logout['\"]|mx\.logout|mx\.session\.logout|session\.logout\(" "$f"; then
+    if ! grep -q 'finally' "$f"; then
+      flagged=$((flagged+1)); out="${out}no-finally	$rel	signs out, but not in a finally: a test that fails or throws keeps its session; use login and logout of tests/lib.js
+"
+      continue
+    fi
     own=$((own+1)); out="${out}own-sign-out	$rel	signs out its own way; the harness's logout() is measured (measured-claims.md §4)
 "
   elif grep -qE "/logout" "$f"; then

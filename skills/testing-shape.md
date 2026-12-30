@@ -360,7 +360,7 @@ Failure: twelve "Route List" failures that were one nav click that never happene
   `system$user.failedlogins` stays at **0** because authentication was never reached. Every
   downstream step then reports as a feature failure (16 "defects" that were one leaked pool; TS-13).
   **Guard, two halves, both required:** every probe logs out in a `finally` block
-  (`page.goto('<base>/logout')` before closing the context — closing the browser alone does *not*
+  (`logout()` of `tests/lib.js`, or `mx.logout()`; `/logout` is a 404 and, like closing the browser, does *not*
   release the server-side session); and **before any login failure is reported as a defect, check
   `(app-log 'error)` for `Maximum number of sessions exceeded`**. When it is there the verdict is
   `INVALID`/`fault` — the instrument did not run — never `FAIL`. `failedlogins = 0` alongside a
@@ -368,7 +368,7 @@ Failure: twelve "Route List" failures that were one nav click that never happene
 - **Phone viewports:** a target can be attached and rendered but **below the fold**, where
   `isVisible()` is false and the click is skipped. `scrollIntoViewIfNeeded()` before the visibility
   check.
-- **Test isolation.** Tests share no data and run in any order. Setup only opens and logs in. Teardown undoes what the test changed. Wait for a condition, never a fixed sleep. Locate by mx-name and nothing else (`e2e-harness-base.md` applies this to the harness).
+- **Test isolation.** Tests share no data and run in any order. Setup only opens and logs in. Teardown undoes what the test changed. Wait for a condition, never a fixed sleep. Locate by mx-name and nothing else, named controls excepted (`wiring-sweep.md`; `e2e-harness-base.md` applies this to the harness).
 - **Do not scale up a speed multiplier** that divides hand-tuned waits. A pluggable combobox needing
   ~1200 ms to open its dropdown fails at 150 ms, and the resulting failures look completely real.
 

@@ -1,4 +1,4 @@
-# Skill: wiring-sweep — does every clickable thing actually do something
+# Skill: wiring-sweep — is every named control there, and does every clickable thing actually do something
 
 **Applies to:** Mendix CLI 11.16; on demand (2026-12-25): a click that does nothing was reported, a module has pages no journey
 opens, or `PROJECT.md` says `Required obligation sweep: <reason>`; also a module that already exists and is being
@@ -14,9 +14,55 @@ ambiguous case stays a judgement call, made here, not automated.
 sweeping a broken page reports the breakage as "no effect" and buries the real finding. After a fix only the
 changed pages.
 
+**"Named controls" below is not on demand**: every module with a page owes it at module close.
+
 ---
 
-## What this is for, honestly
+## Named controls: from the spec to the page
+
+The sweep further down starts from the page, so it cannot miss what the page lacks, and it passes a link that opens a new tab. Journeys
+find widgets by `mx-name-`, which stays the same whatever the control is. This check starts from the spec.
+
+1. **List the rows from the spec, test contract and prototype, before the pages are built**, never from the screen or the model: each
+   field, button, link and dialog they name, with its role, its exact name, the step or state it is visible in, and the source line.
+   A document that names no control gives no row: ask (`design-artifacts.md`). N is that count.
+2. **Look each row up on the running page by role and exact name**, as the user who has it, on **every** step of a wizard: there on its own
+   step, absent on the others. Follow each link: same tab.
+3. **Report `named controls: N of N rows`**, and each red with what the page has instead. A red is fixed to the control the
+   source names. The source is wrong: ask, change it there first, then the row.
+
+One journey per module, planned as Kind `controls`, so `module-close` counts it. Run on 11.18: right rows green; a wrong role, a button
+on every step and a link in a new tab each red.
+
+```js
+// step (or [steps]), role, exact name, source: from the spec, never from the page
+const WANT = [[1, 'combobox', 'Status', 'UC-3 step 2'], [1, 'link', 'All requests', 'UC-3 step 5'], [2, 'button', 'Submit request', 'UC-3 step 4']];
+async function named(page, at) {   // once on each step
+  const bad = [];
+  for (const [on, role, name, src] of WANT) {
+    const n = await page.getByRole(role, { name, exact: true }).count();
+    if (n !== ([].concat(on).includes(at) ? 1 : 0)) bad.push(`${role} "${name}" (${src}): ${n} on step ${at}`);
+  }
+  return !bad.length || bad.join('; ');
+}
+async function sameTab(page, name) {
+  const tabs = page.context().pages().length;
+  await page.getByRole('link', { name, exact: true }).click(); await L.settle(page, 1500);
+  return page.context().pages().length === tabs || `link "${name}" opened a new tab`;
+}
+```
+
+Name the step `` `named controls: ${WANT.length} rows, step ${at}` ``, so that the result line carries N. A control of several steps lists them:
+`[[1, 2], 'button', 'Cancel', 'UC-3 step 6']`.
+
+Roles on 11.18: `combo-box` is `combobox`, `radio-buttons` a `radiogroup` with that name, `text-box` a `textbox`, a popup page a `dialog`. A
+link-style button is a `button` until it also has `ariaRole Link`, and `open-link-action` opens a new tab (`mendixcli-traps.md`).
+
+*Failure (a four-app build, 2026-12): drop-downs built as radio buttons, then as text boxes after "cannot be filled"; links built as
+buttons that opened a new tab; Submit on every wizard step. Own journeys 9 of 9, an outside check failed on most of its rows, over four hours
+of repair. After one pass over every row by role and name, the rest was right the first time.*
+
+## What the sweep is for, honestly
 
 The failure this catches: a button, breadcrumb, nav item, or menu action that renders correctly,
 is named and styled correctly, and passes every mechanical class/a11y sweep — and does nothing

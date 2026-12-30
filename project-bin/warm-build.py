@@ -16,7 +16,7 @@ the server after MXTK_WARM_BUILD_IDLE (1800) s without a build, on `stop`, or wh
 ever looked up by name or by a stored pid.
 Linux and macOS. MXTK_WARM_BUILD=0 turns it off (the gate reads it). MXTK_WARM_BUILD_MB (2500): free memory a NEW
 server needs, Linux only."""
-import http.client, json, os, signal, socket, sqlite3, subprocess, sys, time, urllib.error, urllib.request
+import http.client, json, os, shutil, signal, socket, sqlite3, subprocess, sys, time, urllib.error, urllib.request
 
 class Cold(Exception): pass
 
@@ -31,11 +31,24 @@ def held(path):
     try: fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB); return f
     except OSError: f.close(); return None
 
+def mendix_cli():
+    """The CLI the gate resolved ($MENDIX, else `mendix` on PATH), as the full path of a program that exists: never a string from the
+    environment handed to a process as it is."""
+    found = shutil.which(os.environ.get('MENDIX', 'mendix'))
+    if not found: raise Cold('no program at $MENDIX, and no `mendix` on PATH')
+    return os.path.abspath(found)
+
+def java_home():
+    """$JAVA_HOME as a full path, checked: it holds a bin/java that can run."""
+    home = os.path.abspath(os.environ.get('JAVA_HOME') or os.devnull)
+    if not os.access(os.path.join(home, 'bin', 'java'), os.X_OK): raise Cold('no JAVA_HOME')
+    return home
+
 def modeler(mpr):
     c = sqlite3.connect(mpr)
     try: v = c.execute('select _ProductVersion from _MetaData').fetchone()[0]
     finally: c.close()
-    listed = subprocess.run([os.environ.get('MENDIX', 'mendix'), 'toolchain', 'list'], stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=30).stdout
+    listed = subprocess.run([mendix_cli(), 'toolchain', 'list'], stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=30).stdout
     for line in listed.splitlines():
         if line.startswith('ok') and ' at ' in line and ('Mendix %s ' % v) in line:
             m = os.path.join(line.split(' at ', 1)[1].split(', from ')[0].strip(), 'modeler', 'mxbuild')
@@ -107,8 +120,7 @@ def state(p):
     except (OSError, ValueError): return None
 
 def build(mpr, out):
-    java = os.environ.get('JAVA_HOME') or ''
-    if not os.access(os.path.join(java, 'bin', 'java'), os.X_OK): raise Cold('no JAVA_HOME')
+    java = java_home()
     float(os.environ.get('MXTK_WARM_BUILD_IDLE') or 0)  # the keeper reads it: a bad value stops here, not there, unseen, after 60 s
     exe = modeler(mpr); p = paths(mpr); os.makedirs(os.path.dirname(p['lock']), exist_ok=True)
     busy = held(p['busy'])

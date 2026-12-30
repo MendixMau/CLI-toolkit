@@ -463,6 +463,12 @@ async function main(given) {
   if (!given && !runLock(o, L)) return 2;
   const logRun = given ? () => {} : askGuard(o, asked, ''); if (!logRun) return 2;   // given: runProofs asked for the whole run
 
+  // Scripts of the project's own that sign in and can leave without signing out: named here, because this runner is what every project runs.
+  const scan = path.join(__dirname, 'harness-scan.sh');
+  if (fs.existsSync(scan)) for (const l of String(cp.spawnSync(process.env.MXTK_BASH || 'bash', [scan], { cwd: ROOT, encoding: 'utf8', timeout: 20000 }).stdout || '').split('\n')) {
+    const [kind, file, why] = l.split('\t'); if (why && kind !== 'own-sign-out') console.log(`journeys-run: WARN ${file}: ${why}`);
+  }
+
   // Seats held before the run, and the seed snapshot. Other MCP clients may stay connected (CLI 0.9); nothing else may restart the app or reset its data now.
   const u = mcp('read', '(app-users)'); const held = u.ok ? parseAppUsers(u.out) : null;
   if (held === null) console.log(u.noPython
