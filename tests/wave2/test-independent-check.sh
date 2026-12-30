@@ -48,7 +48,22 @@ printf 'independent-check: 1/3 moments\n%s\n' "$C" > "$M"
 is "1/3 with a 46 of 46 line: PENDING" "$(rep)" PENDING
 printf 'independent-check: 0 of 0 moments\n' > "$M"
 is "0 of 0: FAULT" "$(rep)" FAULT
-rm "$M"; printf 'Independent check: bound\nEntry mode: existing-app-change\n' > "$R"
+printf '# independent-check: 3 of 3 moments\n' > "$M"
+is "the count line as a heading: PASS" "$(rep)" PASS
+printf '## Independent-check: 1 of 3 moments\n%s\n' "$C" > "$M"
+is "a level 2 heading, one moment: PENDING" "$(rep)" "MOMENTS DONE: 1 of 3"
+printf 'independent-check: 4 of 3 moments\n' > "$M"
+is "more moments than there are: FAULT" "$(rep)" FAULT
+rm "$M"
+for v in boundless bound-ish unbound; do
+  printf 'Independent check: %s\n' "$v" > "$R"
+  is "'$v' is not bound" "$(rep)" ADVISORY
+done
+for v in bound Bound '**bound**' 'bound (2026-12-30)' 'bound, from the start'; do
+  printf 'Independent check: %s\nMust-haves: bound\n' "$v" > "$R"
+  is "'$v' is bound" "$(rep)" PENDING
+done
+printf 'Independent check: bound\nEntry mode: existing-app-change\n' > "$R"
 is "a change to an existing app does not owe it" "$(rep)" "N/A"
 printf 'Independent check: bound\nWaived obligation independent-check: throwaway demo\n' > "$R"
 is "waived" "$(rep)" "waived"

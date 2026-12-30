@@ -189,7 +189,7 @@ _ob_required() {
 # before the row has no line and is never counted, only told.
 _ob_check_bound() {
   _ob_register_norm "$1"
-  case $'\n'"$_OB_REG_NORM" in *$'\n'"independent check"$'\t'[Bb][Oo][Uu][Nn][Dd]*) return 0 ;; esac
+  case $'\n'"$_OB_REG_NORM"$'\n' in *$'\n'"independent check"$'\t'[Bb][Oo][Uu][Nn][Dd]$'\n'*|*$'\n'"independent check"$'\t'[Bb][Oo][Uu][Nn][Dd][!A-Za-z0-9_-]*) return 0 ;; esac
   return 1
 }
 
@@ -877,7 +877,7 @@ _ob_has_denominator() {
 _ob_moments() {
   local l
   l="$(LC_ALL=C tr -d '\r\0*\140' < "$1" 2>/dev/null \
-    | LC_ALL=C sed -nE 's#^[[:space:]>-]*[Ii]ndependent-check:[[:space:]]*([0-9]+)[[:space:]]*(of|/)[[:space:]]*([1-9][0-9]*)[[:space:]]+moments?.*#\1 of \3#p' | sed -n 1p)"
+    | LC_ALL=C sed -nE 's,^[[:space:]>#-]*[Ii]ndependent-check:[[:space:]]*([0-9]+)[[:space:]]*(of|/)[[:space:]]*([1-9][0-9]*)[[:space:]]+moments?.*,\1 of \3,p' | sed -n 1p)"
   [ -n "$l" ] && printf '%s\n' "$l"
 }
 
@@ -2402,8 +2402,8 @@ mxtk_obligations_report() {
           why="$why; and $(grep -c '^fail: ' "$newest" | tr -d ' ') FAIL, first: $(grep -m1 '^fail: ' "$newest" | cut -c7-110)"
         fi
         [ "$ob" = integrity ] && grep -q '^stopped: ' "$newest" 2>/dev/null && why="$why; the run stopped before its end: $(grep -m1 '^stopped: ' "$newest" | tr -d '\r' | cut -c10-250)"
-        # independent-check counts moments of the build: short is "still to come", not a broken mark.
-        if [ "$ob" = independent-check ]; then pending="$pending $u"; incomplete="$incomplete $why"
+        # independent-check counts moments of the build: short is "still to come", not a broken mark. More done than there are is one.
+        if [ "$ob" = independent-check ] && [[ "$why" != *exceeds* ]]; then pending="$pending $u"; incomplete="$incomplete $why"
         else short="$short $u($why)"; fi
       elif [ "$needs_stamp" = 1 ] && ! _ob_has_stamp "$newest"; then
         unstamped="$unstamped $u"
