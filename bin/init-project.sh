@@ -216,9 +216,12 @@ Pipeline mode: balanced
 Must-haves: bound
 Acceptance claims: bound
 Postcondition claims: bound
+Independent check: bound
 
 <!-- Acceptance claims / Postcondition claims: bound = every BRD acceptance criterion / postcondition owes its own exact
      claim and a test that names it (skills/coverage-ledger.md, obligation row acceptance). sync-project.sh writes the same lines. -->
+<!-- Independent check: bound = a fresh agent checks the app at three moments and docs/progress/independent-check.md says so
+     (skills/independent-check.md). No line = advisory: a project from before this rule. -->
 <!-- Must-haves: bound = every module with pages owes docs/progress/must-haves/<Module>.md at module close
      (skills/must-haves.md, obligation row must-haves). Same line sync-project.sh writes on a first sync. -->
 

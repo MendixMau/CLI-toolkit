@@ -77,6 +77,9 @@ every row. Open the file when its trigger fires.
 **Before a module's first row**: `architecture/modules/<M>/module-brief.md` exists, written by ba-agent per
 `module-brief.md` (or a `## Module brief — <M>` section of the build plan), every Ready-check box ticked. No brief, no script. Field: sampleappa built 5 of 6 modules with no brief; the operator could write status/decision fields (QA B2).
 
+**After the first module's first 3 to 5 screens, before more copy them**: a fresh `test-agent` checks every control against the spec, never
+your tests (`independent-check.md`, moment 1). Failure: own journeys 9 of 9 green, an outside check 7 of 50, in every app.
+
 ```
 READS  one mcp__mendix__read of the views the row reads    (a Reads element missing -> merge that row first)
 WRITE  scripts/<row>.scm                                   (lead, or build-agent on its branch)
@@ -259,7 +262,7 @@ the LOOK is written (`module-review.md`), never a number alone. The full table w
   from `docs/progress/FINDINGS.md` and the project's `CHANGELOG-HAM.md` (entries the toolkit does not carry yet).
   Strip client names and local paths from the draft, then hand it to triage; without this step the traps stay in the project.
 - **First complete version, before polish, `--module all` and the final LOOK: the behaviour review** by fresh agents, one per app or
-  area, **and at the same moment the page look** (`build-judge.md` § "The behaviour review"); you keep working, then one fix batch for both.
+  area, **and at the same moment the page look** (`build-judge.md` § "The behaviour review"; moments 2 and 3 of `independent-check.md`); you keep working, then one fix batch for both.
   Failures: run last, it found 3 serious faults after the polish; the look waited for the review, then found the only P1.
 - **Each item below runs in full once.** After a fix: what failed and what covers the changed code, one `re-run:` line
   per round: `build-judge.md` § "The release chain runs once".

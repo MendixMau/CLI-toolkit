@@ -395,6 +395,11 @@ harness. This is the *moment*; the shape is Step 1's column and the detail is TE
 > dialog the spec, test contract or prototype names, by role and exact name (`wiring-sweep.md`, "Named controls"). Its rows are written
 > from those documents before the pages are built. As a planned proof it counts in `module-close <M>: N of N`.
 > Failure (2026-12): the builder's own journeys were green 9 of 9 on the wrong controls; an outside check failed most of its rows.
+> **RULE: the first screens get one `independent-check` row**: a `HARNESS` row right after the `BUILD` rows of the first module's first 3 to 5
+> screens and **before** any row that builds more screens. Step: `independent-check moment 1 by a fresh test-agent`; Skills: `skills/independent-check.md`;
+> Pass = `docs/progress/independent-check.md` has its line and no finding is open. The `behaviour-review` row above is moment 2 (one app: 2 and 3).
+> Several apps: moment 1 only in the first app's plan, and one moment 3 row in the system plan, before "ready".
+> Failure (2026-12): every app copied the first one's wrong controls, and the outside check came when all were done.
 
 > **RULE: a row that builds a deadline, retry, window or age limit names the constant that holds its length** (or the stored date it
 > compares) and the required value, so its test moves time instead of waiting: `unhappy-path-reference.md`, "Timed windows".

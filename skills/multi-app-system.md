@@ -146,6 +146,8 @@ lost its sign-in, an operation that points to another microflow, OData, business
    seed data plan and test plan.
 2. **Slice proven: every remaining app is ready.** None waits for a neighbour to finish: build against the contract or a
    stand-in, and prove the real connection later (section 2, rule 1).
+   One thing they do wait for before their own **screens**: the independent check of the first app's first screens (`independent-check.md`, moment 1), fixes in.
+   Contracts, domain model, flows and seed go on meanwhile. *Failure (FIELD):* all four apps shared the first one's wrong controls.
 3. **One lane per app**: own model, ports, database and tool server (`bin/mendix-serve.sh`). Start the next lane as long
    as the machine has room; measure that, do not set a number beforehand:
    - *One lane* = memory available before it starts, minus the lowest value during its build with its app running.
@@ -199,4 +201,6 @@ lost its sign-in, an operation that points to another microflow, OData, business
 - **K of K decisions** across apps mirrored in every app they bind.
 - **S of S service accounts** with direction, role and place of the secret; 0 secrets in committed files.
 - **R of R user roles** mapped to the identity provider or marked local.
+- **Independent check**: moment 1 in the first app, moment 2 in N of N apps, moment 3 once for the system: journeys across apps, and I of I integrations
+  with the other side stopped, slow and late (`independent-check.md`).
 - **Handoffs open: H**, none older than a week, or the reason.

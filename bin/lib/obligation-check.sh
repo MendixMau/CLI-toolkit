@@ -27,7 +27,8 @@
 #   ON DEMAND  column 11 of the table says `on-demand`: not required, never counted, never PENDING or FAULT. A current mark
 #            that records a failure still reads FAIL on a project-scope row only; `Required obligation <id>: <reason>` in PROJECT.md makes the row owed
 #   N/A      this project is not running the pipeline at all (a-la-carte; existing-app-assurance.md)
-#   ADVISORY must-haves and acceptance only: the register says `Must-haves: advisory` / `Acceptance claims: advisory`
+#   ADVISORY independent-check without the register line `Independent check: bound`: shown, never counted. Also
+#            must-haves and acceptance: the register says `Must-haves: advisory` / `Acceptance claims: advisory`
 #            (written once by sync-project.sh, e.g. for a project already past Stage 5); shown, never counted
 
 set -uo pipefail
@@ -181,6 +182,14 @@ _ob_waiver() {
 _ob_required() {
   _ob_register_norm "$1"
   case $'\n'"$_OB_REG_NORM" in *$'\n'"required obligation $2"$'\t'*) return 0 ;; esac
+  return 1
+}
+
+# _ob_check_bound <register> → 0 when the register says `Independent check: bound`. init-project.sh writes it; a project from
+# before the row has no line and is never counted, only told.
+_ob_check_bound() {
+  _ob_register_norm "$1"
+  case $'\n'"$_OB_REG_NORM" in *$'\n'"independent check"$'\t'[Bb][Oo][Uu][Nn][Dd]*) return 0 ;; esac
   return 1
 }
 
@@ -1977,6 +1986,14 @@ mxtk_obligations_report() {
       fi
     fi
 
+    if [ "$ob" = independent-check ] && ! _ob_check_bound "$reg" && ! _ob_waiver "$reg" "$ob" project >/dev/null; then
+      od_mark="$root/$artifact"
+      if [ ! -s "$od_mark" ] || ! _ob_has_denominator "$od_mark" || _ob_denom_shortfall "$od_mark" "$ob" >/dev/null; then
+        printf 'Obligation %-10s ADVISORY — not (fully) done, not counted: nobody outside the build has checked this app at all three moments; `Independent check: bound` in PROJECT.md makes it owed (%s)\n' "$ob" "$skill"
+        continue
+      fi
+    fi
+
     # Not yet due: final-look ONLY, the one row that by definition runs last. Every other row
     # keeps its verdict whatever the readout says — an early stale FAIL holds the derived
     # readout back while the build goes on, and a general rule would hide owed passes behind it
@@ -2374,7 +2391,9 @@ mxtk_obligations_report() {
           why="$why; and $(grep -c '^fail: ' "$newest" | tr -d ' ') FAIL, first: $(grep -m1 '^fail: ' "$newest" | cut -c7-110)"
         fi
         [ "$ob" = integrity ] && grep -q '^stopped: ' "$newest" 2>/dev/null && why="$why; the run stopped before its end: $(grep -m1 '^stopped: ' "$newest" | tr -d '\r' | cut -c10-250)"
-        short="$short $u($why)"
+        # independent-check counts moments of the build: short is "still to come", not a broken mark.
+        if [ "$ob" = independent-check ]; then pending="$pending $u"; incomplete="$incomplete $why"
+        else short="$short $u($why)"; fi
       elif [ "$needs_stamp" = 1 ] && ! _ob_has_stamp "$newest"; then
         unstamped="$unstamped $u"
       elif [ "$needs_proto" = 1 ] && [ -z "$(_ob_proto_stamp "$newest")" ]; then
@@ -2516,6 +2535,9 @@ mxtk_obligations_report() {
         "$ob" "$incomplete" "$skill"
       [ -n "$brief_note" ] && printf 'Obligation %-10s   NOTE — brief first committed after the module'"'"'s first row script:%s (written after the build began; not a verdict)\n' \
         "$ob" "$brief_note"
+    elif [ "$ob" = "independent-check" ]; then
+      [ -n "$incomplete" ] && printf 'Obligation %-10s   MOMENTS TO COME:%s — see "The three moments"; one that will never run is a NOT DONE: <reason> line (%s)\n' \
+        "$ob" "$incomplete" "$skill"
     elif [ "$ob" = "integrity" ]; then
       case "$incomplete" in
         "") ;;
