@@ -293,7 +293,7 @@ brief	ba	module	path	architecture/modules/<Module>/module-brief.md	no	no	5	skill
 acceptance	architect	module	path	docs/progress/TEST-PLAN.md	no	no	4	skills/coverage-ledger.md	migration,requirements
 
 # independent-check: a fresh agent that did not build the app checks it at three moments (first screens, app finished, before ready).
-# Field, a four-app banking build, 2026-12: the builders' own journeys were 9 of 9 green, an outside check passed 7 of 50, and all apps
+# Field, a four-app build, 2026-12: the builders' own journeys were 9 of 9 green, an outside check passed about one in seven, and all apps
 # shared the same wrong controls. The mark counts moments ("2 of 3 moments"), so it is PENDING, not FAULT, while moments are to come
 # (obligation-check.sh). Producer: the lead, from the checkers' reports (skills/independent-check.md, "The mark"; the plan's
 # independent-check and behaviour-review rows). Owed only where PROJECT.md says `Independent check: bound` (init-project.sh writes it); without

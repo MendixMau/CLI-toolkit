@@ -78,7 +78,7 @@ every row. Open the file when its trigger fires.
 `module-brief.md` (or a `## Module brief — <M>` section of the build plan), every Ready-check box ticked. No brief, no script. Field: sampleappa built 5 of 6 modules with no brief; the operator could write status/decision fields (QA B2).
 
 **After the first module's first 3 to 5 screens, before more copy them**: a fresh `test-agent` checks every control against the spec, never
-your tests (`independent-check.md`, moment 1). Failure: own journeys 9 of 9 green, an outside check 7 of 50, in every app.
+your tests (`independent-check.md`, moment 1). Failure: own journeys 9 of 9 green, an outside check passed about one in seven.
 
 ```
 READS  one mcp__mendix__read of the views the row reads    (a Reads element missing -> merge that row first)

@@ -398,7 +398,8 @@ harness. This is the *moment*; the shape is Step 1's column and the detail is TE
 > **RULE: the first screens get one `independent-check` row**: a `HARNESS` row right after the `BUILD` rows of the first module's first 3 to 5
 > screens and **before** any row that builds more screens. Step: `independent-check moment 1 by a fresh test-agent`; Skills: `skills/independent-check.md`;
 > Pass = `docs/progress/independent-check.md` has its line and no finding is open. The `behaviour-review` row above is moment 2 (one app: 2 and 3).
-> Several apps: moment 1 only in the first app's plan, and one moment 3 row in the system plan, before "ready".
+> Several apps: moment 1 only in the first app's plan, and one moment 3 row in the system plan, before "ready". A later app, or an app with no
+> screens left after the first 3 to 5, names `independent-check` in its `behaviour-review` row instead. `gate-check.sh <project> 4` warns when no row names it.
 > Failure (2026-12): every app had the same wrong controls, and the outside check came when all were done.
 
 > **RULE: a row that builds a deadline, retry, window or age limit names the constant that holds its length** (or the stored date it

@@ -867,8 +867,18 @@ _ob_norubric() {
   LC_ALL=C sed -E "s#RUBRIC-FAIL$_OB_RUBRIC_MK:[^<]*##g; s#RUBRIC$_OB_RUBRIC_MK:[^0-9]{0,40}[0-9]+[[:space:]]*([Oo][Ff]|/)[[:space:]]*[0-9]+##g"
 }
 _ob_has_denominator() {
+  case "$1" in */docs/progress/independent-check.md) _ob_moments "$1" >/dev/null; return ;; esac
   grep -qiE -- '[0-9]+[[:space:]]+of[[:space:]]+[0-9]+|[0-9]+[[:space:]]*/[[:space:]]*[0-9]+' \
     <<<"$(LC_ALL=C head -c 4000 "$1" 2>/dev/null | LC_ALL=C tr -d '\r\0' | _ob_norubric)"
+}
+
+# _ob_moments <mark> → "N of M" from the mark's own count line, `independent-check: N of M moments` (N/M too), M at least 1.
+# Only that line counts: a moment line holds counts of its own ("controls 46 of 46"), which read as a finished mark.
+_ob_moments() {
+  local l
+  l="$(LC_ALL=C tr -d '\r\0*\140' < "$1" 2>/dev/null \
+    | LC_ALL=C sed -nE 's#^[[:space:]>-]*[Ii]ndependent-check:[[:space:]]*([0-9]+)[[:space:]]*(of|/)[[:space:]]*([1-9][0-9]*)[[:space:]]+moments?.*#\1 of \3#p' | sed -n 1p)"
+  [ -n "$l" ] && printf '%s\n' "$l"
 }
 
 # _ob_denom_shortfall <artifact> → prints "N of M — K short" and returns 0 when the FIRST denominator the
@@ -907,6 +917,7 @@ _ob_denom_shortfall() {
     | grep -iE -m1 -- '[0-9]+[[:space:]]+of[[:space:]]+[0-9]+')"
   # Not `|| return 1` on the assignment: grep -m1 closes the pipe early, awk takes SIGPIPE, and under
   # pipefail a long report would read "no denominator" (found on SampleAppB's Committee review).
+  [ "$ob" = independent-check ] && line="$(_ob_moments "$f")"
   [ -n "$line" ] || return 1
   frag="$(printf '%s' "$line" | grep -oiE -m1 '[0-9]+[[:space:]]+of[[:space:]]+[0-9]+' | head -1)"
   n="${frag%%[!0-9]*}"; m="${frag##*[!0-9]}"
@@ -1989,7 +2000,7 @@ mxtk_obligations_report() {
     if [ "$ob" = independent-check ] && ! _ob_check_bound "$reg" && ! _ob_waiver "$reg" "$ob" project >/dev/null; then
       od_mark="$root/$artifact"
       if [ ! -s "$od_mark" ] || ! _ob_has_denominator "$od_mark" || _ob_denom_shortfall "$od_mark" "$ob" >/dev/null; then
-        printf 'Obligation %-10s ADVISORY — not (fully) done, not counted: nobody outside the build has checked this app at all three moments; `Independent check: bound` in PROJECT.md makes it owed (%s)\n' "$ob" "$skill"
+        printf 'Obligation %-10s ADVISORY — not checked (completely) by someone outside the build; shown, not counted. `Independent check: bound` in PROJECT.md makes it owed (%s)\n' "$ob" "$skill"
         continue
       fi
     fi
@@ -2536,7 +2547,7 @@ mxtk_obligations_report() {
       [ -n "$brief_note" ] && printf 'Obligation %-10s   NOTE — brief first committed after the module'"'"'s first row script:%s (written after the build began; not a verdict)\n' \
         "$ob" "$brief_note"
     elif [ "$ob" = "independent-check" ]; then
-      [ -n "$incomplete" ] && printf 'Obligation %-10s   MOMENTS TO COME:%s — see "The three moments"; one that will never run is a NOT DONE: <reason> line (%s)\n' \
+      [ -n "$incomplete" ] && printf 'Obligation %-10s   MOMENTS DONE:%s — see "The three moments"; one that will never run is a NOT DONE: <reason> line (%s)\n' \
         "$ob" "$incomplete" "$skill"
     elif [ "$ob" = "integrity" ]; then
       case "$incomplete" in

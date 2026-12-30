@@ -30,13 +30,24 @@ is "bound, no mark: PENDING" "$(rep)" PENDING
 is "bound, no mark: counted" "$(open)" "independent-check PENDING"
 printf 'independent-check: 1 of 3 moments\nmoment 1 first screens: controls 46 of 46, commit 1a2b3c4\n' > "$M"
 is "one moment done: PENDING, not FAULT" "$(rep)" PENDING
-is "and it says how many" "$(rep)" "MOMENTS TO COME: 1 of 3"
+is "and it says how many" "$(rep)" "MOMENTS DONE: 1 of 3"
 printf 'independent-check: 2 of 3 moments\nNOT DONE: moment 3, one app and no integrations\n' > "$M"
 is "a moment that never runs, with its reason: PASS" "$(rep)" "PASS"
 printf 'independent-check: 3 of 3 moments\n' > "$M"
 is "all moments: PASS" "$(rep)" "PASS"
 printf 'independent check done\n' > "$M"
 is "no count: FAULT" "$(rep)" "NO DENOMINATOR"
+C='moment 1 first screens: controls 46 of 46, commit 1a2b3c4'
+printf '%s\n' "$C" > "$M"
+is "a moment line without the count line: not a pass" "$(rep)" "NO DENOMINATOR"
+printf '%s\nindependent-check: 1 of 3 moments\n' "$C" > "$M"
+is "a moment line above the count line: PENDING" "$(rep)" PENDING
+printf 'independent-check: 1/3 moments\n' > "$M"
+is "1/3: PENDING" "$(rep)" PENDING
+printf 'independent-check: 1/3 moments\n%s\n' "$C" > "$M"
+is "1/3 with a 46 of 46 line: PENDING" "$(rep)" PENDING
+printf 'independent-check: 0 of 0 moments\n' > "$M"
+is "0 of 0: FAULT" "$(rep)" FAULT
 rm "$M"; printf 'Independent check: bound\nEntry mode: existing-app-change\n' > "$R"
 is "a change to an existing app does not owe it" "$(rep)" "N/A"
 printf 'Independent check: bound\nWaived obligation independent-check: throwaway demo\n' > "$R"

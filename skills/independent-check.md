@@ -5,7 +5,7 @@
 **Purpose:** find what the builder cannot see, while it is still in one place.
 
 **Why.** *Failure (a four-app build, 2026-12): the builder and its helpers wrote their journeys from the screens they had made. Those were
-9 of 9 green; an outside check passed 7 of 50. Radio buttons stood for drop-downs, buttons for links, every wizard step said submit, and
+9 of 9 green; an outside check passed about one in seven. Radio buttons stood for drop-downs, buttons for links, every wizard step said submit, and
 two rules for "the other app is down" were not followed. All four apps shared the same mistakes; repair took more than four hours.*
 
 ## The three moments
@@ -18,6 +18,8 @@ two rules for "the other app is down" were not followed. All four apps shared th
 
 - **Several apps**: moment 1 once, in the first app; moment 2 per app, as each finishes; moment 3 once, for the system.
 - **One app**: moments 2 and 3 fall together, one sitting and one report. No integrations: moment 3 is a `NOT DONE` line (below).
+  No screens left to build after the first 3 to 5: moment 1 is part of this sitting too, its controls included, and the mark says `3 of 3 moments`
+  (`2 of 3` and the `NOT DONE` line without integrations).
 - **Small-app mode** (`Build type: poc`): **one** short check in place of 1 and 3, after the last slice and before the journey of
   `poc-build.md` step 8 is written: the controls of the screens on the main journey, that journey, and each integration stopped once.
   Access is left to its judge (step 9). All three moments only when a decision row in `PROJECT.md` asks for them.
@@ -27,10 +29,11 @@ while the app is being built, and no verdict. Not the LOOK either: that judges h
 
 ## The checker's rules
 
-1. **It gets**: the source documents of the spec (a BRD only for what has no other source: the team wrote it), the test contract if the
+1. **It gets**: the source documents of the spec (a BRD only for what has no other source: the team wrote it), the decisions that changed the spec, the test contract if the
    spec has one, the prototype, the house standards, the address of the running app with its commit, the test users, and where their password is read from.
    A list of entity and service names is allowed; it is a fact, not a verdict.
-2. **It never opens** the builder's tests, TEST-PLAN, notes, status, gate log, reviews, scripts or model. If the brief holds a verdict or
+2. **It never opens** the builder's tests, TEST-PLAN, notes, status, gate log, reviews, scripts, `PROJECT.md`, git log or model. Stored rows may be read; how the
+   app is built may not. If the brief holds a verdict or
    "all green", it says so and ignores it. *Failure: a check that starts from the builder's tests asks the builder's questions.*
 3. **Expectations first.** Before it opens the app it writes the numbered list into its report, each line with its source:
    `E-07 | Request form | drop-down "Department" | spec 4.2, prototype request.html | ` . That count is M. A line may be added later, marked
@@ -51,8 +54,13 @@ Report, first line, then one row per expectation that failed: number, what the s
 
 ## The lead's part
 
-- **Brief** (`dispatching.md`): `Independent check, moment <n>. You did not build this. Spec: … Prototype: … Standards: … App: <url>, commit … Users: …
-  Not to be opened: tests/, docs/progress/, scripts/, architecture/. Report: <path>.` Nothing about how the build went.
+- **Brief** (`dispatching.md`), with nothing about how the build went:
+
+  ```
+  Independent check, moment <n>. Read <toolkit>/skills/independent-check.md whole first; it wins over your agent file.
+  You did not build this. Spec: … Decisions that changed the spec: <CONFIRMED rows, quoted, no reasons>. Prototype: … Standards: …
+  App: <url>, commit … Users: … Not to be opened: tests/, docs/progress/, scripts/, architecture/, PROJECT.md, the git log. Report: <path>.
+  ```
 - **Runtime**: moment 1 may use the warm app, which then stays as it is until the report is in; moments 2 and 3 a review runtime (`build-judge.md`, "Split it", 2).
   The lead goes on with work that does not copy the checked pattern.
 - **Fix from the named requirement, not from the symptom**: read the quoted line, then look for the same mistake in every module and app
@@ -76,6 +84,10 @@ NOT DONE: moment 3, one app and no integrations
 The first line counts the moments that were done. A `NOT DONE: <reason>` line is for a moment that will never run, not for one still to come.
 A later app of a system: `moment 1 first screens: done in <first app>, commit …` counts as done. Small-app mode: `1 of 1 moments`.
 
+**A system of several apps**: an app with moments 1 and 2 stays PENDING on moment 3 only. That is right: go on with the next app. When the
+system's moment 3 is in, copy its line into every app's mark, make it `3 of 3 moments`, and close the plan rows that waited for it.
+One folder with several apps has one mark: moment 2 counts when all N apps have it.
+
 `gate-check.sh` prints it as obligation `independent-check`: PENDING until every moment is there. A project whose `PROJECT.md` has no
 `Independent check: bound` line (all from before this rule) sees `ADVISORY`: shown, never counted. Skipping it on purpose:
-`bin/gate-check.sh <project> --waive independent-check --reason "..."`. The gate reads the counts, not whether the checker was independent.
+`bin/gate-check.sh <project> --waive independent-check --reason "..."`. The gate reads the counts, not whether the checker was independent, nor open findings.

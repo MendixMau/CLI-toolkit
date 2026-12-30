@@ -304,6 +304,13 @@ cp "$P/architecture/build-plan.md" "$P/plan.nobr"
 awk '/gate-check.sh <project> 5/ { print "| 88 | HARNESS | behaviour-review by a fresh agent | docs/progress/behaviour-review.md | | `skills/build-judge.md` | |" } { print }' "$P/plan.nobr" > "$P/architecture/build-plan.md"
 V="$(verdict "$P" 4)"
 case "$V" in *PASS*) case "$V" in *WARN*) bad "behaviour-review row still warned: $V" ;; *) ok "with the row: PASS, no warning, not read as a judge row" ;; esac ;; *) bad "behaviour-review row refused: $V" ;; esac
+# The independent check: warned only where the register says it is owed, never a FAIL.
+cp "$P/PROJECT.md" "$P/reg.keep"; printf '\nIndependent check: bound\n' >> "$P/PROJECT.md"; V="$(verdict "$P" 4)"
+case "$V" in *PASS*'WARN no `independent-check` row'*) ok "register says bound, no independent-check row: warned, still PASS" ;; *) bad "missing independent-check row: $V" ;; esac
+awk '/behaviour-review by/ { print "| 2a | HARNESS | independent-check moment 1 by a fresh test-agent | docs/progress/independent-check.md | | `skills/independent-check.md` | |" } { print }' "$P/architecture/build-plan.md" > "$P/plan.ic" && mv "$P/plan.ic" "$P/architecture/build-plan.md"
+V="$(verdict "$P" 4)"
+case "$V" in *PASS*) case "$V" in *WARN*) bad "independent-check row still warned: $V" ;; *) ok "with the row: PASS, no warning" ;; esac ;; *) bad "independent-check row refused: $V" ;; esac
+mv "$P/reg.keep" "$P/PROJECT.md"
 mv "$P/plan.nobr" "$P/architecture/build-plan.md"
 # Demo video, polish and judge rows come after a pre-judge row (build-judge.md, incident 2026-12-23).
 cp "$P/architecture/build-plan.md" "$P/plan.keep"

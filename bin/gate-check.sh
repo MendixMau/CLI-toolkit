@@ -2393,6 +2393,13 @@ stage4_closing_rows() {
   if [ "${ENTRY_MODE:-}" != change ] && [ "${ENTRY_MODE:-}" != existing-app-change ] && ! grep -qiE -- 'behaviou?r[- ]review' <<<"$rows"; then
     order="$order; WARN no \`behaviour-review\` row after the last module's rows and before polish, the full test run and \`pre-judge\` (brd-to-build-plan.md)"
   fi
+  # Same form for the independent check, only where the register says it is owed. Any row that names it counts: a later app
+  # of a system, or an app with no more screens to build, names it in its behaviour-review row.
+  if [ "${ENTRY_MODE:-}" != change ] && [ "${ENTRY_MODE:-}" != existing-app-change ] && [ -n "$REGISTER" ] \
+     && type _ob_check_bound >/dev/null 2>&1 && _ob_check_bound "$REGISTER" && ! _ob_waiver "$REGISTER" independent-check project >/dev/null \
+     && ! grep -qiE -- 'independent[- ]check' <<<"$rows"; then
+    order="$order; WARN no \`independent-check\` row after the first module's first screens (brd-to-build-plan.md)"
+  fi
   if [ -n "$why" ]; then
     echo "FAIL|build-plan.md is missing its closing rows (brd-to-build-plan.md, \"three closing rows\"): $why — add them; nothing that walks the plan does a step it does not list"
   else
