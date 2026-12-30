@@ -5,14 +5,14 @@
 **Purpose:** find what the builder cannot see, while it is still in one place.
 
 **Why.** *Failure (a four-app build, 2026-12): the builder and its helpers wrote their journeys from the screens they had made. Those were
-9 of 9 green; an outside check passed about one in seven. Radio buttons stood for drop-downs, buttons for links, every wizard step said submit, and
-two rules for "the other app is down" were not followed. All four apps shared the same mistakes; repair took more than four hours.*
+9 of 9 green; an outside check passed about one in seven: wrong controls (`wiring-sweep.md`, "Named controls"), and
+two rules for "the other app is down" not followed. All four apps shared the same mistakes; repair took more than four hours.*
 
 ## The three moments
 
 | | When | What is checked | Report |
 |---|---|---|---|
-| **1. First screens** | the first module's first 3 to 5 screens work, **before** another module or app copies their pattern | every named field, button, link and dialog on them: role, accessible name, the control the prototype draws, its place, and when it shows. No journeys, no looks | `docs/progress/independent-check-1.md` |
+| **1. First screens** | the first module's first 3 to 5 screens work, **before** another module or app copies their pattern | the named controls on them (`wiring-sweep.md`), and that each is where the prototype draws it. No journeys, no looks | `docs/progress/independent-check-1.md` |
 | **2. App finished** | an app's last module is built | the behaviour review of that app (`build-judge.md`, "The behaviour review"): its journeys through the screens, its rules, and what each role can do outside them | `docs/progress/behaviour-review.md` |
 | **3. Before "ready"** | everything is built, before the full run and any "ready" | the journeys that cross apps, and each integration with the other side stopped, slow and late: the intermediate status, the retries and the recovery the spec names | several apps: `behaviour-review-across.md` in the system folder; one app: the `outages` line of its behaviour review |
 
@@ -26,6 +26,7 @@ two rules for "the other app is down" were not followed. All four apps shared th
 
 Not the final judge (`build-judge.md`): that one gives a verdict on the finished release, all six aspects, once. This check gives findings
 while the app is being built, and no verdict. Not the LOOK either: that judges how a page looks, this one whether the control is the one the spec names.
+Nor does it replace the builder's `controls` row (`wiring-sweep.md`): there the builder reads the spec, here someone else does, once, without seeing those rows.
 
 ## The checker's rules
 
@@ -38,14 +39,13 @@ while the app is being built, and no verdict. Not the LOOK either: that judges h
 3. **Expectations first.** Before it opens the app it writes the numbered list into its report, each line with its source:
    `E-07 | Request form | drop-down "Department" | spec 4.2, prototype request.html | ` . That count is M. A line may be added later, marked
    `added`; none is dropped or reworded to fit the screen. Silent spec: the line says `spec silent` and is a question, not a finding.
-4. **By role and accessible name, as a user finds it**: `getByRole('combobox', { name: 'Department' })`. Something else that also
-   works is a finding: *a radio group where the spec says drop-down; a button that navigates where it says link; "Submit" on step 1 of 4.*
+4. **By role and exact name**: `wiring-sweep.md`, "Named controls", step 2, on the rows of rule 3. Something else that also works is a finding.
 5. **Outside the screens, per role**: read, change, create and delete through the browser client and every API
    (`unhappy-path-testing.md` case 3), for its own and another user's records, four-eyes included. Next to each refusal, the same call
    that must succeed. *Failure: a refusal that every call got, because the address was wrong.*
 6. **Go round a blocker and walk on.** The first fault that stops a journey is written down; then the checker reaches the next step by hand
    (another route, another user, a record made another way), notes how, and goes on. *Failure: one fault per round, one round per fault.*
-7. **Sign out after every probe, in a `finally` block, also when it failed.** The trial licence has 6 sessions; a full one looks like a broken sign-in.
+7. **Sign out after every probe**: `parallel-journeys.md`, "A script of your own signs out too". `tests/lib.js` is the builder's, so use its `mx.logout()` form.
 8. **The other side is really down**: show that a call to it fails before you judge what the app does. Stop only what the brief gives you to stop.
 9. **It reports and never fixes.** `N of M` per part; `NOT RUN: <reason>` is legal, silence is not.
 
@@ -63,7 +63,7 @@ Report, first line, then one row per expectation that failed: number, what the s
   ```
 - **Runtime**: moment 1 may use the warm app, which then stays as it is until the report is in; moments 2 and 3 a review runtime (`build-judge.md`, "Split it", 2).
   The lead goes on with work that does not copy the checked pattern.
-- **Fix from the named requirement, not from the symptom**: read the quoted line, then look for the same mistake in every module and app
+- **Fix from the named requirement, not from the symptom** (`finding-disposition.md`): read the quoted line, then look for the same mistake in every module and app
   and fix all of them in one batch. Each fix gets a test written from the spec line. Then only the red expectations are checked again, not the moment.
   Wrong: the one reported radio group becomes a drop-down, the same one on the next page stays.
 - **The same finding back a second time**: give the cause, not another fix, to a stronger model, once: the spec line, both attempts and what
