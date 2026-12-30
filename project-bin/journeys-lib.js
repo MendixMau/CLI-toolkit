@@ -283,6 +283,7 @@ async function doSignOut(context, name) {
     await settle(page, 800);
     if (/login\.html/.test(page.url())) { sessions.open--; record({ note: 'sign-out: the session of ' + name + ' had already ended' }); return; }
     const done = page.waitForResponse(r => r.url().includes('/xas/') && (r.request().postData() || '').includes('"action":"logout"'), { timeout: 10000 });
+    done.catch(() => {});   // no client on the page: evaluate throws first, and this one is then nobody's
     await page.evaluate(() => { window.mx.logout(); });
     const res = await done;
     await context.route('**/*', route => route.abort()).catch(() => {});
@@ -322,6 +323,7 @@ async function doLogout({ page, context }) {   // the old mode's sign-out
     // (anonymous home = User_Register) that also takes a licence seat. So: confirm the logout POST answered 200,
     // then block every further request and close, so no anonymous session is created.
     const done = page.waitForResponse(r => r.url().includes('/xas/') && (r.request().postData() || '').includes('"action":"logout"'), { timeout: 10000 });
+    done.catch(() => {});   // no client on the page: evaluate throws first, and this one is then nobody's
     await page.evaluate(() => { window.mx.logout(); });
     const res = await done;
     await context.route('**/*', route => route.abort()).catch(() => {});
