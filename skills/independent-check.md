@@ -6,7 +6,7 @@
 
 **Why.** *Failure (a four-app build, 2026-12): the builder and its helpers wrote their journeys from the screens they had made. Those were
 9 of 9 green; an outside check passed 7 of 50. Radio buttons stood for drop-downs, buttons for links, every wizard step said submit, and
-two rules for "the other app is down" were not followed. All four apps had copied the same mistakes; repair took more than four hours.*
+two rules for "the other app is down" were not followed. All four apps shared the same mistakes; repair took more than four hours.*
 
 ## The three moments
 
@@ -57,7 +57,7 @@ Report, first line, then one row per expectation that failed: number, what the s
   The lead goes on with work that does not copy the checked pattern.
 - **Fix from the named requirement, not from the symptom**: read the quoted line, then look for the same mistake in every module and app
   and fix all of them in one batch. Each fix gets a test written from the spec line. Then only the red expectations are checked again, not the moment.
-  *Failure: the one reported radio group became a drop-down; eleven others stayed.*
+  Wrong: the one reported radio group becomes a drop-down, the same one on the next page stays.
 - **The same finding back a second time**: give the cause, not another fix, to a stronger model, once: the spec line, both attempts and what
   the app does. Still there: a `PROJECT.md` decision row for a person.
 - **After moment 1** nothing copies the pattern until its findings are fixed or a person decided otherwise.

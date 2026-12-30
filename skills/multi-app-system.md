@@ -147,7 +147,7 @@ lost its sign-in, an operation that points to another microflow, OData, business
 2. **Slice proven: every remaining app is ready.** None waits for a neighbour to finish: build against the contract or a
    stand-in, and prove the real connection later (section 2, rule 1).
    One thing they do wait for before their own **screens**: the independent check of the first app's first screens (`independent-check.md`, moment 1), fixes in.
-   Contracts, domain model, flows and seed go on meanwhile. *Failure (FIELD):* all four apps shared the first one's wrong controls.
+   Contracts, domain model, flows and seed go on meanwhile. *Failure (FIELD):* all four apps had the same wrong controls.
 3. **One lane per app**: own model, ports, database and tool server (`bin/mendix-serve.sh`). Start the next lane as long
    as the machine has room; measure that, do not set a number beforehand:
    - *One lane* = memory available before it starts, minus the lowest value during its build with its app running.

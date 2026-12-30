@@ -399,7 +399,7 @@ harness. This is the *moment*; the shape is Step 1's column and the detail is TE
 > screens and **before** any row that builds more screens. Step: `independent-check moment 1 by a fresh test-agent`; Skills: `skills/independent-check.md`;
 > Pass = `docs/progress/independent-check.md` has its line and no finding is open. The `behaviour-review` row above is moment 2 (one app: 2 and 3).
 > Several apps: moment 1 only in the first app's plan, and one moment 3 row in the system plan, before "ready".
-> Failure (2026-12): every app copied the first one's wrong controls, and the outside check came when all were done.
+> Failure (2026-12): every app had the same wrong controls, and the outside check came when all were done.
 
 > **RULE: a row that builds a deadline, retry, window or age limit names the constant that holds its length** (or the stored date it
 > compares) and the required value, so its test moves time instead of waiting: `unhappy-path-reference.md`, "Timed windows".
