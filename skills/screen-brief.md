@@ -112,7 +112,8 @@ the LOOK tiles and wireframe pairs leave it out. A control inside it still needs
 
 **Done when:** "**N of N screens briefed, M of M use cases traced**" heads the file, N = Screen Inventory
 rows, M = BRD use cases; a use case with no screen needs a written reason. Each brief marks all four
-states. "12 of 14 briefed" is not done.
+states. "12 of 14 briefed" is not done. `gate-check.sh <project> build-ready`
+counts the wireframes against the headings here and fails on one without a filled Job and Primary action.
 
 ## Bad vs good (a fictional marina)
 
