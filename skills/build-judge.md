@@ -73,18 +73,20 @@ NOT DEMO-READY, with the blocking findings listed first. An aspect not judged is
 
 **When:** every module's rows are built, the check gate is 0 errors and the smoke set is green. Before polish, `--module all`, the final LOOK
 and the release build. Its plan row: `brd-to-build-plan.md` Step 5.
-**Who:** one fresh agent that built nothing, on its own runtime ("Before you start", below). Its brief names the commit, the requirements,
+**Who:** one fresh agent that built nothing, on a review runtime the lead starts for it ("Split it", 2); it does not follow "Before you start", which is the judge's. Its brief names the commit, the requirements,
 the role users and where the password is read from; never a status or a builder's verdict. More than one app, or more modules than one
 agent gets through quickly: several, "Split it" below.
+It is moment 2 of `independent-check.md` (and 3, in a one-app project): that file's rules hold here, the expectations written from the spec before the app is opened first of all.
 **What:** behaviour only, no looks. Each line ends on N of M, `NOT RUN: <reason>` is legal:
 1. The main process, start to finish, as the real roles, from their home pages.
 2. Every rule that says never, only, once, final or per user: try the breach (a second time, as the wrong user, in a second tab), next to its positive control.
-3. Reads and writes by id as another user (`unhappy-path-testing.md` case 3).
+3. Access outside the screens: what each role can read, change, create and delete by id through the browser client and the API, next to its positive control (`unhappy-path-testing.md` case 3).
 4. The attack cases, where the app has money, personal data or credentials (case 15).
 5. Every total, balance and count a screen shows, worked out by hand from the rows behind it.
+6. Outages: each integration with the other side stopped, slow and late: intermediate status, retries and recovery as the spec says. None: `outages: no integrations`.
 
 **Output:** `docs/progress/behaviour-review.md`, first line
-`behaviour-review: process 9 of 9, rules 12 of 14, reads 8 of 8, attacks 5 of 5, totals 6 of 6, 1 P1, 2 P2, commit 1a2b3c4`, then per finding: what,
+`behaviour-review: process 9 of 9, rules 12 of 14, access 8 of 8, attacks 5 of 5, totals 6 of 6, outages 3 of 3, 1 P1, 2 P2, commit 1a2b3c4`, then per finding: what,
 where, how to repeat it, which requirement. The lead fixes the P1s and P2s, the page look's too, in one batch: one build, one retest, each fix with a test that failed first, and only then
 starts polish and the full run. No second behaviour review: the final check looks at the changed areas only (pre-judge item 5).
 
@@ -99,9 +101,11 @@ reproduces and sorts findings as they arrive. It applies fixes only once the rev
 look started only after it, took a fraction of that time and found the only P1 and 10 P2.*
 
 **Split it** (several apps or a large module set): one fresh reviewer per app or functional area, plus one for the processes that cross
-them, all at once. A small app keeps one reviewer.
+them, all at once. A small app keeps one reviewer. An app reviewed when it was finished (`independent-check.md`, moment 2) is not reviewed again: that report is its part, plus what changed since
+(`git diff <its commit>..HEAD`); what is left is the cross-app part, moment 3.
 1. **The lead writes the split first**, from the requirements: every process step, rule, read, attack case and total is on exactly one
-   reviewer's list, and what crosses apps is on the cross-app list. These lists are the M of `N of M`; a reviewer may add a line, never drop one.
+   reviewer's list, and what crosses apps is on the cross-app list. The lists only divide the requirements: each reviewer writes
+   its own expectations under them, from the spec (`independent-check.md`, rule 3), and those are its M. It may add a requirement, never drop one.
 2. **One review runtime per app**, started from that commit, shared by the reviewers who need it. Each has its own role users and makes its own
    records, named after its part (`RV2-...`). Nobody resets data, restarts or changes a setting while another works there; a check that needs
    that runs last, when all others are done. A trial runtime has 6 sessions: at most 5 at once per app, the cross-app reviewer and every

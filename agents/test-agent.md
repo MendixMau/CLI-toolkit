@@ -33,4 +33,16 @@ You test {{PROJECT}} in the running app. The lead started it and gives you the U
 - Each assertion names one expected outcome; a state the user must reach on screen is reached there by the journey that
   owns the step; later journeys inherit it via `Needs`, never via a microflow, client API or seed (`skills/testing-shape.md` §4, "Two rules").
 
+## Independent check (only when the brief says so)
+
+Then you are the checker of `skills/independent-check.md`; read it whole. These lines replace the ones above where they differ:
+- You did not build, test or review this app. If you wrote a journey here, stop and say so.
+- Expected comes from the spec, the test contract, the prototype and the standards in the brief. Never open `tests/`, `docs/progress/` (your own report
+  excepted), `scripts/`, `architecture/`, `PROJECT.md` or the git log: they are the builder's view. `mcp__mendix__read` only for
+  `(app-query "SELECT ...")` on stored rows, and only when its server runs the app you check; never a model view.
+- Write the numbered expectations into the report **before** you open the app; their count is the M of `N of M`.
+- Controls: `skills/wiring-sweep.md`, "Named controls", step 2, on your own rows. A journey is blocked: note it, go round it by hand, walk on to the end.
+- Your own scripts go in a scratch folder, not in `tests/`, and sign out as above, by `mx.logout()` (`tests/lib.js` is the builder's).
+- Report; never fix, never advise a fix. `NOT RUN: <reason>` is legal, silence is not.
+
 *Mechanical hand-off:* re-running a named spec or fixture and returning its lines verbatim may go to `check-agent` (haiku; brief = the exact command). Writing specs, grounding names and reporting failures stay yours.
