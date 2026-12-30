@@ -66,5 +66,15 @@ w1=$(bash "$TK/bin/sync-project.sh" "$S" --dry-run 2>&1 | grep -c 'tests/lib.js 
 cp "$TK/project-bin/journeys-lib.js" "$S/tests/lib.js"; w2=$(bash "$TK/bin/sync-project.sh" "$S" --dry-run 2>&1 | grep -c 'can leave a licence seat held')
 [ "$w1" = 1 ] && [ "$w2" = 0 ] && ok "S10 sync warns on a copy without it, not on a current one" || bad "S10 warned $w1 / $w2"
 
+echo "== S11: the scan journeys-run.js prints names a project script that can keep its seat =="
+H="$WORK/scan"; mkdir -p "$H/bin" "$H/tests"; cp "$TK/project-bin/harness-scan.sh" "$TK/project-bin/_common.sh" "$H/bin/"
+in="await p.fill('#usernameInput', user); await p.fill('#passwordInput', pw); await p.click('#loginButton');"; out='await p.evaluate(() => window.mx.logout());'
+printf '%s\n' "$in" "$out" > "$H/tests/nofin.js"; printf '%s\n' "try { $in" "} finally { $out }" > "$H/tests/fin.js"
+printf '%s\n' "$in" "await p.goto(BASE + '/logout');" > "$H/tests/get.js"; printf '%s\n' "$in" > "$H/tests/none.js"
+printf '%s\n' "const L = require('./lib.js'); const s = await L.login('a'); await L.logout(s);" > "$H/tests/own.js"
+got="$(cd "$H" && bash bin/harness-scan.sh 2>&1)"; rc=$?
+[ $rc = 1 ] && printf '%s' "$got" | grep -q '^no-finally.*nofin.js' && printf '%s' "$got" | grep -q '^get-logout-only.*get.js' && printf '%s' "$got" | grep -q '^no-sign-out.*none.js' \
+  && printf '%s' "$got" | grep -q '^own-sign-out.*fin.js' && ! printf '%s' "$got" | grep -q 'own.js' && ok "S11 no finally, GET /logout and no sign-out are named; tests/lib.js users are not" || bad "S11" "exit $rc | $got"
+
 echo "SCORE: $PASS/$((PASS+FAIL))"
 [ $FAIL = 0 ]

@@ -17,8 +17,8 @@
 // the session is kept as a Playwright storageState under --state (0600, git-ignored .mendix-serve/) and reused by every
 // worker. After sign-in the role's user roles are read from the client (mx.session.getUserRoleNames()), and a page is
 // shot only for the roles whose module roles open it (the model's AllowedModuleRoles); roles the client does not
-// report are tried, and a refusal is recorded, not failed. Sessions are signed out at the end (trial licence: 6 seats)
-// unless --keep-sessions.
+// report are tried, and a refusal is recorded, not failed. Sessions are signed out on every way out: the end, a sign-in that
+// fails, an error, SIGINT, SIGTERM, SIGHUP (trial licence: 6 seats), unless --keep-sessions.
 // Ready signal, no fixed sleeps: no request in flight for 150 ms, no Mendix progress or grid loader, DOM quiet 100 ms,
 // then a chart-idle wait (Plotly re-lays out after a resize: E2's labelOverlap flaked in 5 of 9 runs without it).
 // Field run (speed experiment E2, 4 CPUs): N=6-8 is the knee — 11 s for one module (96 visits), 52 s for the app (392).
@@ -117,7 +117,30 @@ async function run(p, s) {
   else throw new Error('unknown recipe step ' + JSON.stringify(s));
 }
 
-// ---------- sign in once per role ----------
+// ---------- sign in once per role, sign out on every way out ----------
+let browser, signing = null, aborted = false, signedOut = null;
+// Sign out every role that has a session, and prove it: the logout POST must answer 200. Field run 2026-12-21: a sign-out
+// fired before the client had loaded did nothing, the trial runtime ran out of its 6 seats on the third run, and every
+// sign-in failed. After the POST the client would load index.html and open an anonymous session: block further requests first.
+// Field run 2026-12-30 (CLI 0.9, 11.18): a refused second role, SIGINT and SIGTERM each left the signed-in roles on their seats.
+function signOutAll() {   // one run, however many ways out ask for it
+  if (!signedOut) signedOut = (async () => {
+    const said = []; if (opt('keep-sessions') || !browser) return said;
+    if (signing) await signing.catch(() => {});   // a sign-in already sent takes its seat when it answers
+    for (const c of browser.contexts()) await c.close().catch(() => {});   // no request may still run on a session being signed out
+    for (const r of roles.filter(x => fs.existsSync(stateFile(x)))) { try { const ctx = await browser.newContext({ storageState: stateFile(r) }); const p = await ctx.newPage(); track(p);
+      await p.goto(BASE + '/', { waitUntil: 'domcontentloaded' }); await ready(p, 8000);
+      if (/login\.html/.test(p.url())) { said.push(r + ':expired'); } else {
+        const done = p.waitForResponse(x => x.url().includes('/xas/') && (x.request().postData() || '').includes('"action":"logout"'), { timeout: 10000 });
+        await p.evaluate(() => { window.mx.logout(); }); const res = await done;
+        await ctx.route('**/*', x => x.abort()).catch(() => {}); said.push(r + ':' + res.status()); }
+      await ctx.close(); fs.rmSync(stateFile(r), { force: true }); } catch (e) { said.push(r + ':FAILED ' + String(e.message).slice(0, 60)); } }
+    return said;
+  })();
+  return signedOut;
+}
+for (const [sig, code] of [['SIGINT', 130], ['SIGTERM', 143], ['SIGHUP', 129]]) process.once(sig, async () => {   // a second one ends it at once
+  aborted = true; console.error(`look-capture: ${sig}: signed out ${(await signOutAll()).join(', ') || 'nobody'}`); process.exit(code); });
 const stateFile = r => path.join(STATE, `state-${r.replace(/[^\w-]/g, '_')}.json`);
 async function signIn(browser, role) {
   const f = stateFile(role); const login = users[role] || role;
@@ -129,7 +152,7 @@ async function signIn(browser, role) {
   const ctx = await browser.newContext(); const p = await ctx.newPage(); track(p);
   await p.goto(BASE + '/login.html', { waitUntil: 'domcontentloaded' });
   await p.fill('#usernameInput', login); await p.fill('#passwordInput', process.env.DEMO_PW); await p.click('#loginButton');
-  try { await p.waitForURL(u => !String(u).includes('login.html'), { timeout: 20000 }); }
+  try { await p.waitForURL(u => !String(u).includes('login.html'), { timeout: 20000 }); await ctx.storageState({ path: f }); fs.chmodSync(f, 0o600); }   // saved at once: from here the seat is taken
   catch { const said = await p.textContent('#loginMessage', { timeout: 1000 }).catch(() => '');
     await ctx.close(); throw new Error(`sign-in failed for role ${role} (${login}): ${(said || '').trim().slice(0, 120)} — a trial runtime has 6 seats: a session that was never signed out holds one until it expires; (app-log 'error) says "Maximum number of sessions exceeded"`); }
   await ready(p);
@@ -146,9 +169,10 @@ async function signIn(browser, role) {
   roles = roles.filter(r => !skipped.includes(r));
   if (!roles.length) die('no role opens any of these pages (tests/users.json against the model\'s demo users)');
   const T0 = Date.now();
-  const browser = await chromium.launch({ args: ['--use-mock-keychain', '--password-store=basic'] });
+  // handleSIG*: false: Playwright's own handlers close the browser on Ctrl-C before the sign-out above can run
+  browser = await chromium.launch({ args: ['--use-mock-keychain', '--password-store=basic'], handleSIGINT: false, handleSIGTERM: false, handleSIGHUP: false });
   const tLaunch = Date.now() - T0; const t1 = Date.now(); const sess = {};
-  for (const r of roles) { try { sess[r] = await signIn(browser, r); } catch (e) { await browser.close(); die(e.message); } }
+  for (const r of roles) { if (aborted) return; sess[r] = await (signing = signIn(browser, r)); }
   const tLogin = Date.now() - t1;
   const access = (role, page) => {   // module roles of the role's user roles vs the page's allowed module roles
     const ur = sess[role].userRoles; if (!ur || !page.roles.length || !inv.userRoles) return true;
@@ -210,24 +234,13 @@ async function signIn(browser, role) {
   }
   await Promise.all([...Array(Math.min(N, Math.max(1, units.length)))].map((_, i) => worker(i)));
   const tCapture = Date.now() - t2;
-  // Sign out every role, and prove it: the logout POST must answer 200. Field run 2026-12-21: a sign-out fired before the
-  // client had loaded did nothing, the trial runtime ran out of its 6 seats on the third run, and every sign-in failed.
-  // After the POST the client would load index.html and open an anonymous session: block all further requests first.
-  const signedOut = [];
-  if (!opt('keep-sessions')) {
-    for (const r of roles) { try { const ctx = await browser.newContext({ storageState: stateFile(r) }); const p = await ctx.newPage(); track(p);
-      await p.goto(BASE + '/', { waitUntil: 'domcontentloaded' }); await ready(p, 8000);
-      if (/login\.html/.test(p.url())) { signedOut.push(r + ':expired'); } else {
-        const done = p.waitForResponse(x => x.url().includes('/xas/') && (x.request().postData() || '').includes('"action":"logout"'), { timeout: 10000 });
-        await p.evaluate(() => { window.mx.logout(); }); const res = await done;
-        await ctx.route('**/*', x => x.abort()).catch(() => {}); signedOut.push(r + ':' + res.status()); }
-      await ctx.close(); fs.rmSync(stateFile(r), { force: true }); } catch (e) { signedOut.push(r + ':FAILED ' + String(e.message).slice(0, 60)); } }
-  }
+  if (aborted) return;   // the signal handler signs out and exits
+  const out = await signOutAll();
   await browser.close(); await new Promise(r => log.end(r));
   let load = ''; try { load = fs.readFileSync('/proc/loadavg', 'utf8').split(' ').slice(0, 3).join(' '); } catch { /* not Linux */ }
   const summary = { n: N, widths: WIDTHS, roles, rolesSkipped: skipped, pages: want.length, units: units.length, visits, timeouts, fails,
     axe: AXE.version || AXE.why, axeMs, norecipe, noRole, unknown, logins: Object.fromEntries(Object.entries(sess).map(([k, v]) => [k, v.how])),
-    signedOut, launchMs: tLaunch, loginMs: tLogin, captureMs: tCapture, totalMs: Date.now() - T0, loadavg: load, at: new Date().toISOString() };
+    signedOut: out, launchMs: tLaunch, loginMs: tLogin, captureMs: tCapture, totalMs: Date.now() - T0, loadavg: load, at: new Date().toISOString() };
   fs.writeFileSync(path.join(OUT, 'timing.json'), JSON.stringify(summary, null, 1) + '\n'); console.log(JSON.stringify(summary));
   process.exit(fails ? 1 : 0);
-})().catch(e => { console.error('look-capture: ' + String(e.message).split('\n')[0]); process.exit(2); });
+})().catch(async e => { if (aborted) return; console.error('look-capture: ' + String(e.message).split('\n')[0]); await signOutAll().catch(() => {}); process.exit(2); });

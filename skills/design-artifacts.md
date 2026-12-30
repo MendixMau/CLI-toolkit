@@ -252,6 +252,7 @@ target; Stage 3 maps it rather than drawing a second, drifting copy.
 4. Buildability pass as `poc-build.md` step 3: each interactive element BUILDABLE or
    REDESIGNED/DEVIATION, 0 unchecked; deviations go to the Stage 3 sign-off. **Name the control of every choice field**
    (drop-down or radio buttons; one or several): `choice fields: N of N named`. The spec or prototype leaves it open: ask at the sign-off.
+   These names, and those of the fields, buttons, links and dialogs, are the rows of the named-controls test (`wiring-sweep.md`).
 5. A screen with no supplied file is drawn per Step 3; a supplied screen with no requirement goes
    to Step 3b. Step 3d's LOOK runs over the supplied prototype.
 

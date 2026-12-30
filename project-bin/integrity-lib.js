@@ -77,8 +77,28 @@ function exemptAction(name, reason) {
   exempt[name] = String(reason).replace(/\s+/g, ' ');
 }
 
-async function start() { browser = await pw().chromium.launch({ args: ['--use-mock-keychain', '--password-store=basic'] }); return browser; }
-async function stop() { if (browser) await browser.close().catch(() => {}); }
+// Every session still open is signed out before the browser closes: at stop(), and on SIGINT, SIGTERM, SIGHUP or an uncaught error.
+// Field run 2026-12-30 (CLI 0.9, 11.18): Ctrl-C left 3 of 3 sessions on their seats (trial licence: 6) until SessionTimeout.
+const openSessions = new Set();
+let stopping = null;
+async function start() {
+  // handleSIG*: false: Playwright's own handlers close the browser on Ctrl-C before the sign-out can run
+  browser = await pw().chromium.launch({ args: ['--use-mock-keychain', '--password-store=basic'], handleSIGINT: false, handleSIGTERM: false, handleSIGHUP: false });
+  if (!start.hooked) {
+    start.hooked = true;
+    for (const [sig, code] of [['SIGINT', 130], ['SIGTERM', 143], ['SIGHUP', 129]]) process.once(sig, async () => {   // a second one ends it at once
+      console.error(`integrity: ${sig}: signing out ${openSessions.size} session(s)`); await stop(); process.exit(code); });
+    process.once('uncaughtException', async e => { console.error('integrity: ' + stopWhy(e)); await stop(); process.exit(1); });
+  }
+  return browser;
+}
+function stop() {   // one run, however many ways out ask for it
+  if (!stopping) stopping = (async () => {
+    await Promise.all([...openSessions].map(s => s.close()));
+    if (browser) await browser.close().catch(() => {});
+  })().finally(() => { stopping = null; });
+  return stopping;
+}
 async function settle(page, ms = 600) {
   await page.waitForLoadState('networkidle').catch(() => {});
   await page.waitForFunction(() => !document.querySelector('.mx-progress'), null, { timeout: 15000 }).catch(() => {});
@@ -138,8 +158,20 @@ async function session(who, opts = {}) {
   await page.goto(BASE + '/login.html', { waitUntil: 'networkidle' });
   await page.fill('#usernameInput', login);
   await page.fill('#passwordInput', pass);
-  await page.click('#loginButton');
-  await page.waitForURL(u => !String(u).includes('login.html'), { timeout: 20000 })
+  let closed = null;
+  s.close = () => closed || (closed = (async () => {
+    try {
+      await s.signedIn;   // a sign-in already sent takes its seat when it answers
+      await page.waitForLoadState('networkidle', { timeout: 5000 }).catch(() => {});   // a sign-out beside a running request is answered 200 and keeps the seat (11.18)
+      const done = page.waitForResponse(r => r.url().includes('/xas/') && (r.request().postData() || '').includes('"logout"'), { timeout: 10000 });
+      await page.evaluate(() => window.mx.logout()); await done;
+      await context.route('**/*', rt => rt.abort()).catch(() => {});
+    } catch {}
+    await context.close().catch(() => {}); openSessions.delete(s);
+  })());
+  openSessions.add(s);
+  s.signedIn = page.click('#loginButton').then(() => page.waitForURL(u => !String(u).includes('login.html'), { timeout: 20000 }));
+  await s.signedIn
     .catch(async () => { throw new Error('login failed for ' + who + ': ' + (await page.textContent('body').catch(() => '')).replace(/\s+/g, ' ').slice(0, 160)); });
   await settle(page, 1200);
   s.roles = await page.evaluate(() => { try { return window.mx.session.getUserRoleNames(); } catch { return []; } }).catch(() => []);
@@ -149,14 +181,6 @@ async function session(who, opts = {}) {
     const txt = await r.text(); let json = null; try { json = JSON.parse(txt); } catch {}
     return { status: r.status, json, text: txt.slice(0, 240) };
   }, body);
-  s.close = async () => {
-    try {
-      const done = page.waitForResponse(r => r.url().includes('/xas/') && (r.request().postData() || '').includes('"logout"'), { timeout: 10000 });
-      await page.evaluate(() => window.mx.logout()); await done;
-      await context.route('**/*', rt => rt.abort()).catch(() => {});
-    } catch {}
-    await context.close().catch(() => {});
-  };
   return s;
 }
 
@@ -626,10 +650,7 @@ async function run() {
   } catch (e) {
     stopped = stopped || stopWhy(e); throw new Error(stopped);
   } finally {
-    const sum = finish(stopped);
-    for (const s of sessions) await s.close();
-    await stop();
-    process.exitCode = sum.fails ? 1 : 0;
+    try { process.exitCode = finish(stopped).fails ? 1 : 0; } finally { await stop(); }   // stop() signs every session out
   }
 }
 

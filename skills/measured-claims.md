@@ -164,7 +164,7 @@ from six separate runs blocked all further logins. Two fixes, both needed:
 - **The runner must log out before closing the browser.** A GET to `/logout` **does not work** — it
   renders a page and leaves the session alive (measured: the app root still resolved to the
   dashboard afterwards). The `xas` `logout` action does; after it, `/` redirects to the login page.
-- **Shorten the session timeout and the cluster-manager interval** in the runtime's environment, so
+- **Shorten the session timeout and the cluster-manager interval** in the test runtime's environment, never in production, so
   leaked sessions expire in a minute or two rather than the ten-minute default. Both are runtime
   parameters set in the container/compose configuration.
 

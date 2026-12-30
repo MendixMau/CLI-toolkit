@@ -174,6 +174,16 @@ skip the handler), so there the dev `SessionTimeout` is what bounds the leak: ab
 open tab keeps its session alive; an idle tab-mode user whose session expired is signed in again on its next tab. `bin/mendix-gate.sh build release` strips both values from the package (the release strip,
 `tests/wave2/test-release-strip.sh` R19-R21); a project's own production `SessionTimeout` stays.
 
+**Keep the short timeout in test environments only, also when the spec asks for 30 minutes.** `run-settings.scm` does not overwrite a
+`SessionTimeout` that is already in the configuration, so the spec's value set there makes every leaked seat last that long. Leave
+60000 in the configuration the tests run on, set the required value where the release runs, and prove that shipped value
+(`unhappy-path-reference.md`, "Timed windows"). *Failure (a four-app build, 2026-12): 30 minutes in the test apps, about 40 minutes lost waiting.*
+
+**A script of your own signs out too, when it fails as well.** Sign in through `tests/lib.js`; if you cannot, call `mx.logout()` in a
+`finally`, wait for its answer, and only then close the browser. Measured on 11.18, nine sign-ins one after another: with
+`mx.logout()` 9 of 9 got in; with `page.goto('/logout')` the 7th was refused and the seats came free after 61 s. The runner names the scripts at risk
+(`bin/harness-scan.sh`). `look-capture.js`, `integrity-lib.js` and `judge-video.js` sign out on an error and on Ctrl-C as well.
+
 ## Two runtimes (opt-in)
 
 A second copy of the app with its own MCP server, port and database has its own 6 seats and no shared data. Split the

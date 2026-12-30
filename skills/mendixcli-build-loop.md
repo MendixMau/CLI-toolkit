@@ -119,7 +119,7 @@ tested for 90 (`learned-ham-runs.md` §9).
   `(guard: <flow, rule or index>; refused by: T-14)`. Failure: only the button was hidden; a second tab did it again.
   Two users can hit it at the same moment (one balance, one slot, one approval): write `concurrent` on the claim line too.
 - **New words, new test.** A row that changes a caption, message, format or layout corrects the tests that name it in the same
-  commit; the commit hook lists them (`bin/copy-check.js`). Assert on `mx-name-` hooks and numbers, never on copy.
+  commit; the commit hook lists them (`bin/copy-check.js`). Assert on `mx-name-` hooks and numbers, never on copy, named controls excepted.
 - **Waiting.** Start a long run in the background and end the turn; its end wakes you. Read notifications between test
   parts, never in a sleep loop. Field: messages waited up to 207 minutes on open turns.
 
@@ -129,7 +129,8 @@ tested for 90 (`learned-ham-runs.md` §9).
 1. **Access before the happy path**: every page and flow in `(documents 'Page 'M)` / `(documents 'Microflow 'M)` is
    granted to the module roles each user role needs (`(role-matrix 'M)`, `(access-view 'M)`); `check` never flags a missing grant.
 2. **Coverage walk**: each item of the brief's coverage checklist answered with a view; `N of N items` in the close
-   note, an open item is a sub-task.
+   note, an open item is a sub-task. **Named controls** (`wiring-sweep.md`): every field, button, link and dialog the spec names, by role and
+   exact name: `N of N rows`. Fix a red to the named control, never to one that just passes.
 3. **LOOK**, once, at 390 and 1280: `bin/fast-look.sh <Module>` (`fast-look.md`), judged by review-agent (`module-review.md` 4d).
    Fix its P1s and look at those pages; no polish rounds. Open P2s, and what later rows change, go to the final LOOK.
 4. **Ledger**: flip the module's `coverage-ledger` status cells to `built` for what the walk found (field: 259 of 259 SampleAppA ledger rows still read CLAIMED at release).
@@ -244,7 +245,7 @@ the LOOK is written (`module-review.md`), never a number alone. The full table w
   Once before Stage 6 closes, run the journeys after a start on an EMPTY database (a fresh clone, or `(stop-app!)`
   then `(start-app! 'fresh-data)`, ignored while the app runs; 11.16: a bare `(start-app!)`, which on 0.0.11 and 0.9 keeps the data).
   Failure: an after-startup flow failed only there (`learned-ham-runs.md` §9).
-- Before any READY line or fix-round close: `learned-ham-runs.md` §4-7; a code or runtime symptom no baseline row explains: `mendixcli-traps.md`.
+- Before any READY line or fix-round close: a known gap against a rule of the spec is a fault, fix it first; `learned-ham-runs.md` §4-7; a code or runtime symptom no baseline row explains: `mendixcli-traps.md`.
 - Stage 7 (greenfield = close, migration = cutover decision): `bin/mendix-gate.sh build release --keep` produces the
   portable package outside the project (path printed), makes it production-clean (DTAPMode P, no dev constant
   overrides, no model admin or debugger password) and starts it once as production would: record `GATE package start

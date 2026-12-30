@@ -209,9 +209,8 @@ async function runStep(page, st, ctx) {
       await page.fill('#usernameInput', ctx.user);
       await page.fill('#passwordInput', ctx.password || '');
       await moveTo(page, page.locator('#loginButton'));
-      await page.click('#loginButton');
-      await page.waitForURL(u => !String(u).includes('login.html'), { timeout: 20000 });
-      ctx.loggedIn = true;
+      ctx.signing = page.click('#loginButton').then(() => page.waitForURL(u => !String(u).includes('login.html'), { timeout: 20000 })).then(() => { ctx.loggedIn = true; });
+      await ctx.signing;
       return settle(page, 1200);
     }
     case 'click': { const l = locate(page, st); await l.waitFor({ state: 'visible' }); await moveTo(page, l); await l.click(); return settle(page); }
@@ -271,7 +270,14 @@ async function main() {
   const pw = loadPlaywright(path.dirname(path.resolve(a.script)));
   if (!pw) die('Playwright not found: npm i -D playwright in tests/ (or PLAYWRIGHT_PATH)');
   fs.mkdirSync(out, { recursive: true });
-  const browser = await pw.chromium.launch({ args: ['--use-mock-keychain', '--password-store=basic'], slowMo: s.slowMo || 0 });
+  // handleSIG*: false: Playwright's own handlers close the browser on Ctrl-C before the sign-out below can run
+  const browser = await pw.chromium.launch({ args: ['--use-mock-keychain', '--password-store=basic'], slowMo: s.slowMo || 0, handleSIGINT: false, handleSIGTERM: false, handleSIGHUP: false });
+  let now = null;   // the take being recorded; a stopped recording signs its user out first (trial licence: 6 seats)
+  for (const [sig, code] of [['SIGINT', 130], ['SIGTERM', 143], ['SIGHUP', 129]]) process.once(sig, async () => {   // a second one ends it at once
+    if (now) { await (now.ctx.signing || Promise.resolve()).catch(() => {}); 
+      if (now.ctx.loggedIn && !now.ctx.logout) {   // a sign-out beside a running request is answered 200 and keeps the seat (11.18): let the page load first
+        await now.page.waitForLoadState('networkidle', { timeout: 5000 }).catch(() => {}); await signOut(now.page, now.ctx).catch(() => {}); } }
+    console.error(`judge-video: ${sig}: stopped; sign-out ${(now && now.ctx.logout) || 'not needed'}`); process.exit(code); });
   const viewport = s.viewport || { width: 1280, height: 800 };
   const results = [];
   for (const t of s.takes) {
@@ -284,6 +290,7 @@ async function main() {
     page.setDefaultTimeout(15000);
     page.on('dialog', d => d.accept().catch(() => {}));
     const ctx = { base, user: t.user, password, out, take: t.name, stamp: new Date().toISOString().replace(/\D/g, '').slice(4, 14) };
+    now = { page, ctx };
     try {
       for (const st of t.steps) {
         await runStep(page, st, ctx);
