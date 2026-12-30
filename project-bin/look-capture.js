@@ -118,23 +118,25 @@ async function run(p, s) {
 }
 
 // ---------- sign in once per role, sign out on every way out ----------
-let browser, signing = null, aborted = false, signedOut = null;
+let browser, signing = null, aborted = false, leaving = false, signedOut = null;
 // Sign out every role that has a session, and prove it: the logout POST must answer 200. Field run 2026-12-21: a sign-out
 // fired before the client had loaded did nothing, the trial runtime ran out of its 6 seats on the third run, and every
 // sign-in failed. After the POST the client would load index.html and open an anonymous session: block further requests first.
 // Field run 2026-12-30 (CLI 0.9, 11.18): a refused second role, SIGINT and SIGTERM each left the signed-in roles on their seats.
 function signOutAll() {   // one run, however many ways out ask for it
+  leaving = true;   // no worker may open another page or context from here: a request beside the sign-out keeps the seat
   if (!signedOut) signedOut = (async () => {
     const said = []; if (opt('keep-sessions') || !browser) return said;
     if (signing) await signing.catch(() => {});   // a sign-in already sent takes its seat when it answers
     for (const c of browser.contexts()) await c.close().catch(() => {});   // no request may still run on a session being signed out
     for (const r of roles.filter(x => fs.existsSync(stateFile(x)))) { try { const ctx = await browser.newContext({ storageState: stateFile(r) }); const p = await ctx.newPage(); track(p);
-      await p.goto(BASE + '/', { waitUntil: 'domcontentloaded' }); await ready(p, 8000);
+      await p.goto(BASE + '/', { waitUntil: 'domcontentloaded', timeout: 10000 }); await ready(p, 8000);
       if (/login\.html/.test(p.url())) { said.push(r + ':expired'); } else {
         const done = p.waitForResponse(x => x.url().includes('/xas/') && (x.request().postData() || '').includes('"action":"logout"'), { timeout: 10000 });
+        done.catch(() => {});   // no client on the page: evaluate throws first, and this one is then nobody's
         await p.evaluate(() => { window.mx.logout(); }); const res = await done;
         await ctx.route('**/*', x => x.abort()).catch(() => {}); said.push(r + ':' + res.status()); }
-      await ctx.close(); fs.rmSync(stateFile(r), { force: true }); } catch (e) { said.push(r + ':FAILED ' + String(e.message).slice(0, 60)); } }
+      await ctx.close(); fs.rmSync(stateFile(r), { force: true }); } catch (e) { said.push(r + ':FAILED ' + String(e.message).split('\n')[0].slice(0, 60)); } }
     return said;
   })();
   return signedOut;
@@ -173,6 +175,7 @@ async function signIn(browser, role) {
   browser = await chromium.launch({ args: ['--use-mock-keychain', '--password-store=basic'], handleSIGINT: false, handleSIGTERM: false, handleSIGHUP: false });
   const tLaunch = Date.now() - T0; const t1 = Date.now(); const sess = {};
   for (const r of roles) { if (aborted) return; sess[r] = await (signing = signIn(browser, r)); }
+  if (aborted) return;
   const tLogin = Date.now() - t1;
   const access = (role, page) => {   // module roles of the role's user roles vs the page's allowed module roles
     const ur = sess[role].userRoles; if (!ur || !page.roles.length || !inv.userRoles) return true;
@@ -199,8 +202,8 @@ async function signIn(browser, role) {
         p.on('dialog', d => d.dismiss().catch(() => {})); ctxs[role] = p; }
       return ctxs[role];
     };
-    while (qi < units.length) {
-      const u = units[qi++]; const p = await pageFor(u.role); let esc = false, axed = false;   // axe and Escape are tried once per page and role
+    while (qi < units.length && !leaving) {
+      const u = units[qi++]; const p = await pageFor(u.role); if (leaving) break; let esc = false, axed = false;   // axe and Escape are tried once per page and role
       for (const w of WIDTHS) {
         const vh = w < 768 ? 844 : 900; await p.setViewportSize({ width: w, height: vh });
         const rec = { page: u.q, module: u.pg.module, role: u.role, w, popup: u.pg.popup, worker: id }; const ts = Date.now(); DC.begin(p);

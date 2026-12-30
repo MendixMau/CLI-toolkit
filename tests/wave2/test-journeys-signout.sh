@@ -72,9 +72,33 @@ in="await p.fill('#usernameInput', user); await p.fill('#passwordInput', pw); aw
 printf '%s\n' "$in" "$out" > "$H/tests/nofin.js"; printf '%s\n' "try { $in" "} finally { $out }" > "$H/tests/fin.js"
 printf '%s\n' "$in" "await p.goto(BASE + '/logout');" > "$H/tests/get.js"; printf '%s\n' "$in" > "$H/tests/none.js"
 printf '%s\n' "const L = require('./lib.js'); const s = await L.login('a'); await L.logout(s);" > "$H/tests/own.js"
+i=0; for how in "require('./lib')" "require(path.join(__dirname, 'lib.js'))" "require('../bin/integrity-lib.js')"; do i=$((i+1)); printf '%s\n' "const L = $how; // lands on login.html" > "$H/tests/own$i.js"; done
+printf '%s\n' "import L from './lib.js'; // lands on login.html" > "$H/tests/own4.mjs"
 got="$(cd "$H" && bash bin/harness-scan.sh 2>&1)"; rc=$?
 [ $rc = 1 ] && printf '%s' "$got" | grep -q '^no-finally.*nofin.js' && printf '%s' "$got" | grep -q '^get-logout-only.*get.js' && printf '%s' "$got" | grep -q '^no-sign-out.*none.js' \
-  && printf '%s' "$got" | grep -q '^own-sign-out.*fin.js' && ! printf '%s' "$got" | grep -q 'own.js' && ok "S11 no finally, GET /logout and no sign-out are named; tests/lib.js users are not" || bad "S11" "exit $rc | $got"
+  && printf '%s' "$got" | grep -q '^own-sign-out.*fin.js' && ! printf '%s' "$got" | grep -qE 'own[0-9]*\.m?js' && ok "S11 no finally, GET /logout and no sign-out are named; tests/lib.js users are not" || bad "S11" "exit $rc | $got"
+
+if [ $SIG = 1 ]; then
+  echo "== S12: SIGINT while look-capture.js workers run: none opens a page beside the sign-out =="
+  C="$WORK/look"; mkdir -p "$C/tests"; printf '{ "a": "u_a", "b": "u_b", "c": "u_c", "d": "u_d" }\n' > "$C/tests/users.json"
+  node -e 'const p = [...Array(8)].map((_, i) => ({ qname: "M.P" + i, module: "M", name: "P" + i, url: "p" + i, params: [], popup: false, roles: [] })); console.log(JSON.stringify({ pages: p }))' > "$C/inv.json"
+  fine=0; seats=""
+  for n in 1 3 6 9 14; do
+    LOGF="$WORK/look-$n.log"
+    (cd "$C" && env BASE=http://stub STUB_LOG="$LOGF" STUB_GOTO_MS=300 STUB_KILL=SIGINT:$n node "$TK/project-bin/look-capture.js" --inventory inv.json --pages M.P0,M.P1,M.P2,M.P3,M.P4,M.P5,M.P6,M.P7 \
+      --out "out-$n" --state "state-$n" --n 3 --no-axe) > "$WORK/look-$n.out" 2>&1; rc=$?
+    left="$(grep '"ev":"logout"' "$LOGF" | tail -1 | grep -oE '"open":[0-9]+')"; seats="$seats $n:exit $rc $left"
+    [ $rc = 130 ] && [ "$left" = '"open":0' ] && [ "$(grep -c '"ev":"login-sent"' "$LOGF")" = 4 ] && fine=$((fine+1))
+  done
+  [ $fine = 5 ] && ok "S12 4 roles signed in, stopped at 5 moments: 0 seats left, exit 130 each time" || bad "S12 $fine of 5 clean" "$seats | $(tail -2 "$WORK/look-3.out")"
+  echo "== S13: integrity-lib.js sends no sign-in while a signal signs the others out =="
+  LOGF="$WORK/integ.log"
+  (cd "$C" && env BASE=http://stub STUB_LOG="$LOGF" STUB_LOGOUT_MS=300 node -e '
+    const I = require(process.argv[1]);
+    (async () => { await I.start(); await I.session("a"); process.kill(process.pid, "SIGINT"); await new Promise(r => setTimeout(r, 100)); await I.session("b"); setInterval(() => {}, 1000); })();
+  ' "$TK/project-bin/integrity-lib.js") > "$WORK/integ.out" 2>&1; rc=$?
+  [ $rc = 130 ] && clean 1 && ok "S13 a session() called after the signal takes no seat; 0 left, exit 130" || bad "S13" "exit $rc | $(tail -2 "$WORK/integ.out") | $(cat "$LOGF")"
+fi
 
 echo "SCORE: $PASS/$((PASS+FAIL))"
 [ $FAIL = 0 ]

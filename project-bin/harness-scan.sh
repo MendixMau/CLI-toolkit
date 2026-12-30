@@ -14,7 +14,7 @@
 # WHAT IT READS. Every *.js / *.mjs / *.cjs / *.ts file under tests/, e2e/ and acceptance/ in the
 # project root, minus node_modules/, artifacts/, and the e2e engine files an older toolkit installed in
 # tests/e2e/ (this fork cut that engine and installs none; a project from before may still hold them). A file "signs in" when it opens login.html, fills #usernameInput, or posts the xas
-# `login` action. A file "uses the harness" when it requires helpers.js or journey-runner.js, or tests/lib.js without filling
+# `login` action. A file "uses the harness" when it requires helpers.js or journey-runner.js, or tests/lib.js or integrity-lib.js without filling
 # #passwordInput itself.
 #
 # WHAT IT REPORTS, per hand-rolled file that signs in:
@@ -65,7 +65,7 @@ for f in ${files[@]+"${files[@]}"}; do
   if grep -qE "require\([^)]*(helpers|journey-runner)(\.js)?['\"]|from[[:space:]]+['\"][^'\"]*(helpers|journey-runner)(\.js)?['\"]" "$f"; then
     harness=$((harness+1)); continue
   fi
-  if grep -qE "require\([^)]*/lib(\.js)?['\"]" "$f" && ! grep -q '#passwordInput' "$f"; then
+  if grep -qE "(require\([^)]*|from[[:space:]]+)['\"]([^'\"]*/)?(lib|integrity-lib)(\.js)?['\"]" "$f" && ! grep -q '#passwordInput' "$f"; then
     harness=$((harness+1)); continue
   fi
   if grep -qE "action['\"]?[[:space:]]*:[[:space:]]*['\"]logout['\"]|mx\.logout|mx\.session\.logout|session\.logout\(" "$f"; then

@@ -394,7 +394,7 @@ harness. This is the *moment*; the shape is Step 1's column and the detail is TE
 > **RULE: every module with a page gets one `controls` row in `docs/progress/TEST-PLAN.md`** (Kind `controls`): each field, button, link and
 > dialog the spec, test contract or prototype names, by role and exact name (`wiring-sweep.md`, "Named controls"). Its rows are written
 > from those documents before the pages are built. As a planned proof it counts in `module-close <M>: N of N`.
-> Failure (2026-12): the builder's own journeys were green 9 of 9 on the wrong controls; an outside check passed 7 of 50.
+> Failure (2026-12): the builder's own journeys were green 9 of 9 on the wrong controls; an outside check failed most of its rows.
 
 > **RULE: a row that builds a deadline, retry, window or age limit names the constant that holds its length** (or the stored date it
 > compares) and the required value, so its test moves time instead of waiting: `unhappy-path-reference.md`, "Timed windows".

@@ -80,15 +80,15 @@ function exemptAction(name, reason) {
 // Every session still open is signed out before the browser closes: at stop(), and on SIGINT, SIGTERM, SIGHUP or an uncaught error.
 // Field run 2026-12-30 (CLI 0.9, 11.18): Ctrl-C left 3 of 3 sessions on their seats (trial licence: 6) until SessionTimeout.
 const openSessions = new Set();
-let stopping = null;
+let stopping = null, leaving = false;   // leaving: a signal or an uncaught error is ending the process
 async function start() {
   // handleSIG*: false: Playwright's own handlers close the browser on Ctrl-C before the sign-out can run
   browser = await pw().chromium.launch({ args: ['--use-mock-keychain', '--password-store=basic'], handleSIGINT: false, handleSIGTERM: false, handleSIGHUP: false });
   if (!start.hooked) {
     start.hooked = true;
     for (const [sig, code] of [['SIGINT', 130], ['SIGTERM', 143], ['SIGHUP', 129]]) process.once(sig, async () => {   // a second one ends it at once
-      console.error(`integrity: ${sig}: signing out ${openSessions.size} session(s)`); await stop(); process.exit(code); });
-    process.once('uncaughtException', async e => { console.error('integrity: ' + stopWhy(e)); await stop(); process.exit(1); });
+      leaving = true; console.error(`integrity: ${sig}: signing out ${openSessions.size} session(s)`); await stop(); process.exit(code); });
+    process.once('uncaughtException', async e => { leaving = true; console.error('integrity: ' + stopWhy(e)); await stop(); process.exit(1); });
   }
   return browser;
 }
@@ -164,11 +164,13 @@ async function session(who, opts = {}) {
       await s.signedIn;   // a sign-in already sent takes its seat when it answers
       await page.waitForLoadState('networkidle', { timeout: 5000 }).catch(() => {});   // a sign-out beside a running request is answered 200 and keeps the seat (11.18)
       const done = page.waitForResponse(r => r.url().includes('/xas/') && (r.request().postData() || '').includes('"logout"'), { timeout: 10000 });
+      done.catch(() => {});   // no client on the page: evaluate throws first, and this one is then nobody's
       await page.evaluate(() => window.mx.logout()); await done;
       await context.route('**/*', rt => rt.abort()).catch(() => {});
     } catch {}
     await context.close().catch(() => {}); openSessions.delete(s);
   })());
+  if (leaving) return new Promise(() => {});   // stop() has its list already: this sign-in would keep its seat. The handler ends the process
   openSessions.add(s);
   s.signedIn = page.click('#loginButton').then(() => page.waitForURL(u => !String(u).includes('login.html'), { timeout: 20000 }));
   await s.signedIn

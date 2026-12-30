@@ -272,9 +272,9 @@ async function main() {
   fs.mkdirSync(out, { recursive: true });
   // handleSIG*: false: Playwright's own handlers close the browser on Ctrl-C before the sign-out below can run
   const browser = await pw.chromium.launch({ args: ['--use-mock-keychain', '--password-store=basic'], slowMo: s.slowMo || 0, handleSIGINT: false, handleSIGTERM: false, handleSIGHUP: false });
-  let now = null;   // the take being recorded; a stopped recording signs its user out first (trial licence: 6 seats)
+  let leaving = false, now = null;   // the take being recorded; a stopped recording signs its user out first (trial licence: 6 seats)
   for (const [sig, code] of [['SIGINT', 130], ['SIGTERM', 143], ['SIGHUP', 129]]) process.once(sig, async () => {   // a second one ends it at once
-    if (now) { await (now.ctx.signing || Promise.resolve()).catch(() => {}); 
+    leaving = true; if (now) { await (now.ctx.signing || Promise.resolve()).catch(() => {});
       if (now.ctx.loggedIn && !now.ctx.logout) {   // a sign-out beside a running request is answered 200 and keeps the seat (11.18): let the page load first
         await now.page.waitForLoadState('networkidle', { timeout: 5000 }).catch(() => {}); await signOut(now.page, now.ctx).catch(() => {}); } }
     console.error(`judge-video: ${sig}: stopped; sign-out ${(now && now.ctx.logout) || 'not needed'}`); process.exit(code); });
@@ -293,6 +293,7 @@ async function main() {
     now = { page, ctx };
     try {
       for (const st of t.steps) {
+        if (leaving) await new Promise(() => {});   // no step, and no sign-in of a next take, beside the sign-out: the handler ends the process
         await runStep(page, st, ctx);
         r.done++;
       }
