@@ -1290,6 +1290,47 @@ artifact_waived() {
   printf '%s' "$r"
 }
 
+# screen_brief_gap — the screens that have a wireframe and no brief (skills/screen-brief.md), or nothing.
+#
+# WHY (2026-12-30, #250). design-artifacts.md Step 2c asks for design/screen-briefs.md before the first
+# wireframe, and nothing read whether it was there. A field build drew seven sections on one page, no
+# line said what the user does there, and build-ready passed. A wireframe is briefed when a heading that
+# starts with its name is followed by a filled `Job:` and `Primary action:` line, or by `as <Screen>, except`.
+# PRODUCER: design-artifacts.md Step 2c, before Step 3 draws a wireframe.
+# Not owed: Build type: poc, existing-app-change and a-la-carte, a project adopted above Stage 3, a waived
+# Stage 3, `Waived artifact screen-briefs: <reason>`, and no wireframes (reported on its own).
+screen_brief_gap() {
+  local f b d w miss="" n=0 m=0
+  [ "$BUILD_TYPE" = poc ] && return 0
+  case "$ENTRY_MODE" in existing-app-change|a-la-carte) return 0 ;; esac
+  [ -n "$ADOPTED_AT" ] && [ "$(stage_rank 3)" -lt "$(stage_rank "$ADOPTED_AT")" ] && return 0
+  case " $WAIVED_LIST" in *" 3 "*) return 0 ;; esac
+  artifact_waived screen-briefs >/dev/null && return 0
+  b="$(resolve_artifact_nonempty "design/screen-briefs.md")"
+  d="$(resolve_artifact "design/wireframes")"
+  # Another place than the two known ones: the folder where build-ready item 5 found its wireframe.
+  [ -d "$d" ] || { d="$(find_artifact -path '*/wireframes/*.html')"; d="${d%/*}"; }
+  [ -n "$b" ] || { b="${d%/*}/screen-briefs.md"; [ -n "$d" ] && [ -s "$b" ] || b=""; }
+  # A glob, not find_artifact: that one stops at the first hit, and this counts them all.
+  for f in "$d"/*.html; do
+    [ -s "$f" ] || continue
+    w="${f##*/}"; w="${w%.html}"; n=$((n+1))
+    if [ -n "$b" ] && LC_ALL=C awk -v want="$w" '
+      { l = $0; sub(/\r$/, "", l) }
+      l ~ /^#+[ \t]/ {
+        h = l; sub(/^#+[ \t]+/, "", h); gsub(/[`*]/, "", h); split(h, a, /[^A-Za-z0-9_.-]/)
+        on = (tolower(a[1]) == tolower(want)); next }
+      on { gsub(/[`*]/, "", l); sub(/^[ \t>|-]+/, "", l); k = tolower(l)
+        if (k ~ /^job:[ \t]*[^ \t<]/) job = 1
+        if (k ~ /^primary action:[ \t]*[^ \t<]/) act = 1
+        if (k ~ /^as [^ \t].*except/) job = act = 1 }
+      END { exit !(job && act) }' "$b"; then m=$((m+1)); else miss="${miss:+$miss, }$w"; fi
+  done
+  [ "$n" -eq "$m" ] && return 0
+  [ -n "$b" ] || { echo "no design/screen-briefs.md: 0 of $n screens have a brief"; return 0; }
+  echo "$m of $n screens have a brief with a Job and a Primary action; missing: $miss"
+}
+
 # process_map_gap <2|3> — what the project still owes of its process map (skills/process-map.md) at
 # that stage, or nothing. The text always starts "process map owed", which the position code reads.
 #
@@ -3274,6 +3315,18 @@ check_build_ready() {
     echo "  ✓ wireframes present"
   else
     echo "  ✗ no wireframes (design/wireframes/*.html) — design-artifacts.md"
+    fails=$((fails+1))
+  fi
+  # 5b. Every drawn screen has a brief: one job, one primary action (screen_brief_gap, #250). A project whose
+  #     first module is already reviewed is past the drawing: it is told, and not stopped.
+  local sb_gap sb_fix="write it before you build (skills/screen-brief.md), or excuse it: gate-check.sh <project> --waive artifact/screen-briefs --reason \"...\""
+  sb_gap="$(screen_brief_gap)"
+  if [ -z "$sb_gap" ]; then
+    echo "  ✓ screen briefs: every wireframe has one, or none are owed"
+  elif find_artifact -path '*/ui-reviews/ui-review-*.html' | grep -q .; then
+    echo "  ⚠ screen briefs: $sb_gap (the build is under way, not counted as a FAIL) — $sb_fix"
+  else
+    echo "  ✗ screen briefs: $sb_gap — $sb_fix"
     fails=$((fails+1))
   fi
   if find_artifact \( -name 'ds.css' -o -name 'design-system.html' \) | grep -q .; then
