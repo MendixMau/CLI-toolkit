@@ -1798,6 +1798,11 @@ sys.exit(e != {"type": "http", "url": "${MENDIX_MCP_URL}", "headers": {"Authoriz
     warn "tests/lib.js reports every red behind a journey's first red as a FAIL of its own (skills/parallel-journeys.md \"Smoke set, chains and seed counts\"). Compare and take the new record():" \
          "diff -u $SCRIPT_DIR/../project-bin/journeys-lib.js $PROJECT_DIR/tests/lib.js"
   fi
+  # A sign-out on a page without the client is noted, not fatal (journeys-lib.js done.catch, 2026-12-30).
+  if grep -q "const done = page.waitForResponse" "$PROJECT_DIR/tests/lib.js" 2>/dev/null && ! grep -q "done\.catch(" "$PROJECT_DIR/tests/lib.js" 2>/dev/null; then
+    warn "tests/lib.js can end a whole run with exit 1 when a sign-out meets a page without the Mendix client (an error page, a proxy). Add 'done.catch(() => {});' after both 'const done = ...' lines of the sign-out, or compare:" \
+         "diff -u $SCRIPT_DIR/../project-bin/journeys-lib.js $PROJECT_DIR/tests/lib.js"
+  fi
   if [ ! -e "$PROJECT_DIR/tests/package.json" ]; then
     if [ "$DRY_RUN" -eq 1 ]; then
       if _pw="$(mxtk_playwright_found "$PROJECT_DIR")"; then echo "Would use: the preinstalled playwright ${_pw%% *} (${_pw#* }) — no tests/package.json"

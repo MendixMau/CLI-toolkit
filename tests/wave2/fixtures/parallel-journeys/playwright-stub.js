@@ -9,6 +9,8 @@
 // Contexts opened from a storageState share that user's session (look-capture.js): STUB_GOTO_MS slows their page loads, and a
 // sign-out sent while another of them has a page load running answers 200 and keeps the seat (ghost), as on 11.18.
 // STUB_KILL=<signal>:<n> sends this process that signal at the n-th such page load.
+// STUB_NO_CLIENT=1: the page has no Mendix client when the sign-out runs (an error page of a proxy). A context that closes
+// rejects the waitForResponse calls of its pages, as Playwright does.
 // mx.session has what the 11.18 client has, read in a browser on 2026-12-29: isGuest, getUserId and getUserObject, no
 // getUserName; an anonymous session's Name is Anonymous_<uuid>; login.html has no session.
 'use strict';
@@ -24,7 +26,7 @@ class Resp {
   url() { return this._u; } status() { return this._s; } request() { return { postData: () => this._p }; }
 }
 class Page {
-  constructor(ctx) { this.ctx = ctx; this._url = 'about:blank'; this.waiters = []; this.fields = {}; this.msg = ''; }
+  constructor(ctx) { this.ctx = ctx; ctx.tabs.push(this); this._url = 'about:blank'; this.waiters = []; this.fields = {}; this.msg = ''; }
   setDefaultTimeout() {} on() {}
   async goto(u) {
     if (this.ctx.aborted) throw new Error('net::ERR_FAILED');
@@ -49,7 +51,7 @@ class Page {
   }
   _emit(r) { const keep = []; for (const w of this.waiters) { if (w.pred(r)) w.res(r); else keep.push(w); } this.waiters = keep; }
   waitForResponse(pred, opts) {
-    return new Promise((res, rej) => { this.waiters.push({ pred, res }); const t = setTimeout(() => rej(new Error('stub: waitForResponse timed out')), (opts && opts.timeout) || 30000); t.unref(); });
+    return new Promise((res, rej) => { this.waiters.push({ pred, res, rej }); const t = setTimeout(() => rej(new Error('stub: waitForResponse timed out')), (opts && opts.timeout) || 30000); t.unref(); });
   }
   async waitForURL(pred) { if (!pred(this._url)) throw new Error('stub: waitForURL timed out'); }
   async waitForLoadState() {} async waitForFunction() {}
@@ -63,6 +65,7 @@ class Page {
     }
     if (/document\.readyState/.test(String(fn))) return true;   // look-capture.js's ready signal
     if (!/mx\.logout/.test(String(fn))) return null;
+    if (process.env.STUB_NO_CLIENT) throw new TypeError("Cannot read properties of undefined (reading 'logout')");
     const slow = Number(process.env['STUB_LOGOUT_MS_' + this.ctx.session] || process.env.STUB_LOGOUT_MS || 0);
     if (slow) { await new Promise(r => setTimeout(r, slow)); if (dead) throw new Error('Target page, context or browser has been closed'); }
     const user = this.ctx.session;
@@ -78,7 +81,7 @@ const all = new Set();
 class Context {
   constructor(state) {
     this.session = state ? JSON.parse(fs.readFileSync(state, 'utf8')).user : null; this.aborted = false; this.anon = false;
-    this.closed = false; this.loading = 0; this.shared = !!state; all.add(this); if (state) shared.add(this);
+    this.closed = false; this.loading = 0; this.tabs = []; this.shared = !!state; all.add(this); if (state) shared.add(this);
   }
   async storageState({ path }) { fs.writeFileSync(path, JSON.stringify({ user: this.session })); }
   _appSignOut(anon) {
@@ -88,7 +91,7 @@ class Context {
   }
   async newPage() { return new Page(this); }
   async route() { this.aborted = true; }
-  async close() { this.closed = true; all.delete(this); shared.delete(this); log({ ev: 'context-close', stranded: this.session }); }
+  async close() { this.closed = true; for (const p of this.tabs) for (const w of p.waiters.splice(0)) w.rej(new Error('Target page, context or browser has been closed')); all.delete(this); shared.delete(this); log({ ev: 'context-close', stranded: this.session }); }
 }
 // launch(): like Playwright, closes the browser on SIGINT/SIGTERM unless handleSIGINT/handleSIGTERM is false; a closed
 // browser's pages cannot sign out any more (the documented default, seen on the field run: exit in 0.17 s, 0 sign-outs).

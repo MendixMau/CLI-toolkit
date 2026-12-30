@@ -100,5 +100,16 @@ if [ $SIG = 1 ]; then
   [ $rc = 130 ] && clean 1 && ok "S13 a session() called after the signal takes no seat; 0 left, exit 130" || bad "S13" "exit $rc | $(tail -2 "$WORK/integ.out") | $(cat "$LOGF")"
 fi
 
+echo "== S14-S15: a sign-out on a page without the Mendix client is noted, and the run goes on =="
+for tabs in 1 0; do
+  run "noclient$tabs" "(async () => { await L.start(); const s = await L.login('rt-user'); await L.logout(s).catch(() => {}); await wait(50); await L.stop(); console.log('went on'); })();" STUB_NO_CLIENT=1 JOURNEY_TABS=$tabs
+  n=$((15-tabs)); [ $rc = 0 ] && printf '%s' "$out" | grep -q '^went on' && grep -q 'LOGOUT NOT CONFIRMED (session may be stranded).*logout' "$P/tests/results-steps.jsonl" \
+    && ok "S$n JOURNEY_TABS=$tabs: exit 0, the sign-out noted as not confirmed" || bad "S$n JOURNEY_TABS=$tabs" "$(seen)"
+done
+echo "== S16: sync names a tests/lib.js from before that =="
+grep -v 'done.catch(() => {});' "$TK/project-bin/journeys-lib.js" > "$S/tests/lib.js"; w1=$(bash "$TK/bin/sync-project.sh" "$S" --dry-run 2>&1 | grep -c 'without the Mendix client')
+cp "$TK/project-bin/journeys-lib.js" "$S/tests/lib.js"; w2=$(bash "$TK/bin/sync-project.sh" "$S" --dry-run 2>&1 | grep -c 'without the Mendix client')
+[ "$w1" = 1 ] && [ "$w2" = 0 ] && ok "S16 sync warns on a copy without the guard, not on a current one" || bad "S16 warned $w1 / $w2"
+
 echo "SCORE: $PASS/$((PASS+FAIL))"
 [ $FAIL = 0 ]
